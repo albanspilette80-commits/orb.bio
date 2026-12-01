@@ -11,6 +11,9 @@ import {
   THEME_STYLES,
 } from './orbitData';
 
+// Remplace ce lien par ton lien Tally.so (ex: 'https://tally.so/r/ton-code') ou 'mailto:ton.email@gmail.com'
+const CREATOR_SIGNUP_URL = 'https://tally.so/r/5X1jqZ';
+
 interface OrbitBioPageProps {
   initialCreator?: CreatorProfile;
   initialPlanets?: Planet[];
@@ -634,7 +637,7 @@ export default function OrbitBioPage({
         )}
       </section>
 
-      {/* PIED DE PAGE FREEMIUM */}
+      {/* PIED DE PAGE FREEMIUM — BOUTON VISIBLE PAR TOUS LES VISITEURS */}
       <footer className="relative z-20 w-full px-4 pb-3 pt-1 flex justify-center">
         {!isProMode && (
           <div className="rounded-full bg-slate-950/90 backdrop-blur-md border border-cyan-400/35 px-3.5 py-1.5 flex items-center gap-2 text-xs shadow-md">
@@ -642,15 +645,14 @@ export default function OrbitBioPage({
             <span className="text-cyan-100/90">
               Propulsé par <strong className="text-white">ORBIT.BIO</strong>
             </span>
-            {isAdmin && (
-              <button
-                type="button"
-                onClick={() => setDrawerMode('editor')}
-                className="text-cyan-300 font-semibold hover:underline cursor-pointer"
-              >
-                Créer le mien →
-              </button>
-            )}
+            <a
+              href={CREATOR_SIGNUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-cyan-300 font-semibold hover:underline"
+            >
+              Créer le mien →
+            </a>
           </div>
         )}
       </footer>
