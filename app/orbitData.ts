@@ -10,10 +10,11 @@ export type PlanetTheme =
 
 export type OrbitShape = 'circle' | 'oval' | 'electron';
 
-export interface PlanetLink {
-  id: string;
-  label: string;
-  url: string;
+export interface CreatorProfile {
+  shortName: string;
+  handle: string;
+  bio: string;
+  profileUrl: string;
 }
 
 export interface Planet {
@@ -27,7 +28,8 @@ export interface Planet {
   angle: number;
   speed: number;
   theme: PlanetTheme;
-  links: PlanetLink[];
+  url: string;
+  ctaText: string;
   clicks: number;
   active: boolean;
   previewTitle: string;
@@ -35,147 +37,207 @@ export interface Planet {
   badgeColor: string;
 }
 
-export interface CreatorProfile {
-  shortName: string;
-  handle: string;
-  bio: string;
-  profileUrl: string;
-}
-
 export const CREATOR: CreatorProfile = {
-  shortName: 'OBT',
+  shortName: 'ORB',
   handle: '@orbit.bio',
-  bio: 'Lien en bio spatial pour créateurs',
-  profileUrl: 'orbit.bio/createur',
-};
-
-export const THEME_STYLES: Record<
-  PlanetTheme,
-  {
-    sphereBg: string;
-    glow: string;
-    borderClass: string;
-  }
-> = {
-  cyber: {
-    sphereBg: 'radial-gradient(circle at 32% 30%, #80f8ff 0%, #00c8ff 50%, #0044ff 100%)',
-    glow: '0 0 14px rgba(0, 240, 255, 0.55)',
-    borderClass: 'border-cyan-400/50',
-  },
-  volcanic: {
-    sphereBg: 'radial-gradient(circle at 32% 30%, #ff9e80 0%, #ff2a5f 55%, #6b0f2b 100%)',
-    glow: '0 0 14px rgba(255, 42, 95, 0.55)',
-    borderClass: 'border-rose-400/50',
-  },
-  emerald: {
-    sphereBg: 'radial-gradient(circle at 32% 30%, #6ee7b7 0%, #10b981 55%, #064e3b 100%)',
-    glow: '0 0 14px rgba(16, 185, 129, 0.5)',
-    borderClass: 'border-emerald-400/50',
-  },
-  royal: {
-    sphereBg: 'radial-gradient(circle at 32% 30%, #d8b4fe 0%, #8b5cf6 55%, #3b0764 100%)',
-    glow: '0 0 14px rgba(139, 92, 246, 0.5)',
-    borderClass: 'border-violet-400/50',
-  },
-  amber: {
-    sphereBg: 'radial-gradient(circle at 32% 30%, #fde68a 0%, #f59e0b 55%, #78350f 100%)',
-    glow: '0 0 14px rgba(245, 158, 11, 0.5)',
-    borderClass: 'border-amber-400/50',
-  },
-  vinyl: {
-    sphereBg:
-      'repeating-radial-gradient(circle at 50% 50%, #18181b 0px, #18181b 2.5px, #52525b 3.5px, #09090b 5px)',
-    glow: '0 0 15px rgba(251, 191, 36, 0.45)',
-    borderClass: 'border-amber-300/65',
-  },
-  nebula: {
-    sphereBg:
-      'radial-gradient(circle at 28% 25%, #fbcfe8 0%, #ec4899 45%, #581c87 100%)',
-    glow: '0 0 16px rgba(236, 72, 153, 0.6)',
-    borderClass: 'border-pink-400/60',
-  },
-  holo: {
-    sphereBg:
-      'linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(56,189,248,0.65) 48%, rgba(129,140,248,0.9) 100%)',
-    glow: '0 0 16px rgba(125, 211, 252, 0.6)',
-    borderClass: 'border-sky-200/75',
-  },
+  bio: 'Ton univers créatif en orbite — musique, visuels & boutique',
+  profileUrl: 'orbit.bio',
 };
 
 export const INITIAL_PLANETS: Planet[] = [
   {
-    id: 'youtube',
-    label: 'YouTube',
-    category: 'Vidéo',
-    subtitle: 'Clips, sessions et vidéos récentes',
+    id: 'spotify',
+    label: 'Spotify',
+    category: 'Musique',
+    subtitle: 'Écoute les derniers titres & playlists',
     orbitPercent: 52,
     orbitShape: 'circle',
     orbitTilt: 0,
     angle: 0.4,
-    speed: 0.0028,
-    theme: 'volcanic',
-    links: [{ id: 'youtube', label: 'Voir la chaîne', url: 'https://youtube.com' }],
-    clicks: 124,
-    active: true,
-    previewTitle: 'Dernière vidéo mise en ligne',
-    previewStats: 'HD • Disponible maintenant',
-    badgeColor: '#fb7185',
-  },
-  {
-    id: 'album',
-    label: 'Album',
-    category: 'Musique',
-    subtitle: 'Écoute complète & playlists',
-    orbitPercent: 72,
-    orbitShape: 'oval',
-    orbitTilt: -22,
-    angle: 2.1,
-    speed: 0.0021,
+    speed: 0.0022,
     theme: 'emerald',
-    links: [
-      { id: 'spotify', label: 'Écouter sur Spotify', url: 'https://open.spotify.com' },
-      { id: 'apple-music', label: 'Écouter sur Apple Music', url: 'https://music.apple.com' },
-    ],
+    url: 'https://open.spotify.com',
+    ctaText: 'Écouter sur Spotify',
     clicks: 218,
     active: true,
-    previewTitle: 'Sortie officielle',
-    previewStats: 'Streaming & téléchargement',
+    previewTitle: 'Nouvel EP — Édition Digitale',
+    previewStats: 'Disponible en streaming HD',
     badgeColor: '#34d399',
   },
   {
-    id: 'galerie',
-    label: 'Galerie',
-    category: 'Visuels',
-    subtitle: 'Photos, visuels & coulisses',
-    orbitPercent: 88,
-    orbitShape: 'electron',
-    orbitTilt: 32,
-    angle: 4.0,
+    id: 'youtube',
+    label: 'YouTube',
+    category: 'Vidéo',
+    subtitle: 'Clips officiels, sessions live & coulisses',
+    orbitPercent: 72,
+    orbitShape: 'oval',
+    orbitTilt: -24,
+    angle: 2.1,
     speed: 0.0019,
-    theme: 'royal',
-    links: [{ id: 'instagram', label: 'Ouvrir la galerie', url: 'https://instagram.com' }],
-    clicks: 96,
+    theme: 'volcanic',
+    url: 'https://youtube.com',
+    ctaText: 'Regarder sur YouTube',
+    clicks: 163,
     active: true,
-    previewTitle: 'Sélection visuelle',
-    previewStats: 'Nouvelles publications',
+    previewTitle: 'Live Session — Studio Nocturne',
+    previewStats: '4K • Nouveauté',
+    badgeColor: '#fb7185',
+  },
+  {
+    id: 'instagram',
+    label: 'Instagram',
+    category: 'Social',
+    subtitle: 'Photos, dates de tournée & stories',
+    orbitPercent: 86,
+    orbitShape: 'electron',
+    orbitTilt: 30,
+    angle: 3.9,
+    speed: 0.0024,
+    theme: 'royal',
+    url: 'https://instagram.com',
+    ctaText: 'Voir le profil',
+    clicks: 124,
+    active: true,
+    previewTitle: 'Coulisses & Annonces',
+    previewStats: 'Actif chaque jour',
     badgeColor: '#c084fc',
   },
   {
     id: 'merch',
-    label: 'Vinyles',
+    label: 'Boutique',
     category: 'Boutique',
-    subtitle: 'Éditions physiques & boutique',
+    subtitle: 'Vinyles pressés, éditions limitées & merch',
     orbitPercent: 96,
     orbitShape: 'circle',
     orbitTilt: 0,
-    angle: 5.3,
-    speed: 0.0013,
-    theme: 'cyber',
-    links: [{ id: 'bandcamp', label: 'Voir la boutique', url: 'https://bandcamp.com' }],
-    clicks: 163,
+    angle: 5.2,
+    speed: 0.0016,
+    theme: 'amber',
+    url: 'https://orbit.bio',
+    ctaText: 'Accéder à la boutique',
+    clicks: 96,
     active: true,
-    previewTitle: 'Édition limitée',
-    previewStats: 'En stock',
-    badgeColor: '#00f0ff',
+    previewTitle: 'Collection Capsule & Vinyles',
+    previewStats: 'Stock limité • Livraison Europe',
+    badgeColor: '#fbbf24',
   },
 ];
+
+export const THEME_STYLES: Record<
+  PlanetTheme,
+  { sphereBg: string; glow: string; borderClass: string }
+> = {
+  cyber: {
+    sphereBg: 'radial-gradient(circle at 30% 30%, #a5f3fc 0%, #06b6d4 45%, #1e3a8a 100%)',
+    glow: '0 0 18px rgba(0, 240, 255, 0.75)',
+    borderClass: 'border-cyan-400/50',
+  },
+  volcanic: {
+    sphereBg: 'radial-gradient(circle at 30% 30%, #fecdd3 0%, #f43f5e 45%, #881337 100%)',
+    glow: '0 0 18px rgba(244, 63, 94, 0.75)',
+    borderClass: 'border-rose-400/50',
+  },
+  emerald: {
+    sphereBg: 'radial-gradient(circle at 30% 30%, #a7f3d0 0%, #10b981 45%, #064e3b 100%)',
+    glow: '0 0 18px rgba(16, 185, 129, 0.75)',
+    borderClass: 'border-emerald-400/50',
+  },
+  royal: {
+    sphereBg: 'radial-gradient(circle at 30% 30%, #e9d5ff 0%, #a855f7 45%, #4c1d95 100%)',
+    glow: '0 0 18px rgba(168, 85, 247, 0.75)',
+    borderClass: 'border-purple-400/50',
+  },
+  amber: {
+    sphereBg: 'radial-gradient(circle at 30% 30%, #fef08a 0%, #f59e0b 45%, #78350f 100%)',
+    glow: '0 0 18px rgba(245, 158, 11, 0.75)',
+    borderClass: 'border-amber-400/50',
+  },
+  vinyl: {
+    sphereBg: 'radial-gradient(circle at 30% 30%, #52525b 0%, #18181b 55%, #09090b 100%)',
+    glow: '0 0 18px rgba(245, 158, 11, 0.65)',
+    borderClass: 'border-amber-400/50',
+  },
+  nebula: {
+    sphereBg: 'radial-gradient(circle at 30% 30%, #fbcfe8 0%, #ec4899 45%, #701a75 100%)',
+    glow: '0 0 18px rgba(236, 72, 153, 0.75)',
+    borderClass: 'border-pink-400/50',
+  },
+  holo: {
+    sphereBg: 'radial-gradient(circle at 30% 30%, #e0f2fe 0%, #38bdf8 40%, #6366f1 100%)',
+    glow: '0 0 18px rgba(125, 211, 252, 0.8)',
+    borderClass: 'border-sky-300/50',
+  },
+};
+
+export const CREATORS_DB: Record<
+  string,
+  { creator: CreatorProfile; planets: Planet[] }
+> = {
+  djkazam: {
+    creator: {
+      shortName: 'KZM',
+      handle: '@djkazam',
+      bio: 'Sets live, sorties vinyles & prochaines dates',
+      profileUrl: 'orbit.bio/djkazam',
+    },
+    planets: [
+      {
+        id: 'soundcloud',
+        label: 'SoundCloud',
+        category: 'Musique',
+        subtitle: 'Derniers sets & podcasts',
+        orbitPercent: 54,
+        orbitShape: 'circle',
+        orbitTilt: 0,
+        angle: 0.5,
+        speed: 0.0024,
+        theme: 'volcanic',
+        url: 'https://soundcloud.com',
+        ctaText: 'Écouter le mix',
+        clicks: 0,
+        active: true,
+        previewTitle: 'Live Warehouse Set',
+        previewStats: 'Disponible maintenant',
+        badgeColor: '#fb7185',
+      },
+      {
+        id: 'instagram',
+        label: 'Instagram',
+        category: 'Visuels',
+        subtitle: 'Photos, dates & coulisses',
+        orbitPercent: 74,
+        orbitShape: 'oval',
+        orbitTilt: -22,
+        angle: 2.2,
+        speed: 0.002,
+        theme: 'royal',
+        url: 'https://instagram.com',
+        ctaText: 'Suivre',
+        clicks: 0,
+        active: true,
+        previewTitle: 'Tournée & Studio',
+        previewStats: 'Nouvelles publications',
+        badgeColor: '#c084fc',
+      },
+      {
+        id: 'vinyles',
+        label: 'Vinyles',
+        category: 'Boutique',
+        subtitle: 'Pressages limités & merch',
+        orbitPercent: 92,
+        orbitShape: 'electron',
+        orbitTilt: 32,
+        angle: 4.1,
+        speed: 0.0018,
+        theme: 'vinyl',
+        url: 'https://bandcamp.com',
+        ctaText: 'Voir le shop',
+        clicks: 0,
+        active: true,
+        previewTitle: 'EP 12" Édition Limitée',
+        previewStats: 'En stock',
+        badgeColor: '#f59e0b',
+      },
+    ],
+  },
+};

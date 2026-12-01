@@ -5,11 +5,16 @@ import {
   PlanetTheme,
   OrbitShape,
   Planet,
-  PlanetLink,
+  CreatorProfile,
   CREATOR,
   INITIAL_PLANETS,
   THEME_STYLES,
 } from './orbitData';
+
+interface OrbitBioPageProps {
+  initialCreator?: CreatorProfile;
+  initialPlanets?: Planet[];
+}
 
 function PlanetIcon({ theme }: { theme: PlanetTheme }) {
   if (theme === 'volcanic') {
@@ -113,19 +118,12 @@ const BADGE_BY_THEME: Record<PlanetTheme, string> = {
   holo: '#7dd3fc',
 };
 
-function isPlanetLinkUrl(url: string) {
-  const href = url.trim();
-  if (!/^https?:\/\//i.test(href)) return false;
-
-  try {
-    return Boolean(new URL(href).hostname);
-  } catch {
-    return false;
-  }
-}
-
-export default function OrbitBioPage() {
-  const [planets, setPlanets] = useState<Planet[]>(INITIAL_PLANETS);
+export default function OrbitBioPage({
+  initialCreator = CREATOR,
+  initialPlanets = INITIAL_PLANETS,
+}: OrbitBioPageProps) {
+  const creator = initialCreator;
+  const [planets, setPlanets] = useState<Planet[]>(initialPlanets);
   const [isPaused, setIsPaused] = useState(false);
   const [isListView, setIsListView] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'none' | 'editor' | 'analytics'>('none');
@@ -140,7 +138,6 @@ export default function OrbitBioPage() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const nextLinkId = useRef(0);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -226,9 +223,9 @@ export default function OrbitBioPage() {
 
   const handleCopyUrl = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(`https://${CREATOR.profileUrl}`);
+      navigator.clipboard.writeText(`https://${creator.profileUrl}`);
     }
-    triggerToast(`Lien ${CREATOR.profileUrl} copié !`);
+    triggerToast(`Lien ${creator.profileUrl} copié !`);
   };
 
   const handleAddPlanet = (e: React.FormEvent) => {
@@ -258,7 +255,8 @@ export default function OrbitBioPage() {
       angle: Math.random() * Math.PI * 2,
       speed: chosenShape === 'electron' ? 0.0024 : 0.0019,
       theme: newTheme,
-      links: [{ id: 'orbit-bio', label: 'Ouvrir le lien', url: 'https://orbit.bio' }],
+      url: 'https://orbit.bio',
+      ctaText: 'Ouvrir le lien',
       clicks: 1,
       active: true,
       previewTitle: `${cleanLabel} — Destination active`,
@@ -278,35 +276,10 @@ export default function OrbitBioPage() {
     triggerToast(`Planète "${planetLabel}" supprimée`);
   };
 
-  const updatePlanetLinks = (planetId: string, update: (links: PlanetLink[]) => PlanetLink[]) => {
-    setPlanets((prev) =>
-      prev.map((planet) =>
-        planet.id === planetId ? { ...planet, links: update(planet.links) } : planet
-      )
-    );
-  };
-
-  const handleAddPlanetLink = (planetId: string) => {
-    nextLinkId.current += 1;
-    const link = { id: `custom-link-${nextLinkId.current}`, label: '', url: '' };
-    updatePlanetLinks(planetId, (links) => [...links, link]);
-  };
-
-  const handleEditPlanetLink = (
-    planetId: string,
-    linkId: string,
-    changes: Partial<Pick<PlanetLink, 'label' | 'url'>>
-  ) => {
-    updatePlanetLinks(planetId, (links) =>
-      links.map((link) => (link.id === linkId ? { ...link, ...changes } : link))
-    );
-  };
-
   const activePlanets = planets.filter((p) => p.active);
   const standardPlanets = activePlanets.filter((p) => !isBoutiquePlanet(p));
   const boutiquePlanets = activePlanets.filter((p) => isBoutiquePlanet(p));
   const selectedPlanet = planets.find((p) => p.id === selectedPlanetId) || null;
-  const selectedLinks = selectedPlanet?.links.filter((link) => isPlanetLinkUrl(link.url)) ?? [];
   const totalClicks = planets.reduce((sum, p) => sum + p.clicks, 0);
 
   return (
@@ -366,7 +339,7 @@ export default function OrbitBioPage() {
               onClick={handleCopyUrl}
               className="hidden lg:flex items-center gap-2 ml-2 bg-slate-900 border border-cyan-500/30 rounded-lg px-3 py-1 text-xs text-cyan-100 hover:border-cyan-400 transition cursor-pointer shrink-0"
             >
-              <span>{CREATOR.profileUrl}</span>
+              <span>{creator.profileUrl}</span>
               <span className="text-cyan-400 font-semibold">Copier</span>
             </button>
           </div>
@@ -553,13 +526,13 @@ export default function OrbitBioPage() {
                   className="rounded-full bg-slate-950 border border-cyan-300/80 flex flex-col items-center justify-center px-1"
                 >
                   <span className="text-xs sm:text-sm leading-none font-black tracking-wider text-cyan-200">
-                    {CREATOR.shortName}
+                    {creator.shortName}
                   </span>
                   <span
                     style={{ maxWidth: '90%' }}
                     className="text-xs scale-75 origin-center leading-none mt-0.5 text-cyan-300/85 truncate"
                   >
-                    {CREATOR.handle}
+                    {creator.handle}
                   </span>
                 </div>
               </button>
@@ -621,12 +594,12 @@ export default function OrbitBioPage() {
             <div className="flex items-center gap-3 pb-3 border-b border-cyan-500/20">
               <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-cyan-300 to-blue-600 p-0.5 shrink-0">
                 <div className="w-full h-full rounded-xl bg-slate-950 flex items-center justify-center font-black text-xs text-cyan-300">
-                  {CREATOR.shortName}
+                  {creator.shortName}
                 </div>
               </div>
               <div className="min-w-0">
-                <h1 className="font-bold text-base text-white truncate">{CREATOR.handle}</h1>
-                <p className="text-xs text-cyan-200/75 truncate">{CREATOR.bio}</p>
+                <h1 className="font-bold text-base text-white truncate">{creator.handle}</h1>
+                <p className="text-xs text-cyan-200/75 truncate">{creator.bio}</p>
               </div>
             </div>
 
@@ -690,7 +663,7 @@ export default function OrbitBioPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-full overflow-y-auto rounded-3xl bg-slate-950/95 border border-cyan-400/40 p-5 shadow-2xl space-y-4"
+            className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-cyan-400/40 p-5 shadow-2xl space-y-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -713,7 +686,6 @@ export default function OrbitBioPage() {
               <button
                 type="button"
                 onClick={() => setSelectedPlanetId(null)}
-                aria-label="Fermer la planète"
                 className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
               >
                 ✕
@@ -728,25 +700,23 @@ export default function OrbitBioPage() {
               <div className="text-xs font-semibold text-white">{selectedPlanet.previewTitle}</div>
               <div className="text-xs text-cyan-200/70">{selectedPlanet.previewStats}</div>
             </div>
-            {selectedLinks.length > 0 ? (
-              <ul className="space-y-2" aria-label={`Liens de ${selectedPlanet.label}`}>
-                {selectedLinks.map((link) => (
-                  <li key={link.id}>
-                    <a
-                      href={link.url.trim()}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between gap-3 py-2.5 px-4 rounded-xl bg-linear-to-r from-blue-600 via-cyan-500 to-cyan-300 text-slate-950 font-bold text-xs sm:text-sm hover:brightness-110 transition"
-                    >
-                      <span className="wrap-anywhere">{link.label.trim() || link.url.trim()}</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-xs text-cyan-100/85">Aucun lien disponible.</p>
-            )}
+            <div className="flex gap-2">
+              <a
+                href={selectedPlanet.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-linear-to-r from-blue-600 via-cyan-500 to-cyan-300 text-slate-950 font-bold text-xs sm:text-sm text-center hover:brightness-110 transition"
+              >
+                {selectedPlanet.ctaText} →
+              </a>
+              <button
+                type="button"
+                onClick={() => setSelectedPlanetId(null)}
+                className="py-2.5 px-3.5 rounded-xl bg-slate-900 border border-cyan-500/30 text-cyan-200 text-xs font-semibold cursor-pointer"
+              >
+                Fermer
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -763,8 +733,8 @@ export default function OrbitBioPage() {
           >
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-bold text-lg text-white">{CREATOR.handle}</h2>
-                <p className="text-xs text-cyan-300">{CREATOR.bio}</p>
+                <h2 className="font-bold text-lg text-white">{creator.handle}</h2>
+                <p className="text-xs text-cyan-300">{creator.bio}</p>
               </div>
               <button
                 type="button"
@@ -786,7 +756,7 @@ export default function OrbitBioPage() {
                 }}
                 className="flex-1 py-2.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs cursor-pointer"
               >
-                Partager {CREATOR.profileUrl}
+                Partager {creator.profileUrl}
               </button>
               <button
                 type="button"
@@ -943,56 +913,18 @@ export default function OrbitBioPage() {
                     </select>
                   </div>
 
-                  <fieldset className="space-y-2 border-t border-cyan-500/20 pt-1">
-                    <legend className="pr-2 text-xs font-medium text-cyan-100">Liens</legend>
-                    {p.links.map((link, index) => {
-                      const invalidUrl = link.url.trim() !== '' && !isPlanetLinkUrl(link.url);
-                      const linkName = `lien ${index + 1} de ${p.label}`;
-
-                      return (
-                        <div key={link.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-1.5">
-                          <input
-                            type="text"
-                            value={link.label}
-                            onChange={(e) => handleEditPlanetLink(p.id, link.id, { label: e.target.value })}
-                            placeholder="Libellé du lien"
-                            aria-label={`Libellé du ${linkName}`}
-                            className="px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-200/90 focus:outline-none focus:border-cyan-400"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updatePlanetLinks(p.id, (links) => links.filter((item) => item.id !== link.id))
-                            }
-                            aria-label={`Supprimer le ${linkName}`}
-                            className="px-2 py-1 rounded-lg text-xs font-bold bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-400/40 transition cursor-pointer"
-                          >
-                            ✕
-                          </button>
-                          <input
-                            type="url"
-                            value={link.url}
-                            onChange={(e) => handleEditPlanetLink(p.id, link.id, { url: e.target.value })}
-                            placeholder="https://..."
-                            aria-label={`Adresse du ${linkName}`}
-                            aria-invalid={invalidUrl}
-                            className="col-span-2 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-200/90 focus:outline-none focus:border-cyan-400 aria-invalid:border-rose-400"
-                          />
-                          {invalidUrl && (
-                            <p className="col-span-2 text-xs text-rose-300">Saisis une adresse valide en https:// ou http://.</p>
-                          )}
-                        </div>
-                      );
-                    })}
-                    <button
-                      type="button"
-                      onClick={() => handleAddPlanetLink(p.id)}
-                      aria-label={`Ajouter un lien à ${p.label}`}
-                      className="px-2.5 py-1 rounded-lg border border-cyan-400/40 bg-cyan-500/15 hover:bg-cyan-500/25 text-xs font-semibold text-cyan-200 transition cursor-pointer"
-                    >
-                      Ajouter un lien
-                    </button>
-                  </fieldset>
+                  <input
+                    type="url"
+                    value={p.url}
+                    onChange={(e) =>
+                      setPlanets((prev) =>
+                        prev.map((item, i) => (i === idx ? { ...item, url: e.target.value } : item))
+                      )
+                    }
+                    placeholder="https://..."
+                    aria-label={`Lien URL de ${p.label}`}
+                    className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-200/90 focus:outline-none focus:border-cyan-400"
+                  />
                 </div>
               ))}
             </div>
