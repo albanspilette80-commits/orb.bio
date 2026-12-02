@@ -23,6 +23,12 @@ export interface CreatorProfile {
   profileUrl: string;
 }
 
+export interface PlanetLink {
+  id: string;
+  label: string;
+  url: string;
+}
+
 export interface Planet {
   id: string;
   label: string;
@@ -36,11 +42,27 @@ export interface Planet {
   theme: PlanetTheme;
   url: string;
   ctaText: string;
+  links?: PlanetLink[];
   clicks: number;
   active: boolean;
   previewTitle: string;
   previewStats: string;
   badgeColor: string;
+}
+
+export const MAX_PLANET_LINKS = 4;
+
+export function getPlanetLinks(planet: Planet): PlanetLink[] {
+  if (planet.links && planet.links.length > 0) {
+    return planet.links.slice(0, MAX_PLANET_LINKS);
+  }
+  return [
+    {
+      id: `${planet.id}-main`,
+      label: planet.ctaText || 'Ouvrir le lien',
+      url: planet.url || 'https://orbit.bio',
+    },
+  ];
 }
 
 export const CREATOR: CreatorProfile = {
@@ -64,6 +86,10 @@ export const INITIAL_PLANETS: Planet[] = [
     theme: 'emerald',
     url: 'https://open.spotify.com',
     ctaText: 'Écouter sur Spotify',
+    links: [
+      { id: 'sp-1', label: 'Écouter sur Spotify', url: 'https://open.spotify.com' },
+      { id: 'sp-2', label: 'Apple Music', url: 'https://music.apple.com' },
+    ],
     clicks: 218,
     active: true,
     previewTitle: 'Nouvel EP — Édition Digitale',

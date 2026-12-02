@@ -5,10 +5,13 @@ import {
   PlanetTheme,
   OrbitShape,
   Planet,
+  PlanetLink,
   CreatorProfile,
   CREATOR,
   INITIAL_PLANETS,
   THEME_STYLES,
+  MAX_PLANET_LINKS,
+  getPlanetLinks,
 } from './orbitData';
 
 // Remplace ce lien par ton lien Tally.so (ex: 'https://tally.so/r/ton-code') ou 'mailto:ton.email@gmail.com'
@@ -178,6 +181,7 @@ export default function OrbitBioPage({
   const [newOrbitChoice, setNewOrbitChoice] = useState<'auto' | OrbitShape>('auto');
   const [toast, setToast] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [expandedLinksId, setExpandedLinksId] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const solarSystemRef = useRef<HTMLDivElement | null>(null);
@@ -347,6 +351,7 @@ export default function OrbitBioPage({
       theme: newTheme,
       url: 'https://orbit.bio',
       ctaText: 'Ouvrir le lien',
+      links: [{ id: `link-${Date.now()}`, label: 'Ouvrir le lien', url: 'https://orbit.bio' }],
       clicks: 1,
       active: true,
       previewTitle: `${cleanLabel} — Destination active`,
@@ -363,7 +368,68 @@ export default function OrbitBioPage({
     if (selectedPlanetId === planetId) {
       setSelectedPlanetId(null);
     }
+    if (expandedLinksId === planetId) {
+      setExpandedLinksId(null);
+    }
     triggerToast(`Planète "${planetLabel}" supprimée`);
+  };
+
+  const handleUpdatePlanetLink = (
+    planetId: string,
+    linkId: string,
+    field: 'label' | 'url',
+    value: string
+  ) => {
+    setPlanets((prev) =>
+      prev.map((item) => {
+        if (item.id !== planetId) return item;
+        const currentLinks = getPlanetLinks(item);
+        const updatedLinks: PlanetLink[] = currentLinks.map((lnk) =>
+          lnk.id === linkId ? { ...lnk, [field]: value } : lnk
+        );
+        return {
+          ...item,
+          links: updatedLinks,
+          url: updatedLinks[0]?.url || item.url,
+          ctaText: updatedLinks[0]?.label || item.ctaText,
+        };
+      })
+    );
+  };
+
+  const handleAddPlanetLink = (planetId: string) => {
+    setPlanets((prev) =>
+      prev.map((item) => {
+        if (item.id !== planetId) return item;
+        const currentLinks = getPlanetLinks(item);
+        if (currentLinks.length >= MAX_PLANET_LINKS) return item;
+        const nextNum = currentLinks.length + 1;
+        return {
+          ...item,
+          links: [
+            ...currentLinks,
+            { id: `link-${Date.now()}-${nextNum}`, label: `Lien ${nextNum}`, url: 'https://' },
+          ],
+        };
+      })
+    );
+  };
+
+  const handleRemovePlanetLink = (planetId: string, linkId: string) => {
+    setPlanets((prev) =>
+      prev.map((item) => {
+        if (item.id !== planetId) return item;
+        const currentLinks = getPlanetLinks(item);
+        if (currentLinks.length <= 1) return item;
+        const updatedLinks = currentLinks.filter((lnk) => lnk.id !== linkId);
+        return {
+          ...item,
+          links: updatedLinks,
+          url: updatedLinks[0]?.url || item.url,
+          ctaText: updatedLinks[0]?.label || item.ctaText,
+        };
+      })
+    );
   };
 
   const activePlanets = planets.filter((p) => p.active);
@@ -867,19 +933,27 @@ export default function OrbitBioPage({
               <div className="text-xs font-semibold text-white">{selectedPlanet.previewTitle}</div>
               <div className="text-xs text-cyan-200/70">{selectedPlanet.previewStats}</div>
             </div>
-            <div className="flex gap-2">
-              <a
-                href={selectedPlanet.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 py-2.5 px-4 rounded-xl bg-linear-to-r from-blue-600 via-cyan-500 to-cyan-300 text-slate-950 font-bold text-xs sm:text-sm text-center hover:brightness-110 transition"
-              >
-                {selectedPlanet.ctaText} →
-              </a>
+            <div className="space-y-2">
+              {getPlanetLinks(selectedPlanet).map((lnk, linkIdx) => (
+                <a
+                  key={lnk.id}
+                  href={lnk.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={
+                    linkIdx === 0
+                      ? 'w-full py-2.5 px-4 rounded-xl bg-linear-to-r from-blue-600 via-cyan-500 to-cyan-300 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-between hover:brightness-110 transition'
+                      : 'w-full py-2.5 px-4 rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border border-cyan-500/30 hover:border-cyan-400/70 text-cyan-100 font-semibold text-xs sm:text-sm flex items-center justify-between transition'
+                  }
+                >
+                  <span className="truncate">{lnk.label || 'Ouvrir le lien'}</span>
+                  <span className="shrink-0 ml-2">→</span>
+                </a>
+              ))}
               <button
                 type="button"
                 onClick={() => setSelectedPlanetId(null)}
-                className="py-2.5 px-3.5 rounded-xl bg-slate-900 border border-cyan-500/30 text-cyan-200 text-xs font-semibold cursor-pointer"
+                className="w-full py-2 px-3.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-cyan-500/20 text-cyan-300/80 text-xs font-semibold cursor-pointer transition"
               >
                 Fermer
               </button>
@@ -1077,18 +1151,94 @@ export default function OrbitBioPage({
                     </select>
                   </div>
 
-                  <input
-                    type="url"
-                    value={p.url}
-                    onChange={(e) =>
-                      setPlanets((prev) =>
-                        prev.map((item, i) => (i === idx ? { ...item, url: e.target.value } : item))
-                      )
-                    }
-                    placeholder="https://..."
-                    aria-label={`Lien URL de ${p.label}`}
-                    className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-200/90 focus:outline-none focus:border-cyan-400"
-                  />
+                  {(() => {
+                    const planetLinks = getPlanetLinks(p);
+                    const isLinksOpen = expandedLinksId === p.id;
+                    return (
+                      <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedLinksId((cur) => (cur === p.id ? null : p.id))
+                          }
+                          className="w-full px-2.5 py-1.5 flex items-center justify-between text-xs text-cyan-200 hover:bg-slate-900/70 transition cursor-pointer"
+                        >
+                          <span className="font-medium flex items-center gap-1.5">
+                            <span>Liens</span>
+                            <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">
+                              {planetLinks.length}/{MAX_PLANET_LINKS}
+                            </span>
+                          </span>
+                          <span className="text-cyan-400/80 text-[10px]">
+                            {isLinksOpen ? '▲' : '▼'}
+                          </span>
+                        </button>
+
+                        {isLinksOpen && (
+                          <div className="px-2 pb-2 pt-1 space-y-2 border-t border-cyan-500/15">
+                            {planetLinks.map((lnk, lIdx) => (
+                              <div
+                                key={lnk.id}
+                                className="rounded-lg bg-slate-900/80 border border-cyan-500/15 p-1.5 space-y-1"
+                              >
+                                <div className="flex items-center gap-1">
+                                  <span className="text-[10px] font-mono text-cyan-400/70 px-1 shrink-0">
+                                    #{lIdx + 1}
+                                  </span>
+                                  <input
+                                    type="text"
+                                    value={lnk.label}
+                                    maxLength={28}
+                                    onChange={(e) =>
+                                      handleUpdatePlanetLink(p.id, lnk.id, 'label', e.target.value)
+                                    }
+                                    placeholder="Titre du bouton"
+                                    aria-label={`Titre du lien ${lIdx + 1} de ${p.label}`}
+                                    className="flex-1 min-w-0 px-1.5 py-0.5 rounded bg-slate-950/90 border border-cyan-500/20 text-xs text-white focus:outline-none focus:border-cyan-400"
+                                  />
+                                  {planetLinks.length > 1 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemovePlanetLink(p.id, lnk.id)}
+                                      title="Supprimer ce lien"
+                                      aria-label={`Supprimer le lien ${lIdx + 1}`}
+                                      className="px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer shrink-0"
+                                    >
+                                      ✕
+                                    </button>
+                                  )}
+                                </div>
+                                <input
+                                  type="url"
+                                  value={lnk.url}
+                                  onChange={(e) =>
+                                    handleUpdatePlanetLink(p.id, lnk.id, 'url', e.target.value)
+                                  }
+                                  placeholder="https://..."
+                                  aria-label={`URL du lien ${lIdx + 1} de ${p.label}`}
+                                  className="w-full px-1.5 py-0.5 rounded bg-slate-950/90 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
+                                />
+                              </div>
+                            ))}
+
+                            {planetLinks.length < MAX_PLANET_LINKS ? (
+                              <button
+                                type="button"
+                                onClick={() => handleAddPlanetLink(p.id)}
+                                className="w-full py-1 rounded-lg border border-dashed border-cyan-400/40 hover:border-cyan-300 hover:bg-cyan-500/10 text-cyan-300 text-[11px] font-semibold transition cursor-pointer"
+                              >
+                                + Ajouter un lien ({planetLinks.length}/{MAX_PLANET_LINKS})
+                              </button>
+                            ) : (
+                              <div className="text-center text-[10px] text-cyan-300/60 py-0.5">
+                                Maximum de {MAX_PLANET_LINKS} liens atteint
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               ))}
             </div>
