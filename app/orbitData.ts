@@ -21,6 +21,7 @@ export interface CreatorProfile {
   handle: string;
   bio: string;
   profileUrl: string;
+  avatarUrl?: string;
 }
 
 export interface PlanetLink {

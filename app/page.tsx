@@ -14,7 +14,6 @@ import {
   getPlanetLinks,
 } from './orbitData';
 
-// Remplace ce lien par ton lien Tally.so (ex: 'https://tally.so/r/ton-code') ou 'mailto:ton.email@gmail.com'
 const CREATOR_SIGNUP_URL = 'https://tally.so/r/5X1jqZ';
 
 interface OrbitBioPageProps {
@@ -167,7 +166,8 @@ export default function OrbitBioPage({
   initialCreator = CREATOR,
   initialPlanets = INITIAL_PLANETS,
 }: OrbitBioPageProps) {
-  const creator = initialCreator;
+  const [creator, setCreator] = useState<CreatorProfile>(initialCreator);
+  const [avatarError, setAvatarError] = useState(false);
   const [planets, setPlanets] = useState<Planet[]>(initialPlanets);
   const [isPaused, setIsPaused] = useState(false);
   const [isListView, setIsListView] = useState(false);
@@ -432,6 +432,26 @@ export default function OrbitBioPage({
     );
   };
 
+  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      triggerToast('Choisis un fichier image (PNG, JPG, WebP)');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setAvatarError(false);
+        setCreator((prev) => ({ ...prev, avatarUrl: reader.result as string }));
+        triggerToast('Avatar du créateur mis à jour !');
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const hasValidAvatar = Boolean(creator.avatarUrl && creator.avatarUrl.trim() && !avatarError);
+
   const activePlanets = planets.filter((p) => p.active);
   const standardPlanets = activePlanets.filter((p) => !isBoutiquePlanet(p));
   const boutiquePlanets = activePlanets.filter((p) => isBoutiquePlanet(p));
@@ -489,12 +509,27 @@ export default function OrbitBioPage({
       {/* BARRE SUPÉRIEURE */}
       <header className="relative z-30 w-full px-3 sm:px-6 pt-3">
         <div className="max-w-4xl mx-auto rounded-2xl bg-slate-950/85 backdrop-blur-md border border-cyan-400/25 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3 shadow-lg">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-linear-to-br from-cyan-300 to-blue-600 flex items-center justify-center shrink-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-slate-950" />
-            </div>
+          <div className="flex items-center gap-2 min-w-0">
+            {hasValidAvatar ? (
+              <div className="w-7 h-7 rounded-full p-0.5 bg-linear-to-br from-cyan-300 to-blue-600 shadow-[0_0_10px_rgba(0,240,255,0.45)] shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={creator.avatarUrl}
+                  alt={creator.handle}
+                  onError={() => setAvatarError(true)}
+                  className="w-full h-full rounded-full object-cover"
+                />
+              </div>
+            ) : (
+              <div className="w-7 h-7 rounded-lg bg-linear-to-br from-cyan-300 to-blue-600 flex items-center justify-center shrink-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-slate-950" />
+              </div>
+            )}
             <span className="font-bold tracking-wider text-xs sm:text-base bg-clip-text text-transparent bg-linear-to-r from-white via-cyan-300 to-blue-400 shrink-0">
               ORBIT.BIO
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-slate-900/90 border border-cyan-400/35 text-[11px] sm:text-xs font-semibold text-cyan-200 max-w-[115px] sm:max-w-[200px] truncate">
+              {creator.handle}
             </span>
             {isProMode && (
               <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-300 border border-cyan-400/40 shrink-0">
@@ -504,7 +539,7 @@ export default function OrbitBioPage({
             <button
               type="button"
               onClick={handleCopyUrl}
-              className="hidden lg:flex items-center gap-2 ml-2 bg-slate-900 border border-cyan-500/30 rounded-lg px-3 py-1 text-xs text-cyan-100 hover:border-cyan-400 transition cursor-pointer shrink-0"
+              className="hidden lg:flex items-center gap-2 ml-1 bg-slate-900 border border-cyan-500/30 rounded-lg px-3 py-1 text-xs text-cyan-100 hover:border-cyan-400 transition cursor-pointer shrink-0"
             >
               <span>{creator.profileUrl}</span>
               <span className="text-cyan-400 font-semibold">Copier</span>
@@ -744,31 +779,48 @@ export default function OrbitBioPage({
                 );
               })}
 
-              {/* ÉTOILE CENTRALE */}
+              {/* ÉTOILE CENTRALE (100% ÉPURÉE + PILULE NOM EN DESSOUS) */}
               <button
                 type="button"
                 onClick={() => setShowCreatorModal(true)}
+                aria-label={`Profil de ${creator.handle}`}
                 style={{
                   background:
                     'radial-gradient(circle at 35% 35%, #ffffff 0%, #7df9ff 28%, #00b8ff 65%, #0044ff 100%)',
                 }}
-                className="star-core relative z-30 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center cursor-pointer group"
+                className="star-core relative z-30 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center cursor-pointer group focus:outline-none"
               >
                 <span className="absolute -inset-2 rounded-full border border-dashed border-cyan-300/40 animate-spin pointer-events-none" />
                 <div
-                  style={{ width: '84%', height: '84%' }}
-                  className="rounded-full bg-slate-950 border border-cyan-300/80 flex flex-col items-center justify-center px-1"
+                  style={{ width: '86%', height: '86%' }}
+                  className="relative rounded-full bg-slate-950 border border-cyan-300/80 flex items-center justify-center overflow-hidden"
                 >
-                  <span className="text-xs sm:text-sm leading-none font-black tracking-wider text-cyan-200">
-                    {creator.shortName}
-                  </span>
-                  <span
-                    style={{ maxWidth: '90%' }}
-                    className="text-xs scale-75 origin-center leading-none mt-0.5 text-cyan-300/85 truncate"
-                  >
-                    {creator.handle}
-                  </span>
+                  {hasValidAvatar ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={creator.avatarUrl}
+                        alt={creator.handle}
+                        onError={() => setAvatarError(true)}
+                        className="w-full h-full object-cover rounded-full"
+                      />
+                      <span
+                        className="absolute inset-0 rounded-full pointer-events-none"
+                        style={{
+                          boxShadow: 'inset 0 0 10px rgba(0, 240, 255, 0.35)',
+                        }}
+                      />
+                    </>
+                  ) : (
+                    <span className="text-xs sm:text-sm leading-none font-black tracking-wider text-cyan-200">
+                      {creator.shortName}
+                    </span>
+                  )}
                 </div>
+
+                <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-cyan-300/50 text-[11px] sm:text-xs font-bold text-cyan-100 whitespace-nowrap shadow-[0_0_12px_rgba(0,240,255,0.28)] max-w-[160px] sm:max-w-[220px] truncate pointer-events-none">
+                  {creator.handle}
+                </span>
               </button>
             </div>
 
@@ -826,9 +878,19 @@ export default function OrbitBioPage({
           /* VUE LISTE MOBILE */
           <div className="w-full max-w-md rounded-3xl bg-slate-950/85 backdrop-blur-md border border-cyan-400/30 p-5 space-y-4">
             <div className="flex items-center gap-3 pb-3 border-b border-cyan-500/20">
-              <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-cyan-300 to-blue-600 p-0.5 shrink-0">
-                <div className="w-full h-full rounded-xl bg-slate-950 flex items-center justify-center font-black text-xs text-cyan-300">
-                  {creator.shortName}
+              <div className="w-12 h-12 rounded-full bg-linear-to-br from-cyan-300 to-blue-600 p-0.5 shrink-0 shadow-[0_0_12px_rgba(0,240,255,0.35)]">
+                <div className="w-full h-full rounded-full bg-slate-950 flex items-center justify-center font-black text-xs text-cyan-300 overflow-hidden">
+                  {hasValidAvatar ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={creator.avatarUrl}
+                      alt={creator.handle}
+                      onError={() => setAvatarError(true)}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    creator.shortName
+                  )}
                 </div>
               </div>
               <div className="min-w-0">
@@ -972,10 +1034,23 @@ export default function OrbitBioPage({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-cyan-400/40 p-5 space-y-4"
           >
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-bold text-lg text-white">{creator.handle}</h2>
-                <p className="text-xs text-cyan-300">{creator.bio}</p>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                {hasValidAvatar && (
+                  <div className="w-11 h-11 rounded-full p-0.5 bg-linear-to-br from-cyan-300 to-blue-600 shrink-0 shadow-[0_0_12px_rgba(0,240,255,0.4)]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={creator.avatarUrl}
+                      alt={creator.handle}
+                      onError={() => setAvatarError(true)}
+                      className="w-full h-full rounded-full object-cover"
+                    />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <h2 className="font-bold text-lg text-white truncate">{creator.handle}</h2>
+                  <p className="text-xs text-cyan-300 truncate">{creator.bio}</p>
+                </div>
               </div>
               <button
                 type="button"
@@ -1028,6 +1103,65 @@ export default function OrbitBioPage({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto py-3 space-y-4 pr-1">
+            {/* AVATAR DU CRÉATEUR */}
+            <div className="rounded-2xl bg-slate-900/75 border border-cyan-500/25 p-3 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-white">Avatar de l’étoile</span>
+                {creator.avatarUrl && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAvatarError(false);
+                      setCreator((prev) => ({ ...prev, avatarUrl: '' }));
+                      triggerToast('Avatar réinitialisé');
+                    }}
+                    className="text-[11px] text-rose-300 hover:underline cursor-pointer"
+                  >
+                    Réinitialiser
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-full p-0.5 bg-linear-to-br from-cyan-300 to-blue-600 shrink-0">
+                  <div className="w-full h-full rounded-full bg-slate-950 flex items-center justify-center overflow-hidden text-[10px] font-black text-cyan-200">
+                    {hasValidAvatar ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={creator.avatarUrl}
+                        alt={creator.handle}
+                        onError={() => setAvatarError(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      creator.shortName
+                    )}
+                  </div>
+                </div>
+                <label className="flex-1 py-1.5 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-semibold text-center transition cursor-pointer">
+                  Importer une image
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarFileChange}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
+              <input
+                type="url"
+                value={creator.avatarUrl?.startsWith('data:') ? '' : creator.avatarUrl || ''}
+                onChange={(e) => {
+                  setAvatarError(false);
+                  setCreator((prev) => ({ ...prev, avatarUrl: e.target.value }));
+                }}
+                placeholder="Ou colle une URL d'image (https://...)"
+                aria-label="URL de l'avatar du créateur"
+                className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
+              />
+            </div>
+
             <div className="rounded-2xl bg-slate-900/70 border border-cyan-500/20 p-3">
               <div className="flex justify-between text-xs mb-1.5">
                 <span className="text-cyan-100">Vitesse des orbites</span>
