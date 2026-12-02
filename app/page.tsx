@@ -4,13 +4,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   PlanetTheme,
   OrbitShape,
+  PlanetIconType,
   Planet,
   PlanetLink,
   CreatorProfile,
+  ChatMessage,
   CREATOR,
   INITIAL_PLANETS,
   THEME_STYLES,
   MAX_PLANET_LINKS,
+  PLANET_ICON_OPTIONS,
+  ORBIT_EMOJI_OPTIONS,
   getPlanetLinks,
 } from './orbitData';
 
@@ -21,7 +25,101 @@ interface OrbitBioPageProps {
   initialPlanets?: Planet[];
 }
 
-function PlanetIcon({ theme }: { theme: PlanetTheme }) {
+function PlanetIcon({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIconType }) {
+  if (icon && icon !== 'auto') {
+    if (icon === 'music') {
+      return (
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-white stroke-current" fill="none" strokeWidth="2.2">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+      );
+    }
+    if (icon === 'play') {
+      return (
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-white fill-current">
+          <polygon points="6,4 20,12 6,20" />
+        </svg>
+      );
+    }
+    if (icon === 'camera') {
+      return (
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-white stroke-current" fill="none" strokeWidth="2.2">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+          <circle cx="12" cy="13" r="4" />
+        </svg>
+      );
+    }
+    if (icon === 'shop') {
+      return (
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-white stroke-current" fill="none" strokeWidth="2.2">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      );
+    }
+    if (icon === 'vinyl') {
+      return (
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-amber-200 stroke-current" fill="none" strokeWidth="2.2">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="2.5" />
+        </svg>
+      );
+    }
+    if (icon === 'star') {
+      return (
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-white stroke-current" fill="none" strokeWidth="2.2">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+      );
+    }
+    if (icon === 'bolt') {
+      return (
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-amber-200 fill-current">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
+      );
+    }
+    if (icon === 'fire') {
+      return (
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-orange-200 stroke-current" fill="none" strokeWidth="2.2">
+          <path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3-1-3 0-6 1-9z" />
+        </svg>
+      );
+    }
+    if (icon === 'diamond') {
+      return (
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-sky-100 stroke-current" fill="none" strokeWidth="2.2">
+          <polygon points="12 2 22 12 12 22 2 12 12 2" />
+        </svg>
+      );
+    }
+    if (icon === 'heart') {
+      return (
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-rose-200 fill-current">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
+      );
+    }
+    if (icon === 'gamepad') {
+      return (
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-white stroke-current" fill="none" strokeWidth="2.2">
+          <rect x="2" y="6" width="20" height="12" rx="4" />
+          <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01" />
+        </svg>
+      );
+    }
+    if (icon === 'link') {
+      return (
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-white stroke-current" fill="none" strokeWidth="2.2">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+      );
+    }
+  }
   if (theme === 'volcanic') {
     return (
       <svg viewBox="0 0 24 24" className="w-3 h-3 text-white fill-current">
@@ -182,6 +280,67 @@ export default function OrbitBioPage({
   const [toast, setToast] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [expandedLinksId, setExpandedLinksId] = useState<string | null>(null);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [chatAuthor, setChatAuthor] = useState('');
+  const [chatInput, setChatInput] = useState('');
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => [
+    {
+      id: 'welcome-1',
+      author: initialCreator.handle,
+      text: 'Bienvenue dans mon univers ! Laisse un message ici ✨',
+      time: 'En direct',
+      isCreator: true,
+    },
+  ]);
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const saved = window.localStorage.getItem(`orbit-chat-${creator.handle}`);
+      if (saved) {
+        const parsed = JSON.parse(saved) as ChatMessage[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setChatMessages(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [creator.handle]);
+
+  useEffect(() => {
+    if (isChatOpen) {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [chatMessages, isChatOpen]);
+
+  const handleSendChat = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanText = chatInput.trim();
+    if (!cleanText) return;
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const authorName =
+      chatAuthor.trim() || (isAdmin ? creator.handle : 'Visiteur');
+    const nextMsg: ChatMessage = {
+      id: `msg-${Date.now()}`,
+      author: authorName,
+      text: cleanText,
+      time,
+      isCreator: isAdmin && !chatAuthor.trim(),
+    };
+    setChatMessages((prev) => {
+      const updated = [...prev.slice(-39), nextMsg];
+      try {
+        window.localStorage.setItem(`orbit-chat-${creator.handle}`, JSON.stringify(updated));
+      } catch {
+        // Ignore storage errors
+      }
+      return updated;
+    });
+    setChatInput('');
+  };
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const solarSystemRef = useRef<HTMLDivElement | null>(null);
@@ -761,8 +920,19 @@ export default function OrbitBioPage({
                         </>
                       )}
 
+                      {planet.orbitEmoji && (
+                        <span
+                          style={{ width: '170%', height: '170%' }}
+                          className="moon-ring pointer-events-none"
+                        >
+                          <span className="absolute -top-2 left-1/2 -translate-x-1/2 text-[10px] leading-none drop-shadow-[0_0_4px_rgba(0,0,0,0.8)]">
+                            {planet.orbitEmoji}
+                          </span>
+                        </span>
+                      )}
+
                       <span className="relative z-10 w-5 h-5 rounded-full bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center border border-white/25">
-                        <PlanetIcon theme={planet.theme} />
+                        <PlanetIcon theme={planet.theme} icon={planet.icon} />
                       </span>
                     </div>
 
@@ -839,7 +1009,7 @@ export default function OrbitBioPage({
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
                       className="w-5 h-5 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shrink-0"
                     >
-                      <PlanetIcon theme={planet.theme} />
+                      <PlanetIcon theme={planet.theme} icon={planet.icon} />
                     </span>
                     <span className="truncate">{planet.label}</span>
                   </button>
@@ -866,7 +1036,7 @@ export default function OrbitBioPage({
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
                       className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shrink-0"
                     >
-                      <PlanetIcon theme={planet.theme} />
+                      <PlanetIcon theme={planet.theme} icon={planet.icon} />
                     </span>
                     <span className="truncate">{planet.label}</span>
                   </button>
@@ -914,7 +1084,7 @@ export default function OrbitBioPage({
                         style={{ background: style.sphereBg, boxShadow: style.glow }}
                         className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
                       >
-                        <PlanetIcon theme={planet.theme} />
+                        <PlanetIcon theme={planet.theme} icon={planet.icon} />
                       </span>
                       <div className="min-w-0">
                         <div className="font-semibold text-sm text-white truncate">{planet.label}</div>
@@ -969,7 +1139,7 @@ export default function OrbitBioPage({
                   }}
                   className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
                 >
-                  <PlanetIcon theme={selectedPlanet.theme} />
+                  <PlanetIcon theme={selectedPlanet.theme} icon={selectedPlanet.icon} />
                 </div>
                 <div>
                   <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
@@ -1285,6 +1455,46 @@ export default function OrbitBioPage({
                     </select>
                   </div>
 
+                  <div className="flex gap-1.5">
+                    <select
+                      value={p.icon || 'auto'}
+                      onChange={(e) => {
+                        const chosenIcon = e.target.value as PlanetIconType;
+                        setPlanets((prev) =>
+                          prev.map((item, i) => (i === idx ? { ...item, icon: chosenIcon } : item))
+                        );
+                      }}
+                      aria-label={`Icône de ${p.label}`}
+                      className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100"
+                    >
+                      {PLANET_ICON_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      value={p.orbitEmoji || ''}
+                      onChange={(e) => {
+                        const chosenEmoji = e.target.value;
+                        setPlanets((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, orbitEmoji: chosenEmoji } : item
+                          )
+                        );
+                      }}
+                      aria-label={`Objet en orbite de ${p.label}`}
+                      className="w-28 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 shrink-0"
+                    >
+                      {ORBIT_EMOJI_OPTIONS.map((opt) => (
+                        <option key={opt.label} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
                   {(() => {
                     const planetLinks = getPlanetLinks(p);
                     const isLinksOpen = expandedLinksId === p.id;
@@ -1483,6 +1693,102 @@ export default function OrbitBioPage({
           </div>
         </aside>
       )}
+
+      {/* CANAL DE DISCUSSION REPLIABLE EN BAS À GAUCHE */}
+      <div className="fixed bottom-3 left-3 z-40">
+        {!isChatOpen ? (
+          <button
+            type="button"
+            onClick={() => setIsChatOpen(true)}
+            className="flex items-center gap-2 px-3 py-2 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border border-cyan-400/40 text-xs font-semibold text-cyan-100 shadow-[0_0_16px_rgba(0,240,255,0.2)] transition cursor-pointer"
+            aria-label="Ouvrir le canal de discussion"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>Chat</span>
+            <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px]">
+              {chatMessages.length}
+            </span>
+          </button>
+        ) : (
+          <div className="w-[calc(100vw-1.5rem)] max-w-xs rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/40 shadow-2xl flex flex-col overflow-hidden">
+            <div className="px-3 py-2 bg-slate-900/80 border-b border-cyan-500/20 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+                <span className="text-xs font-bold text-white truncate">
+                  Canal • {creator.handle}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsChatOpen(false)}
+                title="Replier le chat"
+                aria-label="Replier le chat"
+                className="px-2 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer shrink-0"
+              >
+                —
+              </button>
+            </div>
+
+            <div className="max-h-52 overflow-y-auto px-3 py-2.5 space-y-2 text-xs">
+              {chatMessages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`rounded-xl px-2.5 py-1.5 ${
+                    msg.isCreator
+                      ? 'bg-cyan-500/15 border border-cyan-400/30 text-cyan-50'
+                      : 'bg-slate-900/90 border border-slate-700/60 text-slate-100'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-0.5">
+                    <span
+                      className={`font-bold text-[11px] truncate ${
+                        msg.isCreator ? 'text-cyan-300' : 'text-slate-300'
+                      }`}
+                    >
+                      {msg.author}
+                    </span>
+                    <span className="text-[10px] text-slate-400 shrink-0">{msg.time}</span>
+                  </div>
+                  <p className="leading-snug break-words">{msg.text}</p>
+                </div>
+              ))}
+              <div ref={chatEndRef} />
+            </div>
+
+            <form
+              onSubmit={handleSendChat}
+              className="p-2 border-t border-cyan-500/20 bg-slate-900/60 space-y-1.5"
+            >
+              <input
+                type="text"
+                value={chatAuthor}
+                onChange={(e) => setChatAuthor(e.target.value)}
+                maxLength={20}
+                placeholder={isAdmin ? `Pseudo (${creator.handle})` : 'Ton pseudo (optionnel)'}
+                aria-label="Ton pseudo"
+                className="w-full px-2.5 py-1 rounded-lg bg-slate-950 border border-cyan-500/20 text-[11px] text-cyan-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+              />
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  maxLength={180}
+                  placeholder="Écrire un message..."
+                  aria-label="Message"
+                  className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs cursor-pointer shrink-0 hover:brightness-110 transition"
+                >
+                  ➤
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
 
       {toast && (
         <div className="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 border border-cyan-400/50 text-xs font-medium text-white shadow-lg">

@@ -16,6 +16,60 @@ export type PlanetTheme =
 
 export type OrbitShape = 'circle' | 'oval' | 'electron';
 
+export type PlanetIconType =
+  | 'auto'
+  | 'music'
+  | 'play'
+  | 'camera'
+  | 'shop'
+  | 'vinyl'
+  | 'star'
+  | 'bolt'
+  | 'fire'
+  | 'diamond'
+  | 'heart'
+  | 'gamepad'
+  | 'link';
+
+export const PLANET_ICON_OPTIONS: { value: PlanetIconType; label: string }[] = [
+  { value: 'auto', label: 'Icône: Auto' },
+  { value: 'music', label: 'Musique' },
+  { value: 'play', label: 'Vidéo / Play' },
+  { value: 'camera', label: 'Photo / Social' },
+  { value: 'shop', label: 'Boutique' },
+  { value: 'vinyl', label: 'Vinyle' },
+  { value: 'star', label: 'Étoile' },
+  { value: 'bolt', label: 'Éclair' },
+  { value: 'fire', label: 'Feu' },
+  { value: 'diamond', label: 'Diamant' },
+  { value: 'heart', label: 'Cœur' },
+  { value: 'gamepad', label: 'Gaming' },
+  { value: 'link', label: 'Lien' },
+];
+
+export const ORBIT_EMOJI_OPTIONS: { value: string; label: string }[] = [
+  { value: '', label: 'Objet: Aucun' },
+  { value: '🎵', label: '🎵 Note' },
+  { value: '🔥', label: '🔥 Feu' },
+  { value: '✨', label: '✨ Étincelle' },
+  { value: '💎', label: '💎 Diamant' },
+  { value: '🎧', label: '🎧 Casque' },
+  { value: '🌙', label: '🌙 Lune' },
+  { value: '⚡', label: '⚡ Éclair' },
+  { value: '🚀', label: '🚀 Fusée' },
+  { value: '❤️', label: '❤️ Cœur' },
+  { value: '🎬', label: '🎬 Clap' },
+  { value: '🛍️', label: '🛍️ Shop' },
+];
+
+export interface ChatMessage {
+  id: string;
+  author: string;
+  text: string;
+  time: string;
+  isCreator?: boolean;
+}
+
 export interface CreatorProfile {
   shortName: string;
   handle: string;
@@ -41,6 +95,8 @@ export interface Planet {
   angle: number;
   speed: number;
   theme: PlanetTheme;
+  icon?: PlanetIconType;
+  orbitEmoji?: string;
   url: string;
   ctaText: string;
   links?: PlanetLink[];
