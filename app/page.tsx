@@ -651,6 +651,7 @@ export default function OrbitBioPage({
         .star-core { animation: starPulse 4s ease-in-out infinite; }
         .wave-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px solid #10b981; animation: acousticWave 2.4s ease-out infinite; pointer-events: none; }
         .moon-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px dashed rgba(255,255,255,0.28); animation: spinOrbit 7s linear infinite; pointer-events: none; }
+        .emoji-orbit { position: absolute; top: 50%; left: 50%; border-radius: 9999px; animation: spinOrbit 7s linear infinite; pointer-events: none; }
         .moon-ring-fast { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px dotted rgba(254,202,202,0.45); animation: spinOrbit 5.5s linear infinite; pointer-events: none; }
         .moon-ring-reverse { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px solid rgba(186,230,253,0.45); animation: spinOrbitReverse 9s linear infinite; pointer-events: none; }
         .vinyl-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px dashed rgba(251,191,36,0.85); animation: spinOrbit 10s linear infinite; pointer-events: none; }
@@ -928,7 +929,7 @@ export default function OrbitBioPage({
                         return (
                           <span
                             style={{ width: '172%', height: '172%' }}
-                            className="moon-ring pointer-events-none"
+                            className="emoji-orbit pointer-events-none"
                           >
                             {emojis.map((em, eIdx) => (
                               <span
