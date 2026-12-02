@@ -47,19 +47,35 @@ export const PLANET_ICON_OPTIONS: { value: PlanetIconType; label: string }[] = [
   { value: 'link', label: 'Lien' },
 ];
 
+export const MAX_ORBIT_EMOJIS = 4;
+
 export const ORBIT_EMOJI_OPTIONS: { value: string; label: string }[] = [
-  { value: '', label: 'Objet: Aucun' },
   { value: '🎵', label: '🎵 Note' },
+  { value: '🎶', label: '🎶 Mélodie' },
+  { value: '🎧', label: '🎧 Casque' },
+  { value: '🎤', label: '🎤 Micro' },
+  { value: '💿', label: '💿 Disque' },
   { value: '🔥', label: '🔥 Feu' },
   { value: '✨', label: '✨ Étincelle' },
-  { value: '💎', label: '💎 Diamant' },
-  { value: '🎧', label: '🎧 Casque' },
-  { value: '🌙', label: '🌙 Lune' },
   { value: '⚡', label: '⚡ Éclair' },
+  { value: '💎', label: '💎 Diamant' },
+  { value: '👑', label: '👑 Couronne' },
+  { value: '🌙', label: '🌙 Lune' },
+  { value: '🪐', label: '🪐 Planète' },
+  { value: '☄️', label: '☄️ Comète' },
   { value: '🚀', label: '🚀 Fusée' },
+  { value: '⭐', label: '⭐ Étoile' },
   { value: '❤️', label: '❤️ Cœur' },
+  { value: '💜', label: '💜 Cœur Violet' },
   { value: '🎬', label: '🎬 Clap' },
+  { value: '📸', label: '📸 Photo' },
   { value: '🛍️', label: '🛍️ Shop' },
+  { value: '🎟️', label: '🎟️ Ticket' },
+  { value: '🎮', label: '🎮 Gaming' },
+  { value: '🎨', label: '🎨 Art' },
+  { value: '✦', label: '✦ Symbole Étoile' },
+  { value: '♫', label: '♫ Symbole Note' },
+  { value: '∞', label: '∞ Infini' },
 ];
 
 export interface ChatMessage {
@@ -97,6 +113,7 @@ export interface Planet {
   theme: PlanetTheme;
   icon?: PlanetIconType;
   orbitEmoji?: string;
+  orbitEmojis?: string[];
   url: string;
   ctaText: string;
   links?: PlanetLink[];
@@ -108,6 +125,16 @@ export interface Planet {
 }
 
 export const MAX_PLANET_LINKS = 4;
+
+export function getPlanetOrbitEmojis(planet: Planet): string[] {
+  if (planet.orbitEmojis && planet.orbitEmojis.length > 0) {
+    return planet.orbitEmojis.slice(0, MAX_ORBIT_EMOJIS);
+  }
+  if (planet.orbitEmoji) {
+    return [planet.orbitEmoji];
+  }
+  return [];
+}
 
 export function getPlanetLinks(planet: Planet): PlanetLink[] {
   if (planet.links && planet.links.length > 0) {

@@ -13,9 +13,11 @@ import {
   INITIAL_PLANETS,
   THEME_STYLES,
   MAX_PLANET_LINKS,
+  MAX_ORBIT_EMOJIS,
   PLANET_ICON_OPTIONS,
   ORBIT_EMOJI_OPTIONS,
   getPlanetLinks,
+  getPlanetOrbitEmojis,
 } from './orbitData';
 
 const CREATOR_SIGNUP_URL = 'https://tally.so/r/5X1jqZ';
@@ -920,16 +922,30 @@ export default function OrbitBioPage({
                         </>
                       )}
 
-                      {planet.orbitEmoji && (
-                        <span
-                          style={{ width: '170%', height: '170%' }}
-                          className="moon-ring pointer-events-none"
-                        >
-                          <span className="absolute -top-2 left-1/2 -translate-x-1/2 text-[10px] leading-none drop-shadow-[0_0_4px_rgba(0,0,0,0.8)]">
-                            {planet.orbitEmoji}
+                      {(() => {
+                        const emojis = getPlanetOrbitEmojis(planet);
+                        if (emojis.length === 0) return null;
+                        return (
+                          <span
+                            style={{ width: '172%', height: '172%' }}
+                            className="moon-ring pointer-events-none"
+                          >
+                            {emojis.map((em, eIdx) => (
+                              <span
+                                key={`${planet.id}-em-${eIdx}`}
+                                style={{
+                                  transform: `rotate(${(360 / emojis.length) * eIdx}deg)`,
+                                }}
+                                className="absolute inset-0 pointer-events-none"
+                              >
+                                <span className="absolute -top-2 left-1/2 -translate-x-1/2 text-[10px] leading-none drop-shadow-[0_0_4px_rgba(0,0,0,0.85)]">
+                                  {em}
+                                </span>
+                              </span>
+                            ))}
                           </span>
-                        </span>
-                      )}
+                        );
+                      })()}
 
                       <span className="relative z-10 w-5 h-5 rounded-full bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center border border-white/25">
                         <PlanetIcon theme={planet.theme} icon={planet.icon} />
@@ -1474,26 +1490,80 @@ export default function OrbitBioPage({
                       ))}
                     </select>
 
-                    <select
-                      value={p.orbitEmoji || ''}
-                      onChange={(e) => {
-                        const chosenEmoji = e.target.value;
-                        setPlanets((prev) =>
-                          prev.map((item, i) =>
-                            i === idx ? { ...item, orbitEmoji: chosenEmoji } : item
-                          )
-                        );
-                      }}
-                      aria-label={`Objet en orbite de ${p.label}`}
-                      className="w-28 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 shrink-0"
-                    >
-                      {ORBIT_EMOJI_OPTIONS.map((opt) => (
-                        <option key={opt.label} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
+                    {(() => {
+                      const currentEmojis = getPlanetOrbitEmojis(p);
+                      return (
+                        <select
+                          value=""
+                          disabled={currentEmojis.length >= MAX_ORBIT_EMOJIS}
+                          onChange={(e) => {
+                            const chosenEmoji = e.target.value;
+                            if (!chosenEmoji) return;
+                            setPlanets((prev) =>
+                              prev.map((item, i) => {
+                                if (i !== idx) return item;
+                                const list = getPlanetOrbitEmojis(item);
+                                if (list.length >= MAX_ORBIT_EMOJIS) return item;
+                                return {
+                                  ...item,
+                                  orbitEmoji: undefined,
+                                  orbitEmojis: [...list, chosenEmoji],
+                                };
+                              })
+                            );
+                          }}
+                          aria-label={`Ajouter un objet en orbite de ${p.label}`}
+                          className="w-32 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 shrink-0 disabled:opacity-50"
+                        >
+                          <option value="">
+                            {currentEmojis.length >= MAX_ORBIT_EMOJIS
+                              ? `Max (${MAX_ORBIT_EMOJIS}/${MAX_ORBIT_EMOJIS})`
+                              : `+ Objet (${currentEmojis.length}/${MAX_ORBIT_EMOJIS})`}
+                          </option>
+                          {ORBIT_EMOJI_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      );
+                    })()}
                   </div>
+
+                  {(() => {
+                    const currentEmojis = getPlanetOrbitEmojis(p);
+                    if (currentEmojis.length === 0) return null;
+                    return (
+                      <div className="flex flex-wrap items-center gap-1">
+                        {currentEmojis.map((em, eIdx) => (
+                          <button
+                            key={`${p.id}-chip-${eIdx}`}
+                            type="button"
+                            onClick={() =>
+                              setPlanets((prev) =>
+                                prev.map((item, i) => {
+                                  if (i !== idx) return item;
+                                  const nextList = getPlanetOrbitEmojis(item).filter(
+                                    (_, j) => j !== eIdx
+                                  );
+                                  return {
+                                    ...item,
+                                    orbitEmoji: undefined,
+                                    orbitEmojis: nextList,
+                                  };
+                                })
+                              )
+                            }
+                            title="Cliquer pour retirer"
+                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-950 border border-cyan-500/30 hover:border-rose-400/60 text-[11px] text-cyan-100 cursor-pointer transition"
+                          >
+                            <span>{em}</span>
+                            <span className="text-[9px] text-rose-300/80">✕</span>
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  })()}
 
                   {(() => {
                     const planetLinks = getPlanetLinks(p);
