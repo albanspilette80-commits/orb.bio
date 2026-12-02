@@ -72,6 +72,51 @@ function PlanetIcon({ theme }: { theme: PlanetTheme }) {
       </svg>
     );
   }
+  if (theme === 'saturn') {
+    return (
+      <svg viewBox="0 0 24 24" className="w-3 h-3 text-amber-100 stroke-current" fill="none" strokeWidth="2.2">
+        <circle cx="12" cy="12" r="5" />
+        <ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-22 12 12)" />
+      </svg>
+    );
+  }
+  if (theme === 'arctic') {
+    return (
+      <svg viewBox="0 0 24 24" className="w-3 h-3 text-sky-100 stroke-current" fill="none" strokeWidth="2.2">
+        <path d="M12 2v20M4.9 6l14.2 12M19.1 6L4.9 18" />
+      </svg>
+    );
+  }
+  if (theme === 'eclipse') {
+    return (
+      <svg viewBox="0 0 24 24" className="w-3 h-3 text-orange-200 stroke-current" fill="none" strokeWidth="2.2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </svg>
+    );
+  }
+  if (theme === 'aurora') {
+    return (
+      <svg viewBox="0 0 24 24" className="w-3 h-3 text-teal-100 stroke-current" fill="none" strokeWidth="2.2">
+        <path d="M3 15c3-6 6-6 9 0s6 6 9 0" />
+        <path d="M3 9c3-4 6-4 9 0s6 4 9 0" />
+      </svg>
+    );
+  }
+  if (theme === 'crimson') {
+    return (
+      <svg viewBox="0 0 24 24" className="w-3 h-3 text-red-100 stroke-current" fill="none" strokeWidth="2.2">
+        <circle cx="12" cy="12" r="6" />
+        <circle cx="19" cy="6" r="2" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (theme === 'prism') {
+    return (
+      <svg viewBox="0 0 24 24" className="w-3 h-3 text-indigo-100 stroke-current" fill="none" strokeWidth="2.2">
+        <polygon points="12 2 21 19 3 19 12 2" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 24 24" className="w-3 h-3 text-white stroke-current" fill="none" strokeWidth="2.2">
       <circle cx="12" cy="12" r="9" />
@@ -93,33 +138,27 @@ const ORBIT_VERTICAL_RATIO: Record<OrbitShape, number> = {
   electron: 0.38,
 };
 
-function getOrbitPoint(planet: Planet) {
-  const rx = planet.orbitPercent / 2;
+function computeOrbitOffset(planet: Planet, angle: number, containerSize: number) {
+  const rx = (planet.orbitPercent / 200) * containerSize;
   const ry = rx * ORBIT_VERTICAL_RATIO[planet.orbitShape];
-  const localX = Math.cos(planet.angle) * rx;
-  const localY = Math.sin(planet.angle) * ry;
+  const localX = Math.cos(angle) * rx;
+  const localY = Math.sin(angle) * ry;
   const tiltRad = (planet.orbitTilt * Math.PI) / 180;
-  const rotatedX = localX * Math.cos(tiltRad) - localY * Math.sin(tiltRad);
-  const rotatedY = localX * Math.sin(tiltRad) + localY * Math.cos(tiltRad);
+  const x = localX * Math.cos(tiltRad) - localY * Math.sin(tiltRad);
+  const y = localX * Math.sin(tiltRad) + localY * Math.cos(tiltRad);
 
-  return {
-    leftPct: 50 + rotatedX,
-    topPct: 50 + rotatedY,
-    widthPct: planet.orbitPercent,
-    heightPct: planet.orbitPercent * ORBIT_VERTICAL_RATIO[planet.orbitShape],
-  };
+  // Subtle 2.5D depth cue: planets appear slightly larger when passing "in front" (bottom half)
+  const depthFactor = planet.orbitShape === 'circle' ? 0 : Math.sin(angle);
+  const scale = 1 + depthFactor * 0.09;
+  const zIndex = depthFactor >= 0 ? 25 : 15;
+
+  return { x, y, scale, zIndex };
 }
 
-const BADGE_BY_THEME: Record<PlanetTheme, string> = {
-  cyber: '#00f0ff',
-  volcanic: '#fb7185',
-  emerald: '#34d399',
-  royal: '#c084fc',
-  amber: '#fbbf24',
-  vinyl: '#f59e0b',
-  nebula: '#f472b6',
-  holo: '#7dd3fc',
-};
+const THEME_ENTRIES = Object.entries(THEME_STYLES) as [
+  PlanetTheme,
+  (typeof THEME_STYLES)[PlanetTheme]
+][];
 
 export default function OrbitBioPage({
   initialCreator = CREATOR,
@@ -141,6 +180,19 @@ export default function OrbitBioPage({
   const [isAdmin, setIsAdmin] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const solarSystemRef = useRef<HTMLDivElement | null>(null);
+  const planetRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const anglesRef = useRef<Record<string, number>>({});
+  const planetsRef = useRef<Planet[]>(planets);
+  planetsRef.current = planets;
+
+  useEffect(() => {
+    for (const p of planets) {
+      if (anglesRef.current[p.id] === undefined) {
+        anglesRef.current[p.id] = p.angle;
+      }
+    }
+  }, [planets]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -164,12 +216,14 @@ export default function OrbitBioPage({
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const stars = Array.from({ length: 95 }, () => ({
+    const isMobile = window.innerWidth < 640;
+    const starCount = isMobile ? 55 : 95;
+    const stars = Array.from({ length: starCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.random() * 1.5 + 0.3,
+      r: Math.random() * 1.4 + 0.35,
       a: Math.random() * Math.PI * 2,
-      s: Math.random() * 0.015 + 0.004,
+      s: Math.random() * 0.012 + 0.004,
       color: Math.random() > 0.35 ? '#00f0ff' : '#ffffff',
     }));
 
@@ -181,14 +235,16 @@ export default function OrbitBioPage({
     window.addEventListener('resize', handleResize);
 
     const renderStars = () => {
-      ctx.clearRect(0, 0, width, height);
-      for (const st of stars) {
-        st.a += st.s;
-        ctx.globalAlpha = ((Math.sin(st.a) + 1) / 2) * 0.8 + 0.12;
-        ctx.beginPath();
-        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-        ctx.fillStyle = st.color;
-        ctx.fill();
+      if (!document.hidden) {
+        ctx.clearRect(0, 0, width, height);
+        for (const st of stars) {
+          st.a += st.s;
+          ctx.globalAlpha = ((Math.sin(st.a) + 1) / 2) * 0.78 + 0.14;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fillStyle = st.color;
+          ctx.fill();
+        }
       }
       animId = requestAnimationFrame(renderStars);
     };
@@ -201,21 +257,52 @@ export default function OrbitBioPage({
   }, []);
 
   useEffect(() => {
-    if (isPaused || isListView || selectedPlanetId || showCreatorModal) return;
+    if (isListView) return;
+
+    const applyPositions = (dtFactor: number, advance: boolean) => {
+      const container = solarSystemRef.current;
+      if (!container) return;
+      const size = container.clientWidth || 320;
+
+      for (const p of planetsRef.current) {
+        if (!p.active) continue;
+        let angle = anglesRef.current[p.id] ?? p.angle;
+        if (advance) {
+          angle = (angle + p.speed * speedMultiplier * dtFactor) % (Math.PI * 2);
+          anglesRef.current[p.id] = angle;
+        }
+        const el = planetRefs.current[p.id];
+        if (el) {
+          const { x, y, scale, zIndex } = computeOrbitOffset(p, angle, size);
+          el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+          el.style.zIndex = String(zIndex);
+        }
+      }
+    };
+
+    // Position immediately on mount / layout change
+    applyPositions(0, false);
+
+    if (isPaused || selectedPlanetId || showCreatorModal) {
+      const onResize = () => applyPositions(0, false);
+      window.addEventListener('resize', onResize);
+      return () => window.removeEventListener('resize', onResize);
+    }
+
     let frameId = 0;
-    const tick = () => {
-      setPlanets((prev) =>
-        prev.map((p) =>
-          p.active
-            ? { ...p, angle: (p.angle + p.speed * speedMultiplier) % (Math.PI * 2) }
-            : p
-        )
-      );
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(now - lastTime, 50);
+      lastTime = now;
+      const dtFactor = dt / 16.6667;
+      applyPositions(dtFactor, true);
       frameId = requestAnimationFrame(tick);
     };
+
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [isPaused, isListView, selectedPlanetId, showCreatorModal, speedMultiplier]);
+  }, [isPaused, isListView, selectedPlanetId, showCreatorModal, speedMultiplier, planets]);
 
   const handleOpenPlanet = (planetId: string) => {
     setPlanets((prev) =>
@@ -264,7 +351,7 @@ export default function OrbitBioPage({
       active: true,
       previewTitle: `${cleanLabel} — Destination active`,
       previewStats: 'Créé à l’instant • Prêt à partager',
-      badgeColor: BADGE_BY_THEME[newTheme],
+      badgeColor: THEME_STYLES[newTheme].badgeColor,
     };
     setPlanets((prev) => [...prev, created]);
     setNewLabel('');
@@ -306,10 +393,21 @@ export default function OrbitBioPage({
           from { transform: translate(-50%, -50%) rotate(0deg); }
           to { transform: translate(-50%, -50%) rotate(360deg); }
         }
+        @keyframes spinOrbitReverse {
+          from { transform: translate(-50%, -50%) rotate(360deg); }
+          to { transform: translate(-50%, -50%) rotate(0deg); }
+        }
+        @keyframes auroraPulse {
+          0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
+          50% { transform: translate(-50%, -50%) scale(1.16); opacity: 1; }
+        }
         .star-core { animation: starPulse 4s ease-in-out infinite; }
         .wave-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px solid #10b981; animation: acousticWave 2.4s ease-out infinite; pointer-events: none; }
         .moon-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px dashed rgba(255,255,255,0.28); animation: spinOrbit 7s linear infinite; pointer-events: none; }
+        .moon-ring-fast { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px dotted rgba(254,202,202,0.45); animation: spinOrbit 5.5s linear infinite; pointer-events: none; }
+        .moon-ring-reverse { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px solid rgba(186,230,253,0.45); animation: spinOrbitReverse 9s linear infinite; pointer-events: none; }
         .vinyl-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px dashed rgba(251,191,36,0.85); animation: spinOrbit 10s linear infinite; pointer-events: none; }
+        .aurora-halo { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px solid rgba(45,212,191,0.75); box-shadow: 0 0 10px rgba(99,102,241,0.65); animation: auroraPulse 3s ease-in-out infinite; pointer-events: none; }
       `}</style>
 
       <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0" />
@@ -405,53 +503,72 @@ export default function OrbitBioPage({
       <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-4 gap-8 sm:gap-10">
         {!isListView ? (
           <>
-            <div className="relative flex items-center justify-center w-80 h-80 sm:w-112 sm:h-112 shrink-0">
+            <div
+              ref={solarSystemRef}
+              className="relative flex items-center justify-center w-80 h-80 sm:w-112 sm:h-112 shrink-0"
+            >
               <div className="absolute w-3/5 h-3/5 rounded-full bg-linear-to-tr from-blue-600/25 via-cyan-400/15 to-indigo-600/25 blur-2xl pointer-events-none" />
 
-              {/* ANNEAUX D'ORBITES : RONDS, OVALES & ÉLECTRONS INCLINÉS */}
-              {activePlanets.map((planet) => {
-                const pos = getOrbitPoint(planet);
-                const ringBorder =
-                  planet.orbitShape === 'electron'
-                    ? 'border-violet-400/35'
-                    : planet.orbitShape === 'oval'
-                    ? 'border-emerald-400/30'
-                    : 'border-cyan-400/25';
+              {/* ANNEAUX D'ORBITES SVG HAUTE PRÉCISION */}
+              <svg
+                viewBox="0 0 400 400"
+                className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
+                aria-hidden="true"
+              >
+                {activePlanets.map((planet) => {
+                  const rx = (planet.orbitPercent / 100) * 200;
+                  const ry = rx * ORBIT_VERTICAL_RATIO[planet.orbitShape];
+                  const strokeColor =
+                    planet.orbitShape === 'electron'
+                      ? 'rgba(167, 139, 250, 0.34)'
+                      : planet.orbitShape === 'oval'
+                      ? 'rgba(52, 211, 153, 0.30)'
+                      : 'rgba(56, 189, 248, 0.26)';
 
-                return (
-                  <div
-                    key={`ring-${planet.id}`}
-                    style={{
-                      width: `${pos.widthPct}%`,
-                      height: `${pos.heightPct}%`,
-                      transform: `rotate(${planet.orbitTilt}deg)`,
-                    }}
-                    className={`absolute rounded-full border border-dashed ${ringBorder} pointer-events-none`}
-                  />
-                );
-              })}
+                  return (
+                    <ellipse
+                      key={`ring-${planet.id}`}
+                      cx="200"
+                      cy="200"
+                      rx={rx}
+                      ry={ry}
+                      transform={`rotate(${planet.orbitTilt} 200 200)`}
+                      fill="none"
+                      stroke={strokeColor}
+                      strokeWidth="1.25"
+                      strokeDasharray={planet.orbitShape === 'circle' ? '4 5' : '6 4'}
+                    />
+                  );
+                })}
+              </svg>
 
-              {/* PLANÈTES EN MOUVEMENT SUR LEUR TRAJECTOIRE RESPECTIVE */}
+              {/* PLANÈTES EN MOUVEMENT GPU (translate3d) */}
               {activePlanets.map((planet) => {
                 const style = THEME_STYLES[planet.theme];
-                const pos = getOrbitPoint(planet);
 
                 return (
                   <button
                     key={planet.id}
+                    ref={(el) => {
+                      planetRefs.current[planet.id] = el;
+                    }}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
                     aria-label={planet.label}
-                    style={{ left: `${pos.leftPct}%`, top: `${pos.topPct}%` }}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 z-20 group cursor-pointer focus:outline-none"
+                    style={{
+                      left: '50%',
+                      top: '50%',
+                      willChange: 'transform',
+                    }}
+                    className="absolute w-9 h-9 sm:w-10 sm:h-10 z-20 group cursor-pointer focus:outline-none touch-manipulation"
                   >
                     <div
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
-                      className="relative w-full h-full rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-110"
+                      className="relative w-full h-full rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-115 group-active:scale-95"
                     >
                       {planet.theme === 'volcanic' && (
                         <span
-                          style={{ width: '160%', height: '46%' }}
+                          style={{ width: '165%', height: '44%' }}
                           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-rose-400/90 ring-1 ring-amber-300/40 -rotate-24 pointer-events-none"
                         />
                       )}
@@ -464,7 +581,7 @@ export default function OrbitBioPage({
                       )}
 
                       {planet.theme === 'royal' && (
-                        <span style={{ width: '150%', height: '150%' }} className="moon-ring">
+                        <span style={{ width: '154%', height: '154%' }} className="moon-ring">
                           <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-amber-200 shadow-sm" />
                         </span>
                       )}
@@ -486,7 +603,7 @@ export default function OrbitBioPage({
 
                       {planet.theme === 'nebula' && (
                         <span
-                          style={{ width: '148%', height: '50%' }}
+                          style={{ width: '152%', height: '48%' }}
                           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-pink-300/80 rotate-24 pointer-events-none"
                         />
                       )}
@@ -495,13 +612,61 @@ export default function OrbitBioPage({
                         <span className="absolute -inset-1.5 rounded-full border border-sky-200/80 ring-1 ring-indigo-300/40 pointer-events-none" />
                       )}
 
-                      <span className="relative z-10 w-5 h-5 rounded-full bg-slate-950/75 flex items-center justify-center border border-white/25">
+                      {/* NOUVEAUX DESIGNS DE PLANÈTES */}
+                      {planet.theme === 'saturn' && (
+                        <>
+                          <span
+                            style={{ width: '185%', height: '42%' }}
+                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-amber-200/85 -rotate-20 pointer-events-none"
+                          />
+                          <span
+                            style={{ width: '158%', height: '32%' }}
+                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-400/65 -rotate-20 pointer-events-none"
+                          />
+                        </>
+                      )}
+
+                      {planet.theme === 'arctic' && (
+                        <span style={{ width: '158%', height: '158%' }} className="moon-ring-reverse">
+                          <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white shadow-[0_0_6px_#bae6fd]" />
+                        </span>
+                      )}
+
+                      {planet.theme === 'eclipse' && (
+                        <span className="absolute -inset-1 rounded-full border-2 border-orange-400/85 shadow-[0_0_12px_rgba(251,146,60,0.8)] pointer-events-none" />
+                      )}
+
+                      {planet.theme === 'aurora' && (
+                        <span style={{ width: '136%', height: '136%' }} className="aurora-halo" />
+                      )}
+
+                      {planet.theme === 'crimson' && (
+                        <span style={{ width: '162%', height: '162%' }} className="moon-ring-fast">
+                          <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-red-200 shadow-sm" />
+                          <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm" />
+                        </span>
+                      )}
+
+                      {planet.theme === 'prism' && (
+                        <>
+                          <span
+                            style={{ width: '164%', height: '46%' }}
+                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-indigo-200/80 rotate-35 pointer-events-none"
+                          />
+                          <span
+                            style={{ width: '164%', height: '46%' }}
+                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-pink-200/75 -rotate-35 pointer-events-none"
+                          />
+                        </>
+                      )}
+
+                      <span className="relative z-10 w-5 h-5 rounded-full bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center border border-white/25">
                         <PlanetIcon theme={planet.theme} />
                       </span>
                     </div>
 
                     <span
-                      className={`absolute top-full left-1/2 -translate-x-1/2 mt-1.5 px-2 py-0.5 rounded-full bg-slate-950/90 border ${style.borderClass} text-xs font-semibold text-white whitespace-nowrap shadow-md flex items-center gap-1 pointer-events-none`}
+                      className={`absolute top-full left-1/2 -translate-x-1/2 mt-1.5 px-2 py-0.5 rounded-full bg-slate-950/90 border ${style.borderClass} text-[11px] sm:text-xs font-semibold text-white whitespace-nowrap shadow-md flex items-center gap-1 pointer-events-none`}
                     >
                       <span
                         className="w-1.5 h-1.5 rounded-full shrink-0"
@@ -867,7 +1032,7 @@ export default function OrbitBioPage({
                               ? {
                                   ...item,
                                   theme: chosenTheme,
-                                  badgeColor: BADGE_BY_THEME[chosenTheme],
+                                  badgeColor: THEME_STYLES[chosenTheme].badgeColor,
                                 }
                               : item
                           )
@@ -876,14 +1041,11 @@ export default function OrbitBioPage({
                       aria-label={`Thème de ${p.label}`}
                       className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100"
                     >
-                      <option value="cyber">Bleu Cyber</option>
-                      <option value="volcanic">Rouge Volcan</option>
-                      <option value="emerald">Émeraude</option>
-                      <option value="royal">Violet Royal</option>
-                      <option value="amber">Ambre Doré</option>
-                      <option value="vinyl">Vinyle</option>
-                      <option value="nebula">Nébuleuse</option>
-                      <option value="holo">Prisme Holo</option>
+                      {THEME_ENTRIES.map(([key, val]) => (
+                        <option key={key} value={key}>
+                          {val.label}
+                        </option>
+                      ))}
                     </select>
 
                     <select
@@ -950,14 +1112,11 @@ export default function OrbitBioPage({
                   onChange={(e) => setNewTheme(e.target.value as PlanetTheme)}
                   className="flex-1 min-w-0 px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
                 >
-                  <option value="cyber">Bleu Cyber</option>
-                  <option value="volcanic">Rouge Volcan</option>
-                  <option value="emerald">Émeraude</option>
-                  <option value="royal">Violet Royal</option>
-                  <option value="amber">Ambre Doré</option>
-                  <option value="vinyl">Vinyle</option>
-                  <option value="nebula">Nébuleuse</option>
-                  <option value="holo">Prisme Holo</option>
+                  {THEME_ENTRIES.map(([key, val]) => (
+                    <option key={key} value={key}>
+                      {val.label}
+                    </option>
+                  ))}
                 </select>
                 <select
                   value={newOrbitChoice}
