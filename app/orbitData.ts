@@ -750,7 +750,7 @@ export const CREATORS_DB: Record<
           {
             id: 'el-art-1',
             label: 'Galerie & Créations Visuelles',
-            url: 'https://www.instagram.com/',
+            url: 'https://www.instagram.com/eleonor_burgo/',
           },
         ],
         clicks: 0,
