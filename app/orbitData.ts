@@ -195,6 +195,13 @@ export interface TourDate {
   soldOut?: boolean;
 }
 
+export interface CreatorEpk {
+  pressBio: string;
+  pressPhotosUrl?: string;
+  keyStats: string[];
+  bookingEmail?: string;
+}
+
 export interface CreatorProfile {
   shortName: string;
   handle: string;
@@ -205,6 +212,7 @@ export interface CreatorProfile {
   audioTitle?: string;
   spaceTheme?: SpaceTheme;
   satellites?: SatelliteLink[];
+  epk?: CreatorEpk;
 }
 
 export interface PlanetLink {
@@ -236,6 +244,7 @@ export interface Planet {
   secretCode?: string;
   secretHint?: string;
   tourDates?: TourDate[];
+  isFeatured?: boolean;
   clicks: number;
   active: boolean;
   previewTitle: string;
@@ -477,6 +486,13 @@ export const CREATORS_DB: Record<
         { id: 'sat-el', label: '@el.eleonorburgo', shortName: 'EL', slug: 'el', color: '#f472b6' },
         { id: 'sat-loup', label: '@l.o.u.p__', shortName: 'LP', slug: 'loupbellem', color: '#e2e8f0' },
       ],
+      epk: {
+        pressBio:
+          '2Ken est un rappeur belge affilié au collectif indépendant Altitude Music (Louvain-la-Neuve). Porté par son projet 2KMIXTAPE et des freestyles percutants, il développe une signature brute entre rap moderne et énergie live.',
+        pressPhotosUrl: 'https://www.instagram.com/2ken/',
+        keyStats: ['EP 2KMIXTAPE', 'Collectif Altitude Music', 'Louvain-la-Neuve / Bruxelles'],
+        bookingEmail: 'booking@orbit.bio',
+      },
     },
     planets: [
       {
@@ -591,6 +607,13 @@ export const CREATORS_DB: Record<
         { id: 'sat-2ken', label: '@2ken', shortName: '2KN', slug: '2ken', color: '#fb923c' },
         { id: 'sat-loup', label: '@l.o.u.p__', shortName: 'LP', slug: 'loupbellem', color: '#e2e8f0' },
       ],
+      epk: {
+        pressBio:
+          'Éléonor Burgo (EL) est une chanteuse, actrice et musicienne belge. Formée à l’Institut Jaques-Dalcroze et membre du trio vocal Les Marie-Claire, elle navigue entre chant, comédie musicale, clips (The Ultimate Dreamers) et écriture sur Voix Authentique.',
+        pressPhotosUrl: 'https://voixauthentique.com',
+        keyStats: ['Chanteuse & Actrice', 'Les Marie-Claire', 'Bruxelles • Louvain-la-Neuve'],
+        bookingEmail: 'booking@orbit.bio',
+      },
     },
     planets: [
       {
@@ -744,6 +767,13 @@ export const CREATORS_DB: Record<
         { id: 'sat-2ken', label: '@2ken', shortName: '2KN', slug: '2ken', color: '#fb923c' },
         { id: 'sat-el', label: '@el.eleonorburgo', shortName: 'EL', slug: 'el', color: '#f472b6' },
       ],
+      epk: {
+        pressBio:
+          'Loup Bellem (@l.o.u.p__) est un graffeur, muraliste et illustrateur belge basé entre la Belgique et Strasbourg (HEAR). Son univers minimaliste et poétique se déploie sur fresques monumentales (Khrôma, festivals urbains) et collaborations institutionnelles (Musée Rodin).',
+        pressPhotosUrl: 'https://www.instagram.com/l.o.u.p__/',
+        keyStats: ['HEAR Strasbourg', 'Collab Musée Rodin', 'Fresques BE & FR'],
+        bookingEmail: 'booking@orbit.bio',
+      },
     },
     planets: [
       {

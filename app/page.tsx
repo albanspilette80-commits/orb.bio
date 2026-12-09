@@ -321,6 +321,10 @@ export default function OrbitBioPage({
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [unlockedIds, setUnlockedIds] = useState<Record<string, boolean>>({});
   const [secretInput, setSecretInput] = useState('');
+  const [showEpkModal, setShowEpkModal] = useState(false);
+  const [showVipQrPass, setShowVipQrPass] = useState(false);
+  const [isWarping, setIsWarping] = useState(false);
+  const warpRef = useRef<number>(0);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [chatAuthor, setChatAuthor] = useState('');
@@ -442,13 +446,33 @@ export default function OrbitBioPage({
     const renderStars = () => {
       if (!document.hidden) {
         ctx.clearRect(0, 0, width, height);
+        const warp = warpRef.current;
+        if (warp > 0.01) {
+          warpRef.current = warp * 0.89;
+        } else {
+          warpRef.current = 0;
+        }
+        const cx = width / 2;
+        const cy = height / 2;
         for (const st of stars) {
           st.a += st.s;
           ctx.globalAlpha = ((Math.sin(st.a) + 1) / 2) * 0.78 + 0.14;
-          ctx.beginPath();
-          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-          ctx.fillStyle = st.color;
-          ctx.fill();
+          if (warp > 0.02) {
+            const dx = st.x - cx;
+            const dy = st.y - cy;
+            const stretch = 1 + warp * 0.42;
+            ctx.beginPath();
+            ctx.moveTo(st.x, st.y);
+            ctx.lineTo(cx + dx * stretch, cy + dy * stretch);
+            ctx.strokeStyle = st.color;
+            ctx.lineWidth = Math.max(1, st.r * (1 + warp * 0.8));
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            ctx.fillStyle = st.color;
+            ctx.fill();
+          }
         }
       }
       animId = requestAnimationFrame(renderStars);
@@ -646,6 +670,17 @@ export default function OrbitBioPage({
     } else {
       triggerToast('Code secret incorrect');
     }
+  };
+
+  const handleWarpToUrl = (e: React.MouseEvent<HTMLAnchorElement>, url: string) => {
+    e.preventDefault();
+    warpRef.current = 1;
+    setIsWarping(true);
+    playSpaceSound('unlock');
+    window.setTimeout(() => {
+      setIsWarping(false);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }, 350);
   };
 
   const handleOpenPlanet = (planetId: string) => {
@@ -865,6 +900,7 @@ export default function OrbitBioPage({
   const spaceStyle = SPACE_THEMES[creator.spaceTheme || 'cyber'];
 
   const activePlanets = planets.filter((p) => p.active);
+  const hasFeaturedPlanet = activePlanets.some((p) => p.isFeatured);
   const standardPlanets = activePlanets.filter((p) => !isBoutiquePlanet(p));
   const boutiquePlanets = activePlanets.filter((p) => isBoutiquePlanet(p));
   const selectedPlanet = planets.find((p) => p.id === selectedPlanetId) || null;
@@ -906,9 +942,19 @@ export default function OrbitBioPage({
         .moon-ring-reverse { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px solid rgba(186,230,253,0.45); animation: spinOrbitReverse 9s linear infinite; pointer-events: none; }
         .vinyl-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px dashed rgba(251,191,36,0.85); animation: spinOrbit 10s linear infinite; pointer-events: none; }
         .aurora-halo { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px solid rgba(45,212,191,0.75); box-shadow: 0 0 10px rgba(99,102,241,0.65); animation: auroraPulse 3s ease-in-out infinite; pointer-events: none; }
+        .featured-sonar { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 2px solid rgba(0, 240, 255, 0.9); box-shadow: 0 0 14px rgba(0, 240, 255, 0.7); animation: acousticWave 1.8s ease-out infinite; pointer-events: none; }
       `}</style>
 
       <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0" />
+      {isWarping && (
+        <div
+          className="fixed inset-0 pointer-events-none z-50 transition-opacity duration-300"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 50%, rgba(0, 240, 255, 0.35) 0%, rgba(0, 81, 255, 0.12) 45%, transparent 75%)',
+          }}
+        />
+      )}
       {creator.audioPreviewUrl && (
         <audio
           ref={audioRef}
@@ -1130,7 +1176,9 @@ export default function OrbitBioPage({
                       top: '50%',
                       willChange: 'transform',
                     }}
-                    className="absolute w-9 h-9 sm:w-10 sm:h-10 z-20 group cursor-pointer focus:outline-none touch-manipulation"
+                    className={`absolute w-9 h-9 sm:w-10 sm:h-10 z-20 group cursor-pointer focus:outline-none touch-manipulation transition-opacity duration-300 ${
+                      hasFeaturedPlanet && !planet.isFeatured ? 'opacity-85' : 'opacity-100'
+                    }`}
                   >
                     <div
                       style={
@@ -1144,6 +1192,15 @@ export default function OrbitBioPage({
                       }
                       className="relative w-full h-full rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-115 group-active:scale-95"
                     >
+                      {planet.isFeatured && (
+                        <>
+                          <span className="featured-sonar w-full h-full" />
+                          <span
+                            className="featured-sonar w-full h-full"
+                            style={{ animationDelay: '0.9s' }}
+                          />
+                        </>
+                      )}
                       {planet.theme === 'volcanic' && (
                         <span
                           style={{ width: '165%', height: '44%' }}
@@ -1721,6 +1778,7 @@ export default function OrbitBioPage({
                   href={lnk.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={(e) => handleWarpToUrl(e, lnk.url)}
                   className={
                     linkIdx === 0
                       ? 'w-full py-2.5 px-4 rounded-xl bg-linear-to-r from-blue-600 via-cyan-500 to-cyan-300 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-between hover:brightness-110 transition'
@@ -1836,27 +1894,149 @@ export default function OrbitBioPage({
               </button>
               <button
                 type="button"
-                onClick={() => setShowQrCode((q) => !q)}
-                className={`py-2.5 px-3 rounded-xl border text-xs font-semibold cursor-pointer transition ${
-                  showQrCode
-                    ? 'bg-cyan-400/20 border-cyan-300 text-cyan-100'
-                    : 'bg-slate-900 border-cyan-500/30 text-cyan-200 hover:border-cyan-400'
-                }`}
+                onClick={() => {
+                  setShowCreatorModal(false);
+                  setShowVipQrPass(true);
+                }}
+                className="py-2.5 px-3 rounded-xl bg-slate-900 border border-cyan-400/50 hover:border-cyan-300 text-cyan-200 text-xs font-bold cursor-pointer transition"
               >
-                QR Code
+                Passe VIP QR
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setShowCreatorModal(false);
-                  setIsListView(true);
+                  setShowEpkModal(true);
                 }}
-                className="py-2.5 px-3 rounded-xl bg-slate-900 border border-cyan-500/30 text-cyan-200 text-xs cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-slate-900 border border-cyan-500/30 hover:border-cyan-400 text-cyan-200 text-xs font-semibold cursor-pointer transition"
               >
-                Liste
+                EPK / Pro
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* MODALE MEDIA KIT / EPK PRESS */}
+      {showEpkModal && (
+        <div
+          onClick={() => setShowEpkModal(false)}
+          className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-cyan-400/45 p-5 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                  Dossier Presse / EPK
+                </span>
+                <h2 className="font-bold text-lg text-white mt-1">{creator.handle}</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowEpkModal(false)}
+                className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3.5 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-cyan-300">Bio officielle (Prête à copier)</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const bioText = creator.epk?.pressBio || creator.bio;
+                    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                      navigator.clipboard.writeText(bioText);
+                    }
+                    triggerToast('Bio officielle copiée !');
+                  }}
+                  className="px-2 py-0.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 text-[11px] font-semibold cursor-pointer"
+                >
+                  📋 Copier
+                </button>
+              </div>
+              <p className="text-xs text-slate-200 leading-relaxed">
+                {creator.epk?.pressBio || creator.bio}
+              </p>
+            </div>
+
+            {creator.epk?.keyStats && creator.epk.keyStats.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {creator.epk.keyStats.map((stat, sIdx) => (
+                  <span
+                    key={`epk-stat-${sIdx}`}
+                    className="px-2.5 py-1 rounded-full bg-slate-900 border border-cyan-400/30 text-[11px] font-semibold text-cyan-100"
+                  >
+                    ✦ {stat}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className="flex gap-2">
+              {creator.epk?.pressPhotosUrl && (
+                <a
+                  href={creator.epk.pressPhotosUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs text-center hover:brightness-110 transition"
+                >
+                  Photos HD & Logo →
+                </a>
+              )}
+              <a
+                href={`mailto:${creator.epk?.bookingEmail || 'contact@orbit.bio'}?subject=Booking%20${encodeURIComponent(creator.handle)}`}
+                className="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/40 text-cyan-200 font-bold text-xs text-center transition"
+              >
+                Contact Pro / Booking
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PASSE VIP QR CODE PLEIN ÉCRAN (MODE NUIT / CONCERT) */}
+      {showVipQrPass && (
+        <div
+          onClick={() => setShowVipQrPass(false)}
+          className="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center p-6 text-center gap-5"
+        >
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-cyan-300">
+            PASSE VIP • ORBIT.BIO
+          </div>
+          <div className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+            {creator.handle}
+          </div>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="p-4 rounded-3xl bg-white shadow-[0_0_50px_rgba(0,240,255,0.45)]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`https://api.qrserver.com/v1/create-qr-code/?size=260x260&color=020617&bgcolor=ffffff&margin=4&data=${encodeURIComponent(
+                `https://${creator.profileUrl}`
+              )}`}
+              alt={`Passe VIP QR ${creator.profileUrl}`}
+              width={240}
+              height={240}
+              className="rounded-xl block"
+            />
+          </div>
+          <div className="font-mono text-sm text-cyan-200 font-semibold">
+            {creator.profileUrl}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowVipQrPass(false)}
+            className="mt-2 px-6 py-2.5 rounded-full bg-slate-900 border border-cyan-400/50 text-cyan-200 text-xs font-bold cursor-pointer hover:bg-slate-800 transition"
+          >
+            Fermer le Passe VIP
+          </button>
         </div>
       )}
 
@@ -2312,6 +2492,23 @@ export default function OrbitBioPage({
                       aria-label={`Embed audio pour ${p.label}`}
                       className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
                     />
+                    <label className="flex items-center justify-between px-2 py-1 rounded-lg bg-slate-950/70 border border-cyan-400/30 text-[11px] text-cyan-200 cursor-pointer">
+                      <span>⚡ Mettre en avant (Signal Pulsar)</span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(p.isFeatured)}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setPlanets((prev) =>
+                            prev.map((item, i) => ({
+                              ...item,
+                              isFeatured: i === idx ? checked : false,
+                            }))
+                          );
+                        }}
+                        className="accent-cyan-400"
+                      />
+                    </label>
                     <label className="flex items-center justify-between px-2 py-1 rounded-lg bg-slate-950/70 border border-cyan-500/20 text-[11px] text-cyan-200 cursor-pointer">
                       <span>Formulaire Booking / Contact</span>
                       <input
