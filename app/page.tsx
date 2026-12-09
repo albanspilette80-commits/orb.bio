@@ -341,9 +341,7 @@ export default function OrbitBioPage({
   const [avatarAuraColor, setAvatarAuraColor] = useState<string | null>(null);
   const warpRef = useRef<number>(1.35);
   const introStartRef = useRef<number | null>(null);
-  const trailRefs = useRef<Record<string, SVGPathElement | null>>({});
   const echoLineRef = useRef<SVGLineElement | null>(null);
-  const spotlightRef = useRef<HTMLDivElement | null>(null);
   const slowMoActiveRef = useRef<boolean>(false);
   const slowMoFactorRef = useRef<number>(1);
   const hoveredPlanetIdRef = useRef<string | null>(null);
@@ -605,26 +603,6 @@ export default function OrbitBioPage({
           const svgY = 200 + (dy / size) * 400;
           svgCoords.push({ id: p.id, x: svgX, y: svgY, color: p.badgeColor });
 
-          // Traînée cométaire derrière chaque planète
-          const trailEl = trailRefs.current[p.id];
-          if (trailEl) {
-            if (introEase > 0.85) {
-              const tailSpan = Math.min(0.45, Math.max(0.14, p.speed * speedMultiplier * 95));
-              const pts: string[] = [];
-              for (let k = 0; k <= 5; k++) {
-                const a = angle - (tailSpan * k) / 5;
-                const off = computeOrbitOffset(p, a, size);
-                const tx = 200 + ((off.x * introEase) / size) * 400;
-                const ty = 200 + ((off.y * introEase) / size) * 400;
-                pts.push(`${k === 0 ? 'M' : 'L'} ${tx.toFixed(1)} ${ty.toFixed(1)}`);
-              }
-              trailEl.setAttribute('d', pts.join(' '));
-              trailEl.style.opacity = '0.55';
-            } else {
-              trailEl.style.opacity = '0';
-            }
-          }
-
           if (hoveredPlanetIdRef.current === p.id && gravityLineRef.current) {
             gravityLineRef.current.setAttribute('x2', svgX.toFixed(1));
             gravityLineRef.current.setAttribute('y2', svgY.toFixed(1));
@@ -773,10 +751,6 @@ export default function OrbitBioPage({
     };
 
     const handlePointerMove = (e: PointerEvent) => {
-      if (spotlightRef.current) {
-        spotlightRef.current.style.opacity = '1';
-        spotlightRef.current.style.transform = `translate3d(${(e.clientX - 160).toFixed(1)}px, ${(e.clientY - 160).toFixed(1)}px, 0)`;
-      }
       if (e.pointerType !== 'mouse') return;
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = (e.clientY / window.innerHeight) * 2 - 1;
@@ -1256,18 +1230,6 @@ export default function OrbitBioPage({
       `}</style>
 
       <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0" />
-      {/* HALO MAGNÉTIQUE / SPOTLIGHT AU CURSEUR OU DOIGT */}
-      <div
-        ref={spotlightRef}
-        style={{
-          width: '320px',
-          height: '320px',
-          opacity: 0,
-          background: `radial-gradient(circle, ${spaceStyle.starAccent}24 0%, transparent 70%)`,
-          willChange: 'transform',
-        }}
-        className="fixed top-0 left-0 rounded-full pointer-events-none z-0 transition-opacity duration-300"
-      />
       {isWarping && (
         <div
           className="fixed inset-0 pointer-events-none z-50 transition-opacity duration-300"
@@ -1514,20 +1476,6 @@ export default function OrbitBioPage({
                   strokeLinecap="round"
                   style={{ opacity: 0, filter: 'drop-shadow(0 0 6px #38bdf8)' }}
                 />
-                {activePlanets.map((planet) => (
-                  <path
-                    key={`trail-${planet.id}`}
-                    ref={(el) => {
-                      trailRefs.current[planet.id] = el;
-                    }}
-                    d=""
-                    fill="none"
-                    stroke={planet.badgeColor}
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    style={{ opacity: 0 }}
-                  />
-                ))}
                 {activePlanets.map((planet) => {
                   const rx = (planet.orbitPercent / 100) * 200;
                   const ry = rx * ORBIT_VERTICAL_RATIO[planet.orbitShape];
