@@ -1453,41 +1453,45 @@ export default function OrbitBioPage({
       <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-1 gap-4 sm:gap-2.5 min-h-0">
         {!isListView ? (
           <>
-            {creator.satellites && creator.satellites.length > 0 && (
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                <span className="text-[10px] uppercase tracking-wider font-mono text-cyan-300/70 mr-1">
-                  Constellation
-                </span>
-                {creator.satellites.map((sat) => (
-                  <Link
-                    key={sat.id}
-                    href={`/${sat.slug}`}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/30 hover:border-cyan-300 text-[11px] font-semibold text-white shadow-sm transition"
-                  >
-                    <span
-                      className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-black text-slate-950 shrink-0"
-                      style={{ backgroundColor: sat.color }}
-                    >
-                      {sat.shortName}
+            {(creator.satellites && creator.satellites.length > 0) || creator.dailyNote ? (
+              <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-1.5 sm:gap-3 z-20">
+                {creator.satellites && creator.satellites.length > 0 && (
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
+                    <span className="text-[10px] uppercase tracking-wider font-mono text-cyan-300/70 mr-0.5">
+                      Constellation
                     </span>
-                    <span>{sat.label}</span>
-                    <span className="text-cyan-300 text-[10px]">↗</span>
-                  </Link>
-                ))}
-              </div>
-            )}
+                    {creator.satellites.map((sat) => (
+                      <Link
+                        key={sat.id}
+                        href={`/${sat.slug}`}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/30 hover:border-cyan-300 text-[11px] font-semibold text-white shadow-sm transition"
+                      >
+                        <span
+                          className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-black text-slate-950 shrink-0"
+                          style={{ backgroundColor: sat.color }}
+                        >
+                          {sat.shortName}
+                        </span>
+                        <span>{sat.label}</span>
+                        <span className="text-cyan-300 text-[10px]">↗</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
 
-            {creator.dailyNote && (
-              <div className="max-w-md px-3.5 py-1.5 rounded-full bg-slate-950/80 backdrop-blur-md border border-cyan-400/25 text-[11px] sm:text-xs text-cyan-100/90 shadow-sm flex items-center gap-2">
-                <span className="shrink-0">💭</span>
-                <span className="truncate">{creator.dailyNote}</span>
+                {creator.dailyNote && (
+                  <div className="max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border border-cyan-400/25 text-[11px] text-cyan-100/90 shadow-sm flex items-center gap-1.5">
+                    <span className="shrink-0">💭</span>
+                    <span className="truncate">{creator.dailyNote}</span>
+                  </div>
+                )}
               </div>
-            )}
+            ) : null}
 
             <div
               ref={parallaxRef}
               style={{ transition: 'transform 120ms ease-out', willChange: 'transform' }}
-              className="flex items-center justify-center shrink-0"
+              className="flex items-center justify-center shrink-0 my-3 sm:my-4"
             >
             <div
               ref={solarSystemRef}
