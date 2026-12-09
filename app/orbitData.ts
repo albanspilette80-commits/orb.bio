@@ -390,127 +390,99 @@ export const THEME_STYLES: Record<
   { sphereBg: string; glow: string; borderClass: string; label: string; badgeColor: string }
 > = {
   cyber: {
-    // Neptune-like ice giant with methane storm bands
-    sphereBg:
-      'radial-gradient(circle at 68% 62%, rgba(165, 243, 252, 0.45) 0%, transparent 24%), repeating-linear-gradient(-16deg, rgba(6, 182, 212, 0.22) 0px, rgba(6, 182, 212, 0.22) 3px, rgba(30, 58, 138, 0.28) 3px, rgba(30, 58, 138, 0.28) 6px), radial-gradient(circle at 30% 28%, #cffafe 0%, #0284c7 44%, #1e3a8a 82%, #09132e 100%)',
-    glow: '0 0 18px rgba(0, 240, 255, 0.72), inset -5px -6px 11px rgba(2, 6, 23, 0.7), inset 2px 2px 5px rgba(207, 250, 254, 0.55)',
+    sphereBg: 'radial-gradient(circle at 30% 28%, #cffafe 0%, #06b6d4 42%, #1e3a8a 88%, #0f172a 100%)',
+    glow: '0 0 18px rgba(0, 240, 255, 0.7), inset -4px -5px 10px rgba(2, 6, 23, 0.55), inset 2px 2px 6px rgba(255, 255, 255, 0.45)',
     borderClass: 'border-cyan-400/50',
-    label: 'Neptune Cyber',
+    label: 'Bleu Cyber',
     badgeColor: '#00f0ff',
   },
   volcanic: {
-    // Mars / Io-like red rocky world with volcanic hotspots & craters
-    sphereBg:
-      'radial-gradient(circle at 64% 38%, rgba(251, 146, 60, 0.55) 0%, transparent 18%), radial-gradient(circle at 34% 66%, rgba(136, 19, 55, 0.65) 0%, transparent 22%), radial-gradient(circle at 28% 26%, #ffe4e6 0%, #e11d48 42%, #881337 80%, #2a0612 100%)',
-    glow: '0 0 18px rgba(244, 63, 94, 0.72), inset -5px -6px 11px rgba(24, 4, 12, 0.72), inset 2px 2px 5px rgba(255, 228, 230, 0.45)',
+    sphereBg: 'radial-gradient(circle at 30% 28%, #ffe4e6 0%, #f43f5e 42%, #881337 86%, #2d0614 100%)',
+    glow: '0 0 18px rgba(244, 63, 94, 0.7), inset -4px -5px 10px rgba(24, 4, 12, 0.6), inset 2px 2px 6px rgba(255, 228, 230, 0.4)',
     borderClass: 'border-rose-400/50',
-    label: 'Mars Volcan',
+    label: 'Rouge Volcan',
     badgeColor: '#fb7185',
   },
   emerald: {
-    // Terra / Exoplanet with swirling cloud wisps & emerald oceans
-    sphereBg:
-      'radial-gradient(circle at 60% 34%, rgba(255, 255, 255, 0.38) 0%, transparent 26%), radial-gradient(circle at 36% 68%, rgba(52, 211, 153, 0.5) 0%, transparent 28%), radial-gradient(circle at 28% 26%, #d1fae5 0%, #10b981 42%, #065f46 80%, #022c22 100%)',
-    glow: '0 0 18px rgba(16, 185, 129, 0.72), inset -5px -6px 11px rgba(2, 24, 18, 0.68), inset 2px 2px 5px rgba(209, 250, 229, 0.55)',
+    sphereBg: 'radial-gradient(circle at 30% 28%, #d1fae5 0%, #10b981 42%, #064e3b 86%, #022c22 100%)',
+    glow: '0 0 18px rgba(16, 185, 129, 0.7), inset -4px -5px 10px rgba(2, 24, 18, 0.6), inset 2px 2px 6px rgba(209, 250, 229, 0.45)',
     borderClass: 'border-emerald-400/50',
-    label: 'Terra Émeraude',
+    label: 'Émeraude',
     badgeColor: '#34d399',
   },
   royal: {
-    // Deep amethyst gas planet with swirling violet bands
-    sphereBg:
-      'repeating-linear-gradient(14deg, rgba(233, 213, 255, 0.16) 0px, rgba(233, 213, 255, 0.16) 2.5px, transparent 2.5px, transparent 6px), radial-gradient(circle at 28% 26%, #f3e8ff 0%, #9333ea 45%, #4c1d95 82%, #1b0836 100%)',
-    glow: '0 0 18px rgba(168, 85, 247, 0.72), inset -5px -6px 11px rgba(20, 6, 44, 0.7), inset 2px 2px 5px rgba(243, 232, 255, 0.5)',
+    sphereBg: 'radial-gradient(circle at 30% 28%, #f3e8ff 0%, #a855f7 42%, #4c1d95 86%, #1e0b3d 100%)',
+    glow: '0 0 18px rgba(168, 85, 247, 0.7), inset -4px -5px 10px rgba(20, 6, 44, 0.6), inset 2px 2px 6px rgba(243, 232, 255, 0.45)',
     borderClass: 'border-purple-400/50',
     label: 'Violet Royal',
     badgeColor: '#c084fc',
   },
   amber: {
-    // Jupiter-like banded gas giant with Great Golden/Amber Storm Spot
-    sphereBg:
-      'radial-gradient(ellipse at 62% 58%, rgba(254, 240, 138, 0.65) 0%, rgba(217, 119, 6, 0.45) 14%, transparent 22%), repeating-linear-gradient(-12deg, rgba(254, 243, 199, 0.25) 0px, rgba(254, 243, 199, 0.25) 2.5px, rgba(146, 64, 14, 0.35) 2.5px, rgba(146, 64, 14, 0.35) 5.5px), radial-gradient(circle at 28% 26%, #fef9c3 0%, #f59e0b 44%, #92400e 82%, #291203 100%)',
-    glow: '0 0 18px rgba(245, 158, 11, 0.72), inset -5px -6px 11px rgba(34, 14, 3, 0.68), inset 2px 2px 5px rgba(254, 249, 195, 0.55)',
+    sphereBg: 'radial-gradient(circle at 30% 28%, #fef9c3 0%, #f59e0b 44%, #78350f 88%, #291203 100%)',
+    glow: '0 0 18px rgba(245, 158, 11, 0.7), inset -4px -5px 10px rgba(34, 14, 3, 0.55), inset 2px 2px 6px rgba(254, 249, 195, 0.5)',
     borderClass: 'border-amber-400/50',
-    label: 'Jupiter Ambre',
+    label: 'Ambre Doré',
     badgeColor: '#fbbf24',
   },
   vinyl: {
-    // Realistic spinning LP record with specular light wedge & micro-grooves
-    sphereBg:
-      'conic-gradient(from 35deg, rgba(255,255,255,0.18) 0deg, transparent 42deg, transparent 180deg, rgba(255,255,255,0.12) 215deg, transparent 255deg), repeating-radial-gradient(circle at 50% 50%, #18181b 0px, #18181b 1.8px, #27272a 2.6px, #09090b 3.4px)',
-    glow: '0 0 16px rgba(245, 158, 11, 0.58), inset 0 0 9px rgba(0, 0, 0, 0.9)',
+    sphereBg: 'repeating-radial-gradient(circle at 50% 50%, #18181b 0px, #18181b 2px, #27272a 3px, #09090b 4px)',
+    glow: '0 0 16px rgba(245, 158, 11, 0.6), inset 0 0 8px rgba(0, 0, 0, 0.85)',
     borderClass: 'border-amber-400/50',
     label: 'Vinyle',
     badgeColor: '#f59e0b',
   },
   nebula: {
-    // Swirling cosmic magenta gas cloud planet
-    sphereBg:
-      'radial-gradient(circle at 65% 65%, rgba(192, 132, 252, 0.45) 0%, transparent 32%), radial-gradient(circle at 28% 26%, #fce7f3 0%, #ec4899 42%, #701a75 82%, #29062d 100%)',
-    glow: '0 0 18px rgba(236, 72, 153, 0.74), inset -5px -6px 11px rgba(32, 5, 36, 0.68), inset 2px 2px 5px rgba(252, 231, 243, 0.5)',
+    sphereBg: 'radial-gradient(circle at 28% 28%, #fce7f3 0%, #ec4899 42%, #701a75 84%, #2e0732 100%)',
+    glow: '0 0 18px rgba(236, 72, 153, 0.72), inset -4px -5px 10px rgba(32, 5, 36, 0.6), inset 2px 2px 6px rgba(252, 231, 243, 0.45)',
     borderClass: 'border-pink-400/50',
     label: 'Nébuleuse',
     badgeColor: '#f472b6',
   },
   holo: {
-    // Pearlescent Uranus-like pale cyan/indigo ice world
-    sphereBg:
-      'repeating-linear-gradient(20deg, rgba(255, 255, 255, 0.14) 0px, rgba(255, 255, 255, 0.14) 2px, transparent 2px, transparent 6px), radial-gradient(circle at 28% 26%, #f0f9ff 0%, #38bdf8 40%, #4f46e5 80%, #1e1b4b 100%)',
-    glow: '0 0 18px rgba(125, 211, 252, 0.78), inset -5px -6px 11px rgba(15, 23, 42, 0.65), inset 2px 2px 6px rgba(255, 255, 255, 0.6)',
+    sphereBg: 'radial-gradient(circle at 28% 28%, #f0f9ff 0%, #38bdf8 38%, #6366f1 78%, #1e1b4b 100%)',
+    glow: '0 0 18px rgba(125, 211, 252, 0.78), inset -4px -5px 10px rgba(15, 23, 42, 0.55), inset 2px 2px 6px rgba(255, 255, 255, 0.55)',
     borderClass: 'border-sky-300/50',
-    label: 'Uranus Holo',
+    label: 'Prisme Holo',
     badgeColor: '#7dd3fc',
   },
   saturn: {
-    // Saturn with creamy golden atmospheric bands
-    sphereBg:
-      'repeating-linear-gradient(-18deg, rgba(254, 243, 199, 0.3) 0px, rgba(254, 243, 199, 0.3) 2.5px, rgba(180, 83, 9, 0.25) 2.5px, rgba(180, 83, 9, 0.25) 5.5px), radial-gradient(circle at 30% 26%, #fef9c3 0%, #f59e0b 40%, #b45309 78%, #451a03 100%)',
-    glow: '0 0 18px rgba(251, 191, 36, 0.72), inset -5px -6px 11px rgba(45, 18, 4, 0.72), inset 2px 2px 5px rgba(254, 243, 199, 0.6)',
+    sphereBg: 'linear-gradient(155deg, #fef3c7 0%, #f59e0b 28%, #d97706 52%, #b45309 74%, #451a03 100%)',
+    glow: '0 0 18px rgba(251, 191, 36, 0.7), inset -4px -5px 10px rgba(45, 18, 4, 0.65), inset 2px 2px 5px rgba(254, 243, 199, 0.55)',
     borderClass: 'border-amber-300/60',
     label: 'Saturne Doré (Anneaux)',
     badgeColor: '#fcd34d',
   },
   arctic: {
-    // Europa / Pluto icy moon with frozen polar cap & crystalline ridges
-    sphereBg:
-      'radial-gradient(circle at 50% 14%, rgba(255, 255, 255, 0.85) 0%, transparent 28%), radial-gradient(circle at 64% 62%, rgba(56, 189, 248, 0.45) 0%, transparent 26%), radial-gradient(circle at 28% 26%, #ffffff 0%, #bae6fd 35%, #0284c7 75%, #082f49 100%)',
-    glow: '0 0 20px rgba(186, 230, 253, 0.82), inset -5px -6px 11px rgba(8, 47, 73, 0.68), inset 2px 2px 7px rgba(255, 255, 255, 0.75)',
+    sphereBg: 'radial-gradient(circle at 28% 26%, #ffffff 0%, #bae6fd 35%, #0284c7 75%, #082f49 100%)',
+    glow: '0 0 20px rgba(186, 230, 253, 0.8), inset -4px -5px 10px rgba(8, 47, 73, 0.6), inset 2px 2px 7px rgba(255, 255, 255, 0.7)',
     borderClass: 'border-sky-200/60',
     label: 'Glace Polaire (Lune)',
     badgeColor: '#bae6fd',
   },
   eclipse: {
-    // Total Solar Eclipse with diamond-ring solar flare
-    sphereBg:
-      'radial-gradient(circle at 82% 24%, #ffffff 0%, #fed7aa 12%, transparent 26%), radial-gradient(circle at 42% 42%, #09090b 0%, #09090b 64%, #ea580c 92%, #ffedd5 100%)',
-    glow: '0 0 22px rgba(251, 146, 60, 0.88), 0 0 7px rgba(255, 237, 213, 0.8)',
+    sphereBg: 'radial-gradient(circle at 38% 38%, #18181b 0%, #09090b 62%, #ea580c 92%, #ffedd5 100%)',
+    glow: '0 0 20px rgba(251, 146, 60, 0.85), 0 0 6px rgba(255, 237, 213, 0.7)',
     borderClass: 'border-orange-400/65',
     label: 'Éclipse Solaire',
     badgeColor: '#fb923c',
   },
   aurora: {
-    // Exoplanet with northern aurora glow bands
-    sphereBg:
-      'radial-gradient(ellipse at 50% 18%, rgba(153, 246, 228, 0.75) 0%, transparent 34%), radial-gradient(circle at 28% 28%, #99f6e4 0%, #14b8a6 36%, #6366f1 76%, #1e1b4b 100%)',
-    glow: '0 0 20px rgba(45, 212, 191, 0.76), inset -5px -6px 11px rgba(15, 23, 42, 0.68), inset 2px 2px 6px rgba(204, 251, 241, 0.55)',
+    sphereBg: 'radial-gradient(circle at 28% 28%, #99f6e4 0%, #14b8a6 36%, #6366f1 74%, #1e1b4b 100%)',
+    glow: '0 0 20px rgba(45, 212, 191, 0.75), inset -4px -5px 10px rgba(15, 23, 42, 0.6), inset 2px 2px 6px rgba(204, 251, 241, 0.5)',
     borderClass: 'border-teal-300/60',
     label: 'Aurore Boréale',
     badgeColor: '#2dd4bf',
   },
   crimson: {
-    // Blood Moon with dark lunar maria craters
-    sphereBg:
-      'radial-gradient(circle at 38% 36%, rgba(69, 10, 10, 0.55) 0%, transparent 18%), radial-gradient(circle at 64% 58%, rgba(69, 10, 10, 0.5) 0%, transparent 22%), radial-gradient(circle at 28% 26%, #fecaca 0%, #dc2626 42%, #7f1d1d 82%, #2a0707 100%)',
-    glow: '0 0 18px rgba(239, 68, 68, 0.8), inset -5px -6px 11px rgba(38, 6, 6, 0.72), inset 2px 2px 5px rgba(254, 202, 202, 0.5)',
+    sphereBg: 'radial-gradient(circle at 30% 26%, #fecaca 0%, #dc2626 42%, #7f1d1d 82%, #2a0707 100%)',
+    glow: '0 0 18px rgba(239, 68, 68, 0.78), inset -4px -5px 10px rgba(38, 6, 6, 0.65), inset 2px 2px 5px rgba(254, 202, 202, 0.45)',
     borderClass: 'border-red-400/60',
     label: 'Lune de Sang (2 Lunes)',
     badgeColor: '#f87171',
   },
   prism: {
-    // Iridescent quartz/crystal world with subtle facets
-    sphereBg:
-      'conic-gradient(from 120deg at 35% 35%, rgba(255,255,255,0.35), rgba(165,243,252,0.2), rgba(251,207,232,0.35), rgba(196,181,253,0.25), rgba(255,255,255,0.35)), linear-gradient(135deg, #fbcfe8 0%, #a5f3fc 45%, #c4b5fd 78%, #312e81 100%)',
-    glow: '0 0 20px rgba(196, 181, 253, 0.82), inset -5px -6px 10px rgba(30, 27, 75, 0.62), inset 2px 2px 6px rgba(255, 255, 255, 0.7)',
+    sphereBg: 'linear-gradient(135deg, #fbcfe8 0%, #a5f3fc 45%, #c4b5fd 78%, #312e81 100%)',
+    glow: '0 0 20px rgba(196, 181, 253, 0.8), inset -4px -5px 9px rgba(30, 27, 75, 0.55), inset 2px 2px 6px rgba(255, 255, 255, 0.65)',
     borderClass: 'border-indigo-300/60',
     label: 'Prisme Quartz (Gyro)',
     badgeColor: '#a5b4fc',
