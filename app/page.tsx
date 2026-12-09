@@ -257,6 +257,21 @@ function computeOrbitOffset(planet: Planet, angle: number, containerSize: number
   return { x, y, scale, zIndex };
 }
 
+function formatCountdown(releaseDate: string, nowMs: number): { label: string; isLive: boolean } | null {
+  const target = Date.parse(releaseDate);
+  if (Number.isNaN(target)) return null;
+  const diff = target - nowMs;
+  if (diff <= 0) return { label: 'LIVE', isLive: true };
+  const totalSec = Math.floor(diff / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const label = days > 0 ? `J-${days} ${pad(hours)}:${pad(mins)}:${pad(secs)}` : `${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+  return { label, isLive: false };
+}
+
 const THEME_ENTRIES = Object.entries(THEME_STYLES) as [
   PlanetTheme,
   (typeof THEME_STYLES)[PlanetTheme]
@@ -282,6 +297,11 @@ export default function OrbitBioPage({
   const [toast, setToast] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [expandedLinksId, setExpandedLinksId] = useState<string | null>(null);
+  const [showQrCode, setShowQrCode] = useState(false);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [remindedIds, setRemindedIds] = useState<Record<string, boolean>>({});
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [chatAuthor, setChatAuthor] = useState('');
   const [chatInput, setChatInput] = useState('');
@@ -476,6 +496,74 @@ export default function OrbitBioPage({
     setSelectedPlanetId(planetId);
   };
 
+  const hasCountdownPlanet = planets.some((p) => p.active && Boolean(p.releaseDate));
+
+  useEffect(() => {
+    if (!hasCountdownPlanet) return;
+    setNowMs(Date.now());
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [hasCountdownPlanet]);
+
+  const handleToggleAudio = () => {
+    const audio = audioRef.current;
+    if (!audio || !creator.audioPreviewUrl) return;
+    if (isPlayingAudio) {
+      audio.pause();
+      setIsPlayingAudio(false);
+    } else {
+      audio.play().then(() => setIsPlayingAudio(true)).catch(() => {
+        triggerToast('Impossible de lire cet extrait audio');
+      });
+    }
+  };
+
+  const handleExportConfig = () => {
+    const slug = creator.handle.replace(/^@/, '').toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'creator';
+    const cleanCreator = {
+      ...creator,
+      avatarUrl: creator.avatarUrl?.startsWith('data:') ? '' : creator.avatarUrl,
+    };
+    const snippet = `  '${slug}': ${JSON.stringify({ creator: cleanCreator, planets }, null, 2).replace(/\n/g, '\n  ')},`;
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(snippet);
+      triggerToast('Config TypeScript copiée pour CREATORS_DB !');
+    } else {
+      triggerToast('Copie presse-papiers non disponible');
+    }
+  };
+
+  const handleSetReminder = (planet: Planet) => {
+    setRemindedIds((prev) => ({ ...prev, [planet.id]: true }));
+    if (planet.releaseDate) {
+      const start = new Date(planet.releaseDate);
+      if (!Number.isNaN(start.getTime())) {
+        const end = new Date(start.getTime() + 30 * 60000);
+        const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        const ics = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'BEGIN:VEVENT',
+          `DTSTART:${fmt(start)}`,
+          `DTEND:${fmt(end)}`,
+          `SUMMARY:Drop ${planet.label} — ${creator.handle}`,
+          `DESCRIPTION:${planet.subtitle} (${creator.profileUrl})`,
+          `URL:https://${creator.profileUrl}`,
+          'END:VEVENT',
+          'END:VCALENDAR',
+        ].join('\r\n');
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `drop-${planet.id}.ics`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    }
+    triggerToast(`Rappel activé pour "${planet.label}" !`);
+  };
+
   const handleCopyUrl = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(`https://${creator.profileUrl}`);
@@ -659,6 +747,14 @@ export default function OrbitBioPage({
       `}</style>
 
       <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0" />
+      {creator.audioPreviewUrl && (
+        <audio
+          ref={audioRef}
+          src={creator.audioPreviewUrl}
+          preload="none"
+          onEnded={() => setIsPlayingAudio(false)}
+        />
+      )}
       <div
         className="fixed inset-0 pointer-events-none z-0 opacity-60"
         style={{
@@ -962,6 +1058,23 @@ export default function OrbitBioPage({
                       />
                       {planet.label}
                     </span>
+
+                    {(() => {
+                      if (!planet.releaseDate) return null;
+                      const cd = formatCountdown(planet.releaseDate, nowMs);
+                      if (!cd) return null;
+                      return (
+                        <span
+                          className={`absolute top-full left-1/2 -translate-x-1/2 mt-7 px-1.5 py-0.5 rounded-full font-mono text-[9px] font-bold whitespace-nowrap pointer-events-none shadow-md border ${
+                            cd.isLive
+                              ? 'bg-emerald-500/25 border-emerald-400/70 text-emerald-200'
+                              : 'bg-amber-500/20 border-amber-400/60 text-amber-200'
+                          }`}
+                        >
+                          {cd.isLive ? '● LIVE' : `⏱ ${cd.label}`}
+                        </span>
+                      );
+                    })()}
                   </button>
                 );
               })}
@@ -1198,6 +1311,52 @@ export default function OrbitBioPage({
               <div className="text-xs font-semibold text-white">{selectedPlanet.previewTitle}</div>
               <div className="text-xs text-cyan-200/70">{selectedPlanet.previewStats}</div>
             </div>
+
+            {selectedPlanet.embedUrl && (
+              <div className="rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-900/80">
+                <iframe
+                  src={selectedPlanet.embedUrl}
+                  width="100%"
+                  height="80"
+                  loading="lazy"
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                  title={`Lecteur ${selectedPlanet.label}`}
+                  className="block"
+                />
+              </div>
+            )}
+
+            {(() => {
+              if (!selectedPlanet.releaseDate) return null;
+              const cd = formatCountdown(selectedPlanet.releaseDate, nowMs);
+              if (!cd) return null;
+              const isReminded = Boolean(remindedIds[selectedPlanet.id]);
+              return (
+                <div className="rounded-2xl bg-amber-500/10 border border-amber-400/40 p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider font-bold text-amber-300">
+                      {cd.isLive ? 'Drop disponible maintenant' : 'Drop imminent'}
+                    </div>
+                    <div className="font-mono text-sm font-black text-white">
+                      {cd.isLive ? '● LIVE' : cd.label}
+                    </div>
+                  </div>
+                  {!cd.isLive && (
+                    <button
+                      type="button"
+                      onClick={() => handleSetReminder(selectedPlanet)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
+                        isReminded
+                          ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/50'
+                          : 'bg-amber-400 text-slate-950 hover:brightness-110'
+                      }`}
+                    >
+                      {isReminded ? '✓ Rappel ajouté' : '🔔 Me rappeler'}
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
             <div className="space-y-2">
               {getPlanetLinks(selectedPlanet).map((lnk, linkIdx) => (
                 <a
@@ -1266,6 +1425,45 @@ export default function OrbitBioPage({
             <p className="text-xs text-cyan-100/85 leading-relaxed">
               Explore chaque planète en orbite pour accéder directement à mes dernières sorties musicales, vidéos studio et éditions limitées.
             </p>
+
+            {creator.audioPreviewUrl && (
+              <div className="rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
+                    Extrait audio en direct
+                  </div>
+                  <div className="text-xs font-bold text-white truncate">
+                    {creator.audioTitle || 'Dernière sortie — Aperçu'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleToggleAudio}
+                  className="px-3 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-bold text-xs cursor-pointer shrink-0 hover:brightness-110 transition"
+                >
+                  {isPlayingAudio ? '⏸ Pause' : '▶ Écouter'}
+                </button>
+              </div>
+            )}
+
+            {showQrCode && (
+              <div className="rounded-2xl bg-slate-900/90 border border-cyan-400/45 p-3.5 flex flex-col items-center gap-2 shadow-[0_0_20px_rgba(0,240,255,0.18)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&color=00f0ff&bgcolor=020617&margin=8&data=${encodeURIComponent(
+                    `https://${creator.profileUrl}`
+                  )}`}
+                  alt={`QR Code ${creator.profileUrl}`}
+                  width={160}
+                  height={160}
+                  className="rounded-xl border border-cyan-400/40"
+                />
+                <span className="text-[11px] font-mono text-cyan-200">
+                  https://{creator.profileUrl}
+                </span>
+              </div>
+            )}
+
             <div className="flex gap-2">
               <button
                 type="button"
@@ -1275,7 +1473,18 @@ export default function OrbitBioPage({
                 }}
                 className="flex-1 py-2.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs cursor-pointer"
               >
-                Partager {creator.profileUrl}
+                Partager
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowQrCode((q) => !q)}
+                className={`py-2.5 px-3 rounded-xl border text-xs font-semibold cursor-pointer transition ${
+                  showQrCode
+                    ? 'bg-cyan-400/20 border-cyan-300 text-cyan-100'
+                    : 'bg-slate-900 border-cyan-500/30 text-cyan-200 hover:border-cyan-400'
+                }`}
+              >
+                QR Code
               </button>
               <button
                 type="button"
@@ -1283,7 +1492,7 @@ export default function OrbitBioPage({
                   setShowCreatorModal(false);
                   setIsListView(true);
                 }}
-                className="py-2.5 px-3.5 rounded-xl bg-slate-900 border border-cyan-500/30 text-cyan-200 text-xs cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-slate-900 border border-cyan-500/30 text-cyan-200 text-xs cursor-pointer"
               >
                 Liste
               </button>
@@ -1363,6 +1572,27 @@ export default function OrbitBioPage({
                 aria-label="URL de l'avatar du créateur"
                 className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
               />
+
+              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
+                <span className="text-[11px] font-semibold text-cyan-200">Extrait audio (MP3)</span>
+                <input
+                  type="text"
+                  value={creator.audioTitle || ''}
+                  onChange={(e) => setCreator((prev) => ({ ...prev, audioTitle: e.target.value }))}
+                  placeholder="Titre de l'extrait (ex: Nouveau Single)"
+                  className="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400"
+                />
+                <input
+                  type="url"
+                  value={creator.audioPreviewUrl || ''}
+                  onChange={(e) => {
+                    setIsPlayingAudio(false);
+                    setCreator((prev) => ({ ...prev, audioPreviewUrl: e.target.value }));
+                  }}
+                  placeholder="URL MP3 directe (https://.../*.mp3)"
+                  className="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
+                />
+              </div>
             </div>
 
             <div className="rounded-2xl bg-slate-900/70 border border-cyan-500/20 p-3">
@@ -1670,6 +1900,39 @@ export default function OrbitBioPage({
                       </div>
                     );
                   })()}
+
+                  <div className="grid grid-cols-1 gap-1.5 pt-0.5">
+                    <input
+                      type="datetime-local"
+                      value={p.releaseDate ? p.releaseDate.slice(0, 16) : ''}
+                      onChange={(e) =>
+                        setPlanets((prev) =>
+                          prev.map((item, i) =>
+                            i === idx
+                              ? { ...item, releaseDate: e.target.value || undefined }
+                              : item
+                          )
+                        )
+                      }
+                      aria-label={`Date de drop pour ${p.label}`}
+                      title="Compte à rebours Drop (optionnel)"
+                      className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-amber-400/30 text-[11px] text-amber-200 focus:outline-none focus:border-amber-300"
+                    />
+                    <input
+                      type="url"
+                      value={p.embedUrl || ''}
+                      onChange={(e) =>
+                        setPlanets((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, embedUrl: e.target.value || undefined } : item
+                          )
+                        )
+                      }
+                      placeholder="Embed Spotify/SoundCloud (optionnel)"
+                      aria-label={`Embed audio pour ${p.label}`}
+                      className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
+                    />
+                  </div>
                 </div>
               ))}
             </div>
@@ -1728,6 +1991,15 @@ export default function OrbitBioPage({
                 className="accent-cyan-400 w-4 h-4"
               />
             </label>
+
+            <button
+              type="button"
+              onClick={handleExportConfig}
+              className="w-full py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-cyan-950 border border-cyan-400/45 text-cyan-200 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>📋</span>
+              <span>Copier ma config (CREATORS_DB)</span>
+            </button>
           </div>
         </aside>
       )}
@@ -1860,6 +2132,18 @@ export default function OrbitBioPage({
               </div>
             </form>
         </div>
+      )}
+
+      {isPlayingAudio && creator.audioPreviewUrl && (
+        <button
+          type="button"
+          onClick={handleToggleAudio}
+          className="fixed bottom-14 right-3 z-40 flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border border-cyan-400/50 text-xs font-semibold text-cyan-100 shadow-[0_0_16px_rgba(0,240,255,0.25)] cursor-pointer transition"
+        >
+          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping shrink-0" />
+          <span className="max-w-[130px] truncate">{creator.audioTitle || 'En lecture'}</span>
+          <span className="text-cyan-300">⏸</span>
+        </button>
       )}
 
       {toast && (

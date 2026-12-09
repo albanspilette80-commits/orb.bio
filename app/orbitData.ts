@@ -92,6 +92,8 @@ export interface CreatorProfile {
   bio: string;
   profileUrl: string;
   avatarUrl?: string;
+  audioPreviewUrl?: string;
+  audioTitle?: string;
 }
 
 export interface PlanetLink {
@@ -117,6 +119,8 @@ export interface Planet {
   url: string;
   ctaText: string;
   links?: PlanetLink[];
+  embedUrl?: string;
+  releaseDate?: string;
   clicks: number;
   active: boolean;
   previewTitle: string;
