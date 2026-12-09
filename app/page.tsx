@@ -763,12 +763,12 @@ export default function OrbitBioPage({
       </header>
 
       {/* ZONE CENTRALE : SYSTÈME SOLAIRE CENTRÉ SUR MOBILE & PC */}
-      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-4 gap-8 sm:gap-10">
+      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-3 gap-5 sm:gap-6">
         {!isListView ? (
           <>
             <div
               ref={solarSystemRef}
-              className="relative flex items-center justify-center w-80 h-80 sm:w-112 sm:h-112 shrink-0"
+              className="relative flex items-center justify-center w-76 h-76 sm:w-96 sm:h-96 shrink-0"
             >
               <div className="absolute w-3/5 h-3/5 rounded-full bg-linear-to-tr from-blue-600/25 via-cyan-400/15 to-indigo-600/25 blur-2xl pointer-events-none" />
 
@@ -1020,7 +1020,7 @@ export default function OrbitBioPage({
                     key={`pill-${planet.id}`}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
-                    className="w-[31%] sm:w-48 text-xs sm:text-base font-bold px-2 sm:px-4 py-3 sm:py-4 rounded-2xl bg-slate-900/90 hover:bg-cyan-950 text-white border border-cyan-400/40 hover:border-cyan-300 shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2.5"
+                    className="w-[31%] sm:w-44 text-xs sm:text-sm font-bold px-2 sm:px-3.5 py-2.5 sm:py-3 rounded-2xl bg-slate-900/90 hover:bg-cyan-950 text-white border border-cyan-400/40 hover:border-cyan-300 shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
                   >
                     <span
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
@@ -1047,7 +1047,7 @@ export default function OrbitBioPage({
                     key={`pill-${planet.id}`}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
-                    className={`${boutiqueWidth} text-sm sm:text-lg font-extrabold px-4 sm:px-6 py-4 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid border-cyan-300 ring-1 ring-cyan-400/40 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2.5 sm:gap-3`}
+                    className={`${boutiqueWidth} text-sm sm:text-base font-extrabold px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid border-cyan-300 ring-1 ring-cyan-400/40 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
                   >
                     <span
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
@@ -1117,24 +1117,40 @@ export default function OrbitBioPage({
         )}
       </section>
 
-      {/* PIED DE PAGE FREEMIUM — BOUTON VISIBLE PAR TOUS LES VISITEURS */}
-      <footer className="relative z-20 w-full px-4 pb-3 pt-1 flex justify-center">
-        {!isProMode && (
-          <div className="rounded-full bg-slate-950/90 backdrop-blur-md border border-cyan-400/35 px-3.5 py-1.5 flex items-center gap-2 text-xs shadow-md">
-            <span className="w-2 h-2 rounded-full bg-cyan-400" />
-            <span className="text-cyan-100/90">
-              Propulsé par <strong className="text-white">ORBIT.BIO</strong>
+      {/* PIED DE PAGE : CHAT (GAUCHE) + INSCRIPTION ORBIT.BIO (SANS SUPERPOSITION) */}
+      <footer className="relative z-20 w-full px-3 sm:px-6 pb-3 pt-1">
+        <div className="max-w-4xl mx-auto flex items-center justify-between sm:justify-center gap-2 relative">
+          <button
+            type="button"
+            onClick={() => setIsChatOpen(true)}
+            className="sm:absolute sm:left-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border border-cyan-400/40 text-xs font-semibold text-cyan-100 shadow-[0_0_14px_rgba(0,240,255,0.18)] transition cursor-pointer shrink-0"
+            aria-label="Ouvrir le canal de discussion"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+            <span>Chat</span>
+            <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px]">
+              {chatMessages.length}
             </span>
-            <a
-              href={CREATOR_SIGNUP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-cyan-300 font-semibold hover:underline"
-            >
-              Créer le mien →
-            </a>
-          </div>
-        )}
+          </button>
+
+          {!isProMode && (
+            <div className="rounded-full bg-slate-950/90 backdrop-blur-md border border-cyan-400/35 px-2.5 sm:px-3.5 py-1.5 flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs shadow-md min-w-0">
+              <span className="w-2 h-2 rounded-full bg-cyan-400 shrink-0 hidden sm:inline-block" />
+              <span className="text-cyan-100/90 truncate">
+                <span className="hidden sm:inline">Propulsé par </span>
+                <strong className="text-white">ORBIT.BIO</strong>
+              </span>
+              <a
+                href={CREATOR_SIGNUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-cyan-300 font-semibold hover:underline whitespace-nowrap shrink-0"
+              >
+                Créer le mien →
+              </a>
+            </div>
+          )}
+        </div>
       </footer>
 
       {/* MODALE PLANÈTE */}
@@ -1765,23 +1781,9 @@ export default function OrbitBioPage({
         </aside>
       )}
 
-      {/* CANAL DE DISCUSSION REPLIABLE EN BAS À GAUCHE */}
-      <div className="fixed bottom-3 left-3 z-40">
-        {!isChatOpen ? (
-          <button
-            type="button"
-            onClick={() => setIsChatOpen(true)}
-            className="flex items-center gap-2 px-3 py-2 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border border-cyan-400/40 text-xs font-semibold text-cyan-100 shadow-[0_0_16px_rgba(0,240,255,0.2)] transition cursor-pointer"
-            aria-label="Ouvrir le canal de discussion"
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Chat</span>
-            <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px]">
-              {chatMessages.length}
-            </span>
-          </button>
-        ) : (
-          <div className="w-[calc(100vw-1.5rem)] max-w-xs rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/40 shadow-2xl flex flex-col overflow-hidden">
+      {/* CANAL DE DISCUSSION DÉPLIÉ (PREND L'ESPACE NÉCESSAIRE UNE FOIS OUVERT) */}
+      {isChatOpen && (
+        <div className="fixed bottom-3 left-3 z-50 w-[calc(100vw-1.5rem)] max-w-xs rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/40 shadow-2xl flex flex-col overflow-hidden">
             <div className="px-3 py-2 bg-slate-900/80 border-b border-cyan-500/20 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
@@ -1857,9 +1859,8 @@ export default function OrbitBioPage({
                 </button>
               </div>
             </form>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {toast && (
         <div className="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 border border-cyan-400/50 text-xs font-medium text-white shadow-lg">
