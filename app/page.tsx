@@ -1450,7 +1450,7 @@ export default function OrbitBioPage({
       )}
 
       {/* ZONE CENTRALE : SYSTÈME SOLAIRE CENTRÉ SUR MOBILE & PC */}
-      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-3 sm:py-5 gap-5 sm:gap-7">
+      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-3 gap-4 sm:gap-5">
         {!isListView ? (
           <>
             {(creator.satellites && creator.satellites.length > 0) || creator.dailyNote ? (
@@ -1495,7 +1495,7 @@ export default function OrbitBioPage({
             >
             <div
               ref={solarSystemRef}
-              className="relative flex items-center justify-center w-80 h-80 sm:w-112 sm:h-112 shrink-0"
+              className="relative flex items-center justify-center w-80 h-80 sm:w-96 sm:h-96 shrink-0"
             >
               <div
                 style={
@@ -1934,12 +1934,12 @@ export default function OrbitBioPage({
 
       {/* PIED DE PAGE : CHAT (GAUCHE) + INSCRIPTION ORBIT.BIO (MASQUÉ EN MODE NFC ?focus=1) */}
       {!isFocusMode && (
-      <footer className="relative z-20 w-full px-3 sm:px-6 pb-3 pt-1">
+      <footer className="relative z-20 w-full px-3 sm:px-6 pb-3 pt-2">
         <div className="max-w-4xl mx-auto flex items-center justify-between sm:justify-center gap-2 relative">
           <button
             type="button"
             onClick={() => setIsChatOpen(true)}
-            className="sm:absolute sm:left-0 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border border-cyan-400/40 text-xs font-semibold text-cyan-100 shadow-[0_0_14px_rgba(0,240,255,0.18)] transition cursor-pointer shrink-0"
+            className="sm:fixed sm:bottom-3 sm:left-3 sm:z-40 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border border-cyan-400/40 text-xs font-semibold text-cyan-100 shadow-[0_0_14px_rgba(0,240,255,0.18)] transition cursor-pointer shrink-0"
             aria-label="Ouvrir le canal de discussion"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
