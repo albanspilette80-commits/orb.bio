@@ -328,6 +328,7 @@ export default function OrbitBioPage({
   const [bookingSent, setBookingSent] = useState(false);
   const [bookings, setBookings] = useState<BookingRequest[]>([]);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [gyroEnabled, setGyroEnabled] = useState(false);
   const [unlockedIds, setUnlockedIds] = useState<Record<string, boolean>>({});
   const [secretInput, setSecretInput] = useState('');
   const [showEpkModal, setShowEpkModal] = useState(false);
@@ -521,13 +522,24 @@ export default function OrbitBioPage({
       }
     };
 
-    // Position immediately on mount / layout change
+    // Position immediately on mount / layout change + keep locked on resize
     applyPositions(0, false);
+    const container = solarSystemRef.current;
+    const resizeObs =
+      typeof ResizeObserver !== 'undefined' && container
+        ? new ResizeObserver(() => applyPositions(0, false))
+        : null;
+    if (resizeObs && container) {
+      resizeObs.observe(container);
+    }
 
     if (isPaused || selectedPlanetId || showCreatorModal) {
       const onResize = () => applyPositions(0, false);
       window.addEventListener('resize', onResize);
-      return () => window.removeEventListener('resize', onResize);
+      return () => {
+        resizeObs?.disconnect();
+        window.removeEventListener('resize', onResize);
+      };
     }
 
     let frameId = 0;
@@ -544,7 +556,10 @@ export default function OrbitBioPage({
     };
 
     frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
+    return () => {
+      resizeObs?.disconnect();
+      cancelAnimationFrame(frameId);
+    };
   }, [isPaused, isListView, selectedPlanetId, showCreatorModal, speedMultiplier, planets]);
 
   useEffect(() => {
@@ -560,7 +575,38 @@ export default function OrbitBioPage({
     }
   }, [creator.handle]);
 
-  // EFFET GRAVITÉ / GYROSCOPE (MOBILE) + PARALLAXE 3D (PC) — 0 RE-RENDER REACT
+  // EFFET GRAVITÉ / GYROSCOPE (MOBILE iOS + ANDROID) + PARALLAXE 3D (PC) — 0 RE-RENDER REACT
+  const handleToggleGyro = async () => {
+    if (gyroEnabled) {
+      setGyroEnabled(false);
+      if (parallaxRef.current) {
+        parallaxRef.current.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) translate3d(0px, 0px, 0)';
+      }
+      triggerToast('Hologramme 3D désactivé');
+      return;
+    }
+
+    if (typeof window !== 'undefined' && typeof DeviceOrientationEvent !== 'undefined') {
+      const maybeReq = (
+        DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<'granted' | 'denied'> }
+      ).requestPermission;
+      if (typeof maybeReq === 'function') {
+        try {
+          const res = await maybeReq();
+          if (res !== 'granted') {
+            triggerToast('Autorisation gyroscope refusée par le téléphone');
+            return;
+          }
+        } catch {
+          triggerToast('Impossible d’activer le gyroscope');
+          return;
+        }
+      }
+    }
+    setGyroEnabled(true);
+    triggerToast('Hologramme 3D activé — incline ton téléphone 🧭');
+  };
+
   useEffect(() => {
     if (isListView) return;
     const applyTilt = (nx: number, ny: number) => {
@@ -568,13 +614,13 @@ export default function OrbitBioPage({
       if (!el) return;
       const clampedX = Math.max(-1, Math.min(1, nx));
       const clampedY = Math.max(-1, Math.min(1, ny));
-      el.style.transform = `perspective(900px) rotateY(${(clampedX * 7).toFixed(2)}deg) rotateX(${(-clampedY * 7).toFixed(2)}deg) translate3d(${(clampedX * 8).toFixed(1)}px, ${(clampedY * 8).toFixed(1)}px, 0)`;
+      el.style.transform = `perspective(900px) rotateY(${(clampedX * 12).toFixed(2)}deg) rotateX(${(-clampedY * 12).toFixed(2)}deg) translate3d(${(clampedX * 14).toFixed(1)}px, ${(clampedY * 14).toFixed(1)}px, 0)`;
     };
 
     const handleOrientation = (e: DeviceOrientationEvent) => {
       if (e.gamma === null || e.beta === null) return;
-      const nx = e.gamma / 30;
-      const ny = (e.beta - 45) / 30;
+      const nx = e.gamma / 25;
+      const ny = (e.beta - 45) / 25;
       applyTilt(nx, ny);
     };
 
@@ -595,7 +641,7 @@ export default function OrbitBioPage({
       window.removeEventListener('deviceorientation', handleOrientation, true);
       window.removeEventListener('pointermove', handlePointerMove);
     };
-  }, [isListView]);
+  }, [isListView, gyroEnabled]);
 
   const handleSubmitBooking = (e: React.FormEvent, planet: Planet) => {
     e.preventDefault();
@@ -954,8 +1000,8 @@ export default function OrbitBioPage({
           50% { box-shadow: 0 0 38px #00f0ff, 0 0 74px #0051ff, inset 0 0 18px #ffffff; transform: scale(1.03); }
         }
         @keyframes acousticWave {
-          0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.85; }
-          100% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
+          0% { transform: scale(0.95); opacity: 0.85; }
+          100% { transform: scale(1.65); opacity: 0; }
         }
         @keyframes spinOrbit {
           from { transform: translate(-50%, -50%) rotate(0deg); }
@@ -970,14 +1016,14 @@ export default function OrbitBioPage({
           50% { transform: translate(-50%, -50%) scale(1.16); opacity: 1; }
         }
         .star-core { animation: starPulse 4s ease-in-out infinite; }
-        .wave-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px solid #10b981; animation: acousticWave 2.4s ease-out infinite; pointer-events: none; }
+        .wave-ring { position: absolute; inset: 0; border-radius: 9999px; border: 1.5px solid #10b981; animation: acousticWave 2.4s ease-out infinite; pointer-events: none; }
         .moon-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px dashed rgba(255,255,255,0.28); animation: spinOrbit 7s linear infinite; pointer-events: none; }
         .emoji-orbit { position: absolute; top: 50%; left: 50%; border-radius: 9999px; animation: spinOrbit 7s linear infinite; pointer-events: none; }
         .moon-ring-fast { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px dotted rgba(254,202,202,0.45); animation: spinOrbit 5.5s linear infinite; pointer-events: none; }
         .moon-ring-reverse { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px solid rgba(186,230,253,0.45); animation: spinOrbitReverse 9s linear infinite; pointer-events: none; }
         .vinyl-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px dashed rgba(251,191,36,0.85); animation: spinOrbit 10s linear infinite; pointer-events: none; }
         .aurora-halo { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px solid rgba(45,212,191,0.75); box-shadow: 0 0 10px rgba(99,102,241,0.65); animation: auroraPulse 3s ease-in-out infinite; pointer-events: none; }
-        .featured-sonar { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 2px solid rgba(0, 240, 255, 0.9); box-shadow: 0 0 14px rgba(0, 240, 255, 0.7); animation: acousticWave 1.8s ease-out infinite; pointer-events: none; }
+        .featured-sonar { position: absolute; inset: 0; border-radius: 9999px; border: 2px solid rgba(0, 240, 255, 0.9); box-shadow: 0 0 14px rgba(0, 240, 255, 0.7); animation: acousticWave 1.8s ease-out infinite; pointer-events: none; }
       `}</style>
 
       <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0" />
@@ -1061,38 +1107,6 @@ export default function OrbitBioPage({
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => {
-                const next = !soundEnabled;
-                setSoundEnabled(next);
-                triggerToast(next ? 'Son spatial activé 🔊' : 'Son spatial coupé 🔇');
-              }}
-              className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
-                soundEnabled
-                  ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
-                  : 'bg-slate-900/80 text-cyan-200/75 border-cyan-500/30 hover:border-cyan-400'
-              }`}
-              title="Activer ou couper le son spatial"
-              aria-label="Son spatial"
-            >
-              {soundEnabled ? '🔊' : '🔇'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsPaused((p) => !p)}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
-                isPaused
-                  ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
-                  : 'bg-slate-900/80 text-cyan-200/85 border-cyan-500/30 hover:border-cyan-400'
-              }`}
-              title="Mettre en pause ou relancer la rotation"
-            >
-              {isPaused ? '▶' : '⏸'}
-              <span className="hidden md:inline ml-1.5">{isPaused ? 'Reprendre' : 'Pause'}</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => setIsListView((v) => !v)}
               className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/40 transition cursor-pointer"
             >
@@ -1127,6 +1141,56 @@ export default function OrbitBioPage({
               </>
             )}
           </div>
+        </div>
+
+        {/* SOUS-BARRE DE CONTRÔLES (PAUSE / SON / HOLOGRAMME 3D) */}
+        <div className="max-w-4xl mx-auto mt-2 flex items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsPaused((p) => !p)}
+            className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
+              isPaused
+                ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
+                : 'bg-slate-950/80 text-cyan-200/85 border-cyan-500/25 hover:border-cyan-400'
+            }`}
+            title="Mettre en pause ou relancer la rotation"
+          >
+            <span>{isPaused ? '▶' : '⏸'}</span>
+            <span>{isPaused ? 'Reprendre' : 'Pause'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const next = !soundEnabled;
+              setSoundEnabled(next);
+              triggerToast(next ? 'Son spatial activé 🔊' : 'Son spatial coupé 🔇');
+            }}
+            className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
+              soundEnabled
+                ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
+                : 'bg-slate-950/80 text-cyan-200/80 border-cyan-500/25 hover:border-cyan-400'
+            }`}
+            title="Activer ou couper le son spatial"
+            aria-label="Son spatial"
+          >
+            <span>{soundEnabled ? '🔊' : '🔇'}</span>
+            <span>{soundEnabled ? 'Son ON' : 'Son OFF'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleGyro}
+            className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
+              gyroEnabled
+                ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
+                : 'bg-slate-950/80 text-cyan-200/80 border-cyan-500/25 hover:border-cyan-400'
+            }`}
+            title="Activer l'effet hologramme au gyroscope sur téléphone"
+          >
+            <span>🧭</span>
+            <span>3D</span>
+          </button>
         </div>
       </header>
 
