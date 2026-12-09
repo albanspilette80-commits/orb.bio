@@ -4,14 +4,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   PlanetTheme,
   OrbitShape,
+  SpaceTheme,
   PlanetIconType,
   Planet,
   PlanetLink,
   CreatorProfile,
   ChatMessage,
+  BookingRequest,
   CREATOR,
   INITIAL_PLANETS,
   THEME_STYLES,
+  SPACE_THEMES,
   MAX_PLANET_LINKS,
   MAX_ORBIT_EMOJIS,
   PLANET_ICON_OPTIONS,
@@ -277,6 +280,11 @@ const THEME_ENTRIES = Object.entries(THEME_STYLES) as [
   (typeof THEME_STYLES)[PlanetTheme]
 ][];
 
+const SPACE_THEME_ENTRIES = Object.entries(SPACE_THEMES) as [
+  SpaceTheme,
+  (typeof SPACE_THEMES)[SpaceTheme]
+][];
+
 export default function OrbitBioPage({
   initialCreator = CREATOR,
   initialPlanets = INITIAL_PLANETS,
@@ -302,6 +310,12 @@ export default function OrbitBioPage({
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [remindedIds, setRemindedIds] = useState<Record<string, boolean>>({});
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const parallaxRef = useRef<HTMLDivElement | null>(null);
+  const [bookingSender, setBookingSender] = useState('');
+  const [bookingType, setBookingType] = useState('Concert / Live');
+  const [bookingMessage, setBookingMessage] = useState('');
+  const [bookingSent, setBookingSent] = useState(false);
+  const [bookings, setBookings] = useState<BookingRequest[]>([]);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [chatAuthor, setChatAuthor] = useState('');
   const [chatInput, setChatInput] = useState('');
@@ -489,10 +503,90 @@ export default function OrbitBioPage({
     return () => cancelAnimationFrame(frameId);
   }, [isPaused, isListView, selectedPlanetId, showCreatorModal, speedMultiplier, planets]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const savedBookings = window.localStorage.getItem(`orbit-bookings-${creator.handle}`);
+      if (savedBookings) {
+        const parsed = JSON.parse(savedBookings) as BookingRequest[];
+        if (Array.isArray(parsed)) setBookings(parsed);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [creator.handle]);
+
+  // EFFET GRAVITÉ / GYROSCOPE (MOBILE) + PARALLAXE 3D (PC) — 0 RE-RENDER REACT
+  useEffect(() => {
+    if (isListView) return;
+    const applyTilt = (nx: number, ny: number) => {
+      const el = parallaxRef.current;
+      if (!el) return;
+      const clampedX = Math.max(-1, Math.min(1, nx));
+      const clampedY = Math.max(-1, Math.min(1, ny));
+      el.style.transform = `perspective(900px) rotateY(${(clampedX * 7).toFixed(2)}deg) rotateX(${(-clampedY * 7).toFixed(2)}deg) translate3d(${(clampedX * 8).toFixed(1)}px, ${(clampedY * 8).toFixed(1)}px, 0)`;
+    };
+
+    const handleOrientation = (e: DeviceOrientationEvent) => {
+      if (e.gamma === null || e.beta === null) return;
+      const nx = e.gamma / 30;
+      const ny = (e.beta - 45) / 30;
+      applyTilt(nx, ny);
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      applyTilt(nx * 0.75, ny * 0.75);
+    };
+
+    window.addEventListener('deviceorientation', handleOrientation, true);
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    return () => {
+      window.removeEventListener('deviceorientation', handleOrientation, true);
+      window.removeEventListener('pointermove', handlePointerMove);
+    };
+  }, [isListView]);
+
+  const handleSubmitBooking = (e: React.FormEvent, planet: Planet) => {
+    e.preventDefault();
+    const sender = bookingSender.trim();
+    const msg = bookingMessage.trim();
+    if (!sender || !msg) {
+      triggerToast('Renseigne ton nom/@ et ton message');
+      return;
+    }
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const entry: BookingRequest = {
+      id: `bk-${Date.now()}`,
+      planetLabel: planet.label,
+      sender,
+      type: bookingType,
+      message: msg,
+      time,
+    };
+    setBookings((prev) => {
+      const updated = [entry, ...prev].slice(0, 20);
+      try {
+        window.localStorage.setItem(`orbit-bookings-${creator.handle}`, JSON.stringify(updated));
+      } catch {
+        // Ignore storage errors
+      }
+      return updated;
+    });
+    setBookingSender('');
+    setBookingMessage('');
+    setBookingSent(true);
+    triggerToast(`Demande envoyée à ${creator.handle} !`);
+  };
+
   const handleOpenPlanet = (planetId: string) => {
     setPlanets((prev) =>
       prev.map((p) => (p.id === planetId ? { ...p, clicks: p.clicks + 1 } : p))
     );
+    setBookingSent(false);
     setSelectedPlanetId(planetId);
   };
 
@@ -700,6 +794,7 @@ export default function OrbitBioPage({
   };
 
   const hasValidAvatar = Boolean(creator.avatarUrl && creator.avatarUrl.trim() && !avatarError);
+  const spaceStyle = SPACE_THEMES[creator.spaceTheme || 'cyber'];
 
   const activePlanets = planets.filter((p) => p.active);
   const standardPlanets = activePlanets.filter((p) => !isBoutiquePlanet(p));
@@ -711,8 +806,7 @@ export default function OrbitBioPage({
     <main
       className="min-h-dvh w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none"
       style={{
-        background:
-          'radial-gradient(circle at 50% 45%, rgba(0, 81, 255, 0.28) 0%, rgba(0, 240, 255, 0.08) 32%, transparent 68%), linear-gradient(180deg, #01040d 0%, #030b26 50%, #010513 100%)',
+        background: spaceStyle.pageBg,
       }}
     >
       <style>{`
@@ -759,8 +853,7 @@ export default function OrbitBioPage({
         className="fixed inset-0 pointer-events-none z-0 opacity-60"
         style={{
           backgroundSize: '48px 48px',
-          backgroundImage:
-            'linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 240, 255, 0.05) 1px, transparent 1px)',
+          backgroundImage: `linear-gradient(to right, ${spaceStyle.gridColor} 1px, transparent 1px), linear-gradient(to bottom, ${spaceStyle.gridColor} 1px, transparent 1px)`,
         }}
       />
 
@@ -863,10 +956,17 @@ export default function OrbitBioPage({
         {!isListView ? (
           <>
             <div
+              ref={parallaxRef}
+              style={{ transition: 'transform 120ms ease-out', willChange: 'transform' }}
+              className="flex items-center justify-center shrink-0"
+            >
+            <div
               ref={solarSystemRef}
               className="relative flex items-center justify-center w-76 h-76 sm:w-96 sm:h-96 shrink-0"
             >
-              <div className="absolute w-3/5 h-3/5 rounded-full bg-linear-to-tr from-blue-600/25 via-cyan-400/15 to-indigo-600/25 blur-2xl pointer-events-none" />
+              <div
+                className={`absolute w-3/5 h-3/5 rounded-full bg-linear-to-tr ${spaceStyle.haloClass} blur-2xl pointer-events-none`}
+              />
 
               {/* ANNEAUX D'ORBITES SVG HAUTE PRÉCISION */}
               <svg
@@ -1085,15 +1185,15 @@ export default function OrbitBioPage({
                 onClick={() => setShowCreatorModal(true)}
                 aria-label={`Profil de ${creator.handle}`}
                 style={{
-                  background:
-                    'radial-gradient(circle at 35% 35%, #ffffff 0%, #7df9ff 28%, #00b8ff 65%, #0044ff 100%)',
+                  background: spaceStyle.starBg,
+                  boxShadow: spaceStyle.starGlow,
                 }}
-                className="star-core relative z-30 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center cursor-pointer group focus:outline-none"
+                className="relative z-30 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center cursor-pointer group focus:outline-none transition-transform duration-300 hover:scale-105"
               >
-                <span className="absolute -inset-2 rounded-full border border-dashed border-cyan-300/40 animate-spin pointer-events-none" />
+                <span className="absolute -inset-2 rounded-full border border-dashed border-white/35 animate-spin pointer-events-none" />
                 <div
                   style={{ width: '86%', height: '86%' }}
-                  className="relative rounded-full bg-slate-950 border border-cyan-300/80 flex items-center justify-center overflow-hidden"
+                  className={`relative rounded-full bg-slate-950 border ${spaceStyle.starBorder} flex items-center justify-center overflow-hidden`}
                 >
                   {hasValidAvatar ? (
                     <>
@@ -1107,21 +1207,22 @@ export default function OrbitBioPage({
                       <span
                         className="absolute inset-0 rounded-full pointer-events-none"
                         style={{
-                          boxShadow: 'inset 0 0 10px rgba(0, 240, 255, 0.35)',
+                          boxShadow: `inset 0 0 10px ${spaceStyle.starAccent}55`,
                         }}
                       />
                     </>
                   ) : (
-                    <span className="text-xs sm:text-sm leading-none font-black tracking-wider text-cyan-200">
+                    <span className={`text-xs sm:text-sm leading-none font-black tracking-wider ${spaceStyle.starText}`}>
                       {creator.shortName}
                     </span>
                   )}
                 </div>
 
-                <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-cyan-300/50 text-[11px] sm:text-xs font-bold text-cyan-100 whitespace-nowrap shadow-[0_0_12px_rgba(0,240,255,0.28)] max-w-[160px] sm:max-w-[220px] truncate pointer-events-none">
+                <span className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border ${spaceStyle.starBorder} text-[11px] sm:text-xs font-bold text-white whitespace-nowrap shadow-md max-w-[160px] sm:max-w-[220px] truncate pointer-events-none`}>
                   {creator.handle}
                 </span>
               </button>
+            </div>
             </div>
 
             {/* SÉLECTEURS : 3 PLANÈTES CLASSIQUES EN LIGNE 1 + BOUTIQUE XXL EN LIGNE 2 */}
@@ -1357,6 +1458,61 @@ export default function OrbitBioPage({
                 </div>
               );
             })()}
+            {selectedPlanet.isBooking && (
+              <div className="rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-white">Booking / Collab directe</span>
+                  <span className="text-[10px] font-mono text-cyan-300">Réponse rapide</span>
+                </div>
+                {bookingSent ? (
+                  <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-3 py-2.5 text-xs text-emerald-200 font-semibold text-center">
+                    ✓ Demande envoyée à {creator.handle} !
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={(e) => handleSubmitBooking(e, selectedPlanet)}
+                    className="space-y-1.5"
+                  >
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={bookingSender}
+                        onChange={(e) => setBookingSender(e.target.value)}
+                        placeholder="Nom ou @Instagram"
+                        maxLength={32}
+                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400"
+                      />
+                      <select
+                        value={bookingType}
+                        onChange={(e) => setBookingType(e.target.value)}
+                        aria-label="Type de demande"
+                        className="w-32 px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-200 shrink-0"
+                      >
+                        <option value="Concert / Live">Concert / Live</option>
+                        <option value="Collab / Feat">Collab / Feat</option>
+                        <option value="Devis / Commande">Devis / Commande</option>
+                        <option value="Autre">Autre</option>
+                      </select>
+                    </div>
+                    <textarea
+                      value={bookingMessage}
+                      onChange={(e) => setBookingMessage(e.target.value)}
+                      rows={2}
+                      maxLength={240}
+                      placeholder="Décris ta date, ton projet ou ta demande..."
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400 resize-none"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full py-2 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-bold text-xs cursor-pointer hover:brightness-110 transition"
+                    >
+                      Envoyer la demande →
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
+
             <div className="space-y-2">
               {getPlanetLinks(selectedPlanet).map((lnk, linkIdx) => (
                 <a
@@ -1572,6 +1728,27 @@ export default function OrbitBioPage({
                 aria-label="URL de l'avatar du créateur"
                 className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
               />
+
+              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
+                <span className="text-[11px] font-semibold text-cyan-200">Ambiance spatiale</span>
+                <select
+                  value={creator.spaceTheme || 'cyber'}
+                  onChange={(e) =>
+                    setCreator((prev) => ({
+                      ...prev,
+                      spaceTheme: e.target.value as SpaceTheme,
+                    }))
+                  }
+                  aria-label="Ambiance spatiale"
+                  className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
+                >
+                  {SPACE_THEME_ENTRIES.map(([key, val]) => (
+                    <option key={key} value={key}>
+                      {val.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
               <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
                 <span className="text-[11px] font-semibold text-cyan-200">Extrait audio (MP3)</span>
@@ -1932,6 +2109,21 @@ export default function OrbitBioPage({
                       aria-label={`Embed audio pour ${p.label}`}
                       className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
                     />
+                    <label className="flex items-center justify-between px-2 py-1 rounded-lg bg-slate-950/70 border border-cyan-500/20 text-[11px] text-cyan-200 cursor-pointer">
+                      <span>Formulaire Booking / Contact</span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(p.isBooking)}
+                        onChange={(e) =>
+                          setPlanets((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, isBooking: e.target.checked } : item
+                            )
+                          )
+                        }
+                        className="accent-cyan-400"
+                      />
+                    </label>
                   </div>
                 </div>
               ))}
@@ -2048,6 +2240,32 @@ export default function OrbitBioPage({
                   </div>
                 );
               })}
+            </div>
+            <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-white">Demandes Booking / Collab</span>
+                <span className="font-mono text-cyan-300">{bookings.length}</span>
+              </div>
+              {bookings.length === 0 ? (
+                <p className="text-[11px] text-slate-400">
+                  Aucune demande reçue pour le moment.
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {bookings.map((bk) => (
+                    <div
+                      key={bk.id}
+                      className="rounded-xl bg-slate-950/85 border border-cyan-500/20 p-2 text-[11px] space-y-0.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-cyan-200 truncate">{bk.sender}</span>
+                        <span className="text-[10px] text-amber-300 shrink-0">{bk.type}</span>
+                      </div>
+                      <p className="text-slate-200 leading-snug">{bk.message}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </aside>

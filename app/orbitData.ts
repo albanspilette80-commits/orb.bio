@@ -86,6 +86,98 @@ export interface ChatMessage {
   isCreator?: boolean;
 }
 
+export type SpaceTheme = 'cyber' | 'supernova' | 'nebula' | 'blackhole' | 'emerald';
+
+export const SPACE_THEMES: Record<
+  SpaceTheme,
+  {
+    label: string;
+    pageBg: string;
+    gridColor: string;
+    haloClass: string;
+    starBg: string;
+    starGlow: string;
+    starBorder: string;
+    starText: string;
+    starAccent: string;
+  }
+> = {
+  cyber: {
+    label: 'Cyber Cyan (Défaut)',
+    pageBg:
+      'radial-gradient(circle at 50% 45%, rgba(0, 81, 255, 0.28) 0%, rgba(0, 240, 255, 0.08) 32%, transparent 68%), linear-gradient(180deg, #01040d 0%, #030b26 50%, #010513 100%)',
+    gridColor: 'rgba(0, 240, 255, 0.05)',
+    haloClass: 'from-blue-600/25 via-cyan-400/15 to-indigo-600/25',
+    starBg:
+      'radial-gradient(circle at 35% 35%, #ffffff 0%, #7df9ff 28%, #00b8ff 65%, #0044ff 100%)',
+    starGlow: '0 0 28px #00f0ff, 0 0 56px #0051ff, inset 0 0 14px #ffffff',
+    starBorder: 'border-cyan-300/80',
+    starText: 'text-cyan-200',
+    starAccent: '#00f0ff',
+  },
+  supernova: {
+    label: 'Supernova Rouge/Or',
+    pageBg:
+      'radial-gradient(circle at 50% 45%, rgba(220, 38, 38, 0.26) 0%, rgba(245, 158, 11, 0.1) 34%, transparent 68%), linear-gradient(180deg, #0d0204 0%, #24060b 50%, #0d0305 100%)',
+    gridColor: 'rgba(251, 146, 60, 0.05)',
+    haloClass: 'from-red-600/25 via-amber-400/15 to-orange-600/25',
+    starBg:
+      'radial-gradient(circle at 35% 35%, #fffbeb 0%, #fde047 28%, #f97316 65%, #991b1b 100%)',
+    starGlow: '0 0 28px #f97316, 0 0 56px #dc2626, inset 0 0 14px #fffbeb',
+    starBorder: 'border-amber-300/80',
+    starText: 'text-amber-200',
+    starAccent: '#fb923c',
+  },
+  nebula: {
+    label: 'Nébuleuse Rose/Violet',
+    pageBg:
+      'radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.28) 0%, rgba(236, 72, 153, 0.1) 34%, transparent 68%), linear-gradient(180deg, #090212 0%, #1f0630 50%, #0a0314 100%)',
+    gridColor: 'rgba(236, 72, 153, 0.05)',
+    haloClass: 'from-purple-600/25 via-pink-400/15 to-fuchsia-600/25',
+    starBg:
+      'radial-gradient(circle at 35% 35%, #ffffff 0%, #fbcfe8 28%, #ec4899 65%, #6b21a8 100%)',
+    starGlow: '0 0 28px #ec4899, 0 0 56px #9333ea, inset 0 0 14px #ffffff',
+    starBorder: 'border-pink-300/80',
+    starText: 'text-pink-200',
+    starAccent: '#f472b6',
+  },
+  blackhole: {
+    label: 'Trou Noir Minimaliste',
+    pageBg:
+      'radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.1) 0%, rgba(148, 163, 184, 0.04) 34%, transparent 68%), linear-gradient(180deg, #020203 0%, #0b0b0f 50%, #020203 100%)',
+    gridColor: 'rgba(255, 255, 255, 0.04)',
+    haloClass: 'from-white/15 via-slate-300/10 to-zinc-500/15',
+    starBg:
+      'radial-gradient(circle at 35% 35%, #ffffff 0%, #e2e8f0 30%, #64748b 68%, #09090b 100%)',
+    starGlow: '0 0 26px rgba(255,255,255,0.8), 0 0 52px rgba(148,163,184,0.45), inset 0 0 12px #ffffff',
+    starBorder: 'border-white/80',
+    starText: 'text-white',
+    starAccent: '#e2e8f0',
+  },
+  emerald: {
+    label: 'Forêt Cosmique',
+    pageBg:
+      'radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.25) 0%, rgba(45, 212, 191, 0.08) 34%, transparent 68%), linear-gradient(180deg, #020c09 0%, #05241b 50%, #020b08 100%)',
+    gridColor: 'rgba(52, 211, 153, 0.05)',
+    haloClass: 'from-emerald-600/25 via-teal-400/15 to-cyan-600/25',
+    starBg:
+      'radial-gradient(circle at 35% 35%, #ecfdf5 0%, #6ee7b7 28%, #10b981 65%, #064e3b 100%)',
+    starGlow: '0 0 28px #34d399, 0 0 56px #059669, inset 0 0 14px #ecfdf5',
+    starBorder: 'border-emerald-300/80',
+    starText: 'text-emerald-200',
+    starAccent: '#34d399',
+  },
+};
+
+export interface BookingRequest {
+  id: string;
+  planetLabel: string;
+  sender: string;
+  type: string;
+  message: string;
+  time: string;
+}
+
 export interface CreatorProfile {
   shortName: string;
   handle: string;
@@ -94,6 +186,7 @@ export interface CreatorProfile {
   avatarUrl?: string;
   audioPreviewUrl?: string;
   audioTitle?: string;
+  spaceTheme?: SpaceTheme;
 }
 
 export interface PlanetLink {
@@ -121,6 +214,7 @@ export interface Planet {
   links?: PlanetLink[];
   embedUrl?: string;
   releaseDate?: string;
+  isBooking?: boolean;
   clicks: number;
   active: boolean;
   previewTitle: string;
@@ -357,6 +451,7 @@ export const CREATORS_DB: Record<
       handle: '@2ken',
       bio: 'Rap & freestyles — 2KMIXTAPE • Altitude Music',
       profileUrl: 'orbit.bio/2ken',
+      spaceTheme: 'supernova',
     },
     planets: [
       {
@@ -466,6 +561,7 @@ export const CREATORS_DB: Record<
       handle: '@el.eleonorburgo',
       bio: 'Chanteuse, actrice & musicienne — Musique, scène & Voix Authentique',
       profileUrl: 'orbit.bio/el',
+      spaceTheme: 'nebula',
     },
     planets: [
       {
@@ -598,6 +694,7 @@ export const CREATORS_DB: Record<
       handle: '@l.o.u.p__',
       bio: 'Graffeur, muraliste & illustrateur — Belgique • Strasbourg',
       profileUrl: 'orbit.bio/loupbellem',
+      spaceTheme: 'blackhole',
     },
     planets: [
       {
@@ -712,6 +809,7 @@ export const CREATORS_DB: Record<
         theme: 'saturn',
         icon: 'shop',
         orbitEmojis: ['🛍️', '👑'],
+        isBooking: true,
         url: 'https://www.instagram.com/l.o.u.p__/',
         ctaText: 'Commander un print / une fresque',
         links: [
