@@ -261,6 +261,7 @@ function computeOrbitOffset(planet: Planet, angle: number, containerSize: number
 }
 
 function formatCountdown(releaseDate: string, nowMs: number): { label: string; isLive: boolean } | null {
+  if (!nowMs) return null;
   const target = Date.parse(releaseDate);
   if (Number.isNaN(target)) return null;
   const diff = target - nowMs;
@@ -307,7 +308,7 @@ export default function OrbitBioPage({
   const [expandedLinksId, setExpandedLinksId] = useState<string | null>(null);
   const [showQrCode, setShowQrCode] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [nowMs, setNowMs] = useState<number>(0);
   const [remindedIds, setRemindedIds] = useState<Record<string, boolean>>({});
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
