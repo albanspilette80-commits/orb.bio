@@ -261,6 +261,15 @@ function computeOrbitOffset(planet: Planet, angle: number, containerSize: number
   return { x, y, scale, zIndex };
 }
 
+function getDomainFromUrl(rawUrl: string): string | null {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.hostname.replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+}
+
 function formatCountdown(releaseDate: string, nowMs: number): { label: string; isLive: boolean } | null {
   if (!nowMs) return null;
   const target = Date.parse(releaseDate);
@@ -325,6 +334,9 @@ export default function OrbitBioPage({
   const [showVipQrPass, setShowVipQrPass] = useState(false);
   const [isWarping, setIsWarping] = useState(false);
   const warpRef = useRef<number>(0);
+  const spotlightRef = useRef<HTMLDivElement | null>(null);
+  const slowMoActiveRef = useRef<boolean>(false);
+  const slowMoFactorRef = useRef<number>(1);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [chatAuthor, setChatAuthor] = useState('');
@@ -524,7 +536,9 @@ export default function OrbitBioPage({
     const tick = (now: number) => {
       const dt = Math.min(now - lastTime, 50);
       lastTime = now;
-      const dtFactor = dt / 16.6667;
+      const targetSlow = slowMoActiveRef.current ? 0.25 : 1;
+      slowMoFactorRef.current += (targetSlow - slowMoFactorRef.current) * 0.14;
+      const dtFactor = (dt / 16.6667) * slowMoFactorRef.current;
       applyPositions(dtFactor, true);
       frameId = requestAnimationFrame(tick);
     };
@@ -565,6 +579,10 @@ export default function OrbitBioPage({
     };
 
     const handlePointerMove = (e: PointerEvent) => {
+      if (spotlightRef.current) {
+        spotlightRef.current.style.opacity = '1';
+        spotlightRef.current.style.transform = `translate3d(${(e.clientX - 160).toFixed(1)}px, ${(e.clientY - 160).toFixed(1)}px, 0)`;
+      }
       if (e.pointerType !== 'mouse') return;
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = (e.clientY / window.innerHeight) * 2 - 1;
@@ -761,6 +779,23 @@ export default function OrbitBioPage({
     triggerToast(`Rappel activé pour "${planet.label}" !`);
   };
 
+  const handleShareProfile = async () => {
+    const shareUrl = `https://${creator.profileUrl}`;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `${creator.handle} — ORBIT.BIO`,
+          text: creator.bio,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // User cancelled or share failed; fall back to copy
+      }
+    }
+    handleCopyUrl();
+  };
+
   const handleCopyUrl = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(`https://${creator.profileUrl}`);
@@ -946,6 +981,18 @@ export default function OrbitBioPage({
       `}</style>
 
       <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0" />
+      {/* HALO MAGNÉTIQUE / SPOTLIGHT AU CURSEUR OU DOIGT */}
+      <div
+        ref={spotlightRef}
+        style={{
+          width: '320px',
+          height: '320px',
+          opacity: 0,
+          background: `radial-gradient(circle, ${spaceStyle.starAccent}24 0%, transparent 70%)`,
+          willChange: 'transform',
+        }}
+        className="fixed top-0 left-0 rounded-full pointer-events-none z-0 transition-opacity duration-300"
+      />
       {isWarping && (
         <div
           className="fixed inset-0 pointer-events-none z-50 transition-opacity duration-300"
@@ -1170,6 +1217,18 @@ export default function OrbitBioPage({
                     }}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
+                    onPointerEnter={() => {
+                      slowMoActiveRef.current = true;
+                    }}
+                    onPointerLeave={() => {
+                      slowMoActiveRef.current = false;
+                    }}
+                    onTouchStart={() => {
+                      slowMoActiveRef.current = true;
+                    }}
+                    onTouchEnd={() => {
+                      slowMoActiveRef.current = false;
+                    }}
                     aria-label={isLocked ? 'Planète secrète' : planet.label}
                     style={{
                       left: '50%',
@@ -1772,23 +1831,50 @@ export default function OrbitBioPage({
             )}
 
             <div className="space-y-2">
-              {getPlanetLinks(selectedPlanet).map((lnk, linkIdx) => (
-                <a
-                  key={lnk.id}
-                  href={lnk.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => handleWarpToUrl(e, lnk.url)}
-                  className={
-                    linkIdx === 0
-                      ? 'w-full py-2.5 px-4 rounded-xl bg-linear-to-r from-blue-600 via-cyan-500 to-cyan-300 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-between hover:brightness-110 transition'
-                      : 'w-full py-2.5 px-4 rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border border-cyan-500/30 hover:border-cyan-400/70 text-cyan-100 font-semibold text-xs sm:text-sm flex items-center justify-between transition'
-                  }
-                >
-                  <span className="truncate">{lnk.label || 'Ouvrir le lien'}</span>
-                  <span className="shrink-0 ml-2">→</span>
-                </a>
-              ))}
+              {getPlanetLinks(selectedPlanet).map((lnk, linkIdx) => {
+                const domain = getDomainFromUrl(lnk.url);
+                return (
+                  <a
+                    key={lnk.id}
+                    href={lnk.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => handleWarpToUrl(e, lnk.url)}
+                    className={
+                      linkIdx === 0
+                        ? 'w-full py-2.5 px-3.5 rounded-xl bg-linear-to-r from-blue-600 via-cyan-500 to-cyan-300 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-between gap-2 hover:brightness-110 transition'
+                        : 'w-full py-2.5 px-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border border-cyan-500/30 hover:border-cyan-400/70 text-cyan-100 font-semibold text-xs sm:text-sm flex items-center justify-between gap-2 transition'
+                    }
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {domain && (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`}
+                          alt=""
+                          width={16}
+                          height={16}
+                          loading="lazy"
+                          className="w-4 h-4 rounded-sm shrink-0 bg-white/90 p-0.5"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="truncate leading-tight">{lnk.label || 'Ouvrir le lien'}</div>
+                        {domain && (
+                          <div
+                            className={`text-[10px] font-mono truncate ${
+                              linkIdx === 0 ? 'text-slate-900/75' : 'text-cyan-300/65'
+                            }`}
+                          >
+                            {domain}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <span className="shrink-0">→</span>
+                  </a>
+                );
+              })}
               <button
                 type="button"
                 onClick={() => setSelectedPlanetId(null)}
@@ -1885,7 +1971,7 @@ export default function OrbitBioPage({
               <button
                 type="button"
                 onClick={() => {
-                  handleCopyUrl();
+                  handleShareProfile();
                   setShowCreatorModal(false);
                 }}
                 className="flex-1 py-2.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs cursor-pointer"
