@@ -1454,7 +1454,7 @@ export default function OrbitBioPage({
         {!isListView ? (
           <>
             {(creator.satellites && creator.satellites.length > 0) || creator.dailyNote ? (
-              <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-1.5 sm:gap-3 z-20">
+              <div className="flex flex-col items-center justify-center gap-1.5 z-20">
                 {creator.satellites && creator.satellites.length > 0 && (
                   <div className="flex flex-wrap items-center justify-center gap-1.5">
                     <span className="text-[10px] uppercase tracking-wider font-mono text-cyan-300/70 mr-0.5">
