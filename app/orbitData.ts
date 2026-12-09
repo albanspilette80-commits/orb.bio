@@ -202,6 +202,20 @@ export interface CreatorEpk {
   bookingEmail?: string;
 }
 
+export type CreatorStatus = 'none' | 'tour' | 'drop' | 'studio' | 'booking';
+
+export const CREATOR_STATUS_OPTIONS: {
+  value: CreatorStatus;
+  label: string;
+  dotColor: string;
+}[] = [
+  { value: 'none', label: 'Statut: Aucun', dotColor: '' },
+  { value: 'tour', label: 'En tournée / Dispo', dotColor: '#34d399' },
+  { value: 'drop', label: 'Nouveau son sorti', dotColor: '#f43f5e' },
+  { value: 'studio', label: 'En studio', dotColor: '#c084fc' },
+  { value: 'booking', label: 'Bookable / Collabs', dotColor: '#fbbf24' },
+];
+
 export interface CreatorProfile {
   shortName: string;
   handle: string;
@@ -211,6 +225,7 @@ export interface CreatorProfile {
   audioPreviewUrl?: string;
   audioTitle?: string;
   spaceTheme?: SpaceTheme;
+  status?: CreatorStatus;
   satellites?: SatelliteLink[];
   epk?: CreatorEpk;
 }
@@ -482,6 +497,7 @@ export const CREATORS_DB: Record<
       bio: 'Rap & freestyles — 2KMIXTAPE • Altitude Music',
       profileUrl: 'orbit.bio/2ken',
       spaceTheme: 'supernova',
+      status: 'drop',
       satellites: [
         { id: 'sat-el', label: '@el.eleonorburgo', shortName: 'EL', slug: 'el', color: '#f472b6' },
         { id: 'sat-loup', label: '@l.o.u.p__', shortName: 'LP', slug: 'loupbellem', color: '#e2e8f0' },
@@ -603,6 +619,7 @@ export const CREATORS_DB: Record<
       bio: 'Chanteuse, actrice & musicienne — Musique, scène & Voix Authentique',
       profileUrl: 'orbit.bio/el',
       spaceTheme: 'nebula',
+      status: 'tour',
       satellites: [
         { id: 'sat-2ken', label: '@2ken', shortName: '2KN', slug: '2ken', color: '#fb923c' },
         { id: 'sat-loup', label: '@l.o.u.p__', shortName: 'LP', slug: 'loupbellem', color: '#e2e8f0' },
@@ -763,6 +780,7 @@ export const CREATORS_DB: Record<
       bio: 'Graffeur, muraliste & illustrateur — Belgique • Strasbourg',
       profileUrl: 'orbit.bio/loupbellem',
       spaceTheme: 'blackhole',
+      status: 'booking',
       satellites: [
         { id: 'sat-2ken', label: '@2ken', shortName: '2KN', slug: '2ken', color: '#fb923c' },
         { id: 'sat-el', label: '@el.eleonorburgo', shortName: 'EL', slug: 'el', color: '#f472b6' },

@@ -6,6 +6,7 @@ import {
   PlanetTheme,
   OrbitShape,
   SpaceTheme,
+  CreatorStatus,
   PlanetIconType,
   Planet,
   PlanetLink,
@@ -16,6 +17,7 @@ import {
   INITIAL_PLANETS,
   THEME_STYLES,
   SPACE_THEMES,
+  CREATOR_STATUS_OPTIONS,
   MAX_PLANET_LINKS,
   MAX_ORBIT_EMOJIS,
   PLANET_ICON_OPTIONS,
@@ -334,10 +336,17 @@ export default function OrbitBioPage({
   const [showEpkModal, setShowEpkModal] = useState(false);
   const [showVipQrPass, setShowVipQrPass] = useState(false);
   const [isWarping, setIsWarping] = useState(false);
+  const [hoveredHud, setHoveredHud] = useState<string | null>(null);
+  const [energyCount, setEnergyCount] = useState<number>(128);
   const warpRef = useRef<number>(0);
   const spotlightRef = useRef<HTMLDivElement | null>(null);
   const slowMoActiveRef = useRef<boolean>(false);
   const slowMoFactorRef = useRef<number>(1);
+  const hoveredPlanetIdRef = useRef<string | null>(null);
+  const gravityLineRef = useRef<SVGLineElement | null>(null);
+  const particlesRef = useRef<
+    Array<{ x: number; y: number; vx: number; vy: number; color: string; alpha: number; r: number }>
+  >([]);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [chatAuthor, setChatAuthor] = useState('');
@@ -456,9 +465,13 @@ export default function OrbitBioPage({
     };
     window.addEventListener('resize', handleResize);
 
+    let shootingStar: { x: number; y: number; vx: number; vy: number; life: number; maxLife: number } | null = null;
+    let nextShootAt = performance.now() + 5000 + Math.random() * 5000;
+
     const renderStars = () => {
       if (!document.hidden) {
         ctx.clearRect(0, 0, width, height);
+        const now = performance.now();
         const warp = warpRef.current;
         if (warp > 0.01) {
           warpRef.current = warp * 0.89;
@@ -485,6 +498,57 @@ export default function OrbitBioPage({
             ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
             ctx.fillStyle = st.color;
             ctx.fill();
+          }
+        }
+
+        // Étoile filante discrète toutes les 8 à 12 secondes
+        if (!shootingStar && now >= nextShootAt) {
+          shootingStar = {
+            x: Math.random() * width * 0.75,
+            y: Math.random() * height * 0.35,
+            vx: 9 + Math.random() * 5,
+            vy: 4 + Math.random() * 3,
+            life: 0,
+            maxLife: 34,
+          };
+          nextShootAt = now + 8000 + Math.random() * 4000;
+        }
+        if (shootingStar) {
+          shootingStar.x += shootingStar.vx;
+          shootingStar.y += shootingStar.vy;
+          shootingStar.life += 1;
+          const progress = shootingStar.life / shootingStar.maxLife;
+          ctx.globalAlpha = Math.sin(progress * Math.PI) * 0.85;
+          ctx.beginPath();
+          ctx.moveTo(shootingStar.x, shootingStar.y);
+          ctx.lineTo(shootingStar.x - shootingStar.vx * 5, shootingStar.y - shootingStar.vy * 5);
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          if (shootingStar.life >= shootingStar.maxLife) {
+            shootingStar = null;
+          }
+        }
+
+        // Particules Supernova / Coup de cœur
+        const pts = particlesRef.current;
+        if (pts.length > 0) {
+          for (let i = pts.length - 1; i >= 0; i--) {
+            const pt = pts[i];
+            pt.x += pt.vx;
+            pt.y += pt.vy;
+            pt.vx *= 0.94;
+            pt.vy *= 0.94;
+            pt.alpha -= 0.032;
+            if (pt.alpha <= 0) {
+              pts.splice(i, 1);
+            } else {
+              ctx.globalAlpha = pt.alpha;
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+              ctx.fillStyle = pt.color;
+              ctx.fill();
+            }
           }
         }
       }
@@ -518,7 +582,19 @@ export default function OrbitBioPage({
           const { x, y, scale, zIndex } = computeOrbitOffset(p, angle, size);
           el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
           el.style.zIndex = String(zIndex);
+
+          if (hoveredPlanetIdRef.current === p.id && gravityLineRef.current) {
+            const svgX = 200 + (x / size) * 400;
+            const svgY = 200 + (y / size) * 400;
+            gravityLineRef.current.setAttribute('x2', svgX.toFixed(1));
+            gravityLineRef.current.setAttribute('y2', svgY.toFixed(1));
+            gravityLineRef.current.setAttribute('stroke', p.badgeColor);
+            gravityLineRef.current.style.opacity = '0.75';
+          }
         }
+      }
+      if (!hoveredPlanetIdRef.current && gravityLineRef.current) {
+        gravityLineRef.current.style.opacity = '0';
       }
     };
 
@@ -569,6 +645,11 @@ export default function OrbitBioPage({
       if (savedBookings) {
         const parsed = JSON.parse(savedBookings) as BookingRequest[];
         if (Array.isArray(parsed)) setBookings(parsed);
+      }
+      const savedEnergy = window.localStorage.getItem(`orbit-energy-${creator.handle}`);
+      if (savedEnergy) {
+        const num = parseInt(savedEnergy, 10);
+        if (!Number.isNaN(num) && num > 0) setEnergyCount(num);
       }
     } catch {
       // Ignore storage errors
@@ -747,7 +828,44 @@ export default function OrbitBioPage({
     }, 350);
   };
 
-  const handleOpenPlanet = (planetId: string) => {
+  const spawnBurst = (x: number, y: number, color: string, count = 12) => {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+      const spd = 2.2 + Math.random() * 3.8;
+      particlesRef.current.push({
+        x,
+        y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        color,
+        alpha: 1,
+        r: 1.8 + Math.random() * 1.8,
+      });
+    }
+  };
+
+  const handleSendForce = () => {
+    setEnergyCount((prev) => {
+      const next = prev + 1;
+      try {
+        window.localStorage.setItem(`orbit-energy-${creator.handle}`, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+    if (typeof window !== 'undefined') {
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, spaceStyle.starAccent, 14);
+    }
+    playSpaceSound('unlock');
+    triggerToast(`⚡ Force envoyée à ${creator.handle} !`);
+  };
+
+  const handleOpenPlanet = (planetId: string, e?: React.MouseEvent) => {
+    const target = planets.find((p) => p.id === planetId);
+    if (target && e) {
+      spawnBurst(e.clientX, e.clientY, target.badgeColor, 12);
+    }
     setPlanets((prev) =>
       prev.map((p) => (p.id === planetId ? { ...p, clicks: p.clicks + 1 } : p))
     );
@@ -1015,6 +1133,11 @@ export default function OrbitBioPage({
           0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
           50% { transform: translate(-50%, -50%) scale(1.16); opacity: 1; }
         }
+        @keyframes nebulaBreath {
+          0%, 100% { transform: scale(0.96); opacity: 0.72; }
+          50% { transform: scale(1.1); opacity: 1; }
+        }
+        .nebula-breath { animation: nebulaBreath 7s ease-in-out infinite; }
         .star-core { animation: starPulse 4s ease-in-out infinite; }
         .wave-ring { position: absolute; inset: 0; border-radius: 9999px; border: 1.5px solid #10b981; animation: acousticWave 2.4s ease-out infinite; pointer-events: none; }
         .moon-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px dashed rgba(255,255,255,0.28); animation: spinOrbit 7s linear infinite; pointer-events: none; }
@@ -1232,8 +1355,14 @@ export default function OrbitBioPage({
               className="relative flex items-center justify-center w-76 h-76 sm:w-96 sm:h-96 shrink-0"
             >
               <div
-                className={`absolute w-3/5 h-3/5 rounded-full bg-linear-to-tr ${spaceStyle.haloClass} blur-2xl pointer-events-none`}
+                className={`nebula-breath absolute w-3/5 h-3/5 rounded-full bg-linear-to-tr ${spaceStyle.haloClass} blur-2xl pointer-events-none`}
               />
+
+              {hoveredHud && (
+                <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-30 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-cyan-400/45 font-mono text-[10px] font-bold text-cyan-200 whitespace-nowrap shadow-md pointer-events-none">
+                  {hoveredHud}
+                </div>
+              )}
 
               {/* ANNEAUX D'ORBITES SVG HAUTE PRÉCISION */}
               <svg
@@ -1241,6 +1370,17 @@ export default function OrbitBioPage({
                 className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
                 aria-hidden="true"
               >
+                <line
+                  ref={gravityLineRef}
+                  x1="200"
+                  y1="200"
+                  x2="200"
+                  y2="200"
+                  stroke="#00f0ff"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 4"
+                  style={{ opacity: 0, transition: 'opacity 180ms ease' }}
+                />
                 {activePlanets.map((planet) => {
                   const rx = (planet.orbitPercent / 100) * 200;
                   const ry = rx * ORBIT_VERTICAL_RATIO[planet.orbitShape];
@@ -1269,9 +1409,10 @@ export default function OrbitBioPage({
               </svg>
 
               {/* PLANÈTES EN MOUVEMENT GPU (translate3d) */}
-              {activePlanets.map((planet) => {
+              {activePlanets.map((planet, pIdx) => {
                 const style = THEME_STYLES[planet.theme];
                 const isLocked = Boolean(planet.secretCode && !unlockedIds[planet.id]);
+                const hudText = `ORB-0${pIdx + 1} • ${planet.orbitPercent} UA`;
 
                 return (
                   <button
@@ -1280,18 +1421,26 @@ export default function OrbitBioPage({
                       planetRefs.current[planet.id] = el;
                     }}
                     type="button"
-                    onClick={() => handleOpenPlanet(planet.id)}
+                    onClick={(e) => handleOpenPlanet(planet.id, e)}
                     onPointerEnter={() => {
                       slowMoActiveRef.current = true;
+                      hoveredPlanetIdRef.current = planet.id;
+                      setHoveredHud(hudText);
                     }}
                     onPointerLeave={() => {
                       slowMoActiveRef.current = false;
+                      hoveredPlanetIdRef.current = null;
+                      setHoveredHud(null);
                     }}
                     onTouchStart={() => {
                       slowMoActiveRef.current = true;
+                      hoveredPlanetIdRef.current = planet.id;
+                      setHoveredHud(hudText);
                     }}
                     onTouchEnd={() => {
                       slowMoActiveRef.current = false;
+                      hoveredPlanetIdRef.current = null;
+                      setHoveredHud(null);
                     }}
                     aria-label={isLocked ? 'Planète secrète' : planet.label}
                     style={{
@@ -1529,6 +1678,22 @@ export default function OrbitBioPage({
                 <span className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border ${spaceStyle.starBorder} text-[11px] sm:text-xs font-bold text-white whitespace-nowrap shadow-md max-w-[160px] sm:max-w-[220px] truncate pointer-events-none`}>
                   {creator.handle}
                 </span>
+
+                {(() => {
+                  const st = CREATOR_STATUS_OPTIONS.find(
+                    (opt) => opt.value === (creator.status || 'none')
+                  );
+                  if (!st || st.value === 'none') return null;
+                  return (
+                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-8 px-2 py-0.5 rounded-full bg-slate-950/90 border border-white/15 text-[9px] sm:text-[10px] font-semibold text-slate-200 whitespace-nowrap shadow-md flex items-center gap-1 pointer-events-none">
+                      <span
+                        className="w-1.5 h-1.5 rounded-full shrink-0 animate-pulse"
+                        style={{ backgroundColor: st.dotColor }}
+                      />
+                      <span>{st.label}</span>
+                    </span>
+                  );
+                })()}
               </button>
             </div>
             </div>
@@ -1993,6 +2158,25 @@ export default function OrbitBioPage({
               Explore chaque planète en orbite pour accéder directement à mes dernières sorties musicales, vidéos studio et éditions limitées.
             </p>
 
+            {/* JAUGE D'ÉNERGIE & RÉACTION COUP DE CŒUR */}
+            <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/30 p-3 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
+                  Énergie du système
+                </div>
+                <div className="font-mono text-sm font-black text-white">
+                  ⚡ {energyCount}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleSendForce}
+                className="px-3 py-1.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
+              >
+                ⚡ Envoyer de la force
+              </button>
+            </div>
+
             {creator.audioPreviewUrl && (
               <div className="rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -2278,6 +2462,27 @@ export default function OrbitBioPage({
                   {SPACE_THEME_ENTRIES.map(([key, val]) => (
                     <option key={key} value={key}>
                       {val.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
+                <span className="text-[11px] font-semibold text-cyan-200">Statut Live (Étoile)</span>
+                <select
+                  value={creator.status || 'none'}
+                  onChange={(e) =>
+                    setCreator((prev) => ({
+                      ...prev,
+                      status: e.target.value as CreatorStatus,
+                    }))
+                  }
+                  aria-label="Statut Live du créateur"
+                  className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
+                >
+                  {CREATOR_STATUS_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
                     </option>
                   ))}
                 </select>
