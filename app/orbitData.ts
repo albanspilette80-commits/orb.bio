@@ -1,17 +1,11 @@
 export type PlanetTheme =
   | 'cyber'
-  | 'volcanic'
   | 'emerald'
-  | 'royal'
-  | 'amber'
-  | 'vinyl'
-  | 'nebula'
-  | 'holo'
-  | 'saturn'
-  | 'arctic'
   | 'eclipse'
-  | 'aurora'
+  | 'saturn'
+  | 'royal'
   | 'crimson'
+  | 'vinyl'
   | 'prism';
 
 export type OrbitShape = 'circle' | 'oval' | 'electron';
@@ -336,7 +330,7 @@ export const INITIAL_PLANETS: Planet[] = [
     orbitTilt: -24,
     angle: 2.1,
     speed: 0.0019,
-    theme: 'volcanic',
+    theme: 'crimson',
     url: 'https://youtube.com',
     ctaText: 'Regarder sur YouTube',
     clicks: 163,
@@ -374,7 +368,7 @@ export const INITIAL_PLANETS: Planet[] = [
     orbitTilt: 0,
     angle: 5.2,
     speed: 0.0016,
-    theme: 'amber',
+    theme: 'saturn',
     url: 'https://orbit.bio',
     ctaText: 'Accéder à la boutique',
     clicks: 96,
@@ -390,100 +384,58 @@ export const THEME_STYLES: Record<
   { sphereBg: string; glow: string; borderClass: string; label: string; badgeColor: string }
 > = {
   cyber: {
-    sphereBg: 'radial-gradient(circle at 30% 28%, #cffafe 0%, #06b6d4 42%, #1e3a8a 88%, #0f172a 100%)',
-    glow: '0 0 18px rgba(0, 240, 255, 0.7), inset -4px -5px 10px rgba(2, 6, 23, 0.55), inset 2px 2px 6px rgba(255, 255, 255, 0.45)',
-    borderClass: 'border-cyan-400/50',
-    label: 'Bleu Cyber',
+    sphereBg: 'radial-gradient(circle at 28% 26%, #e0f2fe 0%, #06b6d4 42%, #1d4ed8 78%, #020617 100%)',
+    glow: '0 0 20px rgba(0, 240, 255, 0.8), inset -4px -5px 10px rgba(2, 6, 23, 0.65), inset 2px 2px 6px rgba(255, 255, 255, 0.6)',
+    borderClass: 'border-cyan-400/60',
+    label: 'Néon Cyber (Radar)',
     badgeColor: '#00f0ff',
   },
-  volcanic: {
-    sphereBg: 'radial-gradient(circle at 30% 28%, #ffe4e6 0%, #f43f5e 42%, #881337 86%, #2d0614 100%)',
-    glow: '0 0 18px rgba(244, 63, 94, 0.7), inset -4px -5px 10px rgba(24, 4, 12, 0.6), inset 2px 2px 6px rgba(255, 228, 230, 0.4)',
-    borderClass: 'border-rose-400/50',
-    label: 'Rouge Volcan',
-    badgeColor: '#fb7185',
-  },
   emerald: {
-    sphereBg: 'radial-gradient(circle at 30% 28%, #d1fae5 0%, #10b981 42%, #064e3b 86%, #022c22 100%)',
-    glow: '0 0 18px rgba(16, 185, 129, 0.7), inset -4px -5px 10px rgba(2, 24, 18, 0.6), inset 2px 2px 6px rgba(209, 250, 229, 0.45)',
-    borderClass: 'border-emerald-400/50',
-    label: 'Émeraude',
+    sphereBg: 'radial-gradient(circle at 28% 26%, #d1fae5 0%, #10b981 42%, #065f46 80%, #022c22 100%)',
+    glow: '0 0 20px rgba(16, 185, 129, 0.8), inset -4px -5px 10px rgba(2, 24, 18, 0.65), inset 2px 2px 6px rgba(209, 250, 229, 0.55)',
+    borderClass: 'border-emerald-400/60',
+    label: 'Onde Émeraude (Sonar)',
     badgeColor: '#34d399',
   },
-  royal: {
-    sphereBg: 'radial-gradient(circle at 30% 28%, #f3e8ff 0%, #a855f7 42%, #4c1d95 86%, #1e0b3d 100%)',
-    glow: '0 0 18px rgba(168, 85, 247, 0.7), inset -4px -5px 10px rgba(20, 6, 44, 0.6), inset 2px 2px 6px rgba(243, 232, 255, 0.45)',
-    borderClass: 'border-purple-400/50',
-    label: 'Violet Royal',
-    badgeColor: '#c084fc',
-  },
-  amber: {
-    sphereBg: 'radial-gradient(circle at 30% 28%, #fef9c3 0%, #f59e0b 44%, #78350f 88%, #291203 100%)',
-    glow: '0 0 18px rgba(245, 158, 11, 0.7), inset -4px -5px 10px rgba(34, 14, 3, 0.55), inset 2px 2px 6px rgba(254, 249, 195, 0.5)',
-    borderClass: 'border-amber-400/50',
-    label: 'Ambre Doré',
-    badgeColor: '#fbbf24',
-  },
-  vinyl: {
-    sphereBg: 'repeating-radial-gradient(circle at 50% 50%, #18181b 0px, #18181b 2px, #27272a 3px, #09090b 4px)',
-    glow: '0 0 16px rgba(245, 158, 11, 0.6), inset 0 0 8px rgba(0, 0, 0, 0.85)',
-    borderClass: 'border-amber-400/50',
-    label: 'Vinyle',
-    badgeColor: '#f59e0b',
-  },
-  nebula: {
-    sphereBg: 'radial-gradient(circle at 28% 28%, #fce7f3 0%, #ec4899 42%, #701a75 84%, #2e0732 100%)',
-    glow: '0 0 18px rgba(236, 72, 153, 0.72), inset -4px -5px 10px rgba(32, 5, 36, 0.6), inset 2px 2px 6px rgba(252, 231, 243, 0.45)',
-    borderClass: 'border-pink-400/50',
-    label: 'Nébuleuse',
-    badgeColor: '#f472b6',
-  },
-  holo: {
-    sphereBg: 'radial-gradient(circle at 28% 28%, #f0f9ff 0%, #38bdf8 38%, #6366f1 78%, #1e1b4b 100%)',
-    glow: '0 0 18px rgba(125, 211, 252, 0.78), inset -4px -5px 10px rgba(15, 23, 42, 0.55), inset 2px 2px 6px rgba(255, 255, 255, 0.55)',
-    borderClass: 'border-sky-300/50',
-    label: 'Prisme Holo',
-    badgeColor: '#7dd3fc',
+  eclipse: {
+    sphereBg: 'radial-gradient(circle at 40% 40%, #09090b 0%, #09090b 64%, #ea580c 92%, #fff7ed 100%)',
+    glow: '0 0 22px rgba(251, 146, 60, 0.9), 0 0 7px rgba(255, 237, 213, 0.85)',
+    borderClass: 'border-orange-400/70',
+    label: 'Éclipse Solaire (Feu)',
+    badgeColor: '#fb923c',
   },
   saturn: {
-    sphereBg: 'linear-gradient(155deg, #fef3c7 0%, #f59e0b 28%, #d97706 52%, #b45309 74%, #451a03 100%)',
-    glow: '0 0 18px rgba(251, 191, 36, 0.7), inset -4px -5px 10px rgba(45, 18, 4, 0.65), inset 2px 2px 5px rgba(254, 243, 199, 0.55)',
-    borderClass: 'border-amber-300/60',
+    sphereBg: 'linear-gradient(155deg, #fef9c3 0%, #f59e0b 32%, #b45309 72%, #291203 100%)',
+    glow: '0 0 20px rgba(251, 191, 36, 0.78), inset -4px -5px 10px rgba(45, 18, 4, 0.68), inset 2px 2px 6px rgba(254, 249, 195, 0.6)',
+    borderClass: 'border-amber-300/70',
     label: 'Saturne Doré (Anneaux)',
     badgeColor: '#fcd34d',
   },
-  arctic: {
-    sphereBg: 'radial-gradient(circle at 28% 26%, #ffffff 0%, #bae6fd 35%, #0284c7 75%, #082f49 100%)',
-    glow: '0 0 20px rgba(186, 230, 253, 0.8), inset -4px -5px 10px rgba(8, 47, 73, 0.6), inset 2px 2px 7px rgba(255, 255, 255, 0.7)',
-    borderClass: 'border-sky-200/60',
-    label: 'Glace Polaire (Lune)',
-    badgeColor: '#bae6fd',
-  },
-  eclipse: {
-    sphereBg: 'radial-gradient(circle at 38% 38%, #18181b 0%, #09090b 62%, #ea580c 92%, #ffedd5 100%)',
-    glow: '0 0 20px rgba(251, 146, 60, 0.85), 0 0 6px rgba(255, 237, 213, 0.7)',
-    borderClass: 'border-orange-400/65',
-    label: 'Éclipse Solaire',
-    badgeColor: '#fb923c',
-  },
-  aurora: {
-    sphereBg: 'radial-gradient(circle at 28% 28%, #99f6e4 0%, #14b8a6 36%, #6366f1 74%, #1e1b4b 100%)',
-    glow: '0 0 20px rgba(45, 212, 191, 0.75), inset -4px -5px 10px rgba(15, 23, 42, 0.6), inset 2px 2px 6px rgba(204, 251, 241, 0.5)',
-    borderClass: 'border-teal-300/60',
-    label: 'Aurore Boréale',
-    badgeColor: '#2dd4bf',
+  royal: {
+    sphereBg: 'radial-gradient(circle at 28% 26%, #f3e8ff 0%, #a855f7 42%, #4c1d95 82%, #140529 100%)',
+    glow: '0 0 20px rgba(168, 85, 247, 0.8), inset -4px -5px 10px rgba(20, 6, 44, 0.68), inset 2px 2px 6px rgba(243, 232, 255, 0.55)',
+    borderClass: 'border-purple-400/60',
+    label: 'Lune Royale (1 Lune)',
+    badgeColor: '#c084fc',
   },
   crimson: {
-    sphereBg: 'radial-gradient(circle at 30% 26%, #fecaca 0%, #dc2626 42%, #7f1d1d 82%, #2a0707 100%)',
-    glow: '0 0 18px rgba(239, 68, 68, 0.78), inset -4px -5px 10px rgba(38, 6, 6, 0.65), inset 2px 2px 5px rgba(254, 202, 202, 0.45)',
-    borderClass: 'border-red-400/60',
+    sphereBg: 'radial-gradient(circle at 28% 26%, #fecaca 0%, #dc2626 42%, #7f1d1d 80%, #1f0404 100%)',
+    glow: '0 0 20px rgba(239, 68, 68, 0.85), inset -4px -5px 10px rgba(38, 6, 6, 0.7), inset 2px 2px 6px rgba(254, 202, 202, 0.5)',
+    borderClass: 'border-red-400/65',
     label: 'Lune de Sang (2 Lunes)',
     badgeColor: '#f87171',
   },
+  vinyl: {
+    sphereBg: 'repeating-radial-gradient(circle at 50% 50%, #18181b 0px, #18181b 2px, #27272a 3px, #09090b 4px)',
+    glow: '0 0 18px rgba(245, 158, 11, 0.65), inset 0 0 9px rgba(0, 0, 0, 0.9)',
+    borderClass: 'border-amber-400/55',
+    label: 'Vinyle 33T (Disque)',
+    badgeColor: '#f59e0b',
+  },
   prism: {
-    sphereBg: 'linear-gradient(135deg, #fbcfe8 0%, #a5f3fc 45%, #c4b5fd 78%, #312e81 100%)',
-    glow: '0 0 20px rgba(196, 181, 253, 0.8), inset -4px -5px 9px rgba(30, 27, 75, 0.55), inset 2px 2px 6px rgba(255, 255, 255, 0.65)',
-    borderClass: 'border-indigo-300/60',
+    sphereBg: 'linear-gradient(135deg, #ffffff 0%, #fbcfe8 32%, #a5f3fc 65%, #4f46e5 100%)',
+    glow: '0 0 22px rgba(224, 231, 255, 0.85), inset -4px -5px 9px rgba(30, 27, 75, 0.58), inset 2px 2px 6px rgba(255, 255, 255, 0.75)',
+    borderClass: 'border-indigo-300/70',
     label: 'Prisme Quartz (Gyro)',
     badgeColor: '#a5b4fc',
   },
@@ -607,7 +559,7 @@ export const CREATORS_DB: Record<
         orbitTilt: 30,
         angle: 4.0,
         speed: 0.0021,
-        theme: 'arctic',
+        theme: 'prism',
         icon: 'camera',
         url: 'https://www.instagram.com/2ken/',
         ctaText: 'Suivre @2ken',
@@ -639,7 +591,7 @@ export const CREATORS_DB: Record<
         orbitTilt: 0,
         angle: 5.4,
         speed: 0.0016,
-        theme: 'holo',
+        theme: 'cyber',
         icon: 'bolt',
         isBooking: true,
         url: 'https://www.instagram.com/alt_itude.music/',
@@ -741,7 +693,7 @@ export const CREATORS_DB: Record<
         orbitTilt: 28,
         angle: 3.6,
         speed: 0.0055,
-        theme: 'amber',
+        theme: 'saturn',
         icon: 'star',
         orbitEmojis: ['✦'],
         url: 'https://www.instagram.com/eleonor_burgo/',
@@ -855,7 +807,7 @@ export const CREATORS_DB: Record<
         orbitTilt: -24,
         angle: 1.9,
         speed: 0.0019,
-        theme: 'volcanic',
+        theme: 'crimson',
         icon: 'fire',
         url: 'https://streetartcities.com',
         ctaText: 'Explorer la carte Street Art',
@@ -920,7 +872,7 @@ export const CREATORS_DB: Record<
         orbitTilt: 16,
         angle: 4.8,
         speed: 0.0017,
-        theme: 'aurora',
+        theme: 'royal',
         icon: 'diamond',
         url: 'https://www.instagram.com/l.o.u.p__/',
         ctaText: 'Voir les prochaines expos',

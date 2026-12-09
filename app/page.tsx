@@ -128,13 +128,6 @@ function PlanetIcon({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIconType
       );
     }
   }
-  if (theme === 'volcanic') {
-    return (
-      <svg viewBox="0 0 24 24" className="w-3 h-3 text-white fill-current">
-        <polygon points="6,4 20,12 6,20" />
-      </svg>
-    );
-  }
   if (theme === 'emerald') {
     return (
       <svg viewBox="0 0 24 24" className="w-3 h-3 text-white stroke-current" fill="none" strokeWidth="2.2">
@@ -151,32 +144,11 @@ function PlanetIcon({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIconType
       </svg>
     );
   }
-  if (theme === 'amber') {
-    return (
-      <svg viewBox="0 0 24 24" className="w-3 h-3 text-white stroke-current" fill="none" strokeWidth="2.2">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-      </svg>
-    );
-  }
   if (theme === 'vinyl') {
     return (
       <svg viewBox="0 0 24 24" className="w-3 h-3 text-amber-300 stroke-current" fill="none" strokeWidth="2.2">
         <circle cx="12" cy="12" r="9" />
         <circle cx="12" cy="12" r="2.5" />
-      </svg>
-    );
-  }
-  if (theme === 'nebula') {
-    return (
-      <svg viewBox="0 0 24 24" className="w-3 h-3 text-pink-200 stroke-current" fill="none" strokeWidth="2.2">
-        <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" />
-      </svg>
-    );
-  }
-  if (theme === 'holo') {
-    return (
-      <svg viewBox="0 0 24 24" className="w-3 h-3 text-sky-100 stroke-current" fill="none" strokeWidth="2.2">
-        <polygon points="12 2 22 12 12 22 2 12 12 2" />
       </svg>
     );
   }
@@ -188,25 +160,10 @@ function PlanetIcon({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIconType
       </svg>
     );
   }
-  if (theme === 'arctic') {
-    return (
-      <svg viewBox="0 0 24 24" className="w-3 h-3 text-sky-100 stroke-current" fill="none" strokeWidth="2.2">
-        <path d="M12 2v20M4.9 6l14.2 12M19.1 6L4.9 18" />
-      </svg>
-    );
-  }
   if (theme === 'eclipse') {
     return (
       <svg viewBox="0 0 24 24" className="w-3 h-3 text-orange-200 stroke-current" fill="none" strokeWidth="2.2">
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-      </svg>
-    );
-  }
-  if (theme === 'aurora') {
-    return (
-      <svg viewBox="0 0 24 24" className="w-3 h-3 text-teal-100 stroke-current" fill="none" strokeWidth="2.2">
-        <path d="M3 15c3-6 6-6 9 0s6 6 9 0" />
-        <path d="M3 9c3-4 6-4 9 0s6 4 9 0" />
       </svg>
     );
   }
@@ -313,7 +270,7 @@ export default function OrbitBioPage({
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const [isProMode, setIsProMode] = useState(false);
   const [newLabel, setNewLabel] = useState('');
-  const [newTheme, setNewTheme] = useState<PlanetTheme>('amber');
+  const [newTheme, setNewTheme] = useState<PlanetTheme>('saturn');
   const [newOrbitChoice, setNewOrbitChoice] = useState<'auto' | OrbitShape>('auto');
   const [toast, setToast] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -1287,7 +1244,7 @@ export default function OrbitBioPage({
       onPointerMove={handleCanvasPointerMove}
       onPointerUp={handleCanvasPointerUp}
       onPointerCancel={handleCanvasPointerUp}
-      className="min-h-dvh w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none"
+      className="min-h-dvh sm:h-dvh sm:overflow-hidden w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none"
       style={{
         background: spaceStyle.pageBg,
       }}
@@ -1362,7 +1319,7 @@ export default function OrbitBioPage({
 
       {/* BARRE SUPÉRIEURE (MASQUÉE EN MODE NFC ?focus=1) */}
       {!isFocusMode && (
-      <header className="relative z-30 w-full px-3 sm:px-6 pt-3">
+      <header className="relative z-30 w-full px-3 sm:px-6 pt-3 sm:pt-2">
         <div className="max-w-4xl mx-auto rounded-2xl bg-slate-950/85 backdrop-blur-md border border-cyan-400/25 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3 shadow-lg">
           <div className="flex items-center gap-2 min-w-0">
             {hasValidAvatar ? (
@@ -1493,7 +1450,7 @@ export default function OrbitBioPage({
       )}
 
       {/* ZONE CENTRALE : SYSTÈME SOLAIRE CENTRÉ SUR MOBILE & PC */}
-      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-3 gap-5 sm:gap-6">
+      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-1 gap-4 sm:gap-2.5 min-h-0">
         {!isListView ? (
           <>
             {creator.satellites && creator.satellites.length > 0 && (
@@ -1534,7 +1491,7 @@ export default function OrbitBioPage({
             >
             <div
               ref={solarSystemRef}
-              className="relative flex items-center justify-center w-76 h-76 sm:w-96 sm:h-96 shrink-0"
+              className="relative flex items-center justify-center w-76 h-76 sm:w-[min(21rem,44dvh)] sm:h-[min(21rem,44dvh)] shrink-0"
             >
               <div
                 style={
@@ -1675,13 +1632,6 @@ export default function OrbitBioPage({
                           />
                         </>
                       )}
-                      {planet.theme === 'volcanic' && (
-                        <span
-                          style={{ width: '165%', height: '44%' }}
-                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-rose-400/90 ring-1 ring-amber-300/40 -rotate-24 pointer-events-none"
-                        />
-                      )}
-
                       {planet.theme === 'emerald' && (
                         <>
                           <span className="wave-ring w-full h-full" />
@@ -1702,26 +1652,10 @@ export default function OrbitBioPage({
                         </>
                       )}
 
-                      {planet.theme === 'amber' && (
-                        <span className="absolute -inset-1.5 rounded-full border-2 border-dashed border-amber-300/70 animate-spin pointer-events-none" />
-                      )}
-
                       {planet.theme === 'vinyl' && (
                         <span style={{ width: '138%', height: '138%' }} className="vinyl-ring" />
                       )}
 
-                      {planet.theme === 'nebula' && (
-                        <span
-                          style={{ width: '152%', height: '48%' }}
-                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-pink-300/80 rotate-24 pointer-events-none"
-                        />
-                      )}
-
-                      {planet.theme === 'holo' && (
-                        <span className="absolute -inset-1.5 rounded-full border border-sky-200/80 ring-1 ring-indigo-300/40 pointer-events-none" />
-                      )}
-
-                      {/* NOUVEAUX DESIGNS DE PLANÈTES */}
                       {planet.theme === 'saturn' && (
                         <>
                           <span
@@ -1735,18 +1669,8 @@ export default function OrbitBioPage({
                         </>
                       )}
 
-                      {planet.theme === 'arctic' && (
-                        <span style={{ width: '158%', height: '158%' }} className="moon-ring-reverse">
-                          <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white shadow-[0_0_6px_#bae6fd]" />
-                        </span>
-                      )}
-
                       {planet.theme === 'eclipse' && (
                         <span className="absolute -inset-1 rounded-full border-2 border-orange-400/85 shadow-[0_0_12px_rgba(251,146,60,0.8)] pointer-events-none" />
-                      )}
-
-                      {planet.theme === 'aurora' && (
-                        <span style={{ width: '136%', height: '136%' }} className="aurora-halo" />
                       )}
 
                       {planet.theme === 'crimson' && (
@@ -1910,7 +1834,7 @@ export default function OrbitBioPage({
                     key={`pill-${planet.id}`}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
-                    className="w-[31%] sm:w-44 text-xs sm:text-sm font-bold px-2 sm:px-3.5 py-2.5 sm:py-3 rounded-2xl bg-slate-900/90 hover:bg-cyan-950 text-white border border-cyan-400/40 hover:border-cyan-300 shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
+                    className="w-[31%] sm:w-44 text-xs sm:text-sm font-bold px-2 sm:px-3 py-2.5 sm:py-2 rounded-2xl bg-slate-900/90 hover:bg-cyan-950 text-white border border-cyan-400/40 hover:border-cyan-300 shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
                   >
                     <span
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
@@ -1937,7 +1861,7 @@ export default function OrbitBioPage({
                     key={`pill-${planet.id}`}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
-                    className={`${boutiqueWidth} text-sm sm:text-base font-extrabold px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid border-cyan-300 ring-1 ring-cyan-400/40 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
+                    className={`${boutiqueWidth} text-sm sm:text-sm font-extrabold px-4 sm:px-5 py-3 sm:py-2.5 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid border-cyan-300 ring-1 ring-cyan-400/40 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
                   >
                     <span
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
@@ -2009,7 +1933,7 @@ export default function OrbitBioPage({
 
       {/* PIED DE PAGE : CHAT (GAUCHE) + INSCRIPTION ORBIT.BIO (MASQUÉ EN MODE NFC ?focus=1) */}
       {!isFocusMode && (
-      <footer className="relative z-20 w-full px-3 sm:px-6 pb-3 pt-1">
+      <footer className="relative z-20 w-full px-3 sm:px-6 pb-3 sm:pb-2 pt-1 sm:pt-0.5">
         <div className="max-w-4xl mx-auto flex items-center justify-between sm:justify-center gap-2 relative">
           <button
             type="button"
