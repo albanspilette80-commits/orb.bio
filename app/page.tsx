@@ -1495,7 +1495,7 @@ export default function OrbitBioPage({
             >
             <div
               ref={solarSystemRef}
-              className="relative flex items-center justify-center w-76 h-76 sm:w-[min(21rem,44dvh)] sm:h-[min(21rem,44dvh)] shrink-0"
+              className="relative flex items-center justify-center w-76 h-76 sm:w-[min(22.5rem,48dvh)] sm:h-[min(22.5rem,48dvh)] shrink-0"
             >
               <div
                 style={
@@ -1732,15 +1732,15 @@ export default function OrbitBioPage({
                     </div>
 
                     <span
-                      className={`absolute top-full left-1/2 -translate-x-1/2 mt-1.5 px-2 py-0.5 rounded-full bg-slate-950/90 border ${
+                      className={`absolute top-full left-1/2 -translate-x-1/2 mt-1 px-1.5 py-0.5 rounded-full bg-slate-950/90 border ${
                         isLocked ? 'border-purple-400/60' : style.borderClass
-                      } text-[11px] sm:text-xs font-semibold text-white whitespace-nowrap shadow-md flex items-center gap-1 pointer-events-none`}
+                      } text-[10px] sm:text-[11px] font-semibold text-white whitespace-nowrap max-w-[96px] truncate shadow-md flex items-center gap-1 pointer-events-none`}
                     >
                       <span
                         className="w-1.5 h-1.5 rounded-full shrink-0"
                         style={{ backgroundColor: isLocked ? '#a855f7' : planet.badgeColor }}
                       />
-                      {isLocked ? '???' : planet.label}
+                      <span className="truncate">{isLocked ? '???' : planet.label}</span>
                     </span>
 
                     {(() => {
@@ -1806,25 +1806,22 @@ export default function OrbitBioPage({
                   )}
                 </div>
 
-                <span className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border ${spaceStyle.starBorder} text-[11px] sm:text-xs font-bold text-white whitespace-nowrap shadow-md max-w-[160px] sm:max-w-[220px] truncate pointer-events-none`}>
-                  {creator.handle}
-                </span>
-
-                {(() => {
-                  const st = CREATOR_STATUS_OPTIONS.find(
-                    (opt) => opt.value === (creator.status || 'none')
-                  );
-                  if (!st || st.value === 'none') return null;
-                  return (
-                    <span className="absolute top-full left-1/2 -translate-x-1/2 mt-8 px-2 py-0.5 rounded-full bg-slate-950/90 border border-white/15 text-[9px] sm:text-[10px] font-semibold text-slate-200 whitespace-nowrap shadow-md flex items-center gap-1 pointer-events-none">
+                <span className={`absolute top-full left-1/2 -translate-x-1/2 mt-1.5 px-2 py-0.5 rounded-full bg-slate-950/90 border ${spaceStyle.starBorder} text-[10px] sm:text-xs font-bold text-white whitespace-nowrap shadow-md max-w-[150px] sm:max-w-[200px] flex items-center gap-1.5 pointer-events-none`}>
+                  {(() => {
+                    const st = CREATOR_STATUS_OPTIONS.find(
+                      (opt) => opt.value === (creator.status || 'none')
+                    );
+                    if (!st || st.value === 'none') return null;
+                    return (
                       <span
                         className="w-1.5 h-1.5 rounded-full shrink-0 animate-pulse"
                         style={{ backgroundColor: st.dotColor }}
+                        title={st.label}
                       />
-                      <span>{st.label}</span>
-                    </span>
-                  );
-                })()}
+                    );
+                  })()}
+                  <span className="truncate">{creator.handle}</span>
+                </span>
               </button>
             </div>
             </div>
