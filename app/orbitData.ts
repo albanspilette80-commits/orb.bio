@@ -744,7 +744,7 @@ export const CREATORS_DB: Record<
         theme: 'amber',
         icon: 'star',
         orbitEmojis: ['✦'],
-        url: 'https://www.instagram.com/',
+        url: 'https://www.instagram.com/eleonor_burgo/',
         ctaText: 'Explorer la galerie Art',
         links: [
           {
@@ -771,7 +771,7 @@ export const CREATORS_DB: Record<
         speed: 0.0046,
         theme: 'prism',
         icon: 'camera',
-        url: 'https://www.instagram.com/',
+        url: 'https://www.instagram.com/eleonor_burgo/',
         ctaText: 'Suivre EL sur Instagram',
         links: [
           {
