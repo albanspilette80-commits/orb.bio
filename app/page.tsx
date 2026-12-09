@@ -1666,6 +1666,16 @@ export default function OrbitBioPage({
                       }
                       className="relative w-full h-full rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-115 group-active:scale-95"
                     >
+                      {/* TERMINATEUR 3D & REFLET ATMOSPHÉRIQUE (PUR CSS, 0 COÛT GPU) */}
+                      {!isLocked && planet.theme !== 'eclipse' && (
+                        <span
+                          style={{
+                            background:
+                              'radial-gradient(circle at 26% 22%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.06) 28%, transparent 54%, rgba(2,6,23,0.58) 100%)',
+                          }}
+                          className="absolute inset-0 rounded-full pointer-events-none"
+                        />
+                      )}
                       {planet.isFeatured && (
                         <>
                           <span className="featured-sonar w-full h-full" />
@@ -1725,19 +1735,24 @@ export default function OrbitBioPage({
                       {planet.theme === 'saturn' && (
                         <>
                           <span
-                            style={{ width: '185%', height: '42%' }}
-                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-amber-200/85 -rotate-20 pointer-events-none"
+                            style={{ width: '192%', height: '46%' }}
+                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-amber-200/75 shadow-[0_0_8px_rgba(251,191,36,0.4)] -rotate-20 pointer-events-none"
                           />
                           <span
-                            style={{ width: '158%', height: '32%' }}
-                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-400/65 -rotate-20 pointer-events-none"
+                            style={{ width: '160%', height: '33%' }}
+                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-500/70 -rotate-20 pointer-events-none"
                           />
                         </>
                       )}
 
                       {planet.theme === 'arctic' && (
-                        <span style={{ width: '158%', height: '158%' }} className="moon-ring-reverse">
-                          <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white shadow-[0_0_6px_#bae6fd]" />
+                        <span style={{ width: '160%', height: '160%' }} className="moon-ring-reverse">
+                          <span
+                            style={{
+                              background: 'radial-gradient(circle at 30% 30%, #ffffff 0%, #bae6fd 65%, #0369a1 100%)',
+                            }}
+                            className="absolute -top-1 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full shadow-[0_0_6px_#bae6fd]"
+                          />
                         </span>
                       )}
 
