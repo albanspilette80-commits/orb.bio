@@ -338,7 +338,11 @@ export default function OrbitBioPage({
   const [isWarping, setIsWarping] = useState(false);
   const [hoveredHud, setHoveredHud] = useState<string | null>(null);
   const [energyCount, setEnergyCount] = useState<number>(128);
+  const [avatarAuraColor, setAvatarAuraColor] = useState<string | null>(null);
   const warpRef = useRef<number>(0);
+  const introStartRef = useRef<number | null>(null);
+  const trailRefs = useRef<Record<string, SVGPathElement | null>>({});
+  const echoLineRef = useRef<SVGLineElement | null>(null);
   const spotlightRef = useRef<HTMLDivElement | null>(null);
   const slowMoActiveRef = useRef<boolean>(false);
   const slowMoFactorRef = useRef<number>(1);
@@ -565,10 +569,20 @@ export default function OrbitBioPage({
   useEffect(() => {
     if (isListView) return;
 
-    const applyPositions = (dtFactor: number, advance: boolean) => {
+    const applyPositions = (dtFactor: number, advance: boolean, nowTs?: number) => {
       const container = solarSystemRef.current;
       if (!container) return;
       const size = container.clientWidth || 320;
+
+      // Atterrissage / Zoom Orbital (0 -> 1 en 900ms)
+      const currentTs = nowTs ?? performance.now();
+      if (introStartRef.current === null) {
+        introStartRef.current = currentTs;
+      }
+      const rawIntro = Math.min(1, (currentTs - introStartRef.current) / 900);
+      const introEase = 1 - Math.pow(1 - rawIntro, 3);
+
+      const svgCoords: Array<{ id: string; x: number; y: number; color: string }> = [];
 
       for (const p of planetsRef.current) {
         if (!p.active) continue;
@@ -580,12 +594,36 @@ export default function OrbitBioPage({
         const el = planetRefs.current[p.id];
         if (el) {
           const { x, y, scale, zIndex } = computeOrbitOffset(p, angle, size);
-          el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+          const dx = x * introEase;
+          const dy = y * introEase;
+          el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) translate(-50%, -50%) scale(${(scale * (0.4 + 0.6 * introEase)).toFixed(3)})`;
           el.style.zIndex = String(zIndex);
 
+          const svgX = 200 + (dx / size) * 400;
+          const svgY = 200 + (dy / size) * 400;
+          svgCoords.push({ id: p.id, x: svgX, y: svgY, color: p.badgeColor });
+
+          // Traînée cométaire derrière chaque planète
+          const trailEl = trailRefs.current[p.id];
+          if (trailEl) {
+            if (introEase > 0.85) {
+              const tailSpan = Math.min(0.45, Math.max(0.14, p.speed * speedMultiplier * 95));
+              const pts: string[] = [];
+              for (let k = 0; k <= 5; k++) {
+                const a = angle - (tailSpan * k) / 5;
+                const off = computeOrbitOffset(p, a, size);
+                const tx = 200 + ((off.x * introEase) / size) * 400;
+                const ty = 200 + ((off.y * introEase) / size) * 400;
+                pts.push(`${k === 0 ? 'M' : 'L'} ${tx.toFixed(1)} ${ty.toFixed(1)}`);
+              }
+              trailEl.setAttribute('d', pts.join(' '));
+              trailEl.style.opacity = '0.55';
+            } else {
+              trailEl.style.opacity = '0';
+            }
+          }
+
           if (hoveredPlanetIdRef.current === p.id && gravityLineRef.current) {
-            const svgX = 200 + (x / size) * 400;
-            const svgY = 200 + (y / size) * 400;
             gravityLineRef.current.setAttribute('x2', svgX.toFixed(1));
             gravityLineRef.current.setAttribute('y2', svgY.toFixed(1));
             gravityLineRef.current.setAttribute('stroke', p.badgeColor);
@@ -593,6 +631,33 @@ export default function OrbitBioPage({
           }
         }
       }
+
+      // Écho Gravitationnel : arc lumineux quand 2 planètes passent très près l'une de l'autre
+      if (echoLineRef.current) {
+        let bestDist = 72;
+        let pair: [typeof svgCoords[number], typeof svgCoords[number]] | null = null;
+        if (introEase > 0.95) {
+          for (let i = 0; i < svgCoords.length; i++) {
+            for (let j = i + 1; j < svgCoords.length; j++) {
+              const d = Math.hypot(svgCoords[i].x - svgCoords[j].x, svgCoords[i].y - svgCoords[j].y);
+              if (d < bestDist) {
+                bestDist = d;
+                pair = [svgCoords[i], svgCoords[j]];
+              }
+            }
+          }
+        }
+        if (pair) {
+          echoLineRef.current.setAttribute('x1', pair[0].x.toFixed(1));
+          echoLineRef.current.setAttribute('y1', pair[0].y.toFixed(1));
+          echoLineRef.current.setAttribute('x2', pair[1].x.toFixed(1));
+          echoLineRef.current.setAttribute('y2', pair[1].y.toFixed(1));
+          echoLineRef.current.style.opacity = String(((72 - bestDist) / 72) * 0.85);
+        } else {
+          echoLineRef.current.style.opacity = '0';
+        }
+      }
+
       if (!hoveredPlanetIdRef.current && gravityLineRef.current) {
         gravityLineRef.current.style.opacity = '0';
       }
@@ -627,7 +692,7 @@ export default function OrbitBioPage({
       const targetSlow = slowMoActiveRef.current ? 0.25 : 1;
       slowMoFactorRef.current += (targetSlow - slowMoFactorRef.current) * 0.14;
       const dtFactor = (dt / 16.6667) * slowMoFactorRef.current;
-      applyPositions(dtFactor, true);
+      applyPositions(dtFactor, true, now);
       frameId = requestAnimationFrame(tick);
     };
 
@@ -874,6 +939,45 @@ export default function OrbitBioPage({
     setSecretInput('');
     setSelectedPlanetId(planetId);
   };
+
+  // AURA CAMÉLÉON : EXTRAIT LA COULEUR DOMINANTE DE L'AVATAR SUR UN MINI-CANVAS 16x16
+  useEffect(() => {
+    if (!creator.avatarUrl || avatarError) {
+      setAvatarAuraColor(null);
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 16;
+        c.height = 16;
+        const ctx = c.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, 16, 16);
+        const data = ctx.getImageData(0, 0, 16, 16).data;
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        let count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] < 128) continue;
+          r += data[i];
+          g += data[i + 1];
+          b += data[i + 2];
+          count += 1;
+        }
+        if (count > 0) {
+          setAvatarAuraColor(`rgba(${Math.round(r / count)}, ${Math.round(g / count)}, ${Math.round(b / count)}, 0.42)`);
+        }
+      } catch {
+        setAvatarAuraColor(null);
+      }
+    };
+    img.onerror = () => setAvatarAuraColor(null);
+    img.src = creator.avatarUrl;
+  }, [creator.avatarUrl, avatarError]);
 
   const hasCountdownPlanet = planets.some((p) => p.active && Boolean(p.releaseDate));
 
@@ -1345,6 +1449,13 @@ export default function OrbitBioPage({
               </div>
             )}
 
+            {creator.dailyNote && (
+              <div className="max-w-md px-3.5 py-1.5 rounded-full bg-slate-950/80 backdrop-blur-md border border-cyan-400/25 text-[11px] sm:text-xs text-cyan-100/90 shadow-sm flex items-center gap-2">
+                <span className="shrink-0">💭</span>
+                <span className="truncate">{creator.dailyNote}</span>
+              </div>
+            )}
+
             <div
               ref={parallaxRef}
               style={{ transition: 'transform 120ms ease-out', willChange: 'transform' }}
@@ -1355,7 +1466,16 @@ export default function OrbitBioPage({
               className="relative flex items-center justify-center w-76 h-76 sm:w-96 sm:h-96 shrink-0"
             >
               <div
-                className={`nebula-breath absolute w-3/5 h-3/5 rounded-full bg-linear-to-tr ${spaceStyle.haloClass} blur-2xl pointer-events-none`}
+                style={
+                  avatarAuraColor
+                    ? {
+                        background: `radial-gradient(circle, ${avatarAuraColor} 0%, transparent 72%)`,
+                      }
+                    : undefined
+                }
+                className={`nebula-breath absolute w-3/5 h-3/5 rounded-full ${
+                  avatarAuraColor ? '' : `bg-linear-to-tr ${spaceStyle.haloClass}`
+                } blur-2xl pointer-events-none`}
               />
 
               {hoveredHud && (
@@ -1381,6 +1501,31 @@ export default function OrbitBioPage({
                   strokeDasharray="4 4"
                   style={{ opacity: 0, transition: 'opacity 180ms ease' }}
                 />
+                <line
+                  ref={echoLineRef}
+                  x1="200"
+                  y1="200"
+                  x2="200"
+                  y2="200"
+                  stroke="#e0f2fe"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  style={{ opacity: 0, filter: 'drop-shadow(0 0 6px #38bdf8)' }}
+                />
+                {activePlanets.map((planet) => (
+                  <path
+                    key={`trail-${planet.id}`}
+                    ref={(el) => {
+                      trailRefs.current[planet.id] = el;
+                    }}
+                    d=""
+                    fill="none"
+                    stroke={planet.badgeColor}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    style={{ opacity: 0 }}
+                  />
+                ))}
                 {activePlanets.map((planet) => {
                   const rx = (planet.orbitPercent / 100) * 200;
                   const ry = rx * ORBIT_VERTICAL_RATIO[planet.orbitShape];
@@ -2486,6 +2631,18 @@ export default function OrbitBioPage({
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
+                <span className="text-[11px] font-semibold text-cyan-200">Mot du jour (Capsule)</span>
+                <input
+                  type="text"
+                  value={creator.dailyNote || ''}
+                  onChange={(e) => setCreator((prev) => ({ ...prev, dailyNote: e.target.value }))}
+                  maxLength={90}
+                  placeholder="Ex: En studio toute la nuit 🎹"
+                  className="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400"
+                />
               </div>
 
               <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">

@@ -226,6 +226,7 @@ export interface CreatorProfile {
   audioTitle?: string;
   spaceTheme?: SpaceTheme;
   status?: CreatorStatus;
+  dailyNote?: string;
   satellites?: SatelliteLink[];
   epk?: CreatorEpk;
 }
@@ -297,6 +298,7 @@ export const CREATOR: CreatorProfile = {
   handle: '@orbit.bio',
   bio: 'Ton univers créatif en orbite — musique, visuels & boutique',
   profileUrl: 'orbit.bio',
+  dailyNote: 'Nouvel EP en préparation — reste en orbite ✨',
 };
 
 export const INITIAL_PLANETS: Planet[] = [
@@ -498,6 +500,7 @@ export const CREATORS_DB: Record<
       profileUrl: 'orbit.bio/2ken',
       spaceTheme: 'supernova',
       status: 'drop',
+      dailyNote: 'En studio toute la nuit sur le prochain freestyle 🎹🔥',
       satellites: [
         { id: 'sat-el', label: '@el.eleonorburgo', shortName: 'EL', slug: 'el', color: '#f472b6' },
         { id: 'sat-loup', label: '@l.o.u.p__', shortName: 'LP', slug: 'loupbellem', color: '#e2e8f0' },
@@ -620,6 +623,7 @@ export const CREATORS_DB: Record<
       profileUrl: 'orbit.bio/el',
       spaceTheme: 'nebula',
       status: 'tour',
+      dailyNote: 'Répétitions acoustiques pour la prochaine date à Bruxelles 🎤✨',
       satellites: [
         { id: 'sat-2ken', label: '@2ken', shortName: '2KN', slug: '2ken', color: '#fb923c' },
         { id: 'sat-loup', label: '@l.o.u.p__', shortName: 'LP', slug: 'loupbellem', color: '#e2e8f0' },
@@ -781,6 +785,7 @@ export const CREATORS_DB: Record<
       profileUrl: 'orbit.bio/loupbellem',
       spaceTheme: 'blackhole',
       status: 'booking',
+      dailyNote: 'Nouvelle fresque en cours — vernissage très bientôt 🎨🚀',
       satellites: [
         { id: 'sat-2ken', label: '@2ken', shortName: '2KN', slug: '2ken', color: '#fb923c' },
         { id: 'sat-el', label: '@el.eleonorburgo', shortName: 'EL', slug: 'el', color: '#f472b6' },
