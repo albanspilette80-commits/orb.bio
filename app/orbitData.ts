@@ -777,7 +777,7 @@ export const CREATORS_DB: Record<
           {
             id: 'el-ig-1',
             label: 'Instagram Officiel EL',
-            url: 'https://www.instagram.com/',
+            url: 'https://www.instagram.com/eleonor_burgo/',
           },
         ],
         clicks: 0,
