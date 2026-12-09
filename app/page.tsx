@@ -317,6 +317,7 @@ export default function OrbitBioPage({
   const [newOrbitChoice, setNewOrbitChoice] = useState<'auto' | OrbitShape>('auto');
   const [toast, setToast] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isFocusMode, setIsFocusMode] = useState(false);
   const [expandedLinksId, setExpandedLinksId] = useState<string | null>(null);
   const [showQrCode, setShowQrCode] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
@@ -349,6 +350,11 @@ export default function OrbitBioPage({
   const particlesRef = useRef<
     Array<{ x: number; y: number; vx: number; vy: number; color: string; alpha: number; r: number }>
   >([]);
+  const constellationRef = useRef<
+    Array<{ x: number; y: number; alpha: number; color: string; r: number; linkPrev: boolean }>
+  >([]);
+  const isDrawingRef = useRef<boolean>(false);
+  const lastDrawPosRef = useRef<{ x: number; y: number } | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [chatAuthor, setChatAuthor] = useState('');
@@ -431,6 +437,7 @@ export default function OrbitBioPage({
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       setIsAdmin(params.get('admin') === '1');
+      setIsFocusMode(params.get('focus') === '1');
     }
     const timer = window.setTimeout(() => setIsWarping(false), 450);
     return () => window.clearTimeout(timer);
@@ -553,6 +560,35 @@ export default function OrbitBioPage({
               ctx.fillStyle = pt.color;
               ctx.fill();
             }
+          }
+        }
+        // Empreinte / Constellation des visiteurs (traces lumineuses éphémères 3s)
+        const cPts = constellationRef.current;
+        if (cPts.length > 0) {
+          for (let i = cPts.length - 1; i >= 0; i--) {
+            const cp = cPts[i];
+            cp.alpha -= 0.0055;
+            if (cp.alpha <= 0) {
+              cPts.splice(i, 1);
+            }
+          }
+          for (let i = 0; i < cPts.length; i++) {
+            const cp = cPts[i];
+            if (cp.linkPrev && i > 0) {
+              const prev = cPts[i - 1];
+              ctx.globalAlpha = Math.min(cp.alpha, prev.alpha) * 0.45;
+              ctx.beginPath();
+              ctx.moveTo(prev.x, prev.y);
+              ctx.lineTo(cp.x, cp.y);
+              ctx.strokeStyle = cp.color;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+            ctx.globalAlpha = cp.alpha;
+            ctx.beginPath();
+            ctx.arc(cp.x, cp.y, cp.r, 0, Math.PI * 2);
+            ctx.fillStyle = cp.color;
+            ctx.fill();
           }
         }
       }
@@ -1023,6 +1059,65 @@ export default function OrbitBioPage({
     triggerToast(`Rappel activé pour "${planet.label}" !`);
   };
 
+  const handleDownloadVCard = () => {
+    const slug = creator.handle.replace(/^@/, '').toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'orbit';
+    const email = creator.epk?.bookingEmail || 'contact@orbit.bio';
+    const vcf = [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      `FN:${creator.handle}`,
+      `ORG:ORBIT.BIO`,
+      `EMAIL;TYPE=INTERNET:${email}`,
+      `URL:https://${creator.profileUrl}`,
+      `NOTE:${creator.bio}`,
+      'END:VCARD',
+    ].join('\r\n');
+    const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slug}.vcf`;
+    a.click();
+    URL.revokeObjectURL(url);
+    triggerToast(`Fiche contact ${creator.handle} enregistrée !`);
+  };
+
+  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement).closest('button, a, input, select, textarea, aside')) return;
+    isDrawingRef.current = true;
+    lastDrawPosRef.current = { x: e.clientX, y: e.clientY };
+    constellationRef.current.push({
+      x: e.clientX,
+      y: e.clientY,
+      alpha: 0.95,
+      color: Math.random() > 0.45 ? '#fde68a' : '#7dd3fc',
+      r: 2.2,
+      linkPrev: false,
+    });
+    if (constellationRef.current.length > 60) constellationRef.current.shift();
+  };
+
+  const handleCanvasPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (!isDrawingRef.current) return;
+    const last = lastDrawPosRef.current;
+    if (last && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 18) return;
+    lastDrawPosRef.current = { x: e.clientX, y: e.clientY };
+    constellationRef.current.push({
+      x: e.clientX,
+      y: e.clientY,
+      alpha: 0.9,
+      color: Math.random() > 0.45 ? '#fde68a' : '#7dd3fc',
+      r: 1.7,
+      linkPrev: true,
+    });
+    if (constellationRef.current.length > 60) constellationRef.current.shift();
+  };
+
+  const handleCanvasPointerUp = () => {
+    isDrawingRef.current = false;
+    lastDrawPosRef.current = null;
+  };
+
   const handleShareProfile = async () => {
     const shareUrl = `https://${creator.profileUrl}`;
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
@@ -1177,6 +1272,7 @@ export default function OrbitBioPage({
 
   const hasValidAvatar = Boolean(creator.avatarUrl && creator.avatarUrl.trim() && !avatarError);
   const spaceStyle = SPACE_THEMES[creator.spaceTheme || 'cyber'];
+  const bpmSeconds = (60 / Math.max(50, Math.min(180, creator.bpm || 90))).toFixed(3);
 
   const activePlanets = planets.filter((p) => p.active);
   const hasFeaturedPlanet = activePlanets.some((p) => p.isFeatured);
@@ -1187,6 +1283,10 @@ export default function OrbitBioPage({
 
   return (
     <main
+      onPointerDown={handleCanvasPointerDown}
+      onPointerMove={handleCanvasPointerMove}
+      onPointerUp={handleCanvasPointerUp}
+      onPointerCancel={handleCanvasPointerUp}
       className="min-h-dvh w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none"
       style={{
         background: spaceStyle.pageBg,
@@ -1217,6 +1317,11 @@ export default function OrbitBioPage({
           0%, 100% { transform: scale(0.96); opacity: 0.72; }
           50% { transform: scale(1.1); opacity: 1; }
         }
+        @keyframes bpmPulse {
+          0%, 100% { transform: scale(1); }
+          30% { transform: scale(1.045); }
+        }
+        .bpm-star { animation-name: bpmPulse; animation-timing-function: ease-out; animation-iteration-count: infinite; }
         .nebula-breath { animation: nebulaBreath 7s ease-in-out infinite; }
         .star-core { animation: starPulse 4s ease-in-out infinite; }
         .wave-ring { position: absolute; inset: 0; border-radius: 9999px; border: 1.5px solid #10b981; animation: acousticWave 2.4s ease-out infinite; pointer-events: none; }
@@ -1255,7 +1360,8 @@ export default function OrbitBioPage({
         }}
       />
 
-      {/* BARRE SUPÉRIEURE */}
+      {/* BARRE SUPÉRIEURE (MASQUÉE EN MODE NFC ?focus=1) */}
+      {!isFocusMode && (
       <header className="relative z-30 w-full px-3 sm:px-6 pt-3">
         <div className="max-w-4xl mx-auto rounded-2xl bg-slate-950/85 backdrop-blur-md border border-cyan-400/25 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3 shadow-lg">
           <div className="flex items-center gap-2 min-w-0">
@@ -1384,6 +1490,7 @@ export default function OrbitBioPage({
           </button>
         </div>
       </header>
+      )}
 
       {/* ZONE CENTRALE : SYSTÈME SOLAIRE CENTRÉ SUR MOBILE & PC */}
       <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-3 gap-5 sm:gap-6">
@@ -1739,8 +1846,9 @@ export default function OrbitBioPage({
                 style={{
                   background: spaceStyle.starBg,
                   boxShadow: spaceStyle.starGlow,
+                  animationDuration: `${bpmSeconds}s`,
                 }}
-                className="relative z-30 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center cursor-pointer group focus:outline-none transition-transform duration-300 hover:scale-105"
+                className="bpm-star relative z-30 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center cursor-pointer group focus:outline-none hover:scale-105"
               >
                 <span className="absolute -inset-2 rounded-full border border-dashed border-white/35 animate-spin pointer-events-none" />
                 <div
@@ -1899,7 +2007,8 @@ export default function OrbitBioPage({
         )}
       </section>
 
-      {/* PIED DE PAGE : CHAT (GAUCHE) + INSCRIPTION ORBIT.BIO (SANS SUPERPOSITION) */}
+      {/* PIED DE PAGE : CHAT (GAUCHE) + INSCRIPTION ORBIT.BIO (MASQUÉ EN MODE NFC ?focus=1) */}
+      {!isFocusMode && (
       <footer className="relative z-20 w-full px-3 sm:px-6 pb-3 pt-1">
         <div className="max-w-4xl mx-auto flex items-center justify-between sm:justify-center gap-2 relative">
           <button
@@ -1934,6 +2043,7 @@ export default function OrbitBioPage({
           )}
         </div>
       </footer>
+      )}
 
       {/* MODALE PLANÈTE */}
       {selectedPlanet && (
@@ -2310,16 +2420,23 @@ export default function OrbitBioPage({
               </div>
             )}
 
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => {
                   handleShareProfile();
                   setShowCreatorModal(false);
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs cursor-pointer"
+                className="py-2.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs cursor-pointer"
               >
                 Partager
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadVCard}
+                className="py-2.5 px-3 rounded-xl bg-slate-900 border border-emerald-400/45 hover:border-emerald-300 text-emerald-200 text-xs font-bold cursor-pointer transition"
+              >
+                + Contact (.vcf)
               </button>
               <button
                 type="button"
@@ -2581,6 +2698,24 @@ export default function OrbitBioPage({
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="pt-1 border-t border-cyan-500/15 space-y-1">
+                <div className="flex justify-between text-[11px]">
+                  <span className="font-semibold text-cyan-200">Tempo de l’étoile (BPM)</span>
+                  <span className="font-mono text-cyan-300">{creator.bpm || 90} BPM</span>
+                </div>
+                <input
+                  type="range"
+                  min="60"
+                  max="160"
+                  step="2"
+                  value={creator.bpm || 90}
+                  onChange={(e) =>
+                    setCreator((prev) => ({ ...prev, bpm: parseInt(e.target.value, 10) }))
+                  }
+                  className="w-full accent-cyan-400 cursor-pointer"
+                />
               </div>
 
               <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">

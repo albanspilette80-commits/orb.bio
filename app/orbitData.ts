@@ -226,6 +226,7 @@ export interface CreatorProfile {
   audioTitle?: string;
   spaceTheme?: SpaceTheme;
   status?: CreatorStatus;
+  bpm?: number;
   dailyNote?: string;
   satellites?: SatelliteLink[];
   epk?: CreatorEpk;
@@ -500,6 +501,7 @@ export const CREATORS_DB: Record<
       profileUrl: 'orbit.bio/2ken',
       spaceTheme: 'blackhole',
       status: 'drop',
+      bpm: 132,
       dailyNote: 'En studio sur les prochains titres — Altitude Music',
       satellites: [
         { id: 'sat-el', label: '@el.eleonorburgo', shortName: 'EL', slug: 'el', color: '#f472b6' },
@@ -665,6 +667,7 @@ export const CREATORS_DB: Record<
       profileUrl: 'orbit.bio/el',
       spaceTheme: 'nebula',
       status: 'tour',
+      bpm: 78,
       dailyNote: 'Répétitions vocales et nouvelles dates en préparation',
       satellites: [
         { id: 'sat-2ken', label: '@2ken', shortName: '2KN', slug: '2ken', color: '#e2e8f0' },
@@ -858,6 +861,7 @@ export const CREATORS_DB: Record<
       profileUrl: 'orbit.bio/loupbellem',
       spaceTheme: 'cyber',
       status: 'booking',
+      bpm: 108,
       dailyNote: 'Nouvelles fresques & véhicules imaginaires en préparation',
       satellites: [
         { id: 'sat-2ken', label: '@2ken', shortName: '2KN', slug: '2ken', color: '#e2e8f0' },
