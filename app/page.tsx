@@ -335,11 +335,11 @@ export default function OrbitBioPage({
   const [secretInput, setSecretInput] = useState('');
   const [showEpkModal, setShowEpkModal] = useState(false);
   const [showVipQrPass, setShowVipQrPass] = useState(false);
-  const [isWarping, setIsWarping] = useState(false);
+  const [isWarping, setIsWarping] = useState(true);
   const [hoveredHud, setHoveredHud] = useState<string | null>(null);
   const [energyCount, setEnergyCount] = useState<number>(128);
   const [avatarAuraColor, setAvatarAuraColor] = useState<string | null>(null);
-  const warpRef = useRef<number>(0);
+  const warpRef = useRef<number>(1.35);
   const introStartRef = useRef<number | null>(null);
   const trailRefs = useRef<Record<string, SVGPathElement | null>>({});
   const echoLineRef = useRef<SVGLineElement | null>(null);
@@ -434,6 +434,8 @@ export default function OrbitBioPage({
       const params = new URLSearchParams(window.location.search);
       setIsAdmin(params.get('admin') === '1');
     }
+    const timer = window.setTimeout(() => setIsWarping(false), 450);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const triggerToast = (message: string) => {
