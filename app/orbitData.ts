@@ -451,6 +451,7 @@ export const CREATORS_DB: Record<
       handle: '@2ken',
       bio: 'Rap • Bête et Méchant, Contenu Sensible & 2KMIXTAPE — Altitude Music',
       profileUrl: 'orbit.bio/2ken',
+      avatarUrl: '/avatars/2ken.jpg',
       spaceTheme: 'blackhole',
       status: 'drop',
       bpm: 132,
