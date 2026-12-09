@@ -1450,7 +1450,7 @@ export default function OrbitBioPage({
       )}
 
       {/* ZONE CENTRALE : SYSTÈME SOLAIRE CENTRÉ SUR MOBILE & PC */}
-      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-3 gap-4 sm:gap-5">
+      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 gap-3 sm:gap-3">
         {!isListView ? (
           <>
             {(creator.satellites && creator.satellites.length > 0) || creator.dailyNote ? (
@@ -1491,11 +1491,11 @@ export default function OrbitBioPage({
             <div
               ref={parallaxRef}
               style={{ transition: 'transform 120ms ease-out', willChange: 'transform' }}
-              className="flex items-center justify-center shrink-0 my-3 sm:my-4"
+              className="flex items-center justify-center shrink-0 my-2"
             >
             <div
               ref={solarSystemRef}
-              className="relative flex items-center justify-center w-80 h-80 sm:w-96 sm:h-96 shrink-0"
+              className="relative flex items-center justify-center w-76 h-76 sm:w-72 sm:h-72 lg:w-80 lg:h-80 shrink-0"
             >
               <div
                 style={
@@ -1835,7 +1835,7 @@ export default function OrbitBioPage({
                     key={`pill-${planet.id}`}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
-                    className="w-[31%] sm:w-44 text-xs sm:text-sm font-bold px-2 sm:px-3.5 py-2.5 sm:py-3 rounded-2xl bg-slate-900/90 hover:bg-cyan-950 text-white border border-cyan-400/40 hover:border-cyan-300 shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
+                    className="w-[31%] sm:w-44 text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-2xl bg-slate-900/90 hover:bg-cyan-950 text-white border border-cyan-400/40 hover:border-cyan-300 shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
                   >
                     <span
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
@@ -1862,7 +1862,7 @@ export default function OrbitBioPage({
                     key={`pill-${planet.id}`}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
-                    className={`${boutiqueWidth} text-sm sm:text-base font-extrabold px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid border-cyan-300 ring-1 ring-cyan-400/40 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
+                    className={`${boutiqueWidth} text-sm font-extrabold px-4 sm:px-5 py-2.5 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid border-cyan-300 ring-1 ring-cyan-400/40 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
                   >
                     <span
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
