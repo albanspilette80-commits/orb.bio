@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   PlanetTheme,
   OrbitShape,
@@ -317,6 +318,10 @@ export default function OrbitBioPage({
   const [bookingMessage, setBookingMessage] = useState('');
   const [bookingSent, setBookingSent] = useState(false);
   const [bookings, setBookings] = useState<BookingRequest[]>([]);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [unlockedIds, setUnlockedIds] = useState<Record<string, boolean>>({});
+  const [secretInput, setSecretInput] = useState('');
+  const audioCtxRef = useRef<AudioContext | null>(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [chatAuthor, setChatAuthor] = useState('');
   const [chatInput, setChatInput] = useState('');
@@ -583,11 +588,73 @@ export default function OrbitBioPage({
     triggerToast(`Demande envoyée à ${creator.handle} !`);
   };
 
+  const playSpaceSound = (kind: 'planet' | 'star' | 'unlock') => {
+    if (!soundEnabled || typeof window === 'undefined') return;
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') {
+        ctx.resume();
+      }
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      if (kind === 'planet') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(440, now + 0.14);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      } else if (kind === 'star') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(330, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.2);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.09);
+        osc.frequency.setValueAtTime(783.99, now + 0.18);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      }
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.48);
+    } catch {
+      // Ignore audio errors
+    }
+  };
+
+  const handleUnlockPlanet = (e: React.FormEvent, planet: Planet) => {
+    e.preventDefault();
+    const expected = (planet.secretCode || '').trim().toLowerCase();
+    const entered = secretInput.trim().toLowerCase();
+    if (entered && entered === expected) {
+      setUnlockedIds((prev) => ({ ...prev, [planet.id]: true }));
+      setSecretInput('');
+      playSpaceSound('unlock');
+      triggerToast(`Planète "${planet.label}" déverrouillée !`);
+    } else {
+      triggerToast('Code secret incorrect');
+    }
+  };
+
   const handleOpenPlanet = (planetId: string) => {
     setPlanets((prev) =>
       prev.map((p) => (p.id === planetId ? { ...p, clicks: p.clicks + 1 } : p))
     );
+    playSpaceSound('planet');
     setBookingSent(false);
+    setSecretInput('');
     setSelectedPlanetId(planetId);
   };
 
@@ -901,6 +968,24 @@ export default function OrbitBioPage({
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
+              onClick={() => {
+                const next = !soundEnabled;
+                setSoundEnabled(next);
+                triggerToast(next ? 'Son spatial activé 🔊' : 'Son spatial coupé 🔇');
+              }}
+              className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
+                soundEnabled
+                  ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
+                  : 'bg-slate-900/80 text-cyan-200/75 border-cyan-500/30 hover:border-cyan-400'
+              }`}
+              title="Activer ou couper le son spatial"
+              aria-label="Son spatial"
+            >
+              {soundEnabled ? '🔊' : '🔇'}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setIsPaused((p) => !p)}
               className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
                 isPaused
@@ -956,6 +1041,30 @@ export default function OrbitBioPage({
       <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-3 gap-5 sm:gap-6">
         {!isListView ? (
           <>
+            {creator.satellites && creator.satellites.length > 0 && (
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <span className="text-[10px] uppercase tracking-wider font-mono text-cyan-300/70 mr-1">
+                  Constellation
+                </span>
+                {creator.satellites.map((sat) => (
+                  <Link
+                    key={sat.id}
+                    href={`/${sat.slug}`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/30 hover:border-cyan-300 text-[11px] font-semibold text-white shadow-sm transition"
+                  >
+                    <span
+                      className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-black text-slate-950 shrink-0"
+                      style={{ backgroundColor: sat.color }}
+                    >
+                      {sat.shortName}
+                    </span>
+                    <span>{sat.label}</span>
+                    <span className="text-cyan-300 text-[10px]">↗</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+
             <div
               ref={parallaxRef}
               style={{ transition: 'transform 120ms ease-out', willChange: 'transform' }}
@@ -1005,6 +1114,7 @@ export default function OrbitBioPage({
               {/* PLANÈTES EN MOUVEMENT GPU (translate3d) */}
               {activePlanets.map((planet) => {
                 const style = THEME_STYLES[planet.theme];
+                const isLocked = Boolean(planet.secretCode && !unlockedIds[planet.id]);
 
                 return (
                   <button
@@ -1014,7 +1124,7 @@ export default function OrbitBioPage({
                     }}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
-                    aria-label={planet.label}
+                    aria-label={isLocked ? 'Planète secrète' : planet.label}
                     style={{
                       left: '50%',
                       top: '50%',
@@ -1023,7 +1133,15 @@ export default function OrbitBioPage({
                     className="absolute w-9 h-9 sm:w-10 sm:h-10 z-20 group cursor-pointer focus:outline-none touch-manipulation"
                   >
                     <div
-                      style={{ background: style.sphereBg, boxShadow: style.glow }}
+                      style={
+                        isLocked
+                          ? {
+                              background:
+                                'radial-gradient(circle at 35% 35%, #27272a 0%, #09090b 75%, #000000 100%)',
+                              boxShadow: '0 0 18px rgba(168, 85, 247, 0.75), inset 0 0 8px rgba(255,255,255,0.18)',
+                            }
+                          : { background: style.sphereBg, boxShadow: style.glow }
+                      }
                       className="relative w-full h-full rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-115 group-active:scale-95"
                     >
                       {planet.theme === 'volcanic' && (
@@ -1146,18 +1264,24 @@ export default function OrbitBioPage({
                       })()}
 
                       <span className="relative z-10 w-5 h-5 rounded-full bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center border border-white/25">
-                        <PlanetIcon theme={planet.theme} icon={planet.icon} />
+                        {isLocked ? (
+                          <span className="text-[10px] leading-none">🔒</span>
+                        ) : (
+                          <PlanetIcon theme={planet.theme} icon={planet.icon} />
+                        )}
                       </span>
                     </div>
 
                     <span
-                      className={`absolute top-full left-1/2 -translate-x-1/2 mt-1.5 px-2 py-0.5 rounded-full bg-slate-950/90 border ${style.borderClass} text-[11px] sm:text-xs font-semibold text-white whitespace-nowrap shadow-md flex items-center gap-1 pointer-events-none`}
+                      className={`absolute top-full left-1/2 -translate-x-1/2 mt-1.5 px-2 py-0.5 rounded-full bg-slate-950/90 border ${
+                        isLocked ? 'border-purple-400/60' : style.borderClass
+                      } text-[11px] sm:text-xs font-semibold text-white whitespace-nowrap shadow-md flex items-center gap-1 pointer-events-none`}
                     >
                       <span
                         className="w-1.5 h-1.5 rounded-full shrink-0"
-                        style={{ backgroundColor: planet.badgeColor }}
+                        style={{ backgroundColor: isLocked ? '#a855f7' : planet.badgeColor }}
                       />
-                      {planet.label}
+                      {isLocked ? '???' : planet.label}
                     </span>
 
                     {(() => {
@@ -1183,7 +1307,10 @@ export default function OrbitBioPage({
               {/* ÉTOILE CENTRALE (100% ÉPURÉE + PILULE NOM EN DESSOUS) */}
               <button
                 type="button"
-                onClick={() => setShowCreatorModal(true)}
+                onClick={() => {
+                  playSpaceSound('star');
+                  setShowCreatorModal(true);
+                }}
                 aria-label={`Profil de ${creator.handle}`}
                 style={{
                   background: spaceStyle.starBg,
@@ -1404,6 +1531,36 @@ export default function OrbitBioPage({
                 ✕
               </button>
             </div>
+            {selectedPlanet.secretCode && !unlockedIds[selectedPlanet.id] ? (
+              <div className="rounded-2xl bg-purple-950/35 border border-purple-400/45 p-4 space-y-3 text-center">
+                <div className="text-2xl">🔒</div>
+                <div>
+                  <div className="text-sm font-bold text-white">Planète Éclipse Verrouillée</div>
+                  <p className="text-xs text-purple-200/85 mt-1">
+                    {selectedPlanet.secretHint || 'Entre le code secret pour débloquer ce contenu exclusif.'}
+                  </p>
+                </div>
+                <form
+                  onSubmit={(e) => handleUnlockPlanet(e, selectedPlanet)}
+                  className="flex gap-1.5"
+                >
+                  <input
+                    type="text"
+                    value={secretInput}
+                    onChange={(e) => setSecretInput(e.target.value)}
+                    placeholder="Code secret..."
+                    className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-purple-400/40 text-xs text-white focus:outline-none focus:border-purple-300"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3.5 py-2 rounded-xl bg-linear-to-r from-purple-500 to-pink-500 text-white font-bold text-xs cursor-pointer shrink-0 hover:brightness-110 transition"
+                  >
+                    Déverrouiller
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <>
             <p className="text-xs text-cyan-100/85">{selectedPlanet.subtitle}</p>
             <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-3.5 space-y-1">
               <div className="flex justify-between text-xs text-cyan-300/80">
@@ -1413,6 +1570,49 @@ export default function OrbitBioPage({
               <div className="text-xs font-semibold text-white">{selectedPlanet.previewTitle}</div>
               <div className="text-xs text-cyan-200/70">{selectedPlanet.previewStats}</div>
             </div>
+
+            {selectedPlanet.tourDates && selectedPlanet.tourDates.length > 0 && (
+              <div className="rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-white">📅 Prochaines Dates</span>
+                  <span className="text-[10px] font-mono text-cyan-300">
+                    {selectedPlanet.tourDates.length} dates
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  {selectedPlanet.tourDates.map((td) => (
+                    <div
+                      key={td.id}
+                      className="rounded-xl bg-slate-950/85 border border-cyan-500/20 px-2.5 py-2 flex items-center justify-between gap-2 text-xs"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 font-mono text-[10px] font-bold shrink-0">
+                          {td.date}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="font-semibold text-white truncate">{td.city}</div>
+                          <div className="text-[11px] text-cyan-200/70 truncate">{td.venue}</div>
+                        </div>
+                      </div>
+                      {td.soldOut ? (
+                        <span className="px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] font-bold shrink-0">
+                          Complet
+                        </span>
+                      ) : (
+                        <a
+                          href={td.ticketUrl || selectedPlanet.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 rounded-lg bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-300/50 text-cyan-200 text-[11px] font-bold shrink-0 transition"
+                        >
+                          Billets →
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {selectedPlanet.embedUrl && (
               <div className="rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-900/80">
@@ -1539,6 +1739,8 @@ export default function OrbitBioPage({
                 Fermer
               </button>
             </div>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -2125,6 +2327,34 @@ export default function OrbitBioPage({
                         className="accent-cyan-400"
                       />
                     </label>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={p.secretCode || ''}
+                        onChange={(e) =>
+                          setPlanets((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, secretCode: e.target.value || undefined } : item
+                            )
+                          )
+                        }
+                        placeholder="🔒 Code secret (Éclipse)"
+                        className="w-1/2 px-2 py-1 rounded-lg bg-slate-950 border border-purple-400/30 text-[11px] text-purple-200 focus:outline-none focus:border-purple-300"
+                      />
+                      <input
+                        type="text"
+                        value={p.secretHint || ''}
+                        onChange={(e) =>
+                          setPlanets((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, secretHint: e.target.value || undefined } : item
+                            )
+                          )
+                        }
+                        placeholder="Indice (ex: Story IG)"
+                        className="w-1/2 px-2 py-1 rounded-lg bg-slate-950 border border-purple-400/25 text-[11px] text-purple-100/90 focus:outline-none focus:border-purple-300"
+                      />
+                    </div>
                   </div>
                 </div>
               ))}

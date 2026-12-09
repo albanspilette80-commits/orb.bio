@@ -178,6 +178,23 @@ export interface BookingRequest {
   time: string;
 }
 
+export interface SatelliteLink {
+  id: string;
+  label: string;
+  shortName: string;
+  slug: string;
+  color: string;
+}
+
+export interface TourDate {
+  id: string;
+  date: string;
+  city: string;
+  venue: string;
+  ticketUrl?: string;
+  soldOut?: boolean;
+}
+
 export interface CreatorProfile {
   shortName: string;
   handle: string;
@@ -187,6 +204,7 @@ export interface CreatorProfile {
   audioPreviewUrl?: string;
   audioTitle?: string;
   spaceTheme?: SpaceTheme;
+  satellites?: SatelliteLink[];
 }
 
 export interface PlanetLink {
@@ -215,6 +233,9 @@ export interface Planet {
   embedUrl?: string;
   releaseDate?: string;
   isBooking?: boolean;
+  secretCode?: string;
+  secretHint?: string;
+  tourDates?: TourDate[];
   clicks: number;
   active: boolean;
   previewTitle: string;
@@ -452,6 +473,10 @@ export const CREATORS_DB: Record<
       bio: 'Rap & freestyles — 2KMIXTAPE • Altitude Music',
       profileUrl: 'orbit.bio/2ken',
       spaceTheme: 'supernova',
+      satellites: [
+        { id: 'sat-el', label: '@el.eleonorburgo', shortName: 'EL', slug: 'el', color: '#f472b6' },
+        { id: 'sat-loup', label: '@l.o.u.p__', shortName: 'LP', slug: 'loupbellem', color: '#e2e8f0' },
+      ],
     },
     planets: [
       {
@@ -562,6 +587,10 @@ export const CREATORS_DB: Record<
       bio: 'Chanteuse, actrice & musicienne — Musique, scène & Voix Authentique',
       profileUrl: 'orbit.bio/el',
       spaceTheme: 'nebula',
+      satellites: [
+        { id: 'sat-2ken', label: '@2ken', shortName: '2KN', slug: '2ken', color: '#fb923c' },
+        { id: 'sat-loup', label: '@l.o.u.p__', shortName: 'LP', slug: 'loupbellem', color: '#e2e8f0' },
+      ],
     },
     planets: [
       {
@@ -628,6 +657,22 @@ export const CREATORS_DB: Record<
         active: true,
         previewTitle: 'Cinéma, Clips & Théâtre',
         previewStats: 'Actrice & Interprète',
+        tourDates: [
+          {
+            id: 'el-d1',
+            date: '14 Fév',
+            city: 'Louvain-la-Neuve',
+            venue: 'Ferme du Biéreau',
+            ticketUrl: 'https://voixauthentique.com',
+          },
+          {
+            id: 'el-d2',
+            date: '28 Fév',
+            city: 'Bruxelles',
+            venue: 'Atelier Marcel Hastir',
+            soldOut: true,
+          },
+        ],
         badgeColor: '#f472b6',
       },
       {
@@ -695,6 +740,10 @@ export const CREATORS_DB: Record<
       bio: 'Graffeur, muraliste & illustrateur — Belgique • Strasbourg',
       profileUrl: 'orbit.bio/loupbellem',
       spaceTheme: 'blackhole',
+      satellites: [
+        { id: 'sat-2ken', label: '@2ken', shortName: '2KN', slug: '2ken', color: '#fb923c' },
+        { id: 'sat-el', label: '@el.eleonorburgo', shortName: 'EL', slug: 'el', color: '#f472b6' },
+      ],
     },
     planets: [
       {
