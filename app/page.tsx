@@ -1244,7 +1244,7 @@ export default function OrbitBioPage({
       onPointerMove={handleCanvasPointerMove}
       onPointerUp={handleCanvasPointerUp}
       onPointerCancel={handleCanvasPointerUp}
-      className="min-h-dvh sm:h-dvh sm:overflow-hidden w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none"
+      className="min-h-dvh w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none"
       style={{
         background: spaceStyle.pageBg,
       }}
@@ -1319,7 +1319,7 @@ export default function OrbitBioPage({
 
       {/* BARRE SUPÉRIEURE (MASQUÉE EN MODE NFC ?focus=1) */}
       {!isFocusMode && (
-      <header className="relative z-30 w-full px-3 sm:px-6 pt-3 sm:pt-2">
+      <header className="relative z-30 w-full px-3 sm:px-6 pt-3">
         <div className="max-w-4xl mx-auto rounded-2xl bg-slate-950/85 backdrop-blur-md border border-cyan-400/25 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3 shadow-lg">
           <div className="flex items-center gap-2 min-w-0">
             {hasValidAvatar ? (
@@ -1450,7 +1450,7 @@ export default function OrbitBioPage({
       )}
 
       {/* ZONE CENTRALE : SYSTÈME SOLAIRE CENTRÉ SUR MOBILE & PC */}
-      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-1 gap-4 sm:gap-2.5 min-h-0">
+      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-3 sm:py-5 gap-5 sm:gap-7">
         {!isListView ? (
           <>
             {(creator.satellites && creator.satellites.length > 0) || creator.dailyNote ? (
@@ -1495,7 +1495,7 @@ export default function OrbitBioPage({
             >
             <div
               ref={solarSystemRef}
-              className="relative flex items-center justify-center w-76 h-76 sm:w-[min(22.5rem,48dvh)] sm:h-[min(22.5rem,48dvh)] shrink-0"
+              className="relative flex items-center justify-center w-80 h-80 sm:w-112 sm:h-112 shrink-0"
             >
               <div
                 style={
@@ -1835,7 +1835,7 @@ export default function OrbitBioPage({
                     key={`pill-${planet.id}`}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
-                    className="w-[31%] sm:w-44 text-xs sm:text-sm font-bold px-2 sm:px-3 py-2.5 sm:py-2 rounded-2xl bg-slate-900/90 hover:bg-cyan-950 text-white border border-cyan-400/40 hover:border-cyan-300 shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
+                    className="w-[31%] sm:w-44 text-xs sm:text-sm font-bold px-2 sm:px-3.5 py-2.5 sm:py-3 rounded-2xl bg-slate-900/90 hover:bg-cyan-950 text-white border border-cyan-400/40 hover:border-cyan-300 shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
                   >
                     <span
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
@@ -1862,7 +1862,7 @@ export default function OrbitBioPage({
                     key={`pill-${planet.id}`}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
-                    className={`${boutiqueWidth} text-sm sm:text-sm font-extrabold px-4 sm:px-5 py-3 sm:py-2.5 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid border-cyan-300 ring-1 ring-cyan-400/40 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
+                    className={`${boutiqueWidth} text-sm sm:text-base font-extrabold px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid border-cyan-300 ring-1 ring-cyan-400/40 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
                   >
                     <span
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
@@ -1934,7 +1934,7 @@ export default function OrbitBioPage({
 
       {/* PIED DE PAGE : CHAT (GAUCHE) + INSCRIPTION ORBIT.BIO (MASQUÉ EN MODE NFC ?focus=1) */}
       {!isFocusMode && (
-      <footer className="relative z-20 w-full px-3 sm:px-6 pb-3 sm:pb-2 pt-1 sm:pt-0.5">
+      <footer className="relative z-20 w-full px-3 sm:px-6 pb-3 pt-1">
         <div className="max-w-4xl mx-auto flex items-center justify-between sm:justify-center gap-2 relative">
           <button
             type="button"
