@@ -314,6 +314,7 @@ export default function OrbitBioPage({
   const [energyCount, setEnergyCount] = useState<number>(128);
   const [avatarAuraColor, setAvatarAuraColor] = useState<string | null>(null);
   const [noteIndex, setNoteIndex] = useState<number>(0);
+  const [notePhase, setNotePhase] = useState<'visible' | 'leaving'>('visible');
   const [starFlash, setStarFlash] = useState<boolean>(false);
   const lastAlignFlashRef = useRef<number>(0);
   const warpRef = useRef<number>(1.35);
@@ -1011,11 +1012,22 @@ export default function OrbitBioPage({
       : [];
 
   useEffect(() => {
-    if (notesList.length <= 1) return;
+    if (notesList.length <= 1) {
+      setNotePhase('visible');
+      return;
+    }
+    let swapTimer = 0;
     const id = window.setInterval(() => {
-      setNoteIndex((prev) => (prev + 1) % notesList.length);
-    }, 5000);
-    return () => window.clearInterval(id);
+      setNotePhase('leaving');
+      swapTimer = window.setTimeout(() => {
+        setNoteIndex((prev) => (prev + 1) % notesList.length);
+        setNotePhase('visible');
+      }, 460);
+    }, 5200);
+    return () => {
+      window.clearInterval(id);
+      window.clearTimeout(swapTimer);
+    };
   }, [notesList.length]);
 
   const hasCountdownPlanet = planets.some((p) => p.active && Boolean(p.releaseDate));
@@ -1415,6 +1427,11 @@ export default function OrbitBioPage({
           85% { opacity: 0.45; }
           100% { transform: translateX(240%) skewX(-20deg); opacity: 0; }
         }
+        @keyframes capsuleBreath {
+          0%, 100% { transform: scale(1); opacity: 1; filter: blur(0px); }
+          50% { transform: scale(0.965); opacity: 0.72; filter: blur(0.8px); }
+        }
+        .capsule-breath { animation: capsuleBreath 6s ease-in-out infinite; }
         .holo-shimmer { animation: holoShimmer 6s ease-in-out infinite; }
         .bpm-star { animation-name: bpmPulse; animation-timing-function: ease-out; animation-iteration-count: infinite; }
         .nebula-breath { animation: nebulaBreath 7s ease-in-out infinite; }
@@ -1612,8 +1629,21 @@ export default function OrbitBioPage({
 
                 {activeNote && (
                   <div
-                    style={{ borderColor: `${accentColor}45` }}
-                    className="max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-[11px] text-cyan-100/90 shadow-sm flex items-center gap-1.5 transition-all duration-300"
+                    style={{
+                      borderColor: `${accentColor}45`,
+                      ...(notesList.length > 1
+                        ? {
+                            opacity: notePhase === 'leaving' ? 0 : 1,
+                            transform: notePhase === 'leaving' ? 'scale(0.92)' : 'scale(1)',
+                            filter: notePhase === 'leaving' ? 'blur(4px)' : 'blur(0px)',
+                            transition:
+                              'opacity 460ms ease, transform 460ms cubic-bezier(0.22, 1, 0.36, 1), filter 460ms ease',
+                          }
+                        : {}),
+                    }}
+                    className={`${
+                      notesList.length === 1 ? 'capsule-breath' : ''
+                    } max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-[11px] text-cyan-100/90 shadow-sm flex items-center gap-1.5`}
                   >
                     <span className="shrink-0">💭</span>
                     <span className="truncate">{activeNote}</span>
