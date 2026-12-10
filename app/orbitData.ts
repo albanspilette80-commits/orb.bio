@@ -260,6 +260,7 @@ export interface Planet {
   active: boolean;
   previewTitle: string;
   previewStats: string;
+  showPreview?: boolean;
   badgeColor: string;
 }
 

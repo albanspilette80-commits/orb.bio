@@ -276,6 +276,7 @@ export default function OrbitBioPage({
   const [isAdmin, setIsAdmin] = useState(false);
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [expandedLinksId, setExpandedLinksId] = useState<string | null>(null);
+  const [expandedDatesId, setExpandedDatesId] = useState<string | null>(null);
   const [showQrCode, setShowQrCode] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [nowMs, setNowMs] = useState<number>(0);
@@ -1209,6 +1210,59 @@ export default function OrbitBioPage({
     );
   };
 
+  const handleAddTourDate = (planetId: string) => {
+    setPlanets((prev) =>
+      prev.map((item) => {
+        if (item.id !== planetId) return item;
+        const list = item.tourDates || [];
+        return {
+          ...item,
+          tourDates: [
+            ...list,
+            {
+              id: `td-${Date.now()}`,
+              date: '15 Mai',
+              city: 'Bruxelles',
+              venue: 'Salle / Lieu',
+              ticketUrl: item.url || 'https://orbit.bio',
+              soldOut: false,
+            },
+          ],
+        };
+      })
+    );
+  };
+
+  const handleUpdateTourDate = (
+    planetId: string,
+    dateId: string,
+    patch: Partial<{ date: string; city: string; venue: string; ticketUrl: string; soldOut: boolean }>
+  ) => {
+    setPlanets((prev) =>
+      prev.map((item) => {
+        if (item.id !== planetId) return item;
+        return {
+          ...item,
+          tourDates: (item.tourDates || []).map((td) =>
+            td.id === dateId ? { ...td, ...patch } : td
+          ),
+        };
+      })
+    );
+  };
+
+  const handleRemoveTourDate = (planetId: string, dateId: string) => {
+    setPlanets((prev) =>
+      prev.map((item) => {
+        if (item.id !== planetId) return item;
+        return {
+          ...item,
+          tourDates: (item.tourDates || []).filter((td) => td.id !== dateId),
+        };
+      })
+    );
+  };
+
   const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -2037,15 +2091,7 @@ export default function OrbitBioPage({
             ) : (
               <>
             <p className="text-xs text-cyan-100/85">{selectedPlanet.subtitle}</p>
-            {creator.profileUrl === 'orbit.bio/el' ? (
-              isAdmin && (
-                <div className="flex justify-end">
-                  <span className="px-2.5 py-1 rounded-full bg-slate-900/90 border border-cyan-500/30 font-mono text-[11px] text-cyan-300">
-                    {selectedPlanet.clicks} clics
-                  </span>
-                </div>
-              )
-            ) : (
+            {selectedPlanet.showPreview !== false ? (
               <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-3.5 space-y-1">
                 <div className="flex justify-between text-xs text-cyan-300/80">
                   <span>Aperçu en direct</span>
@@ -2054,6 +2100,14 @@ export default function OrbitBioPage({
                 <div className="text-xs font-semibold text-white">{selectedPlanet.previewTitle}</div>
                 <div className="text-xs text-cyan-200/70">{selectedPlanet.previewStats}</div>
               </div>
+            ) : (
+              isAdmin && (
+                <div className="flex justify-end">
+                  <span className="px-2.5 py-1 rounded-full bg-slate-900/90 border border-cyan-500/30 font-mono text-[11px] text-cyan-300">
+                    {selectedPlanet.clicks} clics
+                  </span>
+                </div>
+              )
             )}
 
             {selectedPlanet.tourDates && selectedPlanet.tourDates.length > 0 && (
@@ -2987,6 +3041,161 @@ export default function OrbitBioPage({
                                 Maximum de {MAX_PLANET_LINKS} liens atteint
                               </div>
                             )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+
+                  {/* ÉDITEUR APERÇU EN DIRECT (ON/OFF + TEXTES) */}
+                  <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 p-2 space-y-1.5">
+                    <label className="flex items-center justify-between text-[11px] text-cyan-200 cursor-pointer">
+                      <span className="font-medium">Aperçu en direct</span>
+                      <input
+                        type="checkbox"
+                        checked={p.showPreview !== false}
+                        onChange={(e) =>
+                          setPlanets((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, showPreview: e.target.checked } : item
+                            )
+                          )
+                        }
+                        className="accent-cyan-400"
+                      />
+                    </label>
+                    {p.showPreview !== false && (
+                      <div className="space-y-1">
+                        <input
+                          type="text"
+                          value={p.previewTitle}
+                          onChange={(e) =>
+                            setPlanets((prev) =>
+                              prev.map((item, i) =>
+                                i === idx ? { ...item, previewTitle: e.target.value } : item
+                              )
+                            )
+                          }
+                          placeholder="Titre de l'aperçu"
+                          className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-white focus:outline-none focus:border-cyan-400"
+                        />
+                        <input
+                          type="text"
+                          value={p.previewStats}
+                          onChange={(e) =>
+                            setPlanets((prev) =>
+                              prev.map((item, i) =>
+                                i === idx ? { ...item, previewStats: e.target.value } : item
+                              )
+                            )
+                          }
+                          placeholder="Sous-texte / Infos"
+                          className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* ÉDITEUR PROCHAINES DATES (AJOUT / MODIF / COMPLET / SUPPR) */}
+                  {(() => {
+                    const dates = p.tourDates || [];
+                    const isDatesOpen = expandedDatesId === p.id;
+                    return (
+                      <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedDatesId((cur) => (cur === p.id ? null : p.id))
+                          }
+                          className="w-full px-2.5 py-1.5 flex items-center justify-between text-xs text-cyan-200 hover:bg-slate-900/70 transition cursor-pointer"
+                        >
+                          <span className="font-medium flex items-center gap-1.5">
+                            <span>📅 Dates</span>
+                            <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">
+                              {dates.length}
+                            </span>
+                          </span>
+                          <span className="text-cyan-400/80 text-[10px]">
+                            {isDatesOpen ? '▲' : '▼'}
+                          </span>
+                        </button>
+
+                        {isDatesOpen && (
+                          <div className="px-2 pb-2 pt-1 space-y-2 border-t border-cyan-500/15">
+                            {dates.map((td) => (
+                              <div
+                                key={td.id}
+                                className="rounded-lg bg-slate-900/80 border border-cyan-500/15 p-1.5 space-y-1"
+                              >
+                                <div className="flex gap-1">
+                                  <input
+                                    type="text"
+                                    value={td.date}
+                                    onChange={(e) =>
+                                      handleUpdateTourDate(p.id, td.id, { date: e.target.value })
+                                    }
+                                    placeholder="Date (ex: 14 Fév)"
+                                    className="w-20 px-1.5 py-0.5 rounded bg-slate-950 border border-cyan-500/20 text-[11px] text-cyan-200 focus:outline-none"
+                                  />
+                                  <input
+                                    type="text"
+                                    value={td.city}
+                                    onChange={(e) =>
+                                      handleUpdateTourDate(p.id, td.id, { city: e.target.value })
+                                    }
+                                    placeholder="Ville"
+                                    className="flex-1 min-w-0 px-1.5 py-0.5 rounded bg-slate-950 border border-cyan-500/20 text-[11px] text-white focus:outline-none"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveTourDate(p.id, td.id)}
+                                    title="Supprimer cette date"
+                                    className="px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer shrink-0"
+                                  >
+                                    ✕
+                                  </button>
+                                </div>
+                                <input
+                                  type="text"
+                                  value={td.venue}
+                                  onChange={(e) =>
+                                    handleUpdateTourDate(p.id, td.id, { venue: e.target.value })
+                                  }
+                                  placeholder="Salle / Lieu"
+                                  className="w-full px-1.5 py-0.5 rounded bg-slate-950 border border-cyan-500/20 text-[11px] text-slate-200 focus:outline-none"
+                                />
+                                <div className="flex items-center gap-1.5">
+                                  <input
+                                    type="url"
+                                    value={td.ticketUrl || ''}
+                                    onChange={(e) =>
+                                      handleUpdateTourDate(p.id, td.id, { ticketUrl: e.target.value })
+                                    }
+                                    placeholder="Lien billets (https://...)"
+                                    className="flex-1 min-w-0 px-1.5 py-0.5 rounded bg-slate-950 border border-cyan-500/20 text-[10px] text-cyan-200/90 focus:outline-none"
+                                  />
+                                  <label className="flex items-center gap-1 text-[10px] text-rose-300 shrink-0 cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      checked={Boolean(td.soldOut)}
+                                      onChange={(e) =>
+                                        handleUpdateTourDate(p.id, td.id, { soldOut: e.target.checked })
+                                      }
+                                      className="accent-rose-400"
+                                    />
+                                    <span>Complet</span>
+                                  </label>
+                                </div>
+                              </div>
+                            ))}
+
+                            <button
+                              type="button"
+                              onClick={() => handleAddTourDate(p.id)}
+                              className="w-full py-1 rounded-lg border border-dashed border-cyan-400/40 hover:border-cyan-300 hover:bg-cyan-500/10 text-cyan-300 text-[11px] font-semibold transition cursor-pointer"
+                            >
+                              + Ajouter une date
+                            </button>
                           </div>
                         )}
                       </div>
