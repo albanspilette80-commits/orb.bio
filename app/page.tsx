@@ -1441,7 +1441,17 @@ export default function OrbitBioPage({
           0%, 100% { transform: scale(1); opacity: 1; filter: blur(0px); }
           50% { transform: scale(0.965); opacity: 0.72; filter: blur(0.8px); }
         }
+        @keyframes audioMarquee {
+          0% { transform: translateX(0%); }
+          100% { transform: translateX(-50%); }
+        }
+        @keyframes eqBounce {
+          0%, 100% { transform: scaleY(0.35); }
+          50% { transform: scaleY(1); }
+        }
         .capsule-breath { animation: capsuleBreath 6s ease-in-out infinite; }
+        .audio-marquee { display: inline-flex; white-space: nowrap; animation: audioMarquee 10s linear infinite; }
+        .eq-bar { animation: eqBounce 0.75s ease-in-out infinite; transform-origin: bottom; }
         .holo-shimmer { animation: holoShimmer 6s ease-in-out infinite; }
         .bpm-star { animation-name: bpmPulse; animation-timing-function: ease-out; animation-iteration-count: infinite; }
         .nebula-breath { animation: nebulaBreath 7s ease-in-out infinite; }
@@ -1662,6 +1672,55 @@ export default function OrbitBioPage({
                 )}
               </div>
             ) : null}
+
+            {/* ONGLET LECTURE AUDIO INTÉGRÉ DANS LE CANVAS & ASSORTI AU THÈME */}
+            {creator.audioPreviewUrl && (
+              <div
+                style={{
+                  borderColor: `${accentColor}66`,
+                  boxShadow: isPlayingAudio ? `0 0 18px ${accentColor}38` : 'none',
+                }}
+                className="z-20 max-w-xs w-full sm:w-72 px-2.5 py-1.5 rounded-full bg-slate-950/85 backdrop-blur-md border flex items-center gap-2.5 transition-shadow duration-300"
+              >
+                <button
+                  type="button"
+                  onClick={handleToggleAudio}
+                  style={{ backgroundColor: accentColor }}
+                  className="w-7 h-7 rounded-full text-slate-950 font-black text-xs flex items-center justify-center shrink-0 cursor-pointer hover:brightness-110 active:scale-95 transition"
+                  aria-label={isPlayingAudio ? 'Mettre en pause' : 'Lire l’extrait'}
+                >
+                  {isPlayingAudio ? '⏸' : '▶'}
+                </button>
+
+                <div className="flex-1 min-w-0 overflow-hidden">
+                  <div className={isPlayingAudio ? 'audio-marquee' : 'inline-flex whitespace-nowrap'}>
+                    <span className="text-[11px] font-bold text-white pr-8">
+                      {creator.audioTitle || 'Extrait exclusif'}
+                    </span>
+                    {isPlayingAudio && (
+                      <span className="text-[11px] font-bold text-white pr-8" aria-hidden="true">
+                        {creator.audioTitle || 'Extrait exclusif'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-end gap-0.5 h-3.5 shrink-0 pr-1" aria-hidden="true">
+                  <span
+                    style={{ backgroundColor: accentColor, animationDelay: '0s' }}
+                    className={`w-0.5 h-full rounded-full ${isPlayingAudio ? 'eq-bar' : 'opacity-40 h-1.5'}`}
+                  />
+                  <span
+                    style={{ backgroundColor: accentColor, animationDelay: '0.2s' }}
+                    className={`w-0.5 h-full rounded-full ${isPlayingAudio ? 'eq-bar' : 'opacity-40 h-2.5'}`}
+                  />
+                  <span
+                    style={{ backgroundColor: accentColor, animationDelay: '0.4s' }}
+                    className={`w-0.5 h-full rounded-full ${isPlayingAudio ? 'eq-bar' : 'opacity-40 h-1.5'}`}
+                  />
+                </div>
+              </div>
+            )}
 
             <div
               ref={parallaxRef}
