@@ -294,6 +294,7 @@ export default function OrbitBioPage({
   const [expandedDatesId, setExpandedDatesId] = useState<string | null>(null);
   const [showQrCode, setShowQrCode] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [isAudioOpen, setIsAudioOpen] = useState(false);
   const [nowMs, setNowMs] = useState<number>(0);
   const [remindedIds, setRemindedIds] = useState<Record<string, boolean>>({});
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -1039,16 +1040,56 @@ export default function OrbitBioPage({
     return () => window.clearInterval(id);
   }, [hasCountdownPlanet]);
 
-  const handleToggleAudio = () => {
+  const normalizedAudioUrl = creator.audioPreviewUrl
+    ? creator.audioPreviewUrl
+        .trim()
+        .replace('www.dropbox.com', 'dl.dropboxusercontent.com')
+        .replace('?dl=0', '?raw=1')
+    : '';
+
+  useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !creator.audioPreviewUrl) return;
+    if (!audio) return;
+    audio.pause();
+    setIsPlayingAudio(false);
+    if (normalizedAudioUrl) {
+      audio.load();
+    }
+  }, [normalizedAudioUrl]);
+
+  const handleAudioFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('audio/')) {
+      triggerToast('Choisis un fichier audio (MP3, WAV, M4A)');
+      return;
+    }
+    const objUrl = URL.createObjectURL(file);
+    const cleanName = file.name.replace(/\.[^/.]+$/, '');
+    setCreator((prev) => ({
+      ...prev,
+      audioPreviewUrl: objUrl,
+      audioTitle: prev.audioTitle || cleanName,
+    }));
+    triggerToast(`Audio "${cleanName}" chargé !`);
+  };
+
+  const handleToggleAudio = async () => {
+    const audio = audioRef.current;
+    if (!audio || !normalizedAudioUrl) return;
     if (isPlayingAudio) {
       audio.pause();
       setIsPlayingAudio(false);
     } else {
-      audio.play().then(() => setIsPlayingAudio(true)).catch(() => {
-        triggerToast('Impossible de lire cet extrait audio');
-      });
+      try {
+        if (audio.readyState === 0) {
+          audio.load();
+        }
+        await audio.play();
+        setIsPlayingAudio(true);
+      } catch {
+        triggerToast('Lien MP3 non lisible (utilise un lien .mp3 direct ou importe le fichier)');
+      }
     }
   };
 
@@ -1476,11 +1517,12 @@ export default function OrbitBioPage({
           }}
         />
       )}
-      {creator.audioPreviewUrl && (
+      {normalizedAudioUrl && (
         <audio
           ref={audioRef}
-          src={creator.audioPreviewUrl}
-          preload="none"
+          src={normalizedAudioUrl}
+          preload="metadata"
+          playsInline
           onEnded={() => setIsPlayingAudio(false)}
         />
       )}
@@ -1672,55 +1714,6 @@ export default function OrbitBioPage({
                 )}
               </div>
             ) : null}
-
-            {/* ONGLET LECTURE AUDIO INTÉGRÉ DANS LE CANVAS & ASSORTI AU THÈME */}
-            {creator.audioPreviewUrl && (
-              <div
-                style={{
-                  borderColor: `${accentColor}66`,
-                  boxShadow: isPlayingAudio ? `0 0 18px ${accentColor}38` : 'none',
-                }}
-                className="z-20 max-w-xs w-full sm:w-72 px-2.5 py-1.5 rounded-full bg-slate-950/85 backdrop-blur-md border flex items-center gap-2.5 transition-shadow duration-300"
-              >
-                <button
-                  type="button"
-                  onClick={handleToggleAudio}
-                  style={{ backgroundColor: accentColor }}
-                  className="w-7 h-7 rounded-full text-slate-950 font-black text-xs flex items-center justify-center shrink-0 cursor-pointer hover:brightness-110 active:scale-95 transition"
-                  aria-label={isPlayingAudio ? 'Mettre en pause' : 'Lire l’extrait'}
-                >
-                  {isPlayingAudio ? '⏸' : '▶'}
-                </button>
-
-                <div className="flex-1 min-w-0 overflow-hidden">
-                  <div className={isPlayingAudio ? 'audio-marquee' : 'inline-flex whitespace-nowrap'}>
-                    <span className="text-[11px] font-bold text-white pr-8">
-                      {creator.audioTitle || 'Extrait exclusif'}
-                    </span>
-                    {isPlayingAudio && (
-                      <span className="text-[11px] font-bold text-white pr-8" aria-hidden="true">
-                        {creator.audioTitle || 'Extrait exclusif'}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-end gap-0.5 h-3.5 shrink-0 pr-1" aria-hidden="true">
-                  <span
-                    style={{ backgroundColor: accentColor, animationDelay: '0s' }}
-                    className={`w-0.5 h-full rounded-full ${isPlayingAudio ? 'eq-bar' : 'opacity-40 h-1.5'}`}
-                  />
-                  <span
-                    style={{ backgroundColor: accentColor, animationDelay: '0.2s' }}
-                    className={`w-0.5 h-full rounded-full ${isPlayingAudio ? 'eq-bar' : 'opacity-40 h-2.5'}`}
-                  />
-                  <span
-                    style={{ backgroundColor: accentColor, animationDelay: '0.4s' }}
-                    className={`w-0.5 h-full rounded-full ${isPlayingAudio ? 'eq-bar' : 'opacity-40 h-1.5'}`}
-                  />
-                </div>
-              </div>
-            )}
 
             <div
               ref={parallaxRef}
@@ -2977,7 +2970,18 @@ export default function OrbitBioPage({
               </div>
 
               <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
-                <span className="text-[11px] font-semibold text-cyan-200">Extrait audio (MP3)</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-cyan-200">Extrait audio (MP3)</span>
+                  <label className="px-2 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[10px] font-semibold cursor-pointer">
+                    Importer MP3
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      onChange={handleAudioFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
                 <input
                   type="text"
                   value={creator.audioTitle || ''}
@@ -2987,12 +2991,12 @@ export default function OrbitBioPage({
                 />
                 <input
                   type="url"
-                  value={creator.audioPreviewUrl || ''}
+                  value={creator.audioPreviewUrl?.startsWith('blob:') ? '' : creator.audioPreviewUrl || ''}
                   onChange={(e) => {
                     setIsPlayingAudio(false);
                     setCreator((prev) => ({ ...prev, audioPreviewUrl: e.target.value }));
                   }}
-                  placeholder="URL MP3 directe (https://.../*.mp3)"
+                  placeholder="Ou colle une URL MP3 directe (https://.../*.mp3)"
                   className="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
                 />
               </div>
@@ -3768,16 +3772,88 @@ export default function OrbitBioPage({
         </div>
       )}
 
-      {isPlayingAudio && creator.audioPreviewUrl && (
-        <button
-          type="button"
-          onClick={handleToggleAudio}
-          className="fixed bottom-14 right-3 z-40 flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border border-cyan-400/50 text-xs font-semibold text-cyan-100 shadow-[0_0_16px_rgba(0,240,255,0.25)] cursor-pointer transition"
-        >
-          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping shrink-0" />
-          <span className="max-w-[130px] truncate">{creator.audioTitle || 'En lecture'}</span>
-          <span className="text-cyan-300">⏸</span>
-        </button>
+      {/* PILULE LECTEUR AUDIO COMPACTE, DÉPLIABLE & PULSANTE AU BPM (AU-DESSUS DU CHAT) */}
+      {!isFocusMode && normalizedAudioUrl && !isChatOpen && (
+        <div className="fixed bottom-12 left-3 z-40">
+          {!isAudioOpen ? (
+            <button
+              type="button"
+              onClick={() => setIsAudioOpen(true)}
+              style={{
+                borderColor: `${accentColor}70`,
+                boxShadow: isPlayingAudio ? `0 0 16px ${accentColor}45` : `0 0 12px ${accentColor}22`,
+                animationDuration: `${bpmSeconds}s`,
+              }}
+              className="bpm-star flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border text-xs font-semibold text-cyan-100 transition cursor-pointer"
+              aria-label="Ouvrir le lecteur audio"
+            >
+              <span
+                style={{ backgroundColor: accentColor }}
+                className="w-2 h-2 rounded-full shrink-0"
+              />
+              <span>{isPlayingAudio ? 'En lecture' : 'Audio'}</span>
+              <span className="text-[10px]" style={{ color: accentColor }}>
+                {isPlayingAudio ? '⏸' : '▶'}
+              </span>
+            </button>
+          ) : (
+            <div
+              style={{
+                borderColor: `${accentColor}70`,
+                boxShadow: isPlayingAudio ? `0 0 20px ${accentColor}38` : '0 8px 24px rgba(0,0,0,0.6)',
+              }}
+              className="w-64 rounded-2xl bg-slate-950/95 backdrop-blur-xl border p-2.5 flex items-center gap-2"
+            >
+              <button
+                type="button"
+                onClick={handleToggleAudio}
+                style={{ backgroundColor: accentColor, animationDuration: `${bpmSeconds}s` }}
+                className="bpm-star w-7 h-7 rounded-full text-slate-950 font-black text-xs flex items-center justify-center shrink-0 cursor-pointer hover:brightness-110 transition"
+                aria-label={isPlayingAudio ? 'Mettre en pause' : 'Lire l’extrait'}
+              >
+                {isPlayingAudio ? '⏸' : '▶'}
+              </button>
+
+              <div className="flex-1 min-w-0 overflow-hidden">
+                <div className={isPlayingAudio ? 'audio-marquee' : 'inline-flex whitespace-nowrap'}>
+                  <span className="text-[11px] font-bold text-white pr-8">
+                    {creator.audioTitle || 'Extrait exclusif'}
+                  </span>
+                  {isPlayingAudio && (
+                    <span className="text-[11px] font-bold text-white pr-8" aria-hidden="true">
+                      {creator.audioTitle || 'Extrait exclusif'}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-end gap-0.5 h-3 shrink-0" aria-hidden="true">
+                <span
+                  style={{ backgroundColor: accentColor, animationDelay: '0s' }}
+                  className={`w-0.5 h-full rounded-full ${isPlayingAudio ? 'eq-bar' : 'opacity-40 h-1.5'}`}
+                />
+                <span
+                  style={{ backgroundColor: accentColor, animationDelay: '0.2s' }}
+                  className={`w-0.5 h-full rounded-full ${isPlayingAudio ? 'eq-bar' : 'opacity-40 h-2.5'}`}
+                />
+                <span
+                  style={{ backgroundColor: accentColor, animationDelay: '0.4s' }}
+                  className={`w-0.5 h-full rounded-full ${isPlayingAudio ? 'eq-bar' : 'opacity-40 h-1.5'}`}
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsAudioOpen(false)}
+                title="Replier le lecteur"
+                aria-label="Replier le lecteur"
+                className="px-1.5 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-200 text-[10px] cursor-pointer shrink-0"
+              >
+                —
+              </button>
+            </div>
+          )}
+        </div>
       )}
 
       {toast && (
