@@ -298,6 +298,7 @@ export default function OrbitBioPage({
   const [nowMs, setNowMs] = useState<number>(0);
   const [remindedIds, setRemindedIds] = useState<Record<string, boolean>>({});
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const avatarBlobUrlRef = useRef<string | null>(null);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
   const [bookingSender, setBookingSender] = useState('');
   const [bookingType, setBookingType] = useState('Concert / Live');
@@ -1097,7 +1098,10 @@ export default function OrbitBioPage({
     const slug = creator.handle.replace(/^@/, '').toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'creator';
     const cleanCreator = {
       ...creator,
-      avatarUrl: creator.avatarUrl?.startsWith('data:') ? '' : creator.avatarUrl,
+      avatarUrl:
+        creator.avatarUrl?.startsWith('data:') || creator.avatarUrl?.startsWith('blob:')
+          ? ''
+          : normalizedAvatarUrl,
     };
     const snippet = `  '${slug}': ${JSON.stringify({ creator: cleanCreator, planets }, null, 2).replace(/\n/g, '\n  ')},`;
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -1399,25 +1403,46 @@ export default function OrbitBioPage({
     );
   };
 
-  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      triggerToast('Choisis un fichier image (PNG, JPG, WebP)');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setAvatarError(false);
-        setCreator((prev) => ({ ...prev, avatarUrl: reader.result as string }));
-        triggerToast('Avatar du créateur mis à jour !');
+  useEffect(() => {
+    return () => {
+      if (avatarBlobUrlRef.current) {
+        URL.revokeObjectURL(avatarBlobUrlRef.current);
+        avatarBlobUrlRef.current = null;
       }
     };
-    reader.readAsDataURL(file);
+  }, []);
+
+  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      triggerToast('Format non supporté (PNG, JPG, WebP ou GIF uniquement)');
+      return;
+    }
+    const MAX_AVATAR_BYTES = 8 * 1024 * 1024; // 8 Mo max pour préserver la fluidité mobile
+    if (file.size > MAX_AVATAR_BYTES) {
+      triggerToast('Image/GIF trop lourd (max 8 Mo)');
+      return;
+    }
+    if (avatarBlobUrlRef.current) {
+      URL.revokeObjectURL(avatarBlobUrlRef.current);
+    }
+    const objUrl = URL.createObjectURL(file);
+    avatarBlobUrlRef.current = objUrl;
+    setAvatarError(false);
+    setCreator((prev) => ({ ...prev, avatarUrl: objUrl }));
+    triggerToast(file.type === 'image/gif' ? 'GIF animé chargé sur l’étoile !' : 'Avatar de l’étoile mis à jour !');
   };
 
-  const hasValidAvatar = Boolean(creator.avatarUrl && creator.avatarUrl.trim() && !avatarError);
+  const normalizedAvatarUrl = creator.avatarUrl
+    ? creator.avatarUrl
+        .trim()
+        .replace('www.dropbox.com', 'dl.dropboxusercontent.com')
+        .replace('?dl=0', '?raw=1')
+    : '';
+
+  const hasValidAvatar = Boolean(normalizedAvatarUrl && !avatarError);
   const spaceStyle = SPACE_THEMES[creator.spaceTheme || 'cyber'];
   const accentColor = creator.accentColor || spaceStyle.starAccent;
   const fontClass =
@@ -1536,7 +1561,7 @@ export default function OrbitBioPage({
               <div className="w-7 h-7 rounded-full p-0.5 bg-linear-to-br from-cyan-300 to-blue-600 shadow-[0_0_10px_rgba(0,240,255,0.45)] shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={creator.avatarUrl}
+                  src={normalizedAvatarUrl}
                   alt={creator.handle}
                   onError={() => setAvatarError(true)}
                   className="w-full h-full rounded-full object-cover"
@@ -2021,7 +2046,7 @@ export default function OrbitBioPage({
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={creator.avatarUrl}
+                        src={normalizedAvatarUrl}
                         alt={creator.handle}
                         onError={() => setAvatarError(true)}
                         className="w-full h-full object-cover rounded-full"
@@ -2124,7 +2149,7 @@ export default function OrbitBioPage({
                   {hasValidAvatar ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
-                      src={creator.avatarUrl}
+                      src={normalizedAvatarUrl}
                       alt={creator.handle}
                       onError={() => setAvatarError(true)}
                       className="w-full h-full object-cover"
@@ -2513,7 +2538,7 @@ export default function OrbitBioPage({
                   <div className="w-11 h-11 rounded-full p-0.5 bg-linear-to-br from-cyan-300 to-blue-600 shrink-0 shadow-[0_0_12px_rgba(0,240,255,0.4)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={creator.avatarUrl}
+                      src={normalizedAvatarUrl}
                       alt={creator.handle}
                       onError={() => setAvatarError(true)}
                       className="w-full h-full rounded-full object-cover"
@@ -2799,7 +2824,7 @@ export default function OrbitBioPage({
                     {hasValidAvatar ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
-                        src={creator.avatarUrl}
+                        src={normalizedAvatarUrl}
                         alt={creator.handle}
                         onError={() => setAvatarError(true)}
                         className="w-full h-full object-cover"
@@ -2810,10 +2835,10 @@ export default function OrbitBioPage({
                   </div>
                 </div>
                 <label className="flex-1 py-1.5 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-semibold text-center transition cursor-pointer">
-                  Importer une image
+                  Importer image / GIF
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/webp,image/gif,image/*"
                     onChange={handleAvatarFileChange}
                     className="hidden"
                   />
@@ -2822,12 +2847,16 @@ export default function OrbitBioPage({
 
               <input
                 type="url"
-                value={creator.avatarUrl?.startsWith('data:') ? '' : creator.avatarUrl || ''}
+                value={
+                  creator.avatarUrl?.startsWith('data:') || creator.avatarUrl?.startsWith('blob:')
+                    ? ''
+                    : creator.avatarUrl || ''
+                }
                 onChange={(e) => {
                   setAvatarError(false);
                   setCreator((prev) => ({ ...prev, avatarUrl: e.target.value }));
                 }}
-                placeholder="Ou colle une URL d'image (https://...)"
+                placeholder="Ou colle une URL image/GIF (https://...)"
                 aria-label="URL de l'avatar du créateur"
                 className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
               />
