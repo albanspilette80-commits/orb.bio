@@ -152,11 +152,10 @@ function PlanetIcon({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIconType
       </svg>
     );
   }
-  if (theme === 'saturn') {
+  if (theme === 'amber') {
     return (
-      <svg viewBox="0 0 24 24" className="w-3 h-3 text-amber-100 stroke-current" fill="none" strokeWidth="2.2">
-        <circle cx="12" cy="12" r="5" />
-        <ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-22 12 12)" />
+      <svg viewBox="0 0 24 24" className="w-3 h-3 text-white stroke-current" fill="none" strokeWidth="2.2">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
       </svg>
     );
   }
@@ -270,7 +269,7 @@ export default function OrbitBioPage({
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const [isProMode, setIsProMode] = useState(false);
   const [newLabel, setNewLabel] = useState('');
-  const [newTheme, setNewTheme] = useState<PlanetTheme>('saturn');
+  const [newTheme, setNewTheme] = useState<PlanetTheme>('amber');
   const [newOrbitChoice, setNewOrbitChoice] = useState<'auto' | OrbitShape>('auto');
   const [toast, setToast] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -1714,17 +1713,8 @@ export default function OrbitBioPage({
                         <span style={{ width: '138%', height: '138%' }} className="vinyl-ring" />
                       )}
 
-                      {planet.theme === 'saturn' && (
-                        <>
-                          <span
-                            style={{ width: '185%', height: '42%' }}
-                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-amber-200/85 -rotate-20 pointer-events-none"
-                          />
-                          <span
-                            style={{ width: '158%', height: '32%' }}
-                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-400/65 -rotate-20 pointer-events-none"
-                          />
-                        </>
+                      {planet.theme === 'amber' && (
+                        <span className="absolute -inset-1.5 rounded-full border-2 border-dashed border-amber-300/70 animate-spin pointer-events-none" />
                       )}
 
                       {planet.theme === 'eclipse' && (

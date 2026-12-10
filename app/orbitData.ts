@@ -2,7 +2,7 @@ export type PlanetTheme =
   | 'cyber'
   | 'emerald'
   | 'eclipse'
-  | 'saturn'
+  | 'amber'
   | 'royal'
   | 'crimson'
   | 'vinyl'
@@ -369,7 +369,7 @@ export const INITIAL_PLANETS: Planet[] = [
     orbitTilt: 0,
     angle: 5.2,
     speed: 0.0016,
-    theme: 'saturn',
+    theme: 'amber',
     url: 'https://orbit.bio',
     ctaText: 'Accéder à la boutique',
     clicks: 96,
@@ -405,12 +405,12 @@ export const THEME_STYLES: Record<
     label: 'Éclipse Solaire (Feu)',
     badgeColor: '#fb923c',
   },
-  saturn: {
-    sphereBg: 'linear-gradient(155deg, #fef9c3 0%, #f59e0b 32%, #b45309 72%, #291203 100%)',
-    glow: '0 0 20px rgba(251, 191, 36, 0.78), inset -4px -5px 10px rgba(45, 18, 4, 0.68), inset 2px 2px 6px rgba(254, 249, 195, 0.6)',
-    borderClass: 'border-amber-300/70',
-    label: 'Saturne Doré (Anneaux)',
-    badgeColor: '#fcd34d',
+  amber: {
+    sphereBg: 'radial-gradient(circle at 30% 28%, #fef9c3 0%, #f59e0b 44%, #78350f 88%, #291203 100%)',
+    glow: '0 0 18px rgba(245, 158, 11, 0.75), inset -4px -5px 10px rgba(34, 14, 3, 0.55), inset 2px 2px 6px rgba(254, 249, 195, 0.5)',
+    borderClass: 'border-amber-400/50',
+    label: 'Ambre Doré',
+    badgeColor: '#fbbf24',
   },
   royal: {
     sphereBg: 'radial-gradient(circle at 28% 26%, #f3e8ff 0%, #a855f7 42%, #4c1d95 82%, #140529 100%)',
@@ -690,7 +690,7 @@ export const CREATORS_DB: Record<
         orbitTilt: 28,
         angle: 3.6,
         speed: 0.0055,
-        theme: 'saturn',
+        theme: 'amber',
         icon: 'star',
         orbitEmojis: ['✦'],
         url: 'https://www.instagram.com/eleonor_burgo/',
@@ -922,7 +922,7 @@ export const CREATORS_DB: Record<
         orbitTilt: 0,
         angle: 5.4,
         speed: 0.0015,
-        theme: 'saturn',
+        theme: 'amber',
         icon: 'shop',
         isBooking: true,
         url: 'https://www.instagram.com/l.o.u.p__/',
