@@ -728,6 +728,16 @@ export const CREATORS_DB: Record<
             label: 'Instagram Officiel EL',
             url: 'https://www.instagram.com/eleonor_burgo/',
           },
+          {
+            id: 'el-fb-1',
+            label: 'Facebook — Eleonor Burgo',
+            url: 'https://www.facebook.com/search/top?q=eleonor%20burgo&locale=fr_FR',
+          },
+          {
+            id: 'el-fb-2',
+            label: 'Facebook — Les Marie-Claire',
+            url: 'https://www.facebook.com/LesMarieClaire/',
+          },
         ],
         clicks: 0,
         active: true,
