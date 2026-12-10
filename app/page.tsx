@@ -7,6 +7,9 @@ import {
   OrbitShape,
   SpaceTheme,
   CreatorStatus,
+  FontStyle,
+  StarShape,
+  SoundTone,
   PlanetIconType,
   Planet,
   PlanetLink,
@@ -18,6 +21,10 @@ import {
   THEME_STYLES,
   SPACE_THEMES,
   CREATOR_STATUS_OPTIONS,
+  FONT_STYLE_OPTIONS,
+  STAR_SHAPE_OPTIONS,
+  SOUND_TONE_OPTIONS,
+  ACCENT_COLOR_PRESETS,
   MAX_PLANET_LINKS,
   MAX_ORBIT_EMOJIS,
   PLANET_ICON_OPTIONS,
@@ -306,6 +313,9 @@ export default function OrbitBioPage({
   const [hoveredHud, setHoveredHud] = useState<string | null>(null);
   const [energyCount, setEnergyCount] = useState<number>(128);
   const [avatarAuraColor, setAvatarAuraColor] = useState<string | null>(null);
+  const [noteIndex, setNoteIndex] = useState<number>(0);
+  const [starFlash, setStarFlash] = useState<boolean>(false);
+  const lastAlignFlashRef = useRef<number>(0);
   const warpRef = useRef<number>(1.35);
   const introStartRef = useRef<number | null>(null);
   const echoLineRef = useRef<SVGLineElement | null>(null);
@@ -441,14 +451,19 @@ export default function OrbitBioPage({
 
     const isMobile = width < 640;
     const starCount = isMobile ? 50 : 90;
-    const stars = Array.from({ length: starCount }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: Math.random() * 1.4 + 0.35,
-      a: Math.random() * Math.PI * 2,
-      s: Math.random() * 0.012 + 0.004,
-      color: Math.random() > 0.35 ? '#00f0ff' : '#ffffff',
-    }));
+    const stars = Array.from({ length: starCount }, (_, idx) => {
+      const isNear = idx % 3 === 0;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: isNear ? Math.random() * 1.3 + 0.7 : Math.random() * 0.9 + 0.25,
+        a: Math.random() * Math.PI * 2,
+        s: Math.random() * 0.012 + 0.004,
+        vx: isNear ? 0.075 : 0.015,
+        vy: isNear ? 0.025 : 0.005,
+        color: Math.random() > 0.35 ? '#00f0ff' : '#ffffff',
+      };
+    });
 
     const handleResize = () => {
       // Ignore minor pinch-zoom viewport jitters on mobile to prevent 0.5s GPU stall
@@ -479,6 +494,8 @@ export default function OrbitBioPage({
         const cy = height / 2;
         for (const st of stars) {
           st.a += st.s;
+          st.x = (st.x + st.vx) % width;
+          st.y = (st.y + st.vy) % height;
           ctx.globalAlpha = ((Math.sin(st.a) + 1) / 2) * 0.78 + 0.14;
           if (warp > 0.02) {
             const dx = st.x - cx;
@@ -657,6 +674,11 @@ export default function OrbitBioPage({
           echoLineRef.current.setAttribute('x2', pair[1].x.toFixed(1));
           echoLineRef.current.setAttribute('y2', pair[1].y.toFixed(1));
           echoLineRef.current.style.opacity = String(((72 - bestDist) / 72) * 0.85);
+          if (bestDist < 42 && currentTs - lastAlignFlashRef.current > 6000) {
+            lastAlignFlashRef.current = currentTs;
+            setStarFlash(true);
+            window.setTimeout(() => setStarFlash(false), 900);
+          }
         } else {
           echoLineRef.current.style.opacity = '0';
         }
@@ -837,24 +859,26 @@ export default function OrbitBioPage({
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
+      const tone = creator.soundTone || 'crystalline';
+      const pitchMult = tone === 'deep' ? 0.55 : tone === 'warm' ? 0.8 : 1;
 
       if (kind === 'planet') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(440, now + 0.14);
+        osc.type = tone === 'warm' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(220 * pitchMult, now);
+        osc.frequency.exponentialRampToValueAtTime(440 * pitchMult, now + 0.14);
         gain.gain.setValueAtTime(0.06, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
       } else if (kind === 'star') {
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(330, now);
-        osc.frequency.exponentialRampToValueAtTime(660, now + 0.2);
+        osc.frequency.setValueAtTime(330 * pitchMult, now);
+        osc.frequency.exponentialRampToValueAtTime(660 * pitchMult, now + 0.2);
         gain.gain.setValueAtTime(0.05, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
       } else {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.09);
-        osc.frequency.setValueAtTime(783.99, now + 0.18);
+        osc.type = tone === 'deep' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(523.25 * pitchMult, now);
+        osc.frequency.setValueAtTime(659.25 * pitchMult, now + 0.09);
+        osc.frequency.setValueAtTime(783.99 * pitchMult, now + 0.18);
         gain.gain.setValueAtTime(0.07, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
       }
@@ -978,6 +1002,21 @@ export default function OrbitBioPage({
     img.onerror = () => setAvatarAuraColor(null);
     img.src = creator.avatarUrl;
   }, [creator.avatarUrl, avatarError]);
+
+  const notesList =
+    creator.rotatingNotes && creator.rotatingNotes.length > 0
+      ? creator.rotatingNotes
+      : creator.dailyNote
+      ? [creator.dailyNote]
+      : [];
+
+  useEffect(() => {
+    if (notesList.length <= 1) return;
+    const id = window.setInterval(() => {
+      setNoteIndex((prev) => (prev + 1) % notesList.length);
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [notesList.length]);
 
   const hasCountdownPlanet = planets.some((p) => p.active && Boolean(p.releaseDate));
 
@@ -1317,6 +1356,11 @@ export default function OrbitBioPage({
 
   const hasValidAvatar = Boolean(creator.avatarUrl && creator.avatarUrl.trim() && !avatarError);
   const spaceStyle = SPACE_THEMES[creator.spaceTheme || 'cyber'];
+  const accentColor = creator.accentColor || spaceStyle.starAccent;
+  const fontClass =
+    FONT_STYLE_OPTIONS.find((f) => f.value === (creator.fontStyle || 'futuristic'))?.className ||
+    'font-sans';
+  const activeNote = notesList.length > 0 ? notesList[noteIndex % notesList.length] : null;
   const bpmSeconds = (60 / Math.max(50, Math.min(180, creator.bpm || 90))).toFixed(3);
 
   const activePlanets = planets.filter((p) => p.active);
@@ -1332,7 +1376,7 @@ export default function OrbitBioPage({
       onPointerMove={handleCanvasPointerMove}
       onPointerUp={handleCanvasPointerUp}
       onPointerCancel={handleCanvasPointerUp}
-      className="min-h-dvh sm:h-dvh sm:overflow-hidden w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none"
+      className={`${fontClass} min-h-dvh sm:h-dvh sm:overflow-hidden w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none`}
       style={{
         background: spaceStyle.pageBg,
       }}
@@ -1366,6 +1410,12 @@ export default function OrbitBioPage({
           0%, 100% { transform: scale(1); }
           30% { transform: scale(1.045); }
         }
+        @keyframes holoShimmer {
+          0%, 75% { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
+          85% { opacity: 0.45; }
+          100% { transform: translateX(240%) skewX(-20deg); opacity: 0; }
+        }
+        .holo-shimmer { animation: holoShimmer 6s ease-in-out infinite; }
         .bpm-star { animation-name: bpmPulse; animation-timing-function: ease-out; animation-iteration-count: infinite; }
         .nebula-breath { animation: nebulaBreath 7s ease-in-out infinite; }
         .star-core { animation: starPulse 4s ease-in-out infinite; }
@@ -1534,7 +1584,7 @@ export default function OrbitBioPage({
       <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-1 gap-3 sm:gap-2 min-h-0">
         {!isListView ? (
           <>
-            {(creator.satellites && creator.satellites.length > 0) || creator.dailyNote ? (
+            {(creator.satellites && creator.satellites.length > 0) || activeNote ? (
               <div className="flex flex-col items-center justify-center gap-1.5 z-20">
                 {creator.satellites && creator.satellites.length > 0 && (
                   <div className="flex flex-wrap items-center justify-center gap-1.5">
@@ -1560,10 +1610,13 @@ export default function OrbitBioPage({
                   </div>
                 )}
 
-                {creator.dailyNote && (
-                  <div className="max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border border-cyan-400/25 text-[11px] text-cyan-100/90 shadow-sm flex items-center gap-1.5">
+                {activeNote && (
+                  <div
+                    style={{ borderColor: `${accentColor}45` }}
+                    className="max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-[11px] text-cyan-100/90 shadow-sm flex items-center gap-1.5 transition-all duration-300"
+                  >
                     <span className="shrink-0">💭</span>
-                    <span className="truncate">{creator.dailyNote}</span>
+                    <span className="truncate">{activeNote}</span>
                   </div>
                 )}
               </div>
@@ -1841,15 +1894,35 @@ export default function OrbitBioPage({
                 aria-label={`Profil de ${creator.handle}`}
                 style={{
                   background: spaceStyle.starBg,
-                  boxShadow: spaceStyle.starGlow,
+                  boxShadow: starFlash
+                    ? `0 0 42px #fde047, 0 0 75px ${accentColor}, inset 0 0 18px #ffffff`
+                    : spaceStyle.starGlow,
                   animationDuration: `${bpmSeconds}s`,
                 }}
-                className="bpm-star relative z-30 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center cursor-pointer group focus:outline-none hover:scale-105"
+                className={`bpm-star relative z-30 w-16 h-16 sm:w-20 sm:h-20 ${
+                  creator.starShape === 'diamond' ? 'rounded-2xl rotate-45' : 'rounded-full'
+                } flex items-center justify-center cursor-pointer group focus:outline-none hover:scale-105 transition-shadow duration-500`}
               >
-                <span className="absolute -inset-2 rounded-full border border-dashed border-white/35 animate-spin pointer-events-none" />
+                {/* COURONNE SOLAIRE DOUBLE ARC EN ROTATION INVERSE */}
+                <span
+                  style={{ borderColor: `${accentColor}66` }}
+                  className="absolute -inset-2 rounded-full border border-dashed animate-spin pointer-events-none"
+                />
+                {creator.starShape === 'double-ring' && (
+                  <span
+                    style={{
+                      width: '132%',
+                      height: '132%',
+                      borderColor: `${accentColor}55`,
+                    }}
+                    className="moon-ring-reverse pointer-events-none"
+                  />
+                )}
                 <div
-                  style={{ width: '86%', height: '86%' }}
-                  className={`relative rounded-full bg-slate-950 border ${spaceStyle.starBorder} flex items-center justify-center overflow-hidden`}
+                  style={{ width: '86%', height: '86%', borderColor: accentColor }}
+                  className={`relative ${
+                    creator.starShape === 'diamond' ? 'rounded-xl -rotate-45' : 'rounded-full'
+                  } bg-slate-950 border flex items-center justify-center overflow-hidden`}
                 >
                   {hasValidAvatar ? (
                     <>
@@ -1930,8 +2003,13 @@ export default function OrbitBioPage({
                     key={`pill-${planet.id}`}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
-                    className={`${boutiqueWidth} text-sm sm:text-xs lg:text-sm font-extrabold px-4 sm:px-5 py-2.5 sm:py-2 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid border-cyan-300 ring-1 ring-cyan-400/40 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
+                    style={{ borderColor: accentColor }}
+                    className={`${boutiqueWidth} relative overflow-hidden text-sm sm:text-xs lg:text-sm font-extrabold px-4 sm:px-5 py-2.5 sm:py-2 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid ring-1 ring-white/15 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
                   >
+                    <span
+                      className="holo-shimmer absolute inset-y-0 w-16 bg-linear-to-r from-transparent via-white/35 to-transparent pointer-events-none"
+                      aria-hidden="true"
+                    />
                     <span
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
                       className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shrink-0"
@@ -2701,6 +2779,71 @@ export default function OrbitBioPage({
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
+                <span className="text-[11px] font-semibold text-cyan-200">Personnalisation de l’univers</span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <select
+                    value={creator.fontStyle || 'futuristic'}
+                    onChange={(e) =>
+                      setCreator((prev) => ({ ...prev, fontStyle: e.target.value as FontStyle }))
+                    }
+                    aria-label="Style typographique"
+                    className="px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-white"
+                  >
+                    {FONT_STYLE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={creator.starShape || 'circle'}
+                    onChange={(e) =>
+                      setCreator((prev) => ({ ...prev, starShape: e.target.value as StarShape }))
+                    }
+                    aria-label="Forme de l'étoile"
+                    className="px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-white"
+                  >
+                    {STAR_SHAPE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <select
+                  value={creator.soundTone || 'crystalline'}
+                  onChange={(e) =>
+                    setCreator((prev) => ({ ...prev, soundTone: e.target.value as SoundTone }))
+                  }
+                  aria-label="Tonalité sonore"
+                  className="w-full px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-cyan-100"
+                >
+                  {SOUND_TONE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      Son : {opt.label}
+                    </option>
+                  ))}
+                </select>
+                <div className="flex items-center justify-between pt-0.5">
+                  <span className="text-[10px] text-cyan-200/80">Couleur d’accent</span>
+                  <div className="flex items-center gap-1.5">
+                    {ACCENT_COLOR_PRESETS.map((col) => (
+                      <button
+                        key={col}
+                        type="button"
+                        onClick={() => setCreator((prev) => ({ ...prev, accentColor: col }))}
+                        style={{ backgroundColor: col }}
+                        aria-label={`Couleur ${col}`}
+                        className={`w-4 h-4 rounded-full cursor-pointer transition ${
+                          accentColor === col ? 'ring-2 ring-white scale-110' : 'opacity-75 hover:opacity-100'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="pt-1 border-t border-cyan-500/15 space-y-1">

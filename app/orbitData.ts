@@ -210,6 +210,37 @@ export const CREATOR_STATUS_OPTIONS: {
   { value: 'booking', label: 'Bookable / Collabs', dotColor: '#fbbf24' },
 ];
 
+export type FontStyle = 'futuristic' | 'editorial' | 'street';
+export type StarShape = 'circle' | 'double-ring' | 'diamond';
+export type SoundTone = 'crystalline' | 'deep' | 'warm';
+
+export const FONT_STYLE_OPTIONS: { value: FontStyle; label: string; className: string }[] = [
+  { value: 'futuristic', label: 'Futuriste (Sans)', className: 'font-sans' },
+  { value: 'editorial', label: 'Éditorial (Serif)', className: 'font-serif' },
+  { value: 'street', label: 'Brut / Street (Mono)', className: 'font-mono' },
+];
+
+export const STAR_SHAPE_OPTIONS: { value: StarShape; label: string }[] = [
+  { value: 'circle', label: 'Cercle Classique' },
+  { value: 'double-ring', label: 'Double Anneau' },
+  { value: 'diamond', label: 'Losange Néon' },
+];
+
+export const SOUND_TONE_OPTIONS: { value: SoundTone; label: string }[] = [
+  { value: 'crystalline', label: 'Cristallin (Pop)' },
+  { value: 'deep', label: 'Grave (Rap / Techno)' },
+  { value: 'warm', label: 'Chaud (Ambient)' },
+];
+
+export const ACCENT_COLOR_PRESETS = [
+  '#00f0ff',
+  '#34d399',
+  '#fb923c',
+  '#f472b6',
+  '#fbbf24',
+  '#e2e8f0',
+];
+
 export interface CreatorProfile {
   shortName: string;
   handle: string;
@@ -222,6 +253,11 @@ export interface CreatorProfile {
   status?: CreatorStatus;
   bpm?: number;
   dailyNote?: string;
+  rotatingNotes?: string[];
+  fontStyle?: FontStyle;
+  accentColor?: string;
+  starShape?: StarShape;
+  soundTone?: SoundTone;
   satellites?: SatelliteLink[];
   epk?: CreatorEpk;
 }
@@ -456,7 +492,16 @@ export const CREATORS_DB: Record<
       spaceTheme: 'blackhole',
       status: 'drop',
       bpm: 132,
+      fontStyle: 'street',
+      starShape: 'diamond',
+      soundTone: 'deep',
+      accentColor: '#e2e8f0',
       dailyNote: 'En studio sur les prochains titres — Altitude Music',
+      rotatingNotes: [
+        'En studio sur les prochains titres — Altitude Music',
+        '2KMIXTAPE dispo sur Spotify',
+        'Booking & Feats ouverts',
+      ],
       satellites: [
         { id: 'sat-el', label: '@el.eleonorburgo', shortName: 'EL', slug: 'el', color: '#f472b6' },
         { id: 'sat-loup', label: '@l.o.u.p__', shortName: 'LP', slug: 'loupbellem', color: '#e2e8f0' },
@@ -617,7 +662,16 @@ export const CREATORS_DB: Record<
       spaceTheme: 'emerald',
       status: 'tour',
       bpm: 160,
+      fontStyle: 'editorial',
+      starShape: 'double-ring',
+      soundTone: 'crystalline',
+      accentColor: '#34d399',
       dailyNote: 'uploading...',
+      rotatingNotes: [
+        'uploading...',
+        'Piano Ghost — Clip officiel disponible',
+        'Nouvelles dates en préparation',
+      ],
       satellites: [
         { id: 'sat-2ken', label: '@2ken', shortName: '2KN', slug: '2ken', color: '#e2e8f0' },
         { id: 'sat-loup', label: '@l.o.u.p__', shortName: 'LP', slug: 'loupbellem', color: '#38bdf8' },
@@ -757,7 +811,16 @@ export const CREATORS_DB: Record<
       spaceTheme: 'cyber',
       status: 'booking',
       bpm: 108,
+      fontStyle: 'street',
+      starShape: 'circle',
+      soundTone: 'warm',
+      accentColor: '#38bdf8',
       dailyNote: 'Nouvelles fresques & véhicules imaginaires en préparation',
+      rotatingNotes: [
+        'Nouvelles fresques & véhicules imaginaires',
+        'Prints signés & commandes murales',
+        'Belgique • HEAR Strasbourg',
+      ],
       satellites: [
         { id: 'sat-2ken', label: '@2ken', shortName: '2KN', slug: '2ken', color: '#e2e8f0' },
         { id: 'sat-el', label: '@el.eleonorburgo', shortName: 'EL', slug: 'el', color: '#f472b6' },
