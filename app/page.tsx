@@ -412,10 +412,24 @@ export default function OrbitBioPage({
     if (!ctx) return;
 
     let animId = 0;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let resizeTimer = 0;
 
-    const isMobile = window.innerWidth < 640;
+    const setupCanvasSize = () => {
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    setupCanvasSize();
+
+    const isMobile = width < 640;
     const starCount = isMobile ? 55 : 95;
     const stars = Array.from({ length: starCount }, () => ({
       x: Math.random() * width,
@@ -427,9 +441,10 @@ export default function OrbitBioPage({
     }));
 
     const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        setupCanvasSize();
+      }, 150);
     };
     window.addEventListener('resize', handleResize);
 
@@ -555,6 +570,7 @@ export default function OrbitBioPage({
 
     return () => {
       cancelAnimationFrame(animId);
+      window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', handleResize);
     };
   }, []);
@@ -1040,6 +1056,10 @@ export default function OrbitBioPage({
   };
 
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (!e.isPrimary) {
+      isDrawingRef.current = false;
+      return;
+    }
     if ((e.target as HTMLElement).closest('button, a, input, select, textarea, aside')) return;
     isDrawingRef.current = true;
     lastDrawPosRef.current = { x: e.clientX, y: e.clientY };
@@ -1055,7 +1075,7 @@ export default function OrbitBioPage({
   };
 
   const handleCanvasPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (!isDrawingRef.current) return;
+    if (!e.isPrimary || !isDrawingRef.current) return;
     const last = lastDrawPosRef.current;
     if (last && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 18) return;
     lastDrawPosRef.current = { x: e.clientX, y: e.clientY };
@@ -1297,7 +1317,7 @@ export default function OrbitBioPage({
       onPointerMove={handleCanvasPointerMove}
       onPointerUp={handleCanvasPointerUp}
       onPointerCancel={handleCanvasPointerUp}
-      className="min-h-dvh w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none"
+      className="min-h-dvh sm:h-dvh sm:overflow-hidden w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none"
       style={{
         background: spaceStyle.pageBg,
       }}
@@ -1503,7 +1523,7 @@ export default function OrbitBioPage({
       )}
 
       {/* ZONE CENTRALE : SYSTÈME SOLAIRE CENTRÉ SUR MOBILE & PC */}
-      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 gap-3 sm:gap-3">
+      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-1 gap-3 sm:gap-2 min-h-0">
         {!isListView ? (
           <>
             {(creator.satellites && creator.satellites.length > 0) || creator.dailyNote ? (
@@ -1543,24 +1563,18 @@ export default function OrbitBioPage({
 
             <div
               ref={parallaxRef}
-              style={{ transition: 'transform 120ms ease-out', willChange: 'transform' }}
-              className="flex items-center justify-center shrink-0 my-2"
+              style={{ transition: 'transform 120ms ease-out' }}
+              className="flex items-center justify-center shrink-0 my-2 sm:my-1.5"
             >
             <div
               ref={solarSystemRef}
-              className="relative flex items-center justify-center w-76 h-76 sm:w-72 sm:h-72 lg:w-80 lg:h-80 shrink-0"
+              className="relative flex items-center justify-center w-76 h-76 sm:w-[clamp(14.5rem,38dvh,22rem)] sm:h-[clamp(14.5rem,38dvh,22rem)] shrink-0"
             >
               <div
-                style={
-                  avatarAuraColor
-                    ? {
-                        background: `radial-gradient(circle, ${avatarAuraColor} 0%, transparent 72%)`,
-                      }
-                    : undefined
-                }
-                className={`nebula-breath absolute w-3/5 h-3/5 rounded-full ${
-                  avatarAuraColor ? '' : `bg-linear-to-tr ${spaceStyle.haloClass}`
-                } blur-2xl pointer-events-none`}
+                style={{
+                  background: `radial-gradient(circle, ${avatarAuraColor || `${spaceStyle.starAccent}2e`} 0%, transparent 70%)`,
+                }}
+                className="nebula-breath absolute w-4/5 h-4/5 rounded-full pointer-events-none"
               />
 
               {hoveredHud && (
@@ -1871,7 +1885,7 @@ export default function OrbitBioPage({
             </div>
 
             {/* SÉLECTEURS : 3 PLANÈTES CLASSIQUES EN LIGNE 1 + BOUTIQUE XXL EN LIGNE 2 */}
-            <div className="w-full max-w-4xl mx-auto flex flex-wrap justify-center gap-2 sm:gap-3">
+            <div className="w-full max-w-4xl mx-auto flex flex-wrap justify-center gap-2 sm:gap-2">
               {standardPlanets.map((planet) => {
                 const style = THEME_STYLES[planet.theme];
                 return (
@@ -1879,7 +1893,7 @@ export default function OrbitBioPage({
                     key={`pill-${planet.id}`}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
-                    className="w-[31%] sm:w-44 text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-2xl bg-slate-900/90 hover:bg-cyan-950 text-white border border-cyan-400/40 hover:border-cyan-300 shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
+                    className="w-[31%] sm:w-40 text-xs sm:text-xs lg:text-sm font-bold px-2 sm:px-3 py-2 sm:py-1.5 rounded-2xl bg-slate-900/90 hover:bg-cyan-950 text-white border border-cyan-400/40 hover:border-cyan-300 shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
                   >
                     <span
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
@@ -1906,7 +1920,7 @@ export default function OrbitBioPage({
                     key={`pill-${planet.id}`}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
-                    className={`${boutiqueWidth} text-sm font-extrabold px-4 sm:px-5 py-2.5 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid border-cyan-300 ring-1 ring-cyan-400/40 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
+                    className={`${boutiqueWidth} text-sm sm:text-xs lg:text-sm font-extrabold px-4 sm:px-5 py-2.5 sm:py-2 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid border-cyan-300 ring-1 ring-cyan-400/40 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
                   >
                     <span
                       style={{ background: style.sphereBg, boxShadow: style.glow }}
