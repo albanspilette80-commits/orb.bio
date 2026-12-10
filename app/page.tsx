@@ -2037,14 +2037,24 @@ export default function OrbitBioPage({
             ) : (
               <>
             <p className="text-xs text-cyan-100/85">{selectedPlanet.subtitle}</p>
-            <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-3.5 space-y-1">
-              <div className="flex justify-between text-xs text-cyan-300/80">
-                <span>Aperçu en direct</span>
-                <span className="font-mono">{selectedPlanet.clicks} clics</span>
+            {creator.profileUrl === 'orbit.bio/el' ? (
+              isAdmin && (
+                <div className="flex justify-end">
+                  <span className="px-2.5 py-1 rounded-full bg-slate-900/90 border border-cyan-500/30 font-mono text-[11px] text-cyan-300">
+                    {selectedPlanet.clicks} clics
+                  </span>
+                </div>
+              )
+            ) : (
+              <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-3.5 space-y-1">
+                <div className="flex justify-between text-xs text-cyan-300/80">
+                  <span>Aperçu en direct</span>
+                  {isAdmin && <span className="font-mono">{selectedPlanet.clicks} clics</span>}
+                </div>
+                <div className="text-xs font-semibold text-white">{selectedPlanet.previewTitle}</div>
+                <div className="text-xs text-cyan-200/70">{selectedPlanet.previewStats}</div>
               </div>
-              <div className="text-xs font-semibold text-white">{selectedPlanet.previewTitle}</div>
-              <div className="text-xs text-cyan-200/70">{selectedPlanet.previewStats}</div>
-            </div>
+            )}
 
             {selectedPlanet.tourDates && selectedPlanet.tourDates.length > 0 && (
               <div className="rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3 space-y-2">
