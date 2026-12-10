@@ -202,9 +202,14 @@ const ORBIT_VERTICAL_RATIO: Record<OrbitShape, number> = {
   electron: 0.38,
 };
 
-function computeOrbitOffset(planet: Planet, angle: number, containerSize: number) {
-  const rx = (planet.orbitPercent / 200) * containerSize;
-  const ry = rx * ORBIT_VERTICAL_RATIO[planet.orbitShape];
+function computeOrbitOffset(
+  planet: Planet,
+  angle: number,
+  containerWidth: number,
+  containerHeight: number
+) {
+  const rx = (planet.orbitPercent / 200) * containerWidth;
+  const ry = (planet.orbitPercent / 200) * containerHeight * ORBIT_VERTICAL_RATIO[planet.orbitShape];
   const localX = Math.cos(angle) * rx;
   const localY = Math.sin(angle) * ry;
   const tiltRad = (planet.orbitTilt * Math.PI) / 180;
@@ -418,7 +423,8 @@ export default function OrbitBioPage({
 
     const setupCanvasSize = () => {
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isMob = window.innerWidth < 640;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMob ? 1.5 : 2);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.round(width * dpr);
@@ -430,7 +436,7 @@ export default function OrbitBioPage({
     setupCanvasSize();
 
     const isMobile = width < 640;
-    const starCount = isMobile ? 55 : 95;
+    const starCount = isMobile ? 50 : 90;
     const stars = Array.from({ length: starCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -441,10 +447,14 @@ export default function OrbitBioPage({
     }));
 
     const handleResize = () => {
+      // Ignore minor pinch-zoom viewport jitters on mobile to prevent 0.5s GPU stall
+      if (Math.abs(window.innerWidth - width) < 48 && Math.abs(window.innerHeight - height) < 90) {
+        return;
+      }
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
         setupCanvasSize();
-      }, 150);
+      }, 200);
     };
     window.addEventListener('resize', handleResize);
 
@@ -581,7 +591,8 @@ export default function OrbitBioPage({
     const applyPositions = (dtFactor: number, advance: boolean, nowTs?: number) => {
       const container = solarSystemRef.current;
       if (!container) return;
-      const size = container.clientWidth || 320;
+      const cw = container.clientWidth || 320;
+      const ch = container.clientHeight || 320;
 
       // Atterrissage / Zoom Orbital (0 -> 1 en 900ms)
       const currentTs = nowTs ?? performance.now();
@@ -602,14 +613,14 @@ export default function OrbitBioPage({
         }
         const el = planetRefs.current[p.id];
         if (el) {
-          const { x, y, scale, zIndex } = computeOrbitOffset(p, angle, size);
+          const { x, y, scale, zIndex } = computeOrbitOffset(p, angle, cw, ch);
           const dx = x * introEase;
           const dy = y * introEase;
           el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) translate(-50%, -50%) scale(${(scale * (0.4 + 0.6 * introEase)).toFixed(3)})`;
           el.style.zIndex = String(zIndex);
 
-          const svgX = 200 + (dx / size) * 400;
-          const svgY = 200 + (dy / size) * 400;
+          const svgX = 200 + (dx / cw) * 400;
+          const svgY = 200 + (dy / ch) * 400;
           svgCoords.push({ id: p.id, x: svgX, y: svgY, color: p.badgeColor });
 
           if (hoveredPlanetIdRef.current === p.id && gravityLineRef.current) {
@@ -1568,7 +1579,7 @@ export default function OrbitBioPage({
             >
             <div
               ref={solarSystemRef}
-              className="relative flex items-center justify-center w-76 h-76 sm:w-[clamp(14.5rem,38dvh,22rem)] sm:h-[clamp(14.5rem,38dvh,22rem)] shrink-0"
+              className="relative flex items-center justify-center w-76 h-76 sm:w-[clamp(22rem,56vw,34rem)] sm:h-[clamp(14.5rem,40dvh,21rem)] shrink-0"
             >
               <div
                 style={{
@@ -1586,6 +1597,7 @@ export default function OrbitBioPage({
               {/* ANNEAUX D'ORBITES SVG HAUTE PRÉCISION */}
               <svg
                 viewBox="0 0 400 400"
+                preserveAspectRatio="none"
                 className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
                 aria-hidden="true"
               >
@@ -1632,6 +1644,7 @@ export default function OrbitBioPage({
                       fill="none"
                       stroke={strokeColor}
                       strokeWidth="1.25"
+                      vectorEffect="non-scaling-stroke"
                       strokeDasharray={planet.orbitShape === 'circle' ? '4 5' : '6 4'}
                     />
                   );
