@@ -1100,12 +1100,12 @@ export default function OrbitBioPage({
 
   const handleDownloadVCard = () => {
     const slug = creator.handle.replace(/^@/, '').toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'orbit';
-    const email = creator.epk?.bookingEmail || 'contact@orbit.bio';
+    const email = creator.epk?.bookingEmail || 'contact@orb.bio';
     const vcf = [
       'BEGIN:VCARD',
       'VERSION:3.0',
       `FN:${creator.handle}`,
-      `ORG:ORBIT.BIO`,
+      `ORG:ORB.bio`,
       `EMAIL;TYPE=INTERNET:${email}`,
       `URL:https://${creator.profileUrl}`,
       `NOTE:${creator.bio}`,
@@ -1162,11 +1162,11 @@ export default function OrbitBioPage({
   };
 
   const handleShareProfile = async () => {
-    const shareUrl = `https://${creator.profileUrl}`;
+    const shareUrl = getCleanPublicUrl();
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: `${creator.handle} — ORBIT.BIO`,
+          title: `${creator.handle} — ORB.bio`,
           text: creator.bio,
           url: shareUrl,
         });
@@ -1178,11 +1178,21 @@ export default function OrbitBioPage({
     handleCopyUrl();
   };
 
-  const handleCopyUrl = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(`https://${creator.profileUrl}`);
+  const getCleanPublicUrl = () => {
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('admin');
+      return url.toString();
     }
-    triggerToast(`Lien ${creator.profileUrl} copié !`);
+    return `https://${creator.profileUrl}`;
+  };
+
+  const handleCopyUrl = () => {
+    const cleanUrl = getCleanPublicUrl();
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(cleanUrl);
+    }
+    triggerToast(`Lien copié : ${cleanUrl.replace(/^https?:\/\//, '')}`);
   };
 
   const handleAddPlanet = (e: React.FormEvent) => {
@@ -1205,16 +1215,16 @@ export default function OrbitBioPage({
       id: `custom-${Date.now()}`,
       label: cleanLabel,
       category: isShop ? 'Boutique / Merch' : 'Lien Créateur',
-      subtitle: 'Ajouté en direct depuis l’éditeur ORBIT.BIO',
+      subtitle: 'Ajouté en direct depuis l’éditeur ORB.bio',
       orbitPercent: nextOrbit,
       orbitShape: chosenShape,
       orbitTilt: chosenTilt,
       angle: Math.random() * Math.PI * 2,
       speed: chosenShape === 'electron' ? 0.0024 : 0.0019,
       theme: newTheme,
-      url: 'https://orbit.bio',
+      url: 'https://orb.bio',
       ctaText: 'Ouvrir le lien',
-      links: [{ id: `link-${Date.now()}`, label: 'Ouvrir le lien', url: 'https://orbit.bio' }],
+      links: [{ id: `link-${Date.now()}`, label: 'Ouvrir le lien', url: 'https://orb.bio' }],
       clicks: 1,
       active: true,
       previewTitle: `${cleanLabel} — Destination active`,
@@ -1309,7 +1319,7 @@ export default function OrbitBioPage({
               date: '15 Mai',
               city: 'Bruxelles',
               venue: 'Salle / Lieu',
-              ticketUrl: item.url || 'https://orbit.bio',
+              ticketUrl: item.url || 'https://orb.bio',
               soldOut: false,
             },
           ],
@@ -1486,7 +1496,7 @@ export default function OrbitBioPage({
               </div>
             )}
             <span className="font-bold tracking-wider text-xs sm:text-base bg-clip-text text-transparent bg-linear-to-r from-white via-cyan-300 to-blue-400 shrink-0">
-              ORBIT.BIO
+              ORB.bio
             </span>
             <span className="px-2 py-0.5 rounded-full bg-slate-900/90 border border-cyan-400/35 text-[11px] sm:text-xs font-semibold text-cyan-200 max-w-[115px] sm:max-w-[200px] truncate">
               {creator.handle}
@@ -1499,7 +1509,8 @@ export default function OrbitBioPage({
             <button
               type="button"
               onClick={handleCopyUrl}
-              className="hidden lg:flex items-center gap-2 ml-1 bg-slate-900 border border-cyan-500/30 rounded-lg px-3 py-1 text-xs text-cyan-100 hover:border-cyan-400 transition cursor-pointer shrink-0"
+              className="hidden sm:flex items-center gap-2 ml-1 bg-slate-900 border border-cyan-500/30 rounded-lg px-2.5 py-1 text-xs text-cyan-100 hover:border-cyan-400 transition cursor-pointer shrink-0"
+              title="Copier le lien public (sans ?admin=1)"
             >
               <span>{creator.profileUrl}</span>
               <span className="text-cyan-400 font-semibold">Copier</span>
@@ -2108,7 +2119,7 @@ export default function OrbitBioPage({
         )}
       </section>
 
-      {/* PIED DE PAGE : CHAT (GAUCHE) + INSCRIPTION ORBIT.BIO (MASQUÉ EN MODE NFC ?focus=1) */}
+      {/* PIED DE PAGE : CHAT (GAUCHE) + INSCRIPTION ORB.bio (MASQUÉ EN MODE NFC ?focus=1) */}
       {!isFocusMode && (
       <footer className="relative z-20 w-full px-3 sm:px-6 pb-3 pt-2">
         <div className="max-w-4xl mx-auto flex items-center justify-between sm:justify-center gap-2 relative">
@@ -2130,7 +2141,7 @@ export default function OrbitBioPage({
               <span className="w-2 h-2 rounded-full bg-cyan-400 shrink-0 hidden sm:inline-block" />
               <span className="text-cyan-100/90 truncate">
                 <span className="hidden sm:inline">Propulsé par </span>
-                <strong className="text-white">ORBIT.BIO</strong>
+                <strong className="text-white">ORB.bio</strong>
               </span>
               <a
                 href={CREATOR_SIGNUP_URL}
@@ -2647,7 +2658,7 @@ export default function OrbitBioPage({
                 </a>
               )}
               <a
-                href={`mailto:${creator.epk?.bookingEmail || 'contact@orbit.bio'}?subject=Booking%20${encodeURIComponent(creator.handle)}`}
+                href={`mailto:${creator.epk?.bookingEmail || 'contact@orb.bio'}?subject=Booking%20${encodeURIComponent(creator.handle)}`}
                 className="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/40 text-cyan-200 font-bold text-xs text-center transition"
               >
                 Contact Pro / Booking
@@ -2664,7 +2675,7 @@ export default function OrbitBioPage({
           className="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center p-6 text-center gap-5"
         >
           <div className="text-xs font-mono uppercase tracking-[0.25em] text-cyan-300">
-            PASSE VIP • ORBIT.BIO
+            PASSE VIP • ORB.bio
           </div>
           <div className="text-3xl sm:text-4xl font-black text-white tracking-tight">
             {creator.handle}
@@ -3529,16 +3540,6 @@ export default function OrbitBioPage({
                 Créer la planète
               </button>
             </form>
-
-            <label className="flex items-center justify-between rounded-2xl bg-cyan-950/40 border border-cyan-400/35 px-3 py-2.5 text-xs cursor-pointer">
-              <span className="font-medium text-white">Mode Créateur PRO (8 €/mois)</span>
-              <input
-                type="checkbox"
-                checked={isProMode}
-                onChange={(e) => setIsProMode(e.target.checked)}
-                className="accent-cyan-400 w-4 h-4"
-              />
-            </label>
 
             <button
               type="button"

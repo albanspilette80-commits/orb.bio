@@ -320,16 +320,16 @@ export function getPlanetLinks(planet: Planet): PlanetLink[] {
     {
       id: `${planet.id}-main`,
       label: planet.ctaText || 'Ouvrir le lien',
-      url: planet.url || 'https://orbit.bio',
+      url: planet.url || 'https://orb.bio',
     },
   ];
 }
 
 export const CREATOR: CreatorProfile = {
   shortName: 'ORB',
-  handle: '@orbit.bio',
+  handle: '@orb.bio',
   bio: 'Ton univers créatif en orbite — musique, visuels & boutique',
-  profileUrl: 'orbit.bio',
+  profileUrl: 'orb.bio',
   dailyNote: 'Nouvel EP en préparation — reste en orbite ✨',
 };
 
@@ -406,7 +406,7 @@ export const INITIAL_PLANETS: Planet[] = [
     angle: 5.2,
     speed: 0.0016,
     theme: 'amber',
-    url: 'https://orbit.bio',
+    url: 'https://orb.bio',
     ctaText: 'Accéder à la boutique',
     clicks: 96,
     active: true,
@@ -487,7 +487,7 @@ export const CREATORS_DB: Record<
       shortName: '2KN',
       handle: '@2ken',
       bio: 'Rap • Bête et Méchant, Contenu Sensible & 2KMIXTAPE — Altitude Music',
-      profileUrl: 'orbit.bio/2ken',
+      profileUrl: 'orb.bio/2ken',
       avatarUrl: '/avatars/2ken.jpg',
       spaceTheme: 'blackhole',
       status: 'drop',
@@ -511,7 +511,7 @@ export const CREATORS_DB: Record<
           '2Ken (Kenny) est un rappeur belge affilié au studio et collectif indépendant Altitude Music (Louvain-la-Neuve). Auteur des projets Bête et Méchant (avec Kanabo OG), Contenu Sensible et 2KMIXTAPE, il collabore régulièrement avec Kanabo OG, LeKo, Elko et Ginko.',
         pressPhotosUrl: 'https://www.instagram.com/2ken_1342/',
         keyStats: ['EP Bête et Méchant', 'Contenu Sensible', 'Altitude Music (LLN)'],
-        bookingEmail: 'booking@orbit.bio',
+        bookingEmail: 'booking@orb.bio',
       },
     },
     planets: [
@@ -658,7 +658,7 @@ export const CREATORS_DB: Record<
       shortName: 'EL',
       handle: '@el.eleonorburgo',
       bio: 'Chanteuse, actrice & musicienne — EL, Scène & Art',
-      profileUrl: 'orbit.bio/el',
+      profileUrl: 'orb.bio/el',
       spaceTheme: 'emerald',
       status: 'tour',
       bpm: 160,
@@ -681,7 +681,7 @@ export const CREATORS_DB: Record<
           'Eleonor Burgo (EL) est une chanteuse, actrice et musicienne belgo-française. Formée à l’Institut Jaques-Dalcroze à Bruxelles et membre du trio vocal rétro/swing Les Marie-Claire, elle mêle chant, comédie musicale (Chicago), clips (The Ultimate Dreamers) et création artistique.',
         pressPhotosUrl: 'https://www.instagram.com/',
         keyStats: ['Chanteuse & Actrice', 'Trio Les Marie-Claire', 'Bruxelles • Louvain-la-Neuve'],
-        bookingEmail: 'booking@orbit.bio',
+        bookingEmail: 'booking@orb.bio',
       },
     },
     planets: [
@@ -807,7 +807,7 @@ export const CREATORS_DB: Record<
       shortName: 'LOUP',
       handle: '@l.o.u.p__',
       bio: 'Graffeur, muraliste & illustrateur — Belgique • HEAR Strasbourg',
-      profileUrl: 'orbit.bio/loupbellem',
+      profileUrl: 'orb.bio/loupbellem',
       spaceTheme: 'cyber',
       status: 'booking',
       bpm: 108,
@@ -830,7 +830,7 @@ export const CREATORS_DB: Record<
           'Loup Bellem (@l.o.u.p__) est un artiste plasticien, graffeur et illustrateur belge formé en master illustration à la HEAR (Strasbourg). Son univers graphique minimaliste et coloré, peuplé de créatures hybrides et de véhicules imaginaires, s’exprime sur fresques monumentales (parcours Khrôma, Strasbourg, Louvain-la-Neuve) et commandes culturelles (L’Atelier Rodin — Musée Rodin).',
         pressPhotosUrl: 'https://www.instagram.com/l.o.u.p__/',
         keyStats: ['HEAR Strasbourg', 'Collab Musée Rodin', 'Fresques BE & FR'],
-        bookingEmail: 'booking@orbit.bio',
+        bookingEmail: 'booking@orb.bio',
       },
     },
     planets: [
@@ -999,7 +999,7 @@ export const CREATORS_DB: Record<
           {
             id: 'loup-shop-2',
             label: 'Demander un devis fresque murale',
-            url: 'mailto:contact@orbit.bio?subject=Projet%20Fresque%20Loup%20Bellem',
+            url: 'mailto:contact@orb.bio?subject=Projet%20Fresque%20Loup%20Bellem',
           },
         ],
         clicks: 0,
