@@ -1393,13 +1393,6 @@ export default function OrbitBioPage({
           onEnded={() => setIsPlayingAudio(false)}
         />
       )}
-      <div
-        className="fixed inset-0 pointer-events-none z-0 opacity-60"
-        style={{
-          backgroundSize: '48px 48px',
-          backgroundImage: `linear-gradient(to right, ${spaceStyle.gridColor} 1px, transparent 1px), linear-gradient(to bottom, ${spaceStyle.gridColor} 1px, transparent 1px)`,
-        }}
-      />
 
       {/* BARRE SUPÉRIEURE (MASQUÉE EN MODE NFC ?focus=1) */}
       {!isFocusMode && (
