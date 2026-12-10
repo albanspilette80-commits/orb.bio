@@ -208,13 +208,17 @@ function computeOrbitOffset(
   containerWidth: number,
   containerHeight: number
 ) {
-  const rx = (planet.orbitPercent / 200) * containerWidth;
-  const ry = (planet.orbitPercent / 200) * containerHeight * ORBIT_VERTICAL_RATIO[planet.orbitShape];
+  // Compute in the exact same 400x400 SVG space (rotate first, then scale to containerWidth/Height)
+  // so every planet stays 100% pixel-locked onto its SVG <ellipse> even on panoramic PC screens.
+  const rx = (planet.orbitPercent / 100) * 200;
+  const ry = rx * ORBIT_VERTICAL_RATIO[planet.orbitShape];
   const localX = Math.cos(angle) * rx;
   const localY = Math.sin(angle) * ry;
   const tiltRad = (planet.orbitTilt * Math.PI) / 180;
-  const x = localX * Math.cos(tiltRad) - localY * Math.sin(tiltRad);
-  const y = localX * Math.sin(tiltRad) + localY * Math.cos(tiltRad);
+  const rotX = localX * Math.cos(tiltRad) - localY * Math.sin(tiltRad);
+  const rotY = localX * Math.sin(tiltRad) + localY * Math.cos(tiltRad);
+  const x = (rotX / 400) * containerWidth;
+  const y = (rotY / 400) * containerHeight;
 
   // Subtle 2.5D depth cue: planets appear slightly larger when passing "in front" (bottom half)
   const depthFactor = planet.orbitShape === 'circle' ? 0 : Math.sin(angle);
