@@ -295,10 +295,13 @@ export default function OrbitBioPage({
   const [showQrCode, setShowQrCode] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [isAudioOpen, setIsAudioOpen] = useState(false);
+  const [avatarIdx, setAvatarIdx] = useState(0);
+  const [trackIdx, setTrackIdx] = useState(0);
   const [nowMs, setNowMs] = useState<number>(0);
   const [remindedIds, setRemindedIds] = useState<Record<string, boolean>>({});
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const avatarBlobUrlRef = useRef<string | null>(null);
+  const audioBlobUrlRef = useRef<string | null>(null);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
   const [bookingSender, setBookingSender] = useState('');
   const [bookingType, setBookingType] = useState('Concert / Live');
@@ -1041,38 +1044,87 @@ export default function OrbitBioPage({
     return () => window.clearInterval(id);
   }, [hasCountdownPlanet]);
 
-  const normalizedAudioUrl = creator.audioPreviewUrl
-    ? creator.audioPreviewUrl
-        .trim()
-        .replace('www.dropbox.com', 'dl.dropboxusercontent.com')
-        .replace('?dl=0', '?raw=1')
-    : '';
+  const normalizeAudioUrl = (raw?: string): string => {
+    if (!raw) return '';
+    const trimmed = raw.trim();
+    const gdriveMatch = trimmed.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i) || trimmed.match(/drive\.google\.com\/open\?id=([^&]+)/i);
+    if (gdriveMatch && gdriveMatch[1]) {
+      return `https://docs.google.com/uc?export=open&id=${gdriveMatch[1]}`;
+    }
+    return trimmed
+      .replace('www.dropbox.com', 'dl.dropboxusercontent.com')
+      .replace('?dl=0', '?raw=1');
+  };
+
+  const audioTrackList = (creator.audioPreviewUrl || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line, i) => {
+      const pipeIdx = line.indexOf('|');
+      if (pipeIdx > 0) {
+        const title = line.slice(0, pipeIdx).trim();
+        const rawUrl = line.slice(pipeIdx + 1).trim();
+        return { title: title || `Piste ${i + 1}`, url: normalizeAudioUrl(rawUrl) };
+      }
+      return {
+        title:
+          i === 0 && creator.audioTitle
+            ? creator.audioTitle
+            : creator.audioTitle
+            ? `${creator.audioTitle} #${i + 1}`
+            : `Extrait #${i + 1}`,
+        url: normalizeAudioUrl(line),
+      };
+    });
+
+  const activeTrack =
+    audioTrackList.length > 0 ? audioTrackList[trackIdx % audioTrackList.length] : null;
+  const normalizedAudioUrl = activeTrack?.url || '';
+  const activeTrackTitle = activeTrack?.title || creator.audioTitle || 'Extrait exclusif';
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
+    const wasPlaying = isPlayingAudio;
     audio.pause();
-    setIsPlayingAudio(false);
     if (normalizedAudioUrl) {
       audio.load();
+      if (wasPlaying) {
+        audio.play().catch(() => setIsPlayingAudio(false));
+      }
+    } else {
+      setIsPlayingAudio(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [normalizedAudioUrl]);
 
   const handleAudioFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    if (!file.type.startsWith('audio/')) {
-      triggerToast('Choisis un fichier audio (MP3, WAV, M4A)');
+    if (!file.type.startsWith('audio/') && !/\.(mp3|wav|m4a|ogg|aac)$/i.test(file.name)) {
+      triggerToast('Format non supporté (MP3, WAV, M4A, OGG ou AAC uniquement)');
       return;
     }
+    const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 Mo max pour préserver la fluidité mobile
+    if (file.size > MAX_AUDIO_BYTES) {
+      triggerToast('Fichier audio trop lourd (max 15 Mo)');
+      return;
+    }
+    if (audioBlobUrlRef.current) {
+      URL.revokeObjectURL(audioBlobUrlRef.current);
+    }
     const objUrl = URL.createObjectURL(file);
+    audioBlobUrlRef.current = objUrl;
     const cleanName = file.name.replace(/\.[^/.]+$/, '');
+    setIsPlayingAudio(false);
     setCreator((prev) => ({
       ...prev,
       audioPreviewUrl: objUrl,
       audioTitle: prev.audioTitle || cleanName,
     }));
-    triggerToast(`Audio "${cleanName}" chargé !`);
+    triggerToast(`Audio "${cleanName}" prêt à la lecture !`);
   };
 
   const handleToggleAudio = async () => {
@@ -1102,6 +1154,10 @@ export default function OrbitBioPage({
         creator.avatarUrl?.startsWith('data:') || creator.avatarUrl?.startsWith('blob:')
           ? ''
           : normalizedAvatarUrl,
+      audioPreviewUrl:
+        creator.audioPreviewUrl?.startsWith('data:') || creator.audioPreviewUrl?.startsWith('blob:')
+          ? ''
+          : normalizedAudioUrl,
     };
     const snippet = `  '${slug}': ${JSON.stringify({ creator: cleanCreator, planets }, null, 2).replace(/\n/g, '\n  ')},`;
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -1409,6 +1465,10 @@ export default function OrbitBioPage({
         URL.revokeObjectURL(avatarBlobUrlRef.current);
         avatarBlobUrlRef.current = null;
       }
+      if (audioBlobUrlRef.current) {
+        URL.revokeObjectURL(audioBlobUrlRef.current);
+        audioBlobUrlRef.current = null;
+      }
     };
   }, []);
 
@@ -1435,12 +1495,36 @@ export default function OrbitBioPage({
     triggerToast(file.type === 'image/gif' ? 'GIF animé chargé sur l’étoile !' : 'Avatar de l’étoile mis à jour !');
   };
 
-  const normalizedAvatarUrl = creator.avatarUrl
-    ? creator.avatarUrl
-        .trim()
-        .replace('www.dropbox.com', 'dl.dropboxusercontent.com')
-        .replace('?dl=0', '?raw=1')
-    : '';
+  const normalizeAvatarUrl = (raw?: string): string => {
+    if (!raw) return '';
+    const trimmed = raw.trim();
+    const gdriveMatch = trimmed.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i) || trimmed.match(/drive\.google\.com\/open\?id=([^&]+)/i);
+    if (gdriveMatch && gdriveMatch[1]) {
+      return `https://drive.google.com/thumbnail?id=${gdriveMatch[1]}&sz=w400`;
+    }
+    return trimmed
+      .replace('www.dropbox.com', 'dl.dropboxusercontent.com')
+      .replace('?dl=0', '?raw=1');
+  };
+
+  const avatarUrlList = (creator.avatarUrl || '')
+    .split(/\r?\n/)
+    .map((line) => normalizeAvatarUrl(line))
+    .filter(Boolean);
+
+  useEffect(() => {
+    if (avatarUrlList.length <= 1) {
+      setAvatarIdx(0);
+      return;
+    }
+    const id = window.setInterval(() => {
+      setAvatarIdx((prev) => (prev + 1) % avatarUrlList.length);
+    }, 6000);
+    return () => window.clearInterval(id);
+  }, [avatarUrlList.length]);
+
+  const normalizedAvatarUrl =
+    avatarUrlList.length > 0 ? avatarUrlList[avatarIdx % avatarUrlList.length] : '';
 
   const hasValidAvatar = Boolean(normalizedAvatarUrl && !avatarError);
   const spaceStyle = SPACE_THEMES[creator.spaceTheme || 'cyber'];
@@ -1548,7 +1632,13 @@ export default function OrbitBioPage({
           src={normalizedAudioUrl}
           preload="metadata"
           playsInline
-          onEnded={() => setIsPlayingAudio(false)}
+          onEnded={() => {
+            if (audioTrackList.length > 1) {
+              setTrackIdx((prev) => (prev + 1) % audioTrackList.length);
+            } else {
+              setIsPlayingAudio(false);
+            }
+          }}
         />
       )}
 
@@ -2845,8 +2935,8 @@ export default function OrbitBioPage({
                 </label>
               </div>
 
-              <input
-                type="url"
+              <textarea
+                rows={2}
                 value={
                   creator.avatarUrl?.startsWith('data:') || creator.avatarUrl?.startsWith('blob:')
                     ? ''
@@ -2854,11 +2944,12 @@ export default function OrbitBioPage({
                 }
                 onChange={(e) => {
                   setAvatarError(false);
+                  setAvatarIdx(0);
                   setCreator((prev) => ({ ...prev, avatarUrl: e.target.value }));
                 }}
-                placeholder="Ou colle une URL image/GIF (https://...)"
-                aria-label="URL de l'avatar du créateur"
-                className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
+                placeholder="Colle 1 ou plusieurs URLs image/GIF (1 par ligne)"
+                aria-label="URLs de l'avatar du créateur"
+                className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400 resize-none"
               />
 
               <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
@@ -3001,15 +3092,35 @@ export default function OrbitBioPage({
               <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-semibold text-cyan-200">Extrait audio (MP3)</span>
-                  <label className="px-2 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[10px] font-semibold cursor-pointer">
-                    Importer MP3
-                    <input
-                      type="file"
-                      accept="audio/*"
-                      onChange={handleAudioFileChange}
-                      className="hidden"
-                    />
-                  </label>
+                  <div className="flex items-center gap-1.5">
+                    {creator.audioPreviewUrl && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsPlayingAudio(false);
+                          setIsAudioOpen(false);
+                          if (audioBlobUrlRef.current) {
+                            URL.revokeObjectURL(audioBlobUrlRef.current);
+                            audioBlobUrlRef.current = null;
+                          }
+                          setCreator((prev) => ({ ...prev, audioPreviewUrl: '', audioTitle: '' }));
+                          triggerToast('Extrait audio supprimé');
+                        }}
+                        className="text-[10px] text-rose-300 hover:underline cursor-pointer"
+                      >
+                        Retirer
+                      </button>
+                    )}
+                    <label className="px-2 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[10px] font-semibold cursor-pointer">
+                      Importer MP3
+                      <input
+                        type="file"
+                        accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/*"
+                        onChange={handleAudioFileChange}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
                 </div>
                 <input
                   type="text"
@@ -3018,15 +3129,16 @@ export default function OrbitBioPage({
                   placeholder="Titre de l'extrait (ex: Nouveau Single)"
                   className="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400"
                 />
-                <input
-                  type="url"
+                <textarea
+                  rows={2}
                   value={creator.audioPreviewUrl?.startsWith('blob:') ? '' : creator.audioPreviewUrl || ''}
                   onChange={(e) => {
                     setIsPlayingAudio(false);
+                    setTrackIdx(0);
                     setCreator((prev) => ({ ...prev, audioPreviewUrl: e.target.value }));
                   }}
-                  placeholder="Ou colle une URL MP3 directe (https://.../*.mp3)"
-                  className="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
+                  placeholder="Colle 1 ou plusieurs URLs MP3 (1 par ligne, ex: Titre | https://...)"
+                  className="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400 resize-none"
                 />
               </div>
             </div>
@@ -3846,15 +3958,41 @@ export default function OrbitBioPage({
               <div className="flex-1 min-w-0 overflow-hidden">
                 <div className={isPlayingAudio ? 'audio-marquee' : 'inline-flex whitespace-nowrap'}>
                   <span className="text-[11px] font-bold text-white pr-8">
-                    {creator.audioTitle || 'Extrait exclusif'}
+                    {activeTrackTitle}
                   </span>
                   {isPlayingAudio && (
                     <span className="text-[11px] font-bold text-white pr-8" aria-hidden="true">
-                      {creator.audioTitle || 'Extrait exclusif'}
+                      {activeTrackTitle}
                     </span>
                   )}
                 </div>
               </div>
+
+              {audioTrackList.length > 1 && (
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTrackIdx((prev) => (prev - 1 + audioTrackList.length) % audioTrackList.length)
+                    }
+                    aria-label="Piste précédente"
+                    className="px-1 py-0.5 rounded bg-white/5 hover:bg-white/15 text-cyan-200 text-[10px] cursor-pointer"
+                  >
+                    ⏮
+                  </button>
+                  <span className="text-[9px] font-mono text-cyan-300">
+                    {(trackIdx % audioTrackList.length) + 1}/{audioTrackList.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setTrackIdx((prev) => (prev + 1) % audioTrackList.length)}
+                    aria-label="Piste suivante"
+                    className="px-1 py-0.5 rounded bg-white/5 hover:bg-white/15 text-cyan-200 text-[10px] cursor-pointer"
+                  >
+                    ⏭
+                  </button>
+                </div>
+              )}
 
               <div className="flex items-end gap-0.5 h-3 shrink-0" aria-hidden="true">
                 <span
