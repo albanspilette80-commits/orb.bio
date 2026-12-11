@@ -236,9 +236,16 @@ function computeOrbitOffset(
   return { x, y, scale, zIndex };
 }
 
+function ensureSafeUrl(rawUrl: string): string {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) return 'https://orb.bio';
+  if (/^(https?:|mailto:|tel:)/i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
 function getDomainFromUrl(rawUrl: string): string | null {
   try {
-    const parsed = new URL(rawUrl);
+    const parsed = new URL(ensureSafeUrl(rawUrl));
     return parsed.hostname.replace(/^www\./, '');
   } catch {
     return null;
@@ -341,6 +348,7 @@ export default function OrbitBioPage({
   const isDrawingRef = useRef<boolean>(false);
   const lastDrawPosRef = useRef<{ x: number; y: number } | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const toastTimerRef = useRef<number>(0);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [chatAuthor, setChatAuthor] = useState('');
   const [chatInput, setChatInput] = useState('');
@@ -435,8 +443,46 @@ export default function OrbitBioPage({
 
   const triggerToast = (message: string) => {
     setToast(message);
-    setTimeout(() => setToast(null), 2400);
+    if (typeof window !== 'undefined') {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => setToast(null), 2400);
+    }
   };
+
+  const copyToClipboard = (text: string): boolean => {
+    if (typeof window === 'undefined') return false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => {});
+        return true;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (showVipQrPass) setShowVipQrPass(false);
+      else if (showEpkModal) setShowEpkModal(false);
+      else if (selectedPlanetId) setSelectedPlanetId(null);
+      else if (showCreatorModal) setShowCreatorModal(false);
+      else if (isChatOpen) setIsChatOpen(false);
+      else if (drawerMode !== 'none') setDrawerMode('none');
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showVipQrPass, showEpkModal, selectedPlanetId, showCreatorModal, isChatOpen, drawerMode]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -980,15 +1026,20 @@ export default function OrbitBioPage({
     }
   };
 
-  const handleWarpToUrl = (e: React.MouseEvent<HTMLAnchorElement>, url: string) => {
+  const handleWarpToUrl = (e: React.MouseEvent<HTMLAnchorElement>, rawUrl: string) => {
     e.preventDefault();
+    const safeUrl = ensureSafeUrl(rawUrl);
     warpRef.current = 1;
     setIsWarping(true);
     playSpaceSound('unlock');
     window.setTimeout(() => {
       setIsWarping(false);
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }, 350);
+      const opened = window.open(safeUrl, '_blank', 'noopener,noreferrer');
+      // Fallback infaillible si Safari iOS / navigateur in-app bloque window.open après délai
+      if (!opened) {
+        window.location.assign(safeUrl);
+      }
+    }, 320);
   };
 
   const spawnBurst = (x: number, y: number, color: string, count = 12) => {
@@ -1228,8 +1279,7 @@ export default function OrbitBioPage({
           : normalizedAudioUrl,
     };
     const snippet = `  '${slug}': ${JSON.stringify({ creator: cleanCreator, planets }, null, 2).replace(/\n/g, '\n  ')},`;
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(snippet);
+    if (copyToClipboard(snippet)) {
       triggerToast('Config TypeScript copiée pour CREATORS_DB !');
     } else {
       triggerToast('Copie presse-papiers non disponible');
@@ -1358,9 +1408,7 @@ export default function OrbitBioPage({
 
   const handleCopyUrl = () => {
     const cleanUrl = getCleanPublicUrl();
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(cleanUrl);
-    }
+    copyToClipboard(cleanUrl);
     triggerToast(`Lien copié : ${cleanUrl.replace(/^https?:\/\//, '')}`);
   };
 
