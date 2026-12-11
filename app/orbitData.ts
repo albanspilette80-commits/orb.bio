@@ -262,6 +262,7 @@ export interface CreatorProfile {
   soundTone?: SoundTone;
   bookingChannel?: BookingChannel;
   bookingTarget?: string;
+  chatWelcome?: string;
   satellites?: SatelliteLink[];
   epk?: CreatorEpk;
 }

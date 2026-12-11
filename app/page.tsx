@@ -356,12 +356,13 @@ export default function OrbitBioPage({
     {
       id: 'welcome-1',
       author: initialCreator.handle,
-      text: 'Bienvenue dans mon univers ! Laisse un message ici ✨',
+      text: initialCreator.chatWelcome || 'Bienvenue dans mon univers ! Laisse un message ici ✨',
       time: 'En direct',
       isCreator: true,
     },
   ]);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const lastChatSentRef = useRef<number>(0);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -384,16 +385,21 @@ export default function OrbitBioPage({
     }
   }, [chatMessages, isChatOpen]);
 
-  const handleSendChat = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanText = chatInput.trim();
+  const sendChatText = (rawText: string) => {
+    const cleanText = rawText.trim();
     if (!cleanText) return;
+    const nowMsVal = Date.now();
+    if (!isAdmin && nowMsVal - lastChatSentRef.current < 2000) {
+      triggerToast('Attends 2 secondes avant le prochain message');
+      return;
+    }
+    lastChatSentRef.current = nowMsVal;
     const now = new Date();
     const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const authorName =
       chatAuthor.trim() || (isAdmin ? creator.handle : 'Visiteur');
     const nextMsg: ChatMessage = {
-      id: `msg-${Date.now()}`,
+      id: `msg-${nowMsVal}`,
       author: authorName,
       text: cleanText,
       time,
@@ -409,6 +415,40 @@ export default function OrbitBioPage({
       return updated;
     });
     setChatInput('');
+  };
+
+  const handleSendChat = (e: React.FormEvent) => {
+    e.preventDefault();
+    sendChatText(chatInput);
+  };
+
+  const handleDeleteChatMessage = (msgId: string) => {
+    setChatMessages((prev) => {
+      const updated = prev.filter((m) => m.id !== msgId);
+      try {
+        window.localStorage.setItem(`orbit-chat-${creator.handle}`, JSON.stringify(updated));
+      } catch {
+        // Ignore storage errors
+      }
+      return updated;
+    });
+  };
+
+  const handleClearChat = () => {
+    const welcome: ChatMessage = {
+      id: 'welcome-1',
+      author: creator.handle,
+      text: creator.chatWelcome || 'Bienvenue dans mon univers ! Laisse un message ici ✨',
+      time: 'En direct',
+      isCreator: true,
+    };
+    setChatMessages([welcome]);
+    try {
+      window.localStorage.setItem(`orbit-chat-${creator.handle}`, JSON.stringify([welcome]));
+    } catch {
+      // Ignore storage errors
+    }
+    triggerToast('Chat réinitialisé');
   };
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -3296,6 +3336,34 @@ export default function OrbitBioPage({
               </div>
 
               <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
+                <span className="text-[11px] font-semibold text-cyan-200">Message d’accueil du Chat</span>
+                <input
+                  type="text"
+                  value={creator.chatWelcome ?? 'Bienvenue dans mon univers ! Laisse un message ici ✨'}
+                  onChange={(e) => {
+                    const nextWelcome = e.target.value;
+                    setCreator((prev) => ({ ...prev, chatWelcome: nextWelcome }));
+                    setChatMessages((prev) => {
+                      const updated = prev.map((m) =>
+                        m.id === 'welcome-1'
+                          ? { ...m, text: nextWelcome || 'Bienvenue !' }
+                          : m
+                      );
+                      try {
+                        window.localStorage.setItem(`orbit-chat-${creator.handle}`, JSON.stringify(updated));
+                      } catch {
+                        // Ignore storage errors
+                      }
+                      return updated;
+                    });
+                  }}
+                  maxLength={140}
+                  placeholder="Message de bienvenue dans le chat..."
+                  className="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+
+              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
                 <span className="text-[11px] font-semibold text-cyan-200">Mot du jour (Capsule)</span>
                 <input
                   type="text"
@@ -4152,15 +4220,27 @@ export default function OrbitBioPage({
                   Canal • {creator.handle}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsChatOpen(false)}
-                title="Replier le chat"
-                aria-label="Replier le chat"
-                className="px-2 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer shrink-0"
-              >
-                —
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                {isAdmin && chatMessages.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={handleClearChat}
+                    title="Vider le chat"
+                    className="px-2 py-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-semibold cursor-pointer"
+                  >
+                    Vider
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsChatOpen(false)}
+                  title="Replier le chat"
+                  aria-label="Replier le chat"
+                  className="px-2 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
+                >
+                  —
+                </button>
+              </div>
             </div>
 
             <div className="max-h-52 overflow-y-auto px-3 py-2.5 space-y-2 text-xs">
@@ -4181,7 +4261,19 @@ export default function OrbitBioPage({
                     >
                       {msg.author}
                     </span>
-                    <span className="text-[10px] text-slate-400 shrink-0">{msg.time}</span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[10px] text-slate-400">{msg.time}</span>
+                      {isAdmin && msg.id !== 'welcome-1' && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteChatMessage(msg.id)}
+                          title="Supprimer ce message"
+                          className="text-[10px] text-rose-300/80 hover:text-rose-200 cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <p className="leading-snug break-words">{msg.text}</p>
                 </div>
@@ -4193,6 +4285,18 @@ export default function OrbitBioPage({
               onSubmit={handleSendChat}
               className="p-2 border-t border-cyan-500/20 bg-slate-900/60 space-y-1.5"
             >
+              <div className="flex flex-wrap gap-1">
+                {['🔥 Incroyable !', '📅 Prochaine date ?', '🤝 Collab ?'].map((quick) => (
+                  <button
+                    key={quick}
+                    type="button"
+                    onClick={() => sendChatText(quick)}
+                    className="px-2 py-0.5 rounded-full bg-slate-950/90 hover:bg-cyan-950 border border-cyan-500/25 hover:border-cyan-400/60 text-[10px] text-cyan-200 transition cursor-pointer"
+                  >
+                    {quick}
+                  </button>
+                ))}
+              </div>
               <input
                 type="text"
                 value={chatAuthor}
