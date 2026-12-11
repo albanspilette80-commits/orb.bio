@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   PlanetTheme,
@@ -404,6 +404,11 @@ export default function OrbitBioPage({
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const solarSystemRef = useRef<HTMLDivElement | null>(null);
+  const solarSizeRef = useRef<{ w: number; h: number }>({ w: 320, h: 320 });
+  const speedMultiplierRef = useRef<number>(speedMultiplier);
+  speedMultiplierRef.current = speedMultiplier;
+  const echoVisibleRef = useRef<boolean>(false);
+  const gravityVisibleRef = useRef<boolean>(false);
   const planetRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const anglesRef = useRef<Record<string, number>>({});
   const planetsRef = useRef<Planet[]>(planets);
@@ -435,7 +440,7 @@ export default function OrbitBioPage({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
     if (!ctx) return;
 
     let animId = 0;
@@ -620,8 +625,9 @@ export default function OrbitBioPage({
     const applyPositions = (dtFactor: number, advance: boolean, nowTs?: number) => {
       const container = solarSystemRef.current;
       if (!container) return;
-      const cw = container.clientWidth || 320;
-      const ch = container.clientHeight || 320;
+      const cw = solarSizeRef.current.w;
+      const ch = solarSizeRef.current.h;
+      const mult = speedMultiplierRef.current;
 
       // Atterrissage / Zoom Orbital (0 -> 1 en 900ms)
       const currentTs = nowTs ?? performance.now();
@@ -637,7 +643,7 @@ export default function OrbitBioPage({
         if (!p.active) continue;
         let angle = anglesRef.current[p.id] ?? p.angle;
         if (advance) {
-          angle = (angle + p.speed * speedMultiplier * dtFactor) % (Math.PI * 2);
+          angle = (angle + p.speed * mult * dtFactor) % (Math.PI * 2);
           anglesRef.current[p.id] = angle;
         }
         const el = planetRefs.current[p.id];
@@ -656,7 +662,10 @@ export default function OrbitBioPage({
             gravityLineRef.current.setAttribute('x2', svgX.toFixed(1));
             gravityLineRef.current.setAttribute('y2', svgY.toFixed(1));
             gravityLineRef.current.setAttribute('stroke', p.badgeColor);
-            gravityLineRef.current.style.opacity = '0.75';
+            if (!gravityVisibleRef.current) {
+              gravityLineRef.current.style.opacity = '0.75';
+              gravityVisibleRef.current = true;
+            }
           }
         }
       }
@@ -665,7 +674,7 @@ export default function OrbitBioPage({
       if (echoLineRef.current) {
         let bestDist = 72;
         let pair: [typeof svgCoords[number], typeof svgCoords[number]] | null = null;
-        if (introEase > 0.95) {
+        if (introEase > 0.95 && svgCoords.length > 1) {
           for (let i = 0; i < svgCoords.length; i++) {
             for (let j = i + 1; j < svgCoords.length; j++) {
               const d = Math.hypot(svgCoords[i].x - svgCoords[j].x, svgCoords[i].y - svgCoords[j].y);
@@ -682,38 +691,49 @@ export default function OrbitBioPage({
           echoLineRef.current.setAttribute('x2', pair[1].x.toFixed(1));
           echoLineRef.current.setAttribute('y2', pair[1].y.toFixed(1));
           echoLineRef.current.style.opacity = String(((72 - bestDist) / 72) * 0.85);
+          echoVisibleRef.current = true;
           if (bestDist < 42 && currentTs - lastAlignFlashRef.current > 6000) {
             lastAlignFlashRef.current = currentTs;
             setStarFlash(true);
             window.setTimeout(() => setStarFlash(false), 900);
           }
-        } else {
+        } else if (echoVisibleRef.current) {
           echoLineRef.current.style.opacity = '0';
+          echoVisibleRef.current = false;
         }
       }
 
-      if (!hoveredPlanetIdRef.current && gravityLineRef.current) {
+      if (!hoveredPlanetIdRef.current && gravityVisibleRef.current && gravityLineRef.current) {
         gravityLineRef.current.style.opacity = '0';
+        gravityVisibleRef.current = false;
       }
     };
 
-    // Position immediately on mount / layout change + keep locked on resize
-    applyPositions(0, false);
+    // Measure container once & update only on ResizeObserver (zero per-frame layout thrashing)
     const container = solarSystemRef.current;
+    const syncSize = () => {
+      if (!container) return;
+      solarSizeRef.current = {
+        w: container.clientWidth || 320,
+        h: container.clientHeight || 320,
+      };
+      applyPositions(0, false);
+    };
+    syncSize();
+
     const resizeObs =
       typeof ResizeObserver !== 'undefined' && container
-        ? new ResizeObserver(() => applyPositions(0, false))
+        ? new ResizeObserver(syncSize)
         : null;
     if (resizeObs && container) {
       resizeObs.observe(container);
     }
 
     if (isPaused || selectedPlanetId || showCreatorModal) {
-      const onResize = () => applyPositions(0, false);
-      window.addEventListener('resize', onResize);
+      window.addEventListener('resize', syncSize);
       return () => {
         resizeObs?.disconnect();
-        window.removeEventListener('resize', onResize);
+        window.removeEventListener('resize', syncSize);
       };
     }
 
@@ -735,7 +755,7 @@ export default function OrbitBioPage({
       resizeObs?.disconnect();
       cancelAnimationFrame(frameId);
     };
-  }, [isPaused, isListView, selectedPlanetId, showCreatorModal, speedMultiplier, planets]);
+  }, [isPaused, isListView, selectedPlanetId, showCreatorModal, planets]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -1537,12 +1557,21 @@ export default function OrbitBioPage({
   const activeNote = notesList.length > 0 ? notesList[noteIndex % notesList.length] : null;
   const bpmSeconds = (60 / Math.max(50, Math.min(180, creator.bpm || 90))).toFixed(3);
 
-  const activePlanets = planets.filter((p) => p.active);
-  const hasFeaturedPlanet = activePlanets.some((p) => p.isFeatured);
-  const standardPlanets = activePlanets.filter((p) => !isBoutiquePlanet(p));
-  const boutiquePlanets = activePlanets.filter((p) => isBoutiquePlanet(p));
-  const selectedPlanet = planets.find((p) => p.id === selectedPlanetId) || null;
-  const totalClicks = planets.reduce((sum, p) => sum + p.clicks, 0);
+  const activePlanets = useMemo(() => planets.filter((p) => p.active), [planets]);
+  const hasFeaturedPlanet = useMemo(() => activePlanets.some((p) => p.isFeatured), [activePlanets]);
+  const standardPlanets = useMemo(
+    () => activePlanets.filter((p) => !isBoutiquePlanet(p)),
+    [activePlanets]
+  );
+  const boutiquePlanets = useMemo(
+    () => activePlanets.filter((p) => isBoutiquePlanet(p)),
+    [activePlanets]
+  );
+  const selectedPlanet = useMemo(
+    () => planets.find((p) => p.id === selectedPlanetId) || null,
+    [planets, selectedPlanetId]
+  );
+  const totalClicks = useMemo(() => planets.reduce((sum, p) => sum + p.clicks, 0), [planets]);
 
   return (
     <main
