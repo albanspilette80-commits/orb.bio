@@ -10,6 +10,7 @@ import {
   FontStyle,
   StarShape,
   SoundTone,
+  BookingChannel,
   PlanetIconType,
   Planet,
   PlanetLink,
@@ -869,7 +870,52 @@ export default function OrbitBioPage({
     setBookingSender('');
     setBookingMessage('');
     setBookingSent(true);
-    triggerToast(`Demande envoyée à ${creator.handle} !`);
+
+    // Envoi automatique vers le canal configuré par l'administrateur (Email, Instagram DM, WhatsApp, ou lien)
+    const channel: BookingChannel = creator.bookingChannel || 'email';
+    const rawTarget = (creator.bookingTarget || creator.epk?.bookingEmail || '').trim();
+    const formattedBody = `[${bookingType} • ${planet.label}]\nDe : ${sender}\nMessage : ${msg}\n— Envoyé via ${creator.profileUrl}`;
+
+    if (rawTarget) {
+      if (channel === 'email') {
+        const subject = encodeURIComponent(`[ORB.bio] ${bookingType} — ${sender}`);
+        const body = encodeURIComponent(formattedBody);
+        window.location.href = `mailto:${rawTarget}?subject=${subject}&body=${body}`;
+        triggerToast(`Ouverture de l'e-mail vers ${rawTarget} !`);
+      } else if (channel === 'whatsapp') {
+        const digits = rawTarget.replace(/[^0-9]/g, '');
+        if (digits) {
+          window.open(
+            `https://wa.me/${digits}?text=${encodeURIComponent(formattedBody)}`,
+            '_blank',
+            'noopener,noreferrer'
+          );
+          triggerToast('Redirection vers WhatsApp avec ton message prêt !');
+        }
+      } else if (channel === 'instagram') {
+        const igHandle = rawTarget
+          .replace(/^@/, '')
+          .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+          .replace(/\/.*$/, '')
+          .trim();
+        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+          navigator.clipboard.writeText(formattedBody);
+        }
+        if (igHandle) {
+          window.open(`https://ig.me/m/${encodeURIComponent(igHandle)}`, '_blank', 'noopener,noreferrer');
+          triggerToast(`Message copié — colle-le dans le DM @${igHandle} !`);
+        }
+      } else {
+        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+          navigator.clipboard.writeText(formattedBody);
+        }
+        const safeUrl = /^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`;
+        window.open(safeUrl, '_blank', 'noopener,noreferrer');
+        triggerToast('Message copié & messagerie ouverte !');
+      }
+    } else {
+      triggerToast(`Demande enregistrée pour ${creator.handle} !`);
+    }
   };
 
   const playSpaceSound = (kind: 'planet' | 'star' | 'unlock') => {
@@ -3141,6 +3187,45 @@ export default function OrbitBioPage({
                       />
                     ))}
                   </div>
+                </div>
+              </div>
+
+              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
+                <span className="text-[11px] font-semibold text-cyan-200">Réception Booking / Contact</span>
+                <div className="flex gap-1.5">
+                  <select
+                    value={creator.bookingChannel || 'email'}
+                    onChange={(e) =>
+                      setCreator((prev) => ({
+                        ...prev,
+                        bookingChannel: e.target.value as BookingChannel,
+                      }))
+                    }
+                    aria-label="Canal de réception Booking"
+                    className="w-28 px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-white shrink-0"
+                  >
+                    <option value="email">Email</option>
+                    <option value="instagram">DM Insta</option>
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="url">Autre lien</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={creator.bookingTarget ?? creator.epk?.bookingEmail ?? ''}
+                    onChange={(e) =>
+                      setCreator((prev) => ({ ...prev, bookingTarget: e.target.value }))
+                    }
+                    placeholder={
+                      (creator.bookingChannel || 'email') === 'email'
+                        ? 'ton@email.com'
+                        : creator.bookingChannel === 'instagram'
+                        ? '@ton_insta'
+                        : creator.bookingChannel === 'whatsapp'
+                        ? '+32470123456'
+                        : 'https://t.me/...'
+                    }
+                    className="flex-1 min-w-0 px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-cyan-100 focus:outline-none focus:border-cyan-400"
+                  />
                 </div>
               </div>
 

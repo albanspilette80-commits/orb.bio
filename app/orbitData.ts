@@ -241,6 +241,8 @@ export const ACCENT_COLOR_PRESETS = [
   '#e2e8f0',
 ];
 
+export type BookingChannel = 'email' | 'instagram' | 'whatsapp' | 'url';
+
 export interface CreatorProfile {
   shortName: string;
   handle: string;
@@ -258,6 +260,8 @@ export interface CreatorProfile {
   accentColor?: string;
   starShape?: StarShape;
   soundTone?: SoundTone;
+  bookingChannel?: BookingChannel;
+  bookingTarget?: string;
   satellites?: SatelliteLink[];
   epk?: CreatorEpk;
 }
