@@ -5124,10 +5124,10 @@ export default function OrbitBioPage({
               <button
                 type="button"
                 onClick={handleRandomCreator}
-                className="px-3 py-1 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-semibold cursor-pointer transition flex items-center gap-1.5"
+                className="px-3.5 py-1.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs border border-amber-300/60 shadow-[0_4px_14px_rgba(249,115,22,0.45),inset_0_1px_0_rgba(255,255,255,0.45)] hover:brightness-110 active:scale-95 cursor-pointer transition flex items-center gap-1.5"
               >
-                <span>🎲</span>
-                <span>Découvrir au hasard</span>
+                <span>🚀</span>
+                <span>Saut hyperespace</span>
               </button>
             </div>
           </div>
