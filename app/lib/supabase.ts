@@ -30,6 +30,17 @@ export async function loadOrbPage(slug: string): Promise<OrbPageRow | null> {
   return data as OrbPageRow;
 }
 
+export async function getUserOwnedSlug(userId: string): Promise<string | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('orb_pages')
+    .select('slug')
+    .eq('owner_id', userId)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data.slug as string;
+}
+
 export async function saveOrbPage(
   slug: string,
   ownerId: string,

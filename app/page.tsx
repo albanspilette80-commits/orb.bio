@@ -6,6 +6,7 @@ import type { User } from '@supabase/supabase-js';
 import {
   supabase,
   loadOrbPage,
+  getUserOwnedSlug,
   saveOrbPage,
   loadPlanetClicks,
   recordPlanetClick,
@@ -297,6 +298,8 @@ export default function OrbitBioPage({
   const [avatarError, setAvatarError] = useState(false);
   const [planets, setPlanets] = useState<Planet[]>(initialPlanets);
   const [authUser, setAuthUser] = useState<User | null>(null);
+  const [pageOwnerId, setPageOwnerId] = useState<string | null>(null);
+  const [userOwnedSlug, setUserOwnedSlug] = useState<string | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
@@ -1130,6 +1133,14 @@ export default function OrbitBioPage({
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (!authUser) {
+      setUserOwnedSlug(null);
+      return;
+    }
+    getUserOwnedSlug(authUser.id).then((owned) => setUserOwnedSlug(owned));
+  }, [authUser]);
+
   // 2. Charger la config sauvegardée + les vrais compteurs de clics depuis Supabase
   useEffect(() => {
     let cancelled = false;
@@ -1140,6 +1151,7 @@ export default function OrbitBioPage({
       ]);
       if (cancelled) return;
       if (remotePage) {
+        setPageOwnerId(remotePage.owner_id ?? null);
         setCreator(remotePage.creator);
         setPlanets(
           remotePage.planets.map((p) => ({
@@ -1165,9 +1177,15 @@ export default function OrbitBioPage({
     };
   }, [pageSlug]);
 
-  // 3. Sauvegarde automatique (Auto-Save 900ms) dès qu'un créateur connecté modifie sa page
+  const isPageOwner = Boolean(
+    authUser &&
+      (pageOwnerId === authUser.id ||
+        (pageOwnerId === null && (!userOwnedSlug || userOwnedSlug === pageSlug)))
+  );
+
+  // 3. Sauvegarde automatique (Auto-Save 900ms) dès que le propriétaire connecté modifie sa page
   useEffect(() => {
-    if (!authUser || !cloudLoadedRef.current) return;
+    if (!authUser || !isPageOwner || !cloudLoadedRef.current) return;
     setSaveStatus('saving');
     window.clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(async () => {
@@ -1183,10 +1201,16 @@ export default function OrbitBioPage({
             : creator.audioPreviewUrl,
       };
       const res = await saveOrbPage(pageSlug, authUser.id, cleanCreator, planets, energyCount);
-      setSaveStatus(res.ok ? 'saved' : 'error');
+      if (res.ok) {
+        setPageOwnerId(authUser.id);
+        setUserOwnedSlug(pageSlug);
+        setSaveStatus('saved');
+      } else {
+        setSaveStatus('error');
+      }
     }, 900);
     return () => window.clearTimeout(saveTimerRef.current);
-  }, [authUser, creator, planets, energyCount, pageSlug]);
+  }, [authUser, isPageOwner, creator, planets, energyCount, pageSlug]);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1231,7 +1255,7 @@ export default function OrbitBioPage({
     triggerToast('Déconnecté');
   };
 
-  const canEdit = isAdmin || Boolean(authUser);
+  const canEdit = isAdmin || isPageOwner;
 
   const handleSendForce = () => {
     setEnergyCount((prev) => {
@@ -4647,10 +4671,27 @@ export default function OrbitBioPage({
             {authUser ? (
               <div className="space-y-3">
                 <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/35 p-3 text-xs space-y-1">
-                  <div className="text-emerald-300 font-bold">✓ Connecté (Sauvegarde auto active)</div>
+                  <div className="text-emerald-300 font-bold">✓ Connecté (1 page max / compte)</div>
                   <div className="text-slate-200 truncate">{authUser.email}</div>
                   <div className="text-[11px] text-cyan-200/75">
-                    Page synchronisée : <span className="font-mono text-cyan-300">/{pageSlug}</span>
+                    {isPageOwner ? (
+                      <>
+                        Page synchronisée : <span className="font-mono text-cyan-300">/{pageSlug}</span>
+                      </>
+                    ) : userOwnedSlug ? (
+                      <>
+                        Ta page :{' '}
+                        <Link
+                          href={userOwnedSlug === 'home' ? '/' : `/${userOwnedSlug}`}
+                          onClick={() => setShowAuthModal(false)}
+                          className="font-mono text-cyan-300 underline"
+                        >
+                          /{userOwnedSlug} →
+                        </Link>
+                      </>
+                    ) : (
+                      'Cette page appartient déjà à un autre créateur.'
+                    )}
                   </div>
                 </div>
                 <button
