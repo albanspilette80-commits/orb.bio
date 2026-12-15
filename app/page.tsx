@@ -303,7 +303,7 @@ export default function OrbitBioPage({
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
-  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [authMode, setAuthMode] = useState<'login' | 'signup' | 'forgot' | 'reset'>('login');
   const [authLoading, setAuthLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const cloudLoadedRef = useRef<boolean>(false);
@@ -1127,8 +1127,13 @@ export default function OrbitBioPage({
     supabase.auth.getUser().then(({ data }) => {
       setAuthUser(data.user ?? null);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       setAuthUser(session?.user ?? null);
+      if (event === 'PASSWORD_RECOVERY') {
+        setAuthMode('reset');
+        setAuthPassword('');
+        setShowAuthModal(true);
+      }
     });
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -1220,6 +1225,53 @@ export default function OrbitBioPage({
     }
     const email = authEmail.trim();
     const password = authPassword;
+
+    if (authMode === 'forgot') {
+      if (!email) {
+        triggerToast('Entre ton adresse email');
+        return;
+      }
+      setAuthLoading(true);
+      try {
+        const redirectTo =
+          typeof window !== 'undefined'
+            ? `${window.location.origin}${window.location.pathname}`
+            : undefined;
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) {
+          triggerToast(error.message);
+        } else {
+          triggerToast('Email de réinitialisation envoyé ! Vérifie ta boîte mail.');
+          setAuthMode('login');
+        }
+      } finally {
+        setAuthLoading(false);
+      }
+      return;
+    }
+
+    if (authMode === 'reset') {
+      if (password.length < 6) {
+        triggerToast('Nouveau mot de passe (6+ car.) requis');
+        return;
+      }
+      setAuthLoading(true);
+      try {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) {
+          triggerToast(error.message);
+        } else {
+          triggerToast('Mot de passe mis à jour !');
+          setAuthMode('login');
+          setAuthPassword('');
+          setShowAuthModal(false);
+        }
+      } finally {
+        setAuthLoading(false);
+      }
+      return;
+    }
+
     if (!email || password.length < 6) {
       triggerToast('Email valide et mot de passe (6+ car.) requis');
       return;
@@ -4657,7 +4709,15 @@ export default function OrbitBioPage({
           >
             <div className="flex items-center justify-between">
               <h2 className="font-bold text-base text-white">
-                {authUser ? 'Mon Compte Créateur' : authMode === 'login' ? 'Connexion Créateur' : 'Créer un Compte'}
+                {authMode === 'reset'
+                  ? 'Nouveau mot de passe'
+                  : authUser
+                  ? 'Mon Compte Créateur'
+                  : authMode === 'login'
+                  ? 'Connexion Créateur'
+                  : authMode === 'forgot'
+                  ? 'Mot de passe oublié'
+                  : 'Créer un Compte'}
               </h2>
               <button
                 type="button"
@@ -4668,7 +4728,7 @@ export default function OrbitBioPage({
               </button>
             </div>
 
-            {authUser ? (
+            {authUser && authMode !== 'reset' ? (
               <div className="space-y-3">
                 <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/35 p-3 text-xs space-y-1">
                   <div className="text-emerald-300 font-bold">✓ Connecté (1 page max / compte)</div>
@@ -4705,25 +4765,37 @@ export default function OrbitBioPage({
             ) : (
               <form onSubmit={handleAuthSubmit} className="space-y-3">
                 <p className="text-xs text-cyan-100/80 leading-relaxed">
-                  Connecte-toi pour sauvegarder automatiquement tes planètes, liens et statistiques de clics sur Supabase.
+                  {authMode === 'forgot'
+                    ? 'Entre ton email pour recevoir un lien de réinitialisation de mot de passe.'
+                    : authMode === 'reset'
+                    ? 'Choisis ton nouveau mot de passe (6 caractères minimum).'
+                    : 'Connecte-toi pour sauvegarder automatiquement tes planètes, liens et statistiques de clics sur Supabase.'}
                 </p>
-                <input
-                  type="email"
-                  required
-                  value={authEmail}
-                  onChange={(e) => setAuthEmail(e.target.value)}
-                  placeholder="ton@email.com"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
-                />
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={authPassword}
-                  onChange={(e) => setAuthPassword(e.target.value)}
-                  placeholder="Mot de passe (6+ caractères)"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
-                />
+                {authMode !== 'reset' && (
+                  <input
+                    type="email"
+                    required
+                    value={authEmail}
+                    onChange={(e) => setAuthEmail(e.target.value)}
+                    placeholder="ton@email.com"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                )}
+                {authMode !== 'forgot' && (
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    placeholder={
+                      authMode === 'reset'
+                        ? 'Nouveau mot de passe (6+ caractères)'
+                        : 'Mot de passe (6+ caractères)'
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                )}
                 <button
                   type="submit"
                   disabled={authLoading}
@@ -4733,17 +4805,32 @@ export default function OrbitBioPage({
                     ? 'Chargement...'
                     : authMode === 'login'
                     ? 'Se connecter'
+                    : authMode === 'forgot'
+                    ? 'Envoyer le lien'
+                    : authMode === 'reset'
+                    ? 'Enregistrer le mot de passe'
                     : 'Créer mon compte'}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setAuthMode((m) => (m === 'login' ? 'signup' : 'login'))}
-                  className="w-full text-center text-[11px] text-cyan-300 hover:underline cursor-pointer"
-                >
-                  {authMode === 'login'
-                    ? 'Pas encore de compte ? Créer un compte'
-                    : 'Déjà un compte ? Se connecter'}
-                </button>
+                {authMode === 'login' && (
+                  <button
+                    type="button"
+                    onClick={() => setAuthMode('forgot')}
+                    className="w-full text-center text-[11px] text-slate-300 hover:text-cyan-200 hover:underline cursor-pointer"
+                  >
+                    Mot de passe oublié ?
+                  </button>
+                )}
+                {authMode !== 'reset' && (
+                  <button
+                    type="button"
+                    onClick={() => setAuthMode((m) => (m === 'login' ? 'signup' : 'login'))}
+                    className="w-full text-center text-[11px] text-cyan-300 hover:underline cursor-pointer"
+                  >
+                    {authMode === 'login'
+                      ? 'Pas encore de compte ? Créer un compte'
+                      : 'Retour à la connexion'}
+                  </button>
+                )}
               </form>
             )}
           </div>
