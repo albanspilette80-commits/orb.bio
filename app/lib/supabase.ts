@@ -99,3 +99,17 @@ export async function recordPageEnergy(slug: string): Promise<number | null> {
   if (error) return null;
   return typeof data === 'number' ? data : null;
 }
+
+export async function listPublicOrbPages(): Promise<Array<{ slug: string; creator: CreatorProfile }>> {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('orb_pages')
+    .select('slug, creator')
+    .order('updated_at', { ascending: false })
+    .limit(50);
+
+  if (error || !data) return [];
+  return data
+    .filter((row) => row.slug && row.creator)
+    .map((row) => ({ slug: row.slug as string, creator: row.creator as CreatorProfile }));
+}

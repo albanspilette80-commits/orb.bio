@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
 import {
   supabase,
@@ -11,6 +12,7 @@ import {
   loadPlanetClicks,
   recordPlanetClick,
   recordPageEnergy,
+  listPublicOrbPages,
 } from './lib/supabase';
 import {
   PlanetTheme,
@@ -28,6 +30,7 @@ import {
   ChatMessage,
   BookingRequest,
   CREATOR,
+  CREATORS_DB,
   INITIAL_PLANETS,
   THEME_STYLES,
   SPACE_THEMES,
@@ -308,6 +311,16 @@ export default function OrbitBioPage({
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const cloudLoadedRef = useRef<boolean>(false);
   const saveTimerRef = useRef<number>(0);
+  const router = useRouter();
+  const [showConstellationModal, setShowConstellationModal] = useState(false);
+  const [constellationQuery, setConstellationQuery] = useState('');
+  const [constellationDomain, setConstellationDomain] = useState<
+    'all' | 'constellation' | 'music' | 'stage' | 'visual'
+  >('all');
+  const [remoteCreators, setRemoteCreators] = useState<
+    Array<{ slug: string; creator: CreatorProfile }>
+  >([]);
+  const remoteCreatorsLoadedRef = useRef(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isListView, setIsListView] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'none' | 'editor' | 'analytics'>('none');
@@ -1927,6 +1940,143 @@ export default function OrbitBioPage({
   );
   const totalClicks = useMemo(() => planets.reduce((sum, p) => sum + p.clicks, 0), [planets]);
 
+  // Raccourci clavier Ctrl+K / Cmd+K pour ouvrir la recherche de constellations
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShowConstellationModal((prev) => !prev);
+      } else if (e.key === 'Escape' && showConstellationModal) {
+        setShowConstellationModal(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showConstellationModal]);
+
+  // Charger les pages publiques depuis Supabase à l'ouverture de la recherche
+  useEffect(() => {
+    if (!showConstellationModal || remoteCreatorsLoadedRef.current) return;
+    remoteCreatorsLoadedRef.current = true;
+    listPublicOrbPages().then((rows) => {
+      if (rows.length > 0) setRemoteCreators(rows);
+    });
+  }, [showConstellationModal]);
+
+  const constellationEntries = useMemo(() => {
+    const satSlugs = new Set((creator.satellites || []).map((s) => s.slug.toLowerCase()));
+    const bySlug = new Map<
+      string,
+      {
+        slug: string;
+        name: string;
+        shortName: string;
+        handle: string;
+        bio: string;
+        accent: string;
+        avatarUrl?: string;
+        isSatellite: boolean;
+        isCurrent: boolean;
+        domains: Array<'music' | 'stage' | 'visual'>;
+      }
+    >();
+
+    const classifyDomains = (text: string): Array<'music' | 'stage' | 'visual'> => {
+      const t = text.toLowerCase();
+      const d: Array<'music' | 'stage' | 'visual'> = [];
+      if (/rap|musi|son|chanteu|dj|beat|mixtape|spotify|album|audio/.test(t)) d.push('music');
+      if (/scène|scene|actr|théâtre|theatre|art|clip|ciné|cine|spectacle/.test(t)) d.push('stage');
+      if (/graff|mural|illustr|visuel|design|photo|street|dessin|peint/.test(t)) d.push('visual');
+      return d;
+    };
+
+    Object.entries(CREATORS_DB).forEach(([slug, entry]) => {
+      const c = entry.creator;
+      const displayName = c.handle.replace(/^@/, '') || c.shortName;
+      bySlug.set(slug.toLowerCase(), {
+        slug,
+        name: displayName,
+        shortName: c.shortName,
+        handle: c.handle,
+        bio: c.bio,
+        accent: c.accentColor || '#38bdf8',
+        avatarUrl: c.avatarUrl,
+        isSatellite: satSlugs.has(slug.toLowerCase()),
+        isCurrent: slug.toLowerCase() === pageSlug.toLowerCase(),
+        domains: classifyDomains(`${displayName} ${c.handle} ${c.bio}`),
+      });
+    });
+
+    remoteCreators.forEach(({ slug, creator: c }) => {
+      const key = slug.toLowerCase();
+      if (key === 'home') return;
+      if (!bySlug.has(key)) {
+        const displayName = (c.handle || '').replace(/^@/, '') || c.shortName || slug;
+        bySlug.set(key, {
+          slug,
+          name: displayName,
+          shortName: c.shortName || slug.slice(0, 3).toUpperCase(),
+          handle: c.handle || `@${slug}`,
+          bio: c.bio || 'Créateur ORB.bio',
+          accent: c.accentColor || '#38bdf8',
+          avatarUrl: c.avatarUrl,
+          isSatellite: satSlugs.has(key),
+          isCurrent: key === pageSlug.toLowerCase(),
+          domains: classifyDomains(`${displayName} ${c.handle} ${c.bio}`),
+        });
+      }
+    });
+
+    (creator.satellites || []).forEach((sat) => {
+      const key = sat.slug.toLowerCase();
+      if (!bySlug.has(key)) {
+        bySlug.set(key, {
+          slug: sat.slug,
+          name: sat.label,
+          shortName: sat.shortName,
+          handle: sat.label.startsWith('@') ? sat.label : `@${sat.slug}`,
+          bio: 'Membre de la constellation',
+          accent: sat.color || '#38bdf8',
+          isSatellite: true,
+          isCurrent: key === pageSlug.toLowerCase(),
+          domains: [],
+        });
+      }
+    });
+
+    const q = constellationQuery.trim().toLowerCase();
+    return Array.from(bySlug.values())
+      .filter((item) => {
+        if (constellationDomain === 'constellation' && !item.isSatellite) return false;
+        if (
+          constellationDomain !== 'all' &&
+          constellationDomain !== 'constellation' &&
+          !item.domains.includes(constellationDomain)
+        ) {
+          return false;
+        }
+        if (!q) return true;
+        return (
+          item.name.toLowerCase().includes(q) ||
+          item.handle.toLowerCase().includes(q) ||
+          item.bio.toLowerCase().includes(q) ||
+          item.slug.toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => Number(b.isSatellite) - Number(a.isSatellite));
+  }, [creator.satellites, remoteCreators, pageSlug, constellationDomain, constellationQuery]);
+
+  const handleRandomCreator = () => {
+    const candidates = constellationEntries.filter((e) => !e.isCurrent);
+    if (candidates.length === 0) {
+      triggerToast('Aucun autre créateur trouvé');
+      return;
+    }
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    setShowConstellationModal(false);
+    router.push(`/${pick.slug}`);
+  };
+
   return (
     <main
       onPointerDown={handleCanvasPointerDown}
@@ -2169,6 +2319,20 @@ export default function OrbitBioPage({
             <span>🧭</span>
             <span>3D</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setShowConstellationModal(true)}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center justify-center ${
+              showConstellationModal
+                ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
+                : 'bg-slate-950/80 text-cyan-200/80 border-cyan-500/25 hover:border-cyan-400'
+            }`}
+            title="Explorer la constellation et chercher un créateur (Ctrl+K)"
+            aria-label="Rechercher dans la constellation"
+          >
+            <span>🔍</span>
+          </button>
         </div>
       </header>
       )}
@@ -2177,54 +2341,28 @@ export default function OrbitBioPage({
       <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-1 gap-3 sm:gap-2 min-h-0">
         {!isListView ? (
           <>
-            {(creator.satellites && creator.satellites.length > 0) || activeNote ? (
+            {activeNote ? (
               <div className="flex flex-col items-center justify-center gap-1.5 z-20">
-                {creator.satellites && creator.satellites.length > 0 && (
-                  <div className="flex flex-wrap items-center justify-center gap-1.5">
-                    <span className="text-[10px] uppercase tracking-wider font-mono text-cyan-300/70 mr-0.5">
-                      Constellation
-                    </span>
-                    {creator.satellites.map((sat) => (
-                      <Link
-                        key={sat.id}
-                        href={`/${sat.slug}`}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/30 hover:border-cyan-300 text-[11px] font-semibold text-white shadow-sm transition"
-                      >
-                        <span
-                          className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-black text-slate-950 shrink-0"
-                          style={{ backgroundColor: sat.color }}
-                        >
-                          {sat.shortName}
-                        </span>
-                        <span>{sat.label}</span>
-                        <span className="text-cyan-300 text-[10px]">↗</span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-
-                {activeNote && (
-                  <div
-                    style={{
-                      borderColor: `${accentColor}45`,
-                      ...(notesList.length > 1
-                        ? {
-                            opacity: notePhase === 'leaving' ? 0 : 1,
-                            transform: notePhase === 'leaving' ? 'scale(0.92)' : 'scale(1)',
-                            filter: notePhase === 'leaving' ? 'blur(4px)' : 'blur(0px)',
-                            transition:
-                              'opacity 460ms ease, transform 460ms cubic-bezier(0.22, 1, 0.36, 1), filter 460ms ease',
-                          }
-                        : {}),
-                    }}
-                    className={`${
-                      notesList.length === 1 ? 'capsule-breath' : ''
-                    } max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-[11px] text-cyan-100/90 shadow-sm flex items-center gap-1.5`}
-                  >
-                    <span className="shrink-0">💭</span>
-                    <span className="truncate">{activeNote}</span>
-                  </div>
-                )}
+                <div
+                  style={{
+                    borderColor: `${accentColor}45`,
+                    ...(notesList.length > 1
+                      ? {
+                          opacity: notePhase === 'leaving' ? 0 : 1,
+                          transform: notePhase === 'leaving' ? 'scale(0.92)' : 'scale(1)',
+                          filter: notePhase === 'leaving' ? 'blur(4px)' : 'blur(0px)',
+                          transition:
+                            'opacity 460ms ease, transform 460ms cubic-bezier(0.22, 1, 0.36, 1), filter 460ms ease',
+                        }
+                      : {}),
+                  }}
+                  className={`${
+                    notesList.length === 1 ? 'capsule-breath' : ''
+                  } max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-[11px] text-cyan-100/90 shadow-sm flex items-center gap-1.5`}
+                >
+                  <span className="shrink-0">💭</span>
+                  <span className="truncate">{activeNote}</span>
+                </div>
               </div>
             ) : null}
 
@@ -4833,6 +4971,165 @@ export default function OrbitBioPage({
                 )}
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* MODALE EXPLORER / CONSTELLATIONS */}
+      {showConstellationModal && (
+        <div
+          onClick={() => setShowConstellationModal(false)}
+          className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-cyan-400/40 p-5 space-y-3.5 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-cyan-300 text-sm">✦</span>
+                <h2 className="font-bold text-sm sm:text-base text-white">
+                  Constellations &amp; Créateurs
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowConstellationModal(false)}
+                className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
+                aria-label="Fermer la recherche"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* BARRE DE RECHERCHE DIRECTE */}
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-cyan-300/80 pointer-events-none">
+                🔍
+              </span>
+              <input
+                type="text"
+                autoFocus
+                value={constellationQuery}
+                onChange={(e) => setConstellationQuery(e.target.value)}
+                placeholder="Chercher un créateur, @pseudo ou domaine..."
+                className="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-cyan-400"
+              />
+              {constellationQuery && (
+                <button
+                  type="button"
+                  onClick={() => setConstellationQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                  aria-label="Effacer la recherche"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* FILTRES PAR DOMAINE (DÉFILABLES) */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              {[
+                { id: 'all', label: 'Tous' },
+                ...(creator.satellites && creator.satellites.length > 0
+                  ? [{ id: 'constellation', label: '✦ Constellation' }]
+                  : []),
+                { id: 'music', label: '🎵 Musique' },
+                { id: 'stage', label: '🎭 Scène & Art' },
+                { id: 'visual', label: '🎨 Visuel & Street' },
+              ].map((tab) => {
+                const active = constellationDomain === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() =>
+                      setConstellationDomain(
+                        tab.id as 'all' | 'constellation' | 'music' | 'stage' | 'visual'
+                      )
+                    }
+                    className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                      active
+                        ? 'bg-cyan-500/25 text-cyan-100 border-cyan-400'
+                        : 'bg-slate-900/80 text-slate-300 border-white/10 hover:border-cyan-400/50'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* LISTE DÉFILABLE DES CRÉATEURS */}
+            <div className="max-h-72 overflow-y-auto pr-1 space-y-2">
+              {constellationEntries.length === 0 ? (
+                <div className="py-8 text-center text-xs text-slate-400">
+                  Aucun créateur ne correspond à cette recherche.
+                </div>
+              ) : (
+                constellationEntries.map((entry) => (
+                  <Link
+                    key={entry.slug}
+                    href={`/${entry.slug}`}
+                    onClick={() => setShowConstellationModal(false)}
+                    className="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-white/10 hover:border-cyan-400/50 transition group"
+                  >
+                    {entry.avatarUrl ? (
+                      <img
+                        src={entry.avatarUrl}
+                        alt={entry.name}
+                        className="w-9 h-9 rounded-full object-cover border border-white/20 shrink-0"
+                      />
+                    ) : (
+                      <span
+                        className="w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-black text-slate-950 shrink-0"
+                        style={{ backgroundColor: entry.accent }}
+                      >
+                        {entry.shortName}
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-bold text-xs text-white truncate">{entry.name}</span>
+                        <span className="text-[10px] font-mono text-cyan-300/80 truncate">
+                          {entry.handle}
+                        </span>
+                        {entry.isSatellite && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[9px] font-semibold text-cyan-200 shrink-0">
+                            ✦ Lié
+                          </span>
+                        )}
+                        {entry.isCurrent && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[9px] font-semibold text-emerald-200 shrink-0">
+                            Actuel
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-400 truncate mt-0.5">{entry.bio}</p>
+                    </div>
+                    <span className="text-cyan-300/70 group-hover:text-cyan-200 text-xs shrink-0 transition">
+                      ↗
+                    </span>
+                  </Link>
+                ))
+              )}
+            </div>
+
+            {/* PIED DE MODALE : COMPTEUR + VOYAGE ALÉATOIRE */}
+            <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+              <span className="text-slate-400">
+                {constellationEntries.length}{' '}
+                {constellationEntries.length > 1 ? 'créateurs' : 'créateur'}
+              </span>
+              <button
+                type="button"
+                onClick={handleRandomCreator}
+                className="px-3 py-1 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-semibold cursor-pointer transition flex items-center gap-1.5"
+              >
+                <span>🎲</span>
+                <span>Découvrir au hasard</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
