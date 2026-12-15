@@ -2,6 +2,15 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import type { User } from '@supabase/supabase-js';
+import {
+  supabase,
+  loadOrbPage,
+  saveOrbPage,
+  loadPlanetClicks,
+  recordPlanetClick,
+  recordPageEnergy,
+} from './lib/supabase';
 import {
   PlanetTheme,
   OrbitShape,
@@ -37,6 +46,7 @@ import {
 const CREATOR_SIGNUP_URL = 'https://tally.so/r/5X1jqZ';
 
 interface OrbitBioPageProps {
+  pageSlug?: string;
   initialCreator?: CreatorProfile;
   initialPlanets?: Planet[];
 }
@@ -279,12 +289,22 @@ const SPACE_THEME_ENTRIES = Object.entries(SPACE_THEMES) as [
 ][];
 
 export default function OrbitBioPage({
+  pageSlug = 'home',
   initialCreator = CREATOR,
   initialPlanets = INITIAL_PLANETS,
 }: OrbitBioPageProps) {
   const [creator, setCreator] = useState<CreatorProfile>(initialCreator);
   const [avatarError, setAvatarError] = useState(false);
   const [planets, setPlanets] = useState<Planet[]>(initialPlanets);
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [authLoading, setAuthLoading] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const cloudLoadedRef = useRef<boolean>(false);
+  const saveTimerRef = useRef<number>(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isListView, setIsListView] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'none' | 'editor' | 'analytics'>('none');
@@ -1098,6 +1118,121 @@ export default function OrbitBioPage({
     }
   };
 
+  // 1. Suivre la session Supabase Auth (connexion créateur)
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getUser().then(({ data }) => {
+      setAuthUser(data.user ?? null);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthUser(session?.user ?? null);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  // 2. Charger la config sauvegardée + les vrais compteurs de clics depuis Supabase
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const [remotePage, remoteClicks] = await Promise.all([
+        loadOrbPage(pageSlug),
+        loadPlanetClicks(pageSlug),
+      ]);
+      if (cancelled) return;
+      if (remotePage) {
+        setCreator(remotePage.creator);
+        setPlanets(
+          remotePage.planets.map((p) => ({
+            ...p,
+            clicks: remoteClicks[p.id] ?? p.clicks ?? 0,
+          }))
+        );
+        if (typeof remotePage.energy_count === 'number') {
+          setEnergyCount(remotePage.energy_count);
+        }
+      } else if (Object.keys(remoteClicks).length > 0) {
+        setPlanets((prev) =>
+          prev.map((p) => ({
+            ...p,
+            clicks: remoteClicks[p.id] ?? p.clicks ?? 0,
+          }))
+        );
+      }
+      cloudLoadedRef.current = true;
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [pageSlug]);
+
+  // 3. Sauvegarde automatique (Auto-Save 900ms) dès qu'un créateur connecté modifie sa page
+  useEffect(() => {
+    if (!authUser || !cloudLoadedRef.current) return;
+    setSaveStatus('saving');
+    window.clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = window.setTimeout(async () => {
+      const cleanCreator: CreatorProfile = {
+        ...creator,
+        avatarUrl:
+          creator.avatarUrl?.startsWith('data:') || creator.avatarUrl?.startsWith('blob:')
+            ? ''
+            : creator.avatarUrl,
+        audioPreviewUrl:
+          creator.audioPreviewUrl?.startsWith('data:') || creator.audioPreviewUrl?.startsWith('blob:')
+            ? ''
+            : creator.audioPreviewUrl,
+      };
+      const res = await saveOrbPage(pageSlug, authUser.id, cleanCreator, planets, energyCount);
+      setSaveStatus(res.ok ? 'saved' : 'error');
+    }, 900);
+    return () => window.clearTimeout(saveTimerRef.current);
+  }, [authUser, creator, planets, energyCount, pageSlug]);
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) {
+      triggerToast('Supabase non configuré');
+      return;
+    }
+    const email = authEmail.trim();
+    const password = authPassword;
+    if (!email || password.length < 6) {
+      triggerToast('Email valide et mot de passe (6+ car.) requis');
+      return;
+    }
+    setAuthLoading(true);
+    try {
+      if (authMode === 'signup') {
+        const { error } = await supabase.auth.signUp({ email, password });
+        if (error) {
+          triggerToast(error.message);
+        } else {
+          triggerToast('Compte créé ! Vérifie ton email ou connecte-toi.');
+          setShowAuthModal(false);
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+          triggerToast(error.message);
+        } else {
+          triggerToast('Connecté — tes modifications sont sauvegardées auto !');
+          setShowAuthModal(false);
+        }
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setDrawerMode('none');
+    triggerToast('Déconnecté');
+  };
+
+  const canEdit = isAdmin || Boolean(authUser);
+
   const handleSendForce = () => {
     setEnergyCount((prev) => {
       const next = prev + 1;
@@ -1108,6 +1243,7 @@ export default function OrbitBioPage({
       }
       return next;
     });
+    recordPageEnergy(pageSlug).catch(() => {});
     if (typeof window !== 'undefined') {
       spawnBurst(window.innerWidth / 2, window.innerHeight / 2, spaceStyle.starAccent, 14);
     }
@@ -1123,6 +1259,13 @@ export default function OrbitBioPage({
     setPlanets((prev) =>
       prev.map((p) => (p.id === planetId ? { ...p, clicks: p.clicks + 1 } : p))
     );
+    recordPlanetClick(pageSlug, planetId).then((realClicks) => {
+      if (typeof realClicks === 'number') {
+        setPlanets((prev) =>
+          prev.map((p) => (p.id === planetId ? { ...p, clicks: realClicks } : p))
+        );
+      }
+    });
     playSpaceSound('planet');
     setBookingSent(false);
     setSecretInput('');
@@ -1858,7 +2001,7 @@ export default function OrbitBioPage({
               {isListView ? 'Orbite' : 'Liste'}
             </button>
 
-            {isAdmin && (
+            {canEdit && (
               <>
                 <button
                   type="button"
@@ -1885,6 +2028,19 @@ export default function OrbitBioPage({
                 </button>
               </>
             )}
+
+            <button
+              type="button"
+              onClick={() => setShowAuthModal(true)}
+              className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                authUser
+                  ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/45 hover:border-emerald-300'
+                  : 'bg-slate-900/80 text-cyan-200/90 border-cyan-500/30 hover:border-cyan-400'
+              }`}
+              title={authUser ? `Connecté : ${authUser.email}` : 'Connexion créateur'}
+            >
+              {authUser ? '● Compte' : 'Connexion'}
+            </button>
           </div>
         </div>
 
@@ -2560,13 +2716,13 @@ export default function OrbitBioPage({
               <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-3.5 space-y-1">
                 <div className="flex justify-between text-xs text-cyan-300/80">
                   <span>Aperçu en direct</span>
-                  {isAdmin && <span className="font-mono">{selectedPlanet.clicks} clics</span>}
+                  {canEdit && <span className="font-mono">{selectedPlanet.clicks} clics</span>}
                 </div>
                 <div className="text-xs font-semibold text-white">{selectedPlanet.previewTitle}</div>
                 <div className="text-xs text-cyan-200/70">{selectedPlanet.previewStats}</div>
               </div>
             ) : (
-              isAdmin && (
+              canEdit && (
                 <div className="flex justify-end">
                   <span className="px-2.5 py-1 rounded-full bg-slate-900/90 border border-cyan-500/30 font-mono text-[11px] text-cyan-300">
                     {selectedPlanet.clicks} clics
@@ -3040,15 +3196,42 @@ export default function OrbitBioPage({
         </div>
       )}
 
-      {/* TIROIR ÉDITEUR COMPLET (?admin=1 uniquement) */}
-      {isAdmin && drawerMode === 'editor' && (
+      {/* TIROIR ÉDITEUR COMPLET (CRÉATEUR CONNECTÉ OU ?admin=1) */}
+      {canEdit && drawerMode === 'editor' && (
         <aside className="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
-          <div className="flex items-center justify-between pb-2.5 border-b border-cyan-500/25">
-            <h2 className="font-bold text-sm text-white">Éditeur Système Solaire</h2>
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-cyan-500/25">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="font-bold text-sm text-white truncate">Éditeur Système Solaire</h2>
+              {authUser ? (
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono shrink-0 ${
+                    saveStatus === 'saving'
+                      ? 'bg-amber-500/20 text-amber-200'
+                      : saveStatus === 'error'
+                      ? 'bg-rose-500/20 text-rose-200'
+                      : 'bg-emerald-500/20 text-emerald-200'
+                  }`}
+                >
+                  {saveStatus === 'saving'
+                    ? '⏳ Sauvegarde...'
+                    : saveStatus === 'error'
+                    ? '⚠ Erreur'
+                    : '✓ Auto-save'}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowAuthModal(true)}
+                  className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 text-[10px] font-semibold cursor-pointer shrink-0 hover:bg-cyan-500/30"
+                >
+                  Connecter pour sauver
+                </button>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => setDrawerMode('none')}
-              className="px-2 py-1 rounded-lg bg-white/5 text-cyan-200 text-xs cursor-pointer"
+              className="px-2 py-1 rounded-lg bg-white/5 text-cyan-200 text-xs cursor-pointer shrink-0"
             >
               ✕
             </button>
@@ -4135,8 +4318,8 @@ export default function OrbitBioPage({
         </aside>
       )}
 
-      {/* TIROIR STATISTIQUES (?admin=1 uniquement) */}
-      {isAdmin && drawerMode === 'analytics' && (
+      {/* TIROIR STATISTIQUES (CRÉATEUR CONNECTÉ OU ?admin=1) */}
+      {canEdit && drawerMode === 'analytics' && (
         <aside className="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between pb-2.5 border-b border-cyan-500/25">
             <h2 className="font-bold text-sm text-white">Statistiques en direct</h2>
@@ -4434,6 +4617,94 @@ export default function OrbitBioPage({
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {/* MODALE CONNEXION / COMPTE CRÉATEUR (SUPABASE AUTH) */}
+      {showAuthModal && (
+        <div
+          onClick={() => setShowAuthModal(false)}
+          className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-3xl bg-slate-950/95 border border-cyan-400/45 p-5 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold text-base text-white">
+                {authUser ? 'Mon Compte Créateur' : authMode === 'login' ? 'Connexion Créateur' : 'Créer un Compte'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowAuthModal(false)}
+                className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {authUser ? (
+              <div className="space-y-3">
+                <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/35 p-3 text-xs space-y-1">
+                  <div className="text-emerald-300 font-bold">✓ Connecté (Sauvegarde auto active)</div>
+                  <div className="text-slate-200 truncate">{authUser.email}</div>
+                  <div className="text-[11px] text-cyan-200/75">
+                    Page synchronisée : <span className="font-mono text-cyan-300">/{pageSlug}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 font-bold text-xs cursor-pointer transition"
+                >
+                  Se déconnecter
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleAuthSubmit} className="space-y-3">
+                <p className="text-xs text-cyan-100/80 leading-relaxed">
+                  Connecte-toi pour sauvegarder automatiquement tes planètes, liens et statistiques de clics sur Supabase.
+                </p>
+                <input
+                  type="email"
+                  required
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  placeholder="ton@email.com"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  placeholder="Mot de passe (6+ caractères)"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                />
+                <button
+                  type="submit"
+                  disabled={authLoading}
+                  className="w-full py-2.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs cursor-pointer hover:brightness-110 transition disabled:opacity-50"
+                >
+                  {authLoading
+                    ? 'Chargement...'
+                    : authMode === 'login'
+                    ? 'Se connecter'
+                    : 'Créer mon compte'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuthMode((m) => (m === 'login' ? 'signup' : 'login'))}
+                  className="w-full text-center text-[11px] text-cyan-300 hover:underline cursor-pointer"
+                >
+                  {authMode === 'login'
+                    ? 'Pas encore de compte ? Créer un compte'
+                    : 'Déjà un compte ? Se connecter'}
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       )}
 

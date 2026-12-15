@@ -1,0 +1,88 @@
+import { createClient } from '@supabase/supabase-js';
+import type { CreatorProfile, Planet } from '../orbitData';
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+
+export const supabase =
+  supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
+
+export interface OrbPageRow {
+  slug: string;
+  owner_id: string | null;
+  creator: CreatorProfile;
+  planets: Planet[];
+  energy_count: number;
+  updated_at: string;
+}
+
+export async function loadOrbPage(slug: string): Promise<OrbPageRow | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('orb_pages')
+    .select('slug, owner_id, creator, planets, energy_count, updated_at')
+    .eq('slug', slug)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return data as OrbPageRow;
+}
+
+export async function saveOrbPage(
+  slug: string,
+  ownerId: string,
+  creator: CreatorProfile,
+  planets: Planet[],
+  energyCount: number
+): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase) return { ok: false, error: 'Supabase non configuré' };
+
+  const { error } = await supabase.from('orb_pages').upsert(
+    {
+      slug,
+      owner_id: ownerId,
+      creator,
+      planets,
+      energy_count: energyCount,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'slug' }
+  );
+
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
+export async function loadPlanetClicks(slug: string): Promise<Record<string, number>> {
+  if (!supabase) return {};
+  const { data, error } = await supabase
+    .from('planet_clicks')
+    .select('planet_id, clicks')
+    .eq('slug', slug);
+
+  if (error || !data) return {};
+  const map: Record<string, number> = {};
+  for (const row of data) {
+    map[row.planet_id] = row.clicks;
+  }
+  return map;
+}
+
+export async function recordPlanetClick(slug: string, planetId: string): Promise<number | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('increment_planet_click', {
+    p_slug: slug,
+    p_planet_id: planetId,
+  });
+  if (error) return null;
+  return typeof data === 'number' ? data : null;
+}
+
+export async function recordPageEnergy(slug: string): Promise<number | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('increment_page_energy', {
+    p_slug: slug,
+  });
+  if (error) return null;
+  return typeof data === 'number' ? data : null;
+}

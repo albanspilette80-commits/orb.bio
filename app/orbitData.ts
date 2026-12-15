@@ -1015,6 +1015,7 @@ export const CREATORS_DB: Record<
         previewStats: 'Formulaire devis direct intégré',
         badgeColor: '#fcd34d',
       },
+
     ],
   },
 };

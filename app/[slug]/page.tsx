@@ -22,6 +22,7 @@ export default async function CreatorOrbitPage({
 
   return (
     <OrbitBioPage
+      pageSlug={slug.toLowerCase()}
       initialCreator={entry.creator}
       initialPlanets={entry.planets}
     />
