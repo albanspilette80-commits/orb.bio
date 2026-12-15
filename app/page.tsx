@@ -1448,25 +1448,26 @@ export default function OrbitBioPage({
     }
   };
 
-  const handleExportConfig = () => {
-    const slug = creator.handle.replace(/^@/, '').toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'creator';
-    const cleanCreator = {
+  const handleManualSave = async () => {
+    if (!authUser) {
+      setShowAuthModal(true);
+      return;
+    }
+    setSaveStatus('saving');
+    const cleanCreator: CreatorProfile = {
       ...creator,
       avatarUrl:
         creator.avatarUrl?.startsWith('data:') || creator.avatarUrl?.startsWith('blob:')
           ? ''
-          : normalizedAvatarUrl,
+          : creator.avatarUrl,
       audioPreviewUrl:
         creator.audioPreviewUrl?.startsWith('data:') || creator.audioPreviewUrl?.startsWith('blob:')
           ? ''
-          : normalizedAudioUrl,
+          : creator.audioPreviewUrl,
     };
-    const snippet = `  '${slug}': ${JSON.stringify({ creator: cleanCreator, planets }, null, 2).replace(/\n/g, '\n  ')},`;
-    if (copyToClipboard(snippet)) {
-      triggerToast('Config TypeScript copiée pour CREATORS_DB !');
-    } else {
-      triggerToast('Copie presse-papiers non disponible');
-    }
+    const res = await saveOrbPage(pageSlug, authUser.id, cleanCreator, planets, energyCount);
+    setSaveStatus(res.ok ? 'saved' : 'error');
+    triggerToast(res.ok ? 'Page sauvegardée sur Supabase !' : 'Erreur de sauvegarde');
   };
 
   const handleSetReminder = (planet: Planet) => {
@@ -4308,11 +4309,11 @@ export default function OrbitBioPage({
 
             <button
               type="button"
-              onClick={handleExportConfig}
+              onClick={handleManualSave}
               className="w-full py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-cyan-950 border border-cyan-400/45 text-cyan-200 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2"
             >
-              <span>📋</span>
-              <span>Copier ma config (CREATORS_DB)</span>
+              <span>💾</span>
+              <span>{authUser ? 'Sauvegarder maintenant' : 'Se connecter pour sauvegarder'}</span>
             </button>
           </div>
         </aside>
@@ -4334,8 +4335,8 @@ export default function OrbitBioPage({
           <div className="flex-1 overflow-y-auto py-3 space-y-3">
             <div className="grid grid-cols-2 gap-2.5">
               <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3">
-                <div className="text-xs text-cyan-300/75">Visites (30j)</div>
-                <div className="font-bold text-xl text-white">14 820</div>
+                <div className="text-xs text-cyan-300/75">Énergie (⚡)</div>
+                <div className="font-bold text-xl text-white">{energyCount}</div>
               </div>
               <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3">
                 <div className="text-xs text-cyan-300/75">Clics Planètes</div>
