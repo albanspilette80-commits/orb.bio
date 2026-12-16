@@ -265,6 +265,14 @@ export interface CreatorProfile {
   chatWelcome?: string;
   satellites?: SatelliteLink[];
   epk?: CreatorEpk;
+  vcard?: {
+    fullName?: string;
+    phone?: string;
+    email?: string;
+    organization?: string;
+    city?: string;
+    note?: string;
+  };
 }
 
 export interface PlanetLink {

@@ -327,6 +327,8 @@ export default function OrbitBioPage({
   const [drawerMode, setDrawerMode] = useState<'none' | 'editor' | 'analytics'>('none');
   const [selectedPlanetId, setSelectedPlanetId] = useState<string | null>(null);
   const [showCreatorModal, setShowCreatorModal] = useState(false);
+  const [isEditingEpk, setIsEditingEpk] = useState(false);
+  const [showVCardModal, setShowVCardModal] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const [isProMode, setIsProMode] = useState(false);
   const [newLabel, setNewLabel] = useState('');
@@ -1669,26 +1671,40 @@ export default function OrbitBioPage({
   };
 
   const handleDownloadVCard = () => {
-    const slug = creator.handle.replace(/^@/, '').toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'orbit';
-    const email = creator.epk?.bookingEmail || 'contact@orb.bio';
-    const vcf = [
+    const slug = creator.handle.replace(/^@/, '').toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'orb';
+    const fullName = (creator.vcard?.fullName || creator.handle).trim();
+    const email = (creator.vcard?.email || creator.epk?.bookingEmail || 'contact@orb.bio').trim();
+    const phone = (creator.vcard?.phone || '').trim();
+    const org = (creator.vcard?.organization || 'ORB.bio').trim();
+    const city = (creator.vcard?.city || '').trim();
+    const note = (creator.vcard?.note || creator.bio || '').replace(/\r?\n/g, ' ').trim();
+    const rawUrl = (creator.profileUrl || `orb.bio/${pageSlug}`).trim();
+    const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+
+    const lines = [
       'BEGIN:VCARD',
       'VERSION:3.0',
-      `FN:${creator.handle}`,
-      `ORG:ORB.bio`,
-      `EMAIL;TYPE=INTERNET:${email}`,
-      `URL:https://${creator.profileUrl}`,
-      `NOTE:${creator.bio}`,
+      `FN:${fullName}`,
+      `N:;${fullName};;;`,
+      org ? `ORG:${org}` : '',
+      phone ? `TEL;TYPE=CELL,VOICE:${phone}` : '',
+      email ? `EMAIL;TYPE=INTERNET:${email}` : '',
+      city ? `ADR;TYPE=WORK:;;;${city};;;` : '',
+      `URL:${safeUrl}`,
+      note ? `NOTE:${note}` : '',
       'END:VCARD',
-    ].join('\r\n');
-    const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+    ].filter(Boolean);
+
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `${slug}.vcf`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
-    triggerToast(`Fiche contact ${creator.handle} enregistrée !`);
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    triggerToast(`Fiche contact ${fullName} enregistrée (.vcf) !`);
   };
 
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLElement>) => {
@@ -2355,18 +2371,16 @@ export default function OrbitBioPage({
               </>
             )}
 
-            <button
-              type="button"
-              onClick={() => setShowAuthModal(true)}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                authUser
-                  ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/45 hover:border-emerald-300'
-                  : 'bg-slate-900/80 text-cyan-200/90 border-cyan-500/30 hover:border-cyan-400'
-              }`}
-              title={authUser ? `Connecté : ${authUser.email}` : 'Connexion créateur'}
-            >
-              {authUser ? '● Compte' : 'Connexion'}
-            </button>
+            {!authUser && (
+              <button
+                type="button"
+                onClick={() => setShowAuthModal(true)}
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer bg-slate-900/80 text-cyan-200/90 border-cyan-500/30 hover:border-cyan-400"
+                title="Connexion créateur"
+              >
+                Connexion
+              </button>
+            )}
           </div>
         </div>
 
@@ -3340,7 +3354,14 @@ export default function OrbitBioPage({
               </button>
               <button
                 type="button"
-                onClick={handleDownloadVCard}
+                onClick={() => {
+                  if (canEdit) {
+                    setShowCreatorModal(false);
+                    setShowVCardModal(true);
+                  } else {
+                    handleDownloadVCard();
+                  }
+                }}
                 className="py-2.5 px-3 rounded-xl bg-slate-900 border border-emerald-400/45 hover:border-emerald-300 text-emerald-200 text-xs font-bold cursor-pointer transition"
               >
                 + Contact (.vcf)
@@ -3366,6 +3387,35 @@ export default function OrbitBioPage({
                 EPK / Pro
               </button>
             </div>
+
+            {authUser && (
+              <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[10px] text-emerald-300/90 font-semibold truncate">
+                    ● {authUser.email}
+                  </div>
+                  {!isPageOwner && userOwnedSlug && (
+                    <Link
+                      href={userOwnedSlug === 'home' ? '/' : `/${userOwnedSlug}`}
+                      onClick={() => setShowCreatorModal(false)}
+                      className="text-[10px] font-mono text-cyan-300 hover:underline"
+                    >
+                      Aller sur ma page (/{userOwnedSlug}) →
+                    </Link>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleSignOut();
+                    setShowCreatorModal(false);
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 font-bold text-[11px] cursor-pointer transition shrink-0"
+                >
+                  Se déconnecter
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -3373,12 +3423,15 @@ export default function OrbitBioPage({
       {/* MODALE MEDIA KIT / EPK PRESS */}
       {showEpkModal && (
         <div
-          onClick={() => setShowEpkModal(false)}
+          onClick={() => {
+            setShowEpkModal(false);
+            setIsEditingEpk(false);
+          }}
           className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-cyan-400/45 p-5 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-cyan-400/45 p-5 space-y-4 shadow-2xl max-h-[88dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between gap-2">
               <div>
@@ -3387,68 +3440,310 @@ export default function OrbitBioPage({
                 </span>
                 <h2 className="font-bold text-lg text-white mt-1">{creator.handle}</h2>
               </div>
+              <div className="flex items-center gap-1.5">
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingEpk((v) => !v)}
+                    className={`px-2.5 py-1 rounded-xl text-xs font-semibold border cursor-pointer transition ${
+                      isEditingEpk
+                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
+                        : 'bg-cyan-500/15 text-cyan-200 border-cyan-400/40 hover:bg-cyan-500/25'
+                    }`}
+                  >
+                    {isEditingEpk ? '✓ Terminer' : '✏️ Éditer'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEpkModal(false);
+                    setIsEditingEpk(false);
+                  }}
+                  className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            {isEditingEpk && canEdit ? (
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-semibold text-cyan-200">
+                    Bio officielle (dossier presse)
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={creator.epk?.pressBio ?? creator.bio}
+                    onChange={(e) =>
+                      setCreator((prev) => ({
+                        ...prev,
+                        epk: {
+                          pressBio: e.target.value,
+                          bookingEmail: prev.epk?.bookingEmail || 'contact@orb.bio',
+                          pressPhotosUrl: prev.epk?.pressPhotosUrl || '',
+                          keyStats: prev.epk?.keyStats || [],
+                        },
+                      }))
+                    }
+                    placeholder="Présentation officielle prête à copier par les médias et programmateurs..."
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-semibold text-cyan-200">
+                    Chiffres clés / Badges (séparés par des virgules)
+                  </label>
+                  <input
+                    type="text"
+                    value={(creator.epk?.keyStats || []).join(', ')}
+                    onChange={(e) => {
+                      const stats = e.target.value
+                        .split(',')
+                        .map((s) => s.trim())
+                        .filter(Boolean);
+                      setCreator((prev) => ({
+                        ...prev,
+                        epk: {
+                          pressBio: prev.epk?.pressBio || prev.bio,
+                          bookingEmail: prev.epk?.bookingEmail || 'contact@orb.bio',
+                          pressPhotosUrl: prev.epk?.pressPhotosUrl || '',
+                          keyStats: stats,
+                        },
+                      }));
+                    }}
+                    placeholder="Ex : 120K+ streams, Belgique, Booking ouvert"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-semibold text-cyan-200">
+                    Email Pro / Booking
+                  </label>
+                  <input
+                    type="email"
+                    value={creator.epk?.bookingEmail || ''}
+                    onChange={(e) =>
+                      setCreator((prev) => ({
+                        ...prev,
+                        epk: {
+                          pressBio: prev.epk?.pressBio || prev.bio,
+                          bookingEmail: e.target.value,
+                          pressPhotosUrl: prev.epk?.pressPhotosUrl || '',
+                          keyStats: prev.epk?.keyStats || [],
+                        },
+                      }))
+                    }
+                    placeholder="booking@exemple.com"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-semibold text-cyan-200">
+                    Lien Photos HD &amp; Logo (Drive, Dropbox...)
+                  </label>
+                  <input
+                    type="url"
+                    value={creator.epk?.pressPhotosUrl || ''}
+                    onChange={(e) =>
+                      setCreator((prev) => ({
+                        ...prev,
+                        epk: {
+                          pressBio: prev.epk?.pressBio || prev.bio,
+                          bookingEmail: prev.epk?.bookingEmail || 'contact@orb.bio',
+                          pressPhotosUrl: e.target.value,
+                          keyStats: prev.epk?.keyStats || [],
+                        },
+                      }))
+                    }
+                    placeholder="https://drive.google.com/..."
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+                <p className="text-[10px] text-emerald-300/80">
+                  ✓ Sauvegarde automatique activée sur ton compte.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-cyan-300">
+                      Bio officielle (Prête à copier)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const bioText = creator.epk?.pressBio || creator.bio;
+                        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                          navigator.clipboard.writeText(bioText);
+                        }
+                        triggerToast('Bio officielle copiée !');
+                      }}
+                      className="px-2 py-0.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 text-[11px] font-semibold cursor-pointer"
+                    >
+                      📋 Copier
+                    </button>
+                  </div>
+                  <p className="text-xs text-slate-200 leading-relaxed">
+                    {creator.epk?.pressBio || creator.bio}
+                  </p>
+                </div>
+
+                {creator.epk?.keyStats && creator.epk.keyStats.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {creator.epk.keyStats.map((stat, sIdx) => (
+                      <span
+                        key={`epk-stat-${sIdx}`}
+                        className="px-2.5 py-1 rounded-full bg-slate-900 border border-cyan-400/30 text-[11px] font-semibold text-cyan-100"
+                      >
+                        ✦ {stat}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex gap-2">
+                  {creator.epk?.pressPhotosUrl && (
+                    <a
+                      href={creator.epk.pressPhotosUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 py-2.5 px-3 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs text-center hover:brightness-110 transition"
+                    >
+                      Photos HD &amp; Logo →
+                    </a>
+                  )}
+                  <a
+                    href={`mailto:${creator.epk?.bookingEmail || 'contact@orb.bio'}?subject=Booking%20${encodeURIComponent(creator.handle)}`}
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/40 text-cyan-200 font-bold text-xs text-center transition"
+                  >
+                    Contact Pro / Booking
+                  </a>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* MODALE FICHE CONTACT (.VCF) — ÉDITION & TÉLÉCHARGEMENT */}
+      {showVCardModal && (
+        <div
+          onClick={() => setShowVCardModal(false)}
+          className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-emerald-400/45 p-5 space-y-3.5 shadow-2xl max-h-[88dvh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                  Fiche Contact (.vcf)
+                </span>
+                <h2 className="font-bold text-base text-white mt-1">
+                  Informations personnelles
+                </h2>
+              </div>
               <button
                 type="button"
-                onClick={() => setShowEpkModal(false)}
+                onClick={() => setShowVCardModal(false)}
                 className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3.5 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-cyan-300">Bio officielle (Prête à copier)</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const bioText = creator.epk?.pressBio || creator.bio;
-                    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-                      navigator.clipboard.writeText(bioText);
-                    }
-                    triggerToast('Bio officielle copiée !');
-                  }}
-                  className="px-2 py-0.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 text-[11px] font-semibold cursor-pointer"
-                >
-                  📋 Copier
-                </button>
+            <p className="text-[11px] text-slate-300 leading-relaxed">
+              Renseigne uniquement les infos que tu souhaites partager quand un visiteur enregistre ta fiche contact sur son téléphone.
+            </p>
+
+            <div className="space-y-2.5">
+              <input
+                type="text"
+                value={creator.vcard?.fullName ?? creator.handle}
+                onChange={(e) =>
+                  setCreator((prev) => ({
+                    ...prev,
+                    vcard: { ...prev.vcard, fullName: e.target.value },
+                  }))
+                }
+                placeholder="Nom complet ou nom de scène"
+                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/30 text-xs text-white focus:outline-none focus:border-emerald-400"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="tel"
+                  value={creator.vcard?.phone || ''}
+                  onChange={(e) =>
+                    setCreator((prev) => ({
+                      ...prev,
+                      vcard: { ...prev.vcard, phone: e.target.value },
+                    }))
+                  }
+                  placeholder="Téléphone (optionnel)"
+                  className="px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/30 text-xs text-white focus:outline-none focus:border-emerald-400"
+                />
+                <input
+                  type="text"
+                  value={creator.vcard?.city || ''}
+                  onChange={(e) =>
+                    setCreator((prev) => ({
+                      ...prev,
+                      vcard: { ...prev.vcard, city: e.target.value },
+                    }))
+                  }
+                  placeholder="Ville (optionnel)"
+                  className="px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/30 text-xs text-white focus:outline-none focus:border-emerald-400"
+                />
               </div>
-              <p className="text-xs text-slate-200 leading-relaxed">
-                {creator.epk?.pressBio || creator.bio}
-              </p>
+              <input
+                type="email"
+                value={creator.vcard?.email ?? creator.epk?.bookingEmail ?? ''}
+                onChange={(e) =>
+                  setCreator((prev) => ({
+                    ...prev,
+                    vcard: { ...prev.vcard, email: e.target.value },
+                  }))
+                }
+                placeholder="Email de contact"
+                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/30 text-xs text-white focus:outline-none focus:border-emerald-400"
+              />
+              <input
+                type="text"
+                value={creator.vcard?.organization ?? ''}
+                onChange={(e) =>
+                  setCreator((prev) => ({
+                    ...prev,
+                    vcard: { ...prev.vcard, organization: e.target.value },
+                  }))
+                }
+                placeholder="Collectif / Label / Entreprise (optionnel)"
+                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/30 text-xs text-white focus:outline-none focus:border-emerald-400"
+              />
+              <textarea
+                rows={2}
+                value={creator.vcard?.note ?? creator.bio}
+                onChange={(e) =>
+                  setCreator((prev) => ({
+                    ...prev,
+                    vcard: { ...prev.vcard, note: e.target.value },
+                  }))
+                }
+                placeholder="Note courte dans la fiche contact"
+                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/30 text-xs text-white focus:outline-none focus:border-emerald-400"
+              />
             </div>
 
-            {creator.epk?.keyStats && creator.epk.keyStats.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {creator.epk.keyStats.map((stat, sIdx) => (
-                  <span
-                    key={`epk-stat-${sIdx}`}
-                    className="px-2.5 py-1 rounded-full bg-slate-900 border border-cyan-400/30 text-[11px] font-semibold text-cyan-100"
-                  >
-                    ✦ {stat}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <div className="flex gap-2">
-              {creator.epk?.pressPhotosUrl && (
-                <a
-                  href={creator.epk.pressPhotosUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 py-2.5 px-3 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs text-center hover:brightness-110 transition"
-                >
-                  Photos HD & Logo →
-                </a>
-              )}
-              <a
-                href={`mailto:${creator.epk?.bookingEmail || 'contact@orb.bio'}?subject=Booking%20${encodeURIComponent(creator.handle)}`}
-                className="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/40 text-cyan-200 font-bold text-xs text-center transition"
-              >
-                Contact Pro / Booking
-              </a>
-            </div>
+            <button
+              type="button"
+              onClick={handleDownloadVCard}
+              className="w-full py-2.5 rounded-xl bg-linear-to-r from-emerald-500 to-cyan-400 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 active:scale-95 transition"
+            >
+              📥 Télécharger &amp; tester ma fiche (.vcf)
+            </button>
           </div>
         </div>
       )}
