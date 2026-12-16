@@ -377,7 +377,7 @@ export default function OrbitBioPage({
   const [showVipQrPass, setShowVipQrPass] = useState(false);
   const [isWarping, setIsWarping] = useState(true);
   const [hoveredHud, setHoveredHud] = useState<string | null>(null);
-  const [energyCount, setEnergyCount] = useState<number>(128);
+  const [energyCount, setEnergyCount] = useState<number>(0);
   const [avatarAuraColor, setAvatarAuraColor] = useState<string | null>(null);
   const [noteIndex, setNoteIndex] = useState<number>(0);
   const [notePhase, setNotePhase] = useState<'visible' | 'leaving'>('visible');
