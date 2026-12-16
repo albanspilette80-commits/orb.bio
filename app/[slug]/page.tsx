@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import OrbitBioPage from '../page';
 import { CREATORS_DB } from '../orbitData';
@@ -9,7 +10,7 @@ export function generateStaticParams() {
   }));
 }
 
-export default async function CreatorOrbitPage({
+async function CreatorOrbitContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -39,5 +40,23 @@ export default async function CreatorOrbitPage({
       initialCreator={remote.creator}
       initialPlanets={remote.planets}
     />
+  );
+}
+
+export default function CreatorOrbitPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-dvh w-full bg-slate-950 flex items-center justify-center text-cyan-300 text-xs font-mono">
+          Chargement du système solaire...
+        </div>
+      }
+    >
+      <CreatorOrbitContent params={params} />
+    </Suspense>
   );
 }
