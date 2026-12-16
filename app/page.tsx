@@ -823,39 +823,6 @@ export default function OrbitBioPage({
         }
       }
 
-      // Écho Gravitationnel : arc lumineux quand 2 planètes passent très près l'une de l'autre
-      if (echoLineRef.current) {
-        let bestDist = 72;
-        let pair: [typeof svgCoords[number], typeof svgCoords[number]] | null = null;
-        if (introEase > 0.95 && svgCoords.length > 1) {
-          for (let i = 0; i < svgCoords.length; i++) {
-            for (let j = i + 1; j < svgCoords.length; j++) {
-              const d = Math.hypot(svgCoords[i].x - svgCoords[j].x, svgCoords[i].y - svgCoords[j].y);
-              if (d < bestDist) {
-                bestDist = d;
-                pair = [svgCoords[i], svgCoords[j]];
-              }
-            }
-          }
-        }
-        if (pair) {
-          echoLineRef.current.setAttribute('x1', pair[0].x.toFixed(1));
-          echoLineRef.current.setAttribute('y1', pair[0].y.toFixed(1));
-          echoLineRef.current.setAttribute('x2', pair[1].x.toFixed(1));
-          echoLineRef.current.setAttribute('y2', pair[1].y.toFixed(1));
-          echoLineRef.current.style.opacity = String(((72 - bestDist) / 72) * 0.85);
-          echoVisibleRef.current = true;
-          if (bestDist < 42 && currentTs - lastAlignFlashRef.current > 6000) {
-            lastAlignFlashRef.current = currentTs;
-            setStarFlash(true);
-            window.setTimeout(() => setStarFlash(false), 900);
-          }
-        } else if (echoVisibleRef.current) {
-          echoLineRef.current.style.opacity = '0';
-          echoVisibleRef.current = false;
-        }
-      }
-
       if (!hoveredPlanetIdRef.current && gravityVisibleRef.current && gravityLineRef.current) {
         gravityLineRef.current.style.opacity = '0';
         gravityVisibleRef.current = false;
@@ -2623,17 +2590,6 @@ export default function OrbitBioPage({
                   strokeWidth="1.5"
                   strokeDasharray="4 4"
                   style={{ opacity: 0, transition: 'opacity 180ms ease' }}
-                />
-                <line
-                  ref={echoLineRef}
-                  x1="200"
-                  y1="200"
-                  x2="200"
-                  y2="200"
-                  stroke="#e0f2fe"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  style={{ opacity: 0, filter: 'drop-shadow(0 0 6px #38bdf8)' }}
                 />
                 {activePlanets.map((planet) => {
                   const rx = (planet.orbitPercent / 100) * 200;
@@ -4861,8 +4817,10 @@ export default function OrbitBioPage({
                     );
                   })()}
 
-                  <div className="grid grid-cols-1 gap-1.5 pt-0.5">
-                    <span className="text-xs font-bold tracking-wide text-white">Compte à rebours</span>
+                  <div className="rounded-xl bg-slate-950/75 border border-amber-400/35 p-2 space-y-1.5">
+                    <span className="block text-xs font-bold tracking-wide text-white">
+                      Compte à rebours
+                    </span>
                     <input
                       type="datetime-local"
                       value={p.releaseDate ? p.releaseDate.slice(0, 16) : ''}
@@ -4877,8 +4835,11 @@ export default function OrbitBioPage({
                       }
                       aria-label={`Date de drop pour ${p.label}`}
                       title="Compte à rebours Drop (optionnel)"
-                      className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-amber-400/30 text-[11px] text-amber-200 focus:outline-none focus:border-amber-300"
+                      className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-amber-400/30 text-[11px] text-amber-200 focus:outline-none focus:border-amber-300"
                     />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-1.5 pt-0.5">
                     <input
                       type="url"
                       value={p.embedUrl || ''}
