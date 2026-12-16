@@ -47,7 +47,6 @@ import {
   getPlanetOrbitEmojis,
 } from './orbitData';
 
-const CREATOR_SIGNUP_URL = 'https://tally.so/r/5X1jqZ';
 
 interface OrbitBioPageProps {
   pageSlug?: string;
@@ -2317,15 +2316,6 @@ export default function OrbitBioPage({
                 PRO
               </span>
             )}
-            <button
-              type="button"
-              onClick={handleCopyUrl}
-              className="hidden sm:flex items-center gap-2 ml-1 bg-slate-900 border border-cyan-500/30 rounded-lg px-2.5 py-1 text-xs text-cyan-100 hover:border-cyan-400 transition cursor-pointer shrink-0"
-              title="Copier le lien public (sans ?admin=1)"
-            >
-              <span>{creator.profileUrl}</span>
-              <span className="text-cyan-400 font-semibold">Copier</span>
-            </button>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -2948,23 +2938,6 @@ export default function OrbitBioPage({
             </span>
           </button>
 
-          {!isProMode && (
-            <div className="rounded-full bg-slate-950/90 backdrop-blur-md border border-cyan-400/35 px-2.5 sm:px-3.5 py-1.5 flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs shadow-md min-w-0">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 shrink-0 hidden sm:inline-block" />
-              <span className="text-cyan-100/90 truncate">
-                <span className="hidden sm:inline">Propulsé par </span>
-                <strong className="text-white">ORB.bio</strong>
-              </span>
-              <a
-                href={CREATOR_SIGNUP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-cyan-300 font-semibold hover:underline whitespace-nowrap shrink-0"
-              >
-                Créer le mien →
-              </a>
-            </div>
-          )}
         </div>
       </footer>
       )}
