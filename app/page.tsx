@@ -2425,15 +2425,15 @@ export default function OrbitBioPage({
           <button
             type="button"
             onClick={() => setIsPaused((p) => !p)}
-            className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
+            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center justify-center ${
               isPaused
                 ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
                 : 'bg-slate-950/80 text-cyan-200/85 border-cyan-500/25 hover:border-cyan-400'
             }`}
-            title="Mettre en pause ou relancer la rotation"
+            title={isPaused ? 'Reprendre la rotation' : 'Mettre en pause la rotation'}
+            aria-label={isPaused ? 'Reprendre' : 'Pause'}
           >
             <span>{isPaused ? '▶' : '⏸'}</span>
-            <span>{isPaused ? 'Reprendre' : 'Pause'}</span>
           </button>
 
           <button
@@ -2532,7 +2532,7 @@ export default function OrbitBioPage({
             >
             <div
               ref={solarSystemRef}
-              className="relative flex items-center justify-center w-76 h-76 sm:w-[clamp(22rem,56vw,34rem)] sm:h-[clamp(14.5rem,40dvh,21rem)] shrink-0"
+              className="relative flex items-center justify-center w-76 h-76 sm:w-[clamp(24rem,62vw,38rem)] sm:h-[clamp(17rem,50dvh,26rem)] shrink-0"
             >
               <div
                 style={{
@@ -2872,7 +2872,7 @@ export default function OrbitBioPage({
 
             {/* BOUTIQUE XXL UNIQUEMENT (SI DÉTECTÉE) */}
             {boutiquePlanets.length > 0 && (
-              <div className="w-full max-w-4xl mx-auto flex flex-wrap justify-center gap-2 sm:gap-2">
+              <div className="w-full max-w-4xl mx-auto sm:mt-4 flex flex-wrap justify-center gap-2 sm:gap-2.5">
                 {boutiquePlanets.map((planet) => {
                   const style = THEME_STYLES[planet.theme];
                   const boutiqueWidth =
