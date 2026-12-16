@@ -212,8 +212,14 @@ function PlanetIcon({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIconType
 
 function isBoutiquePlanet(planet: Planet): boolean {
   if (planet.id === 'merch') return true;
-  return /boutique|merch|shop|store|vinyle|billetterie/i.test(
-    `${planet.category} ${planet.label}`
+  const linksText = getPlanetLinks(planet)
+    .map((l) => `${l.label} ${l.url}`)
+    .join(' ');
+  const corpus = `${planet.category || ''} ${planet.label || ''} ${planet.subtitle || ''} ${
+    planet.previewTitle || ''
+  } ${planet.url || ''} ${linksText}`;
+  return /boutique|merch|shop|store|vinyle|vinyl|billetterie|billet|ticket|vent[es]?|vend[re]?|achet|achat|buy|order|commande|prix|€|\$|shopify|etsy|gumroad|vinted|depop|bigcartel|bandcamp|patreon|ko-fi|stripe|paypal|eventbrite|shotgun|dice\.fm|fnac|ticketmaster|print|tirage|édition|edition|t-?shirt|hoodie|collection|drop|produit|catalogue|galerie|oeuvre|œuvre/i.test(
+    corpus
   );
 }
 
@@ -2261,6 +2267,10 @@ export default function OrbitBioPage({
           0%, 100% { transform: scale(1); }
           30% { transform: scale(1.045); }
         }
+        @keyframes editorStarGlow {
+          0%, 100% { box-shadow: 0 0 14px var(--star-glow-soft), inset 0 0 18px var(--star-glow-inner); }
+          30% { box-shadow: 0 0 28px var(--star-glow-strong), inset 0 0 28px var(--star-glow-soft); }
+        }
         @keyframes holoShimmer {
           0%, 75% { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
           85% { opacity: 0.45; }
@@ -2283,6 +2293,7 @@ export default function OrbitBioPage({
         .eq-bar { animation: eqBounce 0.75s ease-in-out infinite; transform-origin: bottom; }
         .holo-shimmer { animation: holoShimmer 6s ease-in-out infinite; }
         .bpm-star { animation-name: bpmPulse; animation-timing-function: ease-out; animation-iteration-count: infinite; }
+        .editor-star-glow { animation-name: editorStarGlow; animation-timing-function: ease-out; animation-iteration-count: infinite; }
         .nebula-breath { animation: nebulaBreath 7s ease-in-out infinite; }
         .star-core { animation: starPulse 4s ease-in-out infinite; }
         .wave-ring { position: absolute; inset: 0; border-radius: 9999px; border: 1.5px solid #10b981; animation: acousticWave 2.4s ease-out infinite; pointer-events: none; }
@@ -2404,19 +2415,18 @@ export default function OrbitBioPage({
           </div>
         </div>
 
-        {/* SOUS-BARRE DE CONTRÔLES (PAUSE / SON / HOLOGRAMME 3D) */}
+        {/* SOUS-BARRE DE CONTRÔLES (PAUSE / SON / HOLOGRAMME 3D / RECHERCHE) */}
         <div className="max-w-4xl mx-auto mt-2 flex items-center justify-center gap-2">
           <button
             type="button"
             onClick={() => setIsPaused((p) => !p)}
-            className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center justify-center ${
               isPaused
                 ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
                 : 'bg-slate-950/80 text-cyan-200/85 border-cyan-500/25 hover:border-cyan-400'
             }`}
             title="Mettre en pause ou relancer la rotation"
           >
-            <span>{isPaused ? '▶' : '⏸'}</span>
             <span>{isPaused ? 'Reprendre' : 'Pause'}</span>
           </button>
 
@@ -2425,31 +2435,29 @@ export default function OrbitBioPage({
             onClick={() => {
               const next = !soundEnabled;
               setSoundEnabled(next);
-              triggerToast(next ? 'Son spatial activé 🔊' : 'Son spatial coupé 🔇');
+              triggerToast(next ? 'Son spatial activé' : 'Son spatial coupé');
             }}
-            className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
+            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center justify-center ${
               soundEnabled
                 ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
                 : 'bg-slate-950/80 text-cyan-200/80 border-cyan-500/25 hover:border-cyan-400'
             }`}
-            title="Activer ou couper le son spatial"
+            title={soundEnabled ? 'Couper le son spatial' : 'Activer le son spatial'}
             aria-label="Son spatial"
           >
             <span>{soundEnabled ? '🔊' : '🔇'}</span>
-            <span>{soundEnabled ? 'Son ON' : 'Son OFF'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleToggleGyro}
-            className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center justify-center ${
               gyroEnabled
                 ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
                 : 'bg-slate-950/80 text-cyan-200/80 border-cyan-500/25 hover:border-cyan-400'
             }`}
             title="Activer l'effet hologramme au gyroscope sur téléphone"
           >
-            <span>🧭</span>
             <span>3D</span>
           </button>
 
@@ -2464,7 +2472,19 @@ export default function OrbitBioPage({
             title="Explorer la constellation et chercher un créateur (Ctrl+K)"
             aria-label="Rechercher dans la constellation"
           >
-            <span>🔍</span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-3.5 h-3.5"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
           </button>
         </div>
       </header>
@@ -2844,60 +2864,38 @@ export default function OrbitBioPage({
             </div>
             </div>
 
-            {/* SÉLECTEURS : 3 PLANÈTES CLASSIQUES EN LIGNE 1 + BOUTIQUE XXL EN LIGNE 2 */}
-            <div className="w-full max-w-4xl mx-auto flex flex-wrap justify-center gap-2 sm:gap-2">
-              {standardPlanets.map((planet) => {
-                const style = THEME_STYLES[planet.theme];
-                return (
-                  <button
-                    key={`pill-${planet.id}`}
-                    type="button"
-                    onClick={() => handleOpenPlanet(planet.id)}
-                    className="w-[31%] sm:w-40 text-xs sm:text-xs lg:text-sm font-bold px-2 sm:px-3 py-2 sm:py-1.5 rounded-2xl bg-slate-900/90 hover:bg-cyan-950 text-white border border-cyan-400/40 hover:border-cyan-300 shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
-                  >
-                    <span
-                      style={{ background: style.sphereBg, boxShadow: style.glow }}
-                      className="w-5 h-5 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shrink-0"
+            {/* BOUTIQUE XXL UNIQUEMENT (SI DÉTECTÉE) */}
+            {boutiquePlanets.length > 0 && (
+              <div className="w-full max-w-4xl mx-auto flex flex-wrap justify-center gap-2 sm:gap-2">
+                {boutiquePlanets.map((planet) => {
+                  const style = THEME_STYLES[planet.theme];
+                  const boutiqueWidth =
+                    boutiquePlanets.length > 1 ? 'w-[47%] sm:w-80' : 'w-[82%] sm:w-96';
+
+                  return (
+                    <button
+                      key={`pill-${planet.id}`}
+                      type="button"
+                      onClick={() => handleOpenPlanet(planet.id)}
+                      style={{ borderColor: accentColor }}
+                      className={`${boutiqueWidth} relative overflow-hidden text-sm sm:text-xs lg:text-sm font-extrabold px-4 sm:px-5 py-2.5 sm:py-2 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid ring-1 ring-white/15 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
                     >
-                      <PlanetIcon theme={planet.theme} icon={planet.icon} />
-                    </span>
-                    <span className="truncate">{planet.label}</span>
-                  </button>
-                );
-              })}
-
-              {boutiquePlanets.length > 0 && standardPlanets.length > 0 && (
-                <div className="basis-full h-0" />
-              )}
-
-              {boutiquePlanets.map((planet) => {
-                const style = THEME_STYLES[planet.theme];
-                const boutiqueWidth =
-                  boutiquePlanets.length > 1 ? 'w-[47%] sm:w-80' : 'w-[82%] sm:w-96';
-
-                return (
-                  <button
-                    key={`pill-${planet.id}`}
-                    type="button"
-                    onClick={() => handleOpenPlanet(planet.id)}
-                    style={{ borderColor: accentColor }}
-                    className={`${boutiqueWidth} relative overflow-hidden text-sm sm:text-xs lg:text-sm font-extrabold px-4 sm:px-5 py-2.5 sm:py-2 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid ring-1 ring-white/15 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
-                  >
-                    <span
-                      className="holo-shimmer absolute inset-y-0 w-16 bg-linear-to-r from-transparent via-white/35 to-transparent pointer-events-none"
-                      aria-hidden="true"
-                    />
-                    <span
-                      style={{ background: style.sphereBg, boxShadow: style.glow }}
-                      className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shrink-0"
-                    >
-                      <PlanetIcon theme={planet.theme} icon={planet.icon} />
-                    </span>
-                    <span className="truncate">{planet.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+                      <span
+                        className="holo-shimmer absolute inset-y-0 w-16 bg-linear-to-r from-transparent via-white/35 to-transparent pointer-events-none"
+                        aria-hidden="true"
+                      />
+                      <span
+                        style={{ background: style.sphereBg, boxShadow: style.glow }}
+                        className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shrink-0"
+                      >
+                        <PlanetIcon theme={planet.theme} icon={planet.icon} />
+                      </span>
+                      <span className="truncate">{planet.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </>
         ) : (
           /* VUE LISTE MOBILE */
@@ -3825,10 +3823,10 @@ export default function OrbitBioPage({
                   }`}
                 >
                   {saveStatus === 'saving'
-                    ? '⏳ Sauvegarde...'
+                    ? 'Sauvegarde...'
                     : saveStatus === 'error'
-                    ? '⚠ Erreur'
-                    : '✓ Auto-save'}
+                    ? 'Erreur'
+                    : 'Auto-save'}
                 </span>
               ) : (
                 <button
@@ -3849,10 +3847,24 @@ export default function OrbitBioPage({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto py-3 space-y-4 pr-1">
-            {/* AVATAR DU CRÉATEUR */}
-            <div className="rounded-2xl bg-slate-900/75 border border-cyan-500/25 p-3 space-y-2.5">
+            {/* AVATAR & UNIVERS DE L'ÉTOILE (EFFET RAYONNANT AU RYTHME DU BPM) */}
+            <div
+              style={
+                {
+                  borderColor: `${accentColor}88`,
+                  background: `linear-gradient(145deg, ${accentColor}26 0%, rgba(15, 23, 42, 0.92) 55%, ${accentColor}14 100%)`,
+                  animationDuration: `${bpmSeconds}s`,
+                  '--star-glow-soft': `${accentColor}44`,
+                  '--star-glow-strong': `${accentColor}90`,
+                  '--star-glow-inner': `${accentColor}22`,
+                } as React.CSSProperties
+              }
+              className="editor-star-glow rounded-2xl border p-3.5 space-y-3"
+            >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-white">Avatar de l’étoile</span>
+                <span className="text-sm font-extrabold tracking-wide text-white">
+                  Étoile &amp; Avatar
+                </span>
                 {creator.avatarUrl && (
                   <button
                     type="button"
@@ -3916,8 +3928,8 @@ export default function OrbitBioPage({
                       onClick={() => setIsAvatarListOpen((o) => !o)}
                       className="w-full px-2.5 py-1.5 flex items-center justify-between text-xs text-cyan-200 hover:bg-slate-900/70 transition cursor-pointer"
                     >
-                      <span className="font-medium flex items-center gap-1.5">
-                        <span>🖼️ URLs Images / GIFs</span>
+                      <span className="font-bold flex items-center gap-1.5 text-white">
+                        <span>URLs Images / GIFs</span>
                         <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">
                           {rawAvatars.length}
                         </span>
@@ -3966,8 +3978,8 @@ export default function OrbitBioPage({
                 );
               })()}
 
-              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
-                <span className="text-[11px] font-semibold text-cyan-200">Ambiance spatiale</span>
+              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
+                <span className="text-xs font-bold tracking-wide text-white">Ambiance spatiale</span>
                 <select
                   value={creator.spaceTheme || 'cyber'}
                   onChange={(e) =>
@@ -3987,8 +3999,8 @@ export default function OrbitBioPage({
                 </select>
               </div>
 
-              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
-                <span className="text-[11px] font-semibold text-cyan-200">Statut Live (Étoile)</span>
+              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
+                <span className="text-xs font-bold tracking-wide text-white">Statut Live (Étoile)</span>
                 <select
                   value={creator.status || 'none'}
                   onChange={(e) =>
@@ -4008,8 +4020,8 @@ export default function OrbitBioPage({
                 </select>
               </div>
 
-              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
-                <span className="text-[11px] font-semibold text-cyan-200">Personnalisation de l’univers</span>
+              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
+                <span className="text-xs font-bold tracking-wide text-white">Personnalisation de l’univers</span>
                 <div className="grid grid-cols-2 gap-1.5">
                   <select
                     value={creator.fontStyle || 'futuristic'}
@@ -4055,7 +4067,7 @@ export default function OrbitBioPage({
                   ))}
                 </select>
                 <div className="flex items-center justify-between pt-0.5">
-                  <span className="text-[10px] text-cyan-200/80">Couleur d’accent</span>
+                  <span className="text-xs font-semibold text-slate-200">Couleur d’accent</span>
                   <div className="flex items-center gap-1.5">
                     {ACCENT_COLOR_PRESETS.map((col) => (
                       <button
@@ -4073,8 +4085,8 @@ export default function OrbitBioPage({
                 </div>
               </div>
 
-              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
-                <span className="text-[11px] font-semibold text-cyan-200">Réception Booking / Contact</span>
+              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
+                <span className="text-xs font-bold tracking-wide text-white">Réception Booking / Contact</span>
                 <div className="flex gap-1.5">
                   <select
                     value={creator.bookingChannel || 'email'}
@@ -4112,9 +4124,9 @@ export default function OrbitBioPage({
                 </div>
               </div>
 
-              <div className="pt-1 border-t border-cyan-500/15 space-y-1">
-                <div className="flex justify-between text-[11px]">
-                  <span className="font-semibold text-cyan-200">Tempo de l’étoile (BPM)</span>
+              <div className="pt-1.5 border-t border-white/10 space-y-1">
+                <div className="flex justify-between text-xs">
+                  <span className="font-bold tracking-wide text-white">Tempo de l’étoile (BPM)</span>
                   <span className="font-mono text-cyan-300">{creator.bpm || 90} BPM</span>
                 </div>
                 <input
@@ -4130,8 +4142,8 @@ export default function OrbitBioPage({
                 />
               </div>
 
-              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
-                <span className="text-[11px] font-semibold text-cyan-200">Message d’accueil du Chat</span>
+              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
+                <span className="text-xs font-bold tracking-wide text-white">Message d’accueil du Chat</span>
                 <input
                   type="text"
                   value={creator.chatWelcome ?? 'Bienvenue dans mon univers ! Laisse un message ici ✨'}
@@ -4158,21 +4170,21 @@ export default function OrbitBioPage({
                 />
               </div>
 
-              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
-                <span className="text-[11px] font-semibold text-cyan-200">Mot du jour (Capsule)</span>
+              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
+                <span className="text-xs font-bold tracking-wide text-white">Mot du jour (Capsule)</span>
                 <input
                   type="text"
                   value={creator.dailyNote || ''}
                   onChange={(e) => setCreator((prev) => ({ ...prev, dailyNote: e.target.value }))}
                   maxLength={90}
-                  placeholder="Ex: En studio toute la nuit 🎹"
+                  placeholder="Ex: En studio toute la nuit"
                   className="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400"
                 />
               </div>
 
-              <div className="pt-1 border-t border-cyan-500/15 space-y-1.5">
+              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-cyan-200">Extrait audio (MP3)</span>
+                  <span className="text-xs font-bold tracking-wide text-white">Extrait audio (MP3)</span>
                   <div className="flex items-center gap-1.5">
                     {creator.audioPreviewUrl && (
                       <button
@@ -4243,8 +4255,8 @@ export default function OrbitBioPage({
                         onClick={() => setIsAudioListOpen((o) => !o)}
                         className="w-full px-2.5 py-1.5 flex items-center justify-between text-xs text-cyan-200 hover:bg-slate-900/70 transition cursor-pointer"
                       >
-                        <span className="font-medium flex items-center gap-1.5">
-                          <span>🎵 Pistes MP3</span>
+                        <span className="font-bold flex items-center gap-1.5 text-white">
+                          <span>Pistes MP3</span>
                           <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">
                             {rawTracks.length}
                           </span>
@@ -4316,9 +4328,9 @@ export default function OrbitBioPage({
               </div>
             </div>
 
-            <div className="rounded-2xl bg-slate-900/70 border border-cyan-500/20 p-3">
+            <div className="rounded-2xl bg-slate-900/70 border border-cyan-500/25 p-3">
               <div className="flex justify-between text-xs mb-1.5">
-                <span className="text-cyan-100">Vitesse des orbites</span>
+                <span className="font-bold tracking-wide text-white">Vitesse des orbites</span>
                 <span className="font-mono text-cyan-300">{speedMultiplier.toFixed(1)}x</span>
               </div>
               <input
@@ -4332,11 +4344,18 @@ export default function OrbitBioPage({
               />
             </div>
 
-            <div className="space-y-2.5">
-              {planets.map((p, idx) => (
+            <div className="space-y-3">
+              {planets.map((p, idx) => {
+                const pColor = THEME_STYLES[p.theme].badgeColor;
+                return (
                 <div
                   key={p.id}
-                  className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-2.5 space-y-2"
+                  style={{
+                    borderColor: `${pColor}75`,
+                    background: `linear-gradient(145deg, ${pColor}24 0%, rgba(15, 23, 42, 0.92) 58%, ${pColor}12 100%)`,
+                    boxShadow: `0 0 18px ${pColor}28, inset 0 0 16px ${pColor}14`,
+                  }}
+                  className="rounded-2xl border p-3 space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
@@ -4355,7 +4374,7 @@ export default function OrbitBioPage({
                           prev.map((item, i) => (i === idx ? { ...item, label: e.target.value } : item))
                         )
                       }
-                      className="bg-transparent text-xs font-semibold text-white focus:outline-none border-b border-transparent focus:border-cyan-400 w-full min-w-0"
+                      className="bg-transparent text-sm font-bold text-white focus:outline-none border-b border-transparent focus:border-cyan-400 w-full min-w-0"
                     />
                     <button
                       type="button"
@@ -4624,8 +4643,8 @@ export default function OrbitBioPage({
 
                   {/* ÉDITEUR APERÇU EN DIRECT (ON/OFF + TEXTES) */}
                   <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 p-2 space-y-1.5">
-                    <label className="flex items-center justify-between text-[11px] text-cyan-200 cursor-pointer">
-                      <span className="font-medium">Aperçu en direct</span>
+                    <label className="flex items-center justify-between text-xs text-white cursor-pointer">
+                      <span className="font-bold">Aperçu en direct</span>
                       <input
                         type="checkbox"
                         checked={p.showPreview !== false}
@@ -4684,8 +4703,8 @@ export default function OrbitBioPage({
                           }
                           className="w-full px-2.5 py-1.5 flex items-center justify-between text-xs text-cyan-200 hover:bg-slate-900/70 transition cursor-pointer"
                         >
-                          <span className="font-medium flex items-center gap-1.5">
-                            <span>📅 Dates</span>
+                          <span className="font-bold flex items-center gap-1.5 text-white">
+                            <span>Dates</span>
                             <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">
                               {dates.length}
                             </span>
@@ -4808,8 +4827,8 @@ export default function OrbitBioPage({
                       aria-label={`Embed audio pour ${p.label}`}
                       className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
                     />
-                    <label className="flex items-center justify-between px-2 py-1 rounded-lg bg-slate-950/70 border border-cyan-400/30 text-[11px] text-cyan-200 cursor-pointer">
-                      <span>⚡ Mettre en avant (Signal Pulsar)</span>
+                    <label className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950/75 border border-cyan-400/35 text-xs font-semibold text-white cursor-pointer">
+                      <span>Mettre en avant (Signal Pulsar)</span>
                       <input
                         type="checkbox"
                         checked={Boolean(p.isFeatured)}
@@ -4825,7 +4844,7 @@ export default function OrbitBioPage({
                         className="accent-cyan-400"
                       />
                     </label>
-                    <label className="flex items-center justify-between px-2 py-1 rounded-lg bg-slate-950/70 border border-cyan-500/20 text-[11px] text-cyan-200 cursor-pointer">
+                    <label className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950/75 border border-cyan-500/25 text-xs font-semibold text-white cursor-pointer">
                       <span>Formulaire Booking / Contact</span>
                       <input
                         type="checkbox"
@@ -4870,14 +4889,15 @@ export default function OrbitBioPage({
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             <form
               onSubmit={handleAddPlanet}
               className="rounded-2xl bg-slate-900/80 border border-cyan-400/30 p-3 space-y-2"
             >
-              <div className="text-xs font-semibold text-white">Ajouter une planète</div>
+              <div className="text-xs font-bold tracking-wide text-white">Ajouter une planète</div>
               <input
                 type="text"
                 value={newLabel}
@@ -5599,7 +5619,7 @@ export default function OrbitBioPage({
                           ))}
                         </div>
                       )}
-                    </div>
+                     </div>
                     <span className="text-cyan-300/70 group-hover:text-cyan-200 text-xs shrink-0 transition">
                       ↗
                     </span>
