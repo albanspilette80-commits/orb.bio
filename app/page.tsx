@@ -553,7 +553,12 @@ export default function OrbitBioPage({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (showVipQrPass) setShowVipQrPass(false);
-      else if (showEpkModal) setShowEpkModal(false);
+      else if (showVCardModal) setShowVCardModal(false);
+      else if (showEpkModal) {
+        setShowEpkModal(false);
+        setIsEditingEpk(false);
+      } else if (showAuthModal) setShowAuthModal(false);
+      else if (showConstellationModal) setShowConstellationModal(false);
       else if (selectedPlanetId) setSelectedPlanetId(null);
       else if (showCreatorModal) setShowCreatorModal(false);
       else if (isChatOpen) setIsChatOpen(false);
@@ -561,7 +566,17 @@ export default function OrbitBioPage({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showVipQrPass, showEpkModal, selectedPlanetId, showCreatorModal, isChatOpen, drawerMode]);
+  }, [
+    showVipQrPass,
+    showVCardModal,
+    showEpkModal,
+    showAuthModal,
+    showConstellationModal,
+    selectedPlanetId,
+    showCreatorModal,
+    isChatOpen,
+    drawerMode,
+  ]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -1257,6 +1272,9 @@ export default function OrbitBioPage({
         setSaveStatus('saved');
       } else {
         setSaveStatus('error');
+        if (res.error && /orb_pages_one_per_owner_idx|duplicate key/i.test(res.error)) {
+          triggerToast('Limite atteinte : 1 page maximum par compte créateur.');
+        }
       }
     }, 900);
     return () => window.clearTimeout(saveTimerRef.current);
@@ -1671,6 +1689,8 @@ export default function OrbitBioPage({
   };
 
   const handleDownloadVCard = () => {
+    const esc = (v: string) =>
+      v.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
     const slug = creator.handle.replace(/^@/, '').toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'orb';
     const fullName = (creator.vcard?.fullName || creator.handle).trim();
     const email = (creator.vcard?.email || creator.epk?.bookingEmail || 'contact@orb.bio').trim();
@@ -1684,14 +1704,14 @@ export default function OrbitBioPage({
     const lines = [
       'BEGIN:VCARD',
       'VERSION:3.0',
-      `FN:${fullName}`,
-      `N:;${fullName};;;`,
-      org ? `ORG:${org}` : '',
+      `FN:${esc(fullName)}`,
+      `N:;${esc(fullName)};;;`,
+      org ? `ORG:${esc(org)}` : '',
       phone ? `TEL;TYPE=CELL,VOICE:${phone}` : '',
       email ? `EMAIL;TYPE=INTERNET:${email}` : '',
-      city ? `ADR;TYPE=WORK:;;;${city};;;` : '',
+      city ? `ADR;TYPE=WORK:;;;${esc(city)};;;` : '',
       `URL:${safeUrl}`,
-      note ? `NOTE:${note}` : '',
+      note ? `NOTE:${esc(note)}` : '',
       'END:VCARD',
     ].filter(Boolean);
 
@@ -3577,7 +3597,7 @@ export default function OrbitBioPage({
                       onClick={() => {
                         const bioText = creator.epk?.pressBio || creator.bio;
                         if (typeof navigator !== 'undefined' && navigator.clipboard) {
-                          navigator.clipboard.writeText(bioText);
+                          navigator.clipboard.writeText(bioText).catch(() => {});
                         }
                         triggerToast('Bio officielle copiée !');
                       }}

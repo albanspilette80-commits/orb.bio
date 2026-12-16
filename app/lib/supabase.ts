@@ -20,25 +20,33 @@ export interface OrbPageRow {
 
 export async function loadOrbPage(slug: string): Promise<OrbPageRow | null> {
   if (!supabase) return null;
-  const { data, error } = await supabase
-    .from('orb_pages')
-    .select('slug, owner_id, creator, planets, energy_count, updated_at')
-    .eq('slug', slug)
-    .maybeSingle();
+  try {
+    const { data, error } = await supabase
+      .from('orb_pages')
+      .select('slug, owner_id, creator, planets, energy_count, updated_at')
+      .eq('slug', slug)
+      .maybeSingle();
 
-  if (error || !data) return null;
-  return data as OrbPageRow;
+    if (error || !data) return null;
+    return data as OrbPageRow;
+  } catch {
+    return null;
+  }
 }
 
 export async function getUserOwnedSlug(userId: string): Promise<string | null> {
   if (!supabase) return null;
-  const { data, error } = await supabase
-    .from('orb_pages')
-    .select('slug')
-    .eq('owner_id', userId)
-    .maybeSingle();
-  if (error || !data) return null;
-  return data.slug as string;
+  try {
+    const { data, error } = await supabase
+      .from('orb_pages')
+      .select('slug')
+      .eq('owner_id', userId)
+      .maybeSingle();
+    if (error || !data) return null;
+    return data.slug as string;
+  } catch {
+    return null;
+  }
 }
 
 export async function saveOrbPage(
@@ -50,72 +58,92 @@ export async function saveOrbPage(
 ): Promise<{ ok: boolean; error?: string }> {
   if (!supabase) return { ok: false, error: 'Supabase non configuré' };
 
-  const { error } = await supabase.from('orb_pages').upsert(
-    {
-      slug,
-      owner_id: ownerId,
-      creator,
-      planets,
-      energy_count: energyCount,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: 'slug' }
-  );
+  try {
+    const { error } = await supabase.from('orb_pages').upsert(
+      {
+        slug,
+        owner_id: ownerId,
+        creator,
+        planets,
+        energy_count: energyCount,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'slug' }
+    );
 
-  if (error) return { ok: false, error: error.message };
-  return { ok: true };
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Erreur réseau' };
+  }
 }
 
 export async function loadPlanetClicks(slug: string): Promise<Record<string, number>> {
   if (!supabase) return {};
-  const { data, error } = await supabase
-    .from('planet_clicks')
-    .select('planet_id, clicks')
-    .eq('slug', slug);
+  try {
+    const { data, error } = await supabase
+      .from('planet_clicks')
+      .select('planet_id, clicks')
+      .eq('slug', slug);
 
-  if (error || !data) return {};
-  const map: Record<string, number> = {};
-  for (const row of data) {
-    map[row.planet_id] = row.clicks;
+    if (error || !data) return {};
+    const map: Record<string, number> = {};
+    for (const row of data) {
+      map[row.planet_id] = row.clicks;
+    }
+    return map;
+  } catch {
+    return {};
   }
-  return map;
 }
 
 export async function recordPlanetClick(slug: string, planetId: string): Promise<number | null> {
   if (!supabase) return null;
-  const { data, error } = await supabase.rpc('increment_planet_click', {
-    p_slug: slug,
-    p_planet_id: planetId,
-  });
-  if (error) return null;
-  return typeof data === 'number' ? data : null;
+  try {
+    const { data, error } = await supabase.rpc('increment_planet_click', {
+      p_slug: slug,
+      p_planet_id: planetId,
+    });
+    if (error) return null;
+    return typeof data === 'number' ? data : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function recordPageEnergy(slug: string): Promise<number | null> {
   if (!supabase) return null;
-  const { data, error } = await supabase.rpc('increment_page_energy', {
-    p_slug: slug,
-  });
-  if (error) return null;
-  return typeof data === 'number' ? data : null;
+  try {
+    const { data, error } = await supabase.rpc('increment_page_energy', {
+      p_slug: slug,
+    });
+    if (error) return null;
+    return typeof data === 'number' ? data : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function listPublicOrbPages(): Promise<
   Array<{ slug: string; creator: CreatorProfile; planets: Planet[] }>
 > {
   if (!supabase) return [];
-  const { data, error } = await supabase
-    .from('orb_pages')
-    .select('slug, creator, planets')
-    .order('updated_at', { ascending: false })
-    .limit(50);
+  try {
+    const { data, error } = await supabase
+      .from('orb_pages')
+      .select('slug, creator, planets')
+      .order('updated_at', { ascending: false })
+      .limit(50);
 
-  if (error || !data) return [];
-  return data
-    .filter((row) => row.slug && row.creator)
-    .map((row) => ({
-      slug: row.slug as string,
-      creator: row.creator as CreatorProfile,
-      planets: Array.isArray(row.planets) ? (row.planets as Planet[]) : [],
-    }));
+    if (error || !data) return [];
+    return data
+      .filter((row) => row.slug && row.creator)
+      .map((row) => ({
+        slug: row.slug as string,
+        creator: row.creator as CreatorProfile,
+        planets: Array.isArray(row.planets) ? (row.planets as Planet[]) : [],
+      }));
+  } catch {
+    return [];
+  }
 }
