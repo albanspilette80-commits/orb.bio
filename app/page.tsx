@@ -218,8 +218,13 @@ function isBoutiquePlanet(planet: Planet): boolean {
   const corpus = `${planet.category || ''} ${planet.label || ''} ${planet.subtitle || ''} ${
     planet.previewTitle || ''
   } ${planet.url || ''} ${linksText}`;
-  return /boutique|merch|shop|store|vinyle|vinyl|billetterie|billet|ticket|vent[es]?|vend[re]?|achet|achat|buy|order|commande|prix|€|\$|shopify|etsy|gumroad|vinted|depop|bigcartel|bandcamp|patreon|ko-fi|stripe|paypal|eventbrite|shotgun|dice\.fm|fnac|ticketmaster|print|tirage|édition|edition|t-?shirt|hoodie|collection|drop|produit|catalogue|galerie|oeuvre|œuvre/i.test(
-    corpus
+  return (
+    /\b(boutique|merch|merchandising|shop|store|e-shop|eshop|billetterie|billet|billets|tickets?|vente|ventes|vendre|acheter|achat|achats|commander|commande|panier|checkout|prix|tarifs?)\b/i.test(
+      corpus
+    ) ||
+    /shopify\.com|etsy\.com|gumroad\.com|vinted\.|depop\.com|bigcartel\.com|ko-fi\.com|buymeacoffee\.com|stripe\.com|paypal\.me|eventbrite\.|shotgun\.live|dice\.fm|ticketmaster\./i.test(
+      corpus
+    )
   );
 }
 
@@ -2420,13 +2425,14 @@ export default function OrbitBioPage({
           <button
             type="button"
             onClick={() => setIsPaused((p) => !p)}
-            className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center justify-center ${
+            className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
               isPaused
                 ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
                 : 'bg-slate-950/80 text-cyan-200/85 border-cyan-500/25 hover:border-cyan-400'
             }`}
             title="Mettre en pause ou relancer la rotation"
           >
+            <span>{isPaused ? '▶' : '⏸'}</span>
             <span>{isPaused ? 'Reprendre' : 'Pause'}</span>
           </button>
 
@@ -4937,15 +4943,6 @@ export default function OrbitBioPage({
                 Créer la planète
               </button>
             </form>
-
-            <button
-              type="button"
-              onClick={handleManualSave}
-              className="w-full py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-cyan-950 border border-cyan-400/45 text-cyan-200 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2"
-            >
-              <span>💾</span>
-              <span>{authUser ? 'Sauvegarder maintenant' : 'Se connecter pour sauvegarder'}</span>
-            </button>
           </div>
         </aside>
       )}

@@ -313,7 +313,7 @@ export interface Planet {
   badgeColor: string;
 }
 
-export const MAX_PLANET_LINKS = 4;
+export const MAX_PLANET_LINKS = 6;
 
 export function getPlanetOrbitEmojis(planet: Planet): string[] {
   if (planet.orbitEmojis && planet.orbitEmojis.length > 0) {
