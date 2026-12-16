@@ -100,16 +100,22 @@ export async function recordPageEnergy(slug: string): Promise<number | null> {
   return typeof data === 'number' ? data : null;
 }
 
-export async function listPublicOrbPages(): Promise<Array<{ slug: string; creator: CreatorProfile }>> {
+export async function listPublicOrbPages(): Promise<
+  Array<{ slug: string; creator: CreatorProfile; planets: Planet[] }>
+> {
   if (!supabase) return [];
   const { data, error } = await supabase
     .from('orb_pages')
-    .select('slug, creator')
+    .select('slug, creator, planets')
     .order('updated_at', { ascending: false })
     .limit(50);
 
   if (error || !data) return [];
   return data
     .filter((row) => row.slug && row.creator)
-    .map((row) => ({ slug: row.slug as string, creator: row.creator as CreatorProfile }));
+    .map((row) => ({
+      slug: row.slug as string,
+      creator: row.creator as CreatorProfile,
+      planets: Array.isArray(row.planets) ? (row.planets as Planet[]) : [],
+    }));
 }

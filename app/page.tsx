@@ -306,6 +306,8 @@ export default function OrbitBioPage({
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
+  const [authAccountName, setAuthAccountName] = useState('');
+  const [authInitials, setAuthInitials] = useState('');
   const [authMode, setAuthMode] = useState<'login' | 'signup' | 'forgot' | 'reset'>('login');
   const [authLoading, setAuthLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -318,7 +320,7 @@ export default function OrbitBioPage({
     'all' | 'constellation' | 'music' | 'stage' | 'visual'
   >('all');
   const [remoteCreators, setRemoteCreators] = useState<
-    Array<{ slug: string; creator: CreatorProfile }>
+    Array<{ slug: string; creator: CreatorProfile; planets: Planet[] }>
   >([]);
   const remoteCreatorsLoadedRef = useRef(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -1156,8 +1158,37 @@ export default function OrbitBioPage({
       setUserOwnedSlug(null);
       return;
     }
-    getUserOwnedSlug(authUser.id).then((owned) => setUserOwnedSlug(owned));
-  }, [authUser]);
+    getUserOwnedSlug(authUser.id).then(async (owned) => {
+      if (owned) {
+        setUserOwnedSlug(owned);
+        return;
+      }
+      const meta = authUser.user_metadata as
+        | { account_name?: string; initials?: string; slug?: string }
+        | undefined;
+      if (meta?.slug && meta?.account_name) {
+        const cleanInitials = (meta.initials || meta.account_name.slice(0, 3))
+          .toUpperCase()
+          .slice(0, 4);
+        const newCreator: CreatorProfile = {
+          ...CREATOR,
+          shortName: cleanInitials,
+          handle: meta.account_name.startsWith('@')
+            ? meta.account_name
+            : `@${meta.account_name.replace(/\s+/g, '')}`,
+          bio: `Univers créatif de ${meta.account_name}`,
+          profileUrl: `https://orb.bio/${meta.slug}`,
+        };
+        const res = await saveOrbPage(meta.slug, authUser.id, newCreator, INITIAL_PLANETS, 0);
+        if (res.ok) {
+          setUserOwnedSlug(meta.slug);
+          if (pageSlug !== meta.slug) {
+            router.push(`/${meta.slug}`);
+          }
+        }
+      }
+    });
+  }, [authUser, pageSlug, router]);
 
   // 2. Charger la config sauvegardée + les vrais compteurs de clics depuis Supabase
   useEffect(() => {
@@ -1292,12 +1323,60 @@ export default function OrbitBioPage({
     setAuthLoading(true);
     try {
       if (authMode === 'signup') {
-        const { error } = await supabase.auth.signUp({ email, password });
+        const cleanName = authAccountName.trim();
+        const cleanInitials = authInitials.trim().toUpperCase().slice(0, 4);
+        if (cleanName.length < 2) {
+          triggerToast('Choisis un nom de compte (2+ car.)');
+          return;
+        }
+        if (cleanInitials.length < 1 || cleanInitials.length > 4) {
+          triggerToast('Choisis tes initiales (1 à 4 car. max)');
+          return;
+        }
+        const newSlug = cleanName
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 32);
+        if (!newSlug || newSlug === 'home') {
+          triggerToast('Nom de compte invalide pour une URL');
+          return;
+        }
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              account_name: cleanName,
+              initials: cleanInitials,
+              slug: newSlug,
+            },
+          },
+        });
         if (error) {
           triggerToast(error.message);
         } else {
-          triggerToast('Compte créé ! Vérifie ton email ou connecte-toi.');
-          setShowAuthModal(false);
+          if (data.user && data.session) {
+            const newCreator: CreatorProfile = {
+              ...CREATOR,
+              shortName: cleanInitials,
+              handle: cleanName.startsWith('@')
+                ? cleanName
+                : `@${cleanName.replace(/\s+/g, '')}`,
+              bio: `Univers créatif de ${cleanName}`,
+              profileUrl: `https://orb.bio/${newSlug}`,
+            };
+            await saveOrbPage(newSlug, data.user.id, newCreator, INITIAL_PLANETS, 0);
+            setUserOwnedSlug(newSlug);
+            triggerToast(`Compte ${cleanName} créé ! Bienvenue sur /${newSlug}`);
+            setShowAuthModal(false);
+            router.push(`/${newSlug}`);
+          } else {
+            triggerToast('Compte créé ! Confirme ton email puis connecte-toi.');
+            setShowAuthModal(false);
+          }
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -1981,18 +2060,49 @@ export default function OrbitBioPage({
       }
     >();
 
-    const classifyDomains = (text: string): Array<'music' | 'stage' | 'visual'> => {
-      const t = text.toLowerCase();
+    const classifyDomains = (
+      text: string,
+      entryPlanets: Planet[] = []
+    ): Array<'music' | 'stage' | 'visual'> => {
+      const planetCorpus = entryPlanets
+        .map((p) => {
+          const linksText = getPlanetLinks(p)
+            .map((l) => `${l.label} ${l.url}`)
+            .join(' ');
+          return `${p.label} ${p.category || ''} ${p.subtitle || ''} ${p.previewTitle || ''} ${p.url || ''} ${linksText}`;
+        })
+        .join(' ');
+      const t = `${text} ${planetCorpus}`.toLowerCase();
       const d: Array<'music' | 'stage' | 'visual'> = [];
-      if (/rap|musi|son|chanteu|dj|beat|mixtape|spotify|album|audio/.test(t)) d.push('music');
-      if (/scène|scene|actr|théâtre|theatre|art|clip|ciné|cine|spectacle/.test(t)) d.push('stage');
-      if (/graff|mural|illustr|visuel|design|photo|street|dessin|peint/.test(t)) d.push('visual');
+      if (
+        /spotify\.com|soundcloud\.com|music\.apple|deezer\.com|bandcamp\.com|tidal\.com|rap|musi|son|chanteu|dj|beat|mixtape|album|audio|single|ep\b|discograph/.test(
+          t
+        )
+      ) {
+        d.push('music');
+      }
+      if (
+        /youtube\.com|youtu\.be|vimeo\.com|scène|scene|actr|théâtre|theatre|clip|ciné|cine|spectacle|concert|live|tournée|tournee|performance|film|vidéo|video/.test(
+          t
+        )
+      ) {
+        d.push('stage');
+      }
+      if (
+        /behance\.net|dribbble\.com|artstation\.com|deviantart\.com|pinterest\.|graff|mural|illustr|visuel|design|photo|street|dessin|peint|galerie|expo|art\b|tatoo|tattoo|3d|graphis/.test(
+          t
+        )
+      ) {
+        d.push('visual');
+      }
       return d;
     };
 
     Object.entries(CREATORS_DB).forEach(([slug, entry]) => {
       const c = entry.creator;
       const displayName = c.handle.replace(/^@/, '') || c.shortName;
+      const activePlanetsList =
+        slug.toLowerCase() === pageSlug.toLowerCase() ? planets : entry.planets;
       bySlug.set(slug.toLowerCase(), {
         slug,
         name: displayName,
@@ -2003,28 +2113,27 @@ export default function OrbitBioPage({
         avatarUrl: c.avatarUrl,
         isSatellite: satSlugs.has(slug.toLowerCase()),
         isCurrent: slug.toLowerCase() === pageSlug.toLowerCase(),
-        domains: classifyDomains(`${displayName} ${c.handle} ${c.bio}`),
+        domains: classifyDomains(`${displayName} ${c.handle} ${c.bio}`, activePlanetsList),
       });
     });
 
-    remoteCreators.forEach(({ slug, creator: c }) => {
+    remoteCreators.forEach(({ slug, creator: c, planets: remotePlanets }) => {
       const key = slug.toLowerCase();
       if (key === 'home') return;
-      if (!bySlug.has(key)) {
-        const displayName = (c.handle || '').replace(/^@/, '') || c.shortName || slug;
-        bySlug.set(key, {
-          slug,
-          name: displayName,
-          shortName: c.shortName || slug.slice(0, 3).toUpperCase(),
-          handle: c.handle || `@${slug}`,
-          bio: c.bio || 'Créateur ORB.bio',
-          accent: c.accentColor || '#38bdf8',
-          avatarUrl: c.avatarUrl,
-          isSatellite: satSlugs.has(key),
-          isCurrent: key === pageSlug.toLowerCase(),
-          domains: classifyDomains(`${displayName} ${c.handle} ${c.bio}`),
-        });
-      }
+      const activePlanetsList = key === pageSlug.toLowerCase() ? planets : remotePlanets;
+      const displayName = (c.handle || '').replace(/^@/, '') || c.shortName || slug;
+      bySlug.set(key, {
+        slug,
+        name: displayName,
+        shortName: c.shortName || slug.slice(0, 3).toUpperCase(),
+        handle: c.handle || `@${slug}`,
+        bio: c.bio || 'Créateur ORB.bio',
+        accent: c.accentColor || '#38bdf8',
+        avatarUrl: c.avatarUrl,
+        isSatellite: satSlugs.has(key),
+        isCurrent: key === pageSlug.toLowerCase(),
+        domains: classifyDomains(`${displayName} ${c.handle} ${c.bio}`, activePlanetsList),
+      });
     });
 
     (creator.satellites || []).forEach((sat) => {
@@ -2064,7 +2173,7 @@ export default function OrbitBioPage({
         );
       })
       .sort((a, b) => Number(b.isSatellite) - Number(a.isSatellite));
-  }, [creator.satellites, remoteCreators, pageSlug, constellationDomain, constellationQuery]);
+  }, [creator.satellites, remoteCreators, planets, pageSlug, constellationDomain, constellationQuery]);
 
   const handleRandomCreator = () => {
     const candidates = constellationEntries.filter((e) => !e.isCurrent);
@@ -4909,6 +5018,46 @@ export default function OrbitBioPage({
                     ? 'Choisis ton nouveau mot de passe (6 caractères minimum).'
                     : 'Connecte-toi pour sauvegarder automatiquement tes planètes, liens et statistiques de clics sur Supabase.'}
                 </p>
+                {authMode === 'signup' && (
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-3 gap-2">
+                      <input
+                        type="text"
+                        required
+                        minLength={2}
+                        maxLength={32}
+                        value={authAccountName}
+                        onChange={(e) => setAuthAccountName(e.target.value)}
+                        placeholder="Nom du compte"
+                        className="col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                      />
+                      <input
+                        type="text"
+                        required
+                        minLength={1}
+                        maxLength={4}
+                        value={authInitials}
+                        onChange={(e) => setAuthInitials(e.target.value.toUpperCase().slice(0, 4))}
+                        placeholder="Init. (4)"
+                        title="Initiales affichées au centre de l'étoile (1 à 4 caractères max)"
+                        className="px-2.5 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-center font-mono font-bold uppercase text-cyan-200 focus:outline-none focus:border-cyan-400"
+                      />
+                    </div>
+                    {authAccountName.trim().length >= 2 && (
+                      <div className="text-[10px] font-mono text-cyan-300/80 px-1 truncate">
+                        Ta page : orb.bio/
+                        {authAccountName
+                          .trim()
+                          .toLowerCase()
+                          .normalize('NFD')
+                          .replace(/[\u0300-\u036f]/g, '')
+                          .replace(/[^a-z0-9]+/g, '-')
+                          .replace(/^-+|-+$/g, '')
+                          .slice(0, 32)}
+                      </div>
+                    )}
+                  </div>
+                )}
                 {authMode !== 'reset' && (
                   <input
                     type="email"
@@ -4957,6 +5106,46 @@ export default function OrbitBioPage({
                   >
                     Mot de passe oublié ?
                   </button>
+                )}
+                {authMode === 'signup' && (
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-3 gap-2">
+                      <input
+                        type="text"
+                        required
+                        minLength={2}
+                        maxLength={32}
+                        value={authAccountName}
+                        onChange={(e) => setAuthAccountName(e.target.value)}
+                        placeholder="Nom du compte"
+                        className="col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                      />
+                      <input
+                        type="text"
+                        required
+                        minLength={1}
+                        maxLength={4}
+                        value={authInitials}
+                        onChange={(e) => setAuthInitials(e.target.value.toUpperCase().slice(0, 4))}
+                        placeholder="Init. (4)"
+                        title="Initiales affichées au centre de l'étoile (1 à 4 caractères max)"
+                        className="px-2.5 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-center font-mono font-bold uppercase text-cyan-200 focus:outline-none focus:border-cyan-400"
+                      />
+                    </div>
+                    {authAccountName.trim().length >= 2 && (
+                      <div className="text-[10px] font-mono text-cyan-300/80 px-1 truncate">
+                        Ta page : orb.bio/
+                        {authAccountName
+                          .trim()
+                          .toLowerCase()
+                          .normalize('NFD')
+                          .replace(/[\u0300-\u036f]/g, '')
+                          .replace(/[^a-z0-9]+/g, '-')
+                          .replace(/^-+|-+$/g, '')
+                          .slice(0, 32)}
+                      </div>
+                    )}
+                  </div>
                 )}
                 {authMode !== 'reset' && (
                   <button
@@ -5106,6 +5295,22 @@ export default function OrbitBioPage({
                         )}
                       </div>
                       <p className="text-[11px] text-slate-400 truncate mt-0.5">{entry.bio}</p>
+                      {entry.domains.length > 0 && (
+                        <div className="flex items-center gap-1 mt-1">
+                          {entry.domains.map((dom) => (
+                            <span
+                              key={dom}
+                              className="px-1.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[9px] text-slate-300"
+                            >
+                              {dom === 'music'
+                                ? '🎵 Musique'
+                                : dom === 'stage'
+                                ? '🎭 Scène & Art'
+                                : '🎨 Visuel'}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <span className="text-cyan-300/70 group-hover:text-cyan-200 text-xs shrink-0 transition">
                       ↗
