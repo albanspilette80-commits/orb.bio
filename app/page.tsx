@@ -329,6 +329,7 @@ export default function OrbitBioPage({
   const [constellationDomain, setConstellationDomain] = useState<
     'all' | 'constellation' | 'music' | 'stage' | 'visual'
   >('all');
+  const [constellationSubdomain, setConstellationSubdomain] = useState<string | null>(null);
   const [remoteCreators, setRemoteCreators] = useState<
     Array<{ slug: string; creator: CreatorProfile; planets: Planet[] }>
   >([]);
@@ -2088,6 +2089,31 @@ export default function OrbitBioPage({
     });
   }, [showConstellationModal]);
 
+  const SUBDOMAINS_BY_DOMAIN: Record<
+    'music' | 'stage' | 'visual',
+    Array<{ id: string; label: string; pattern: RegExp }>
+  > = {
+    music: [
+      { id: 'rap', label: 'Rap / Hip-Hop', pattern: /rap|hip-?hop|trap|drill|mixtape|freestyle|2k/i },
+      { id: 'pop', label: 'Pop / Chanson', pattern: /pop|chanteu|vocal|voix|soul|r&b|rnb|variété/i },
+      { id: 'electro', label: 'Électro / DJ', pattern: /dj|électro|electro|techno|house|synth|club/i },
+      { id: 'rock', label: 'Indie / Rock', pattern: /rock|indie|post-?punk|dream|guitare|band/i },
+      { id: 'beat', label: 'Beatmaker / Prod', pattern: /beat|prod|instru|studio|mix|master/i },
+    ],
+    stage: [
+      { id: 'live', label: 'Concerts / Live', pattern: /concert|live|tournée|tournee|scène|scene|festival/i },
+      { id: 'clip', label: 'Clips / Vidéo', pattern: /clip|youtube|youtu\.be|vimeo|vidéo|video|réalisat/i },
+      { id: 'cinema', label: 'Théâtre / Cinéma', pattern: /actr|théâtre|theatre|ciné|cine|film|comédien/i },
+      { id: 'perf', label: 'Performance', pattern: /performance|spectacle|danse|show/i },
+    ],
+    visual: [
+      { id: 'graff', label: 'Graffiti / Mural', pattern: /graff|mural|street|fresque|tag|urbain/i },
+      { id: 'illus', label: 'Illustration', pattern: /illustr|dessin|bd|croquis|peint|art/i },
+      { id: 'photo', label: 'Photo / DA', pattern: /photo|direction art|shoot|portrait|visuel/i },
+      { id: 'design', label: 'Design / 3D', pattern: /design|graphis|3d|motion|typo|logo|behance|dribbble/i },
+    ],
+  };
+
   const constellationEntries = useMemo(() => {
     const satSlugs = new Set((creator.satellites || []).map((s) => s.slug.toLowerCase()));
     const bySlug = new Map<
@@ -2099,17 +2125,16 @@ export default function OrbitBioPage({
         handle: string;
         bio: string;
         accent: string;
+        spaceColor: string;
         avatarUrl?: string;
         isSatellite: boolean;
         isCurrent: boolean;
         domains: Array<'music' | 'stage' | 'visual'>;
+        searchCorpus: string;
       }
     >();
 
-    const classifyDomains = (
-      text: string,
-      entryPlanets: Planet[] = []
-    ): Array<'music' | 'stage' | 'visual'> => {
+    const buildCorpus = (text: string, entryPlanets: Planet[] = []) => {
       const planetCorpus = entryPlanets
         .map((p) => {
           const linksText = getPlanetLinks(p)
@@ -2118,25 +2143,28 @@ export default function OrbitBioPage({
           return `${p.label} ${p.category || ''} ${p.subtitle || ''} ${p.previewTitle || ''} ${p.url || ''} ${linksText}`;
         })
         .join(' ');
-      const t = `${text} ${planetCorpus}`.toLowerCase();
+      return `${text} ${planetCorpus}`.toLowerCase();
+    };
+
+    const classifyDomains = (corpus: string): Array<'music' | 'stage' | 'visual'> => {
       const d: Array<'music' | 'stage' | 'visual'> = [];
       if (
         /spotify\.com|soundcloud\.com|music\.apple|deezer\.com|bandcamp\.com|tidal\.com|rap|musi|son|chanteu|dj|beat|mixtape|album|audio|single|ep\b|discograph/.test(
-          t
+          corpus
         )
       ) {
         d.push('music');
       }
       if (
         /youtube\.com|youtu\.be|vimeo\.com|scène|scene|actr|théâtre|theatre|clip|ciné|cine|spectacle|concert|live|tournée|tournee|performance|film|vidéo|video/.test(
-          t
+          corpus
         )
       ) {
         d.push('stage');
       }
       if (
         /behance\.net|dribbble\.com|artstation\.com|deviantart\.com|pinterest\.|graff|mural|illustr|visuel|design|photo|street|dessin|peint|galerie|expo|art\b|tatoo|tattoo|3d|graphis/.test(
-          t
+          corpus
         )
       ) {
         d.push('visual');
@@ -2149,6 +2177,9 @@ export default function OrbitBioPage({
       const displayName = c.handle.replace(/^@/, '') || c.shortName;
       const activePlanetsList =
         slug.toLowerCase() === pageSlug.toLowerCase() ? planets : entry.planets;
+      const corpus = buildCorpus(`${displayName} ${c.handle} ${c.bio}`, activePlanetsList);
+      const spaceColor =
+        SPACE_THEMES[c.spaceTheme || 'cyber']?.starAccent || c.accentColor || '#38bdf8';
       bySlug.set(slug.toLowerCase(), {
         slug,
         name: displayName,
@@ -2156,10 +2187,12 @@ export default function OrbitBioPage({
         handle: c.handle,
         bio: c.bio,
         accent: c.accentColor || '#38bdf8',
+        spaceColor,
         avatarUrl: c.avatarUrl,
         isSatellite: satSlugs.has(slug.toLowerCase()),
         isCurrent: slug.toLowerCase() === pageSlug.toLowerCase(),
-        domains: classifyDomains(`${displayName} ${c.handle} ${c.bio}`, activePlanetsList),
+        domains: classifyDomains(corpus),
+        searchCorpus: corpus,
       });
     });
 
@@ -2168,6 +2201,9 @@ export default function OrbitBioPage({
       if (key === 'home') return;
       const activePlanetsList = key === pageSlug.toLowerCase() ? planets : remotePlanets;
       const displayName = (c.handle || '').replace(/^@/, '') || c.shortName || slug;
+      const corpus = buildCorpus(`${displayName} ${c.handle} ${c.bio}`, activePlanetsList);
+      const spaceColor =
+        SPACE_THEMES[c.spaceTheme || 'cyber']?.starAccent || c.accentColor || '#38bdf8';
       bySlug.set(key, {
         slug,
         name: displayName,
@@ -2175,10 +2211,12 @@ export default function OrbitBioPage({
         handle: c.handle || `@${slug}`,
         bio: c.bio || 'Créateur ORB.bio',
         accent: c.accentColor || '#38bdf8',
+        spaceColor,
         avatarUrl: c.avatarUrl,
         isSatellite: satSlugs.has(key),
         isCurrent: key === pageSlug.toLowerCase(),
-        domains: classifyDomains(`${displayName} ${c.handle} ${c.bio}`, activePlanetsList),
+        domains: classifyDomains(corpus),
+        searchCorpus: corpus,
       });
     });
 
@@ -2192,12 +2230,22 @@ export default function OrbitBioPage({
           handle: sat.label.startsWith('@') ? sat.label : `@${sat.slug}`,
           bio: 'Membre de la constellation',
           accent: sat.color || '#38bdf8',
+          spaceColor: sat.color || '#38bdf8',
           isSatellite: true,
           isCurrent: key === pageSlug.toLowerCase(),
           domains: [],
+          searchCorpus: `${sat.label} ${sat.slug}`.toLowerCase(),
         });
       }
     });
+
+    const activeSubdef =
+      constellationSubdomain &&
+      (constellationDomain === 'music' ||
+        constellationDomain === 'stage' ||
+        constellationDomain === 'visual')
+        ? SUBDOMAINS_BY_DOMAIN[constellationDomain].find((s) => s.id === constellationSubdomain)
+        : null;
 
     const q = constellationQuery.trim().toLowerCase();
     return Array.from(bySlug.values())
@@ -2210,6 +2258,9 @@ export default function OrbitBioPage({
         ) {
           return false;
         }
+        if (activeSubdef && !activeSubdef.pattern.test(item.searchCorpus)) {
+          return false;
+        }
         if (!q) return true;
         return (
           item.name.toLowerCase().includes(q) ||
@@ -2219,7 +2270,15 @@ export default function OrbitBioPage({
         );
       })
       .sort((a, b) => Number(b.isSatellite) - Number(a.isSatellite));
-  }, [creator.satellites, remoteCreators, planets, pageSlug, constellationDomain, constellationQuery]);
+  }, [
+    creator.satellites,
+    remoteCreators,
+    planets,
+    pageSlug,
+    constellationDomain,
+    constellationSubdomain,
+    constellationQuery,
+  ]);
 
   const handleRandomCreator = () => {
     const candidates = constellationEntries.filter((e) => !e.isCurrent);
@@ -4803,6 +4862,7 @@ export default function OrbitBioPage({
                   })()}
 
                   <div className="grid grid-cols-1 gap-1.5 pt-0.5">
+                    <span className="text-xs font-bold tracking-wide text-white">Compte à rebours</span>
                     <input
                       type="datetime-local"
                       value={p.releaseDate ? p.releaseDate.slice(0, 16) : ''}
@@ -5521,41 +5581,95 @@ export default function OrbitBioPage({
               )}
             </div>
 
-            {/* FILTRES PAR DOMAINE (DÉFILABLES) */}
+            {/* FILTRES PAR DOMAINE & SOUS-DOMAINES (AVEC RÉTRACTATION + BOUTON RETOUR) */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-              {[
-                { id: 'all', label: 'Tous' },
-                ...(creator.satellites && creator.satellites.length > 0
-                  ? [{ id: 'constellation', label: '✦ Constellation' }]
-                  : []),
-                { id: 'music', label: '🎵 Musique' },
-                { id: 'stage', label: '🎭 Scène & Art' },
-                { id: 'visual', label: '🎨 Visuel & Street' },
-              ].map((tab) => {
-                const active = constellationDomain === tab.id;
-                return (
+              {constellationDomain === 'music' ||
+              constellationDomain === 'stage' ||
+              constellationDomain === 'visual' ? (
+                <>
                   <button
-                    key={tab.id}
                     type="button"
-                    onClick={() =>
-                      setConstellationDomain(
-                        tab.id as 'all' | 'constellation' | 'music' | 'stage' | 'visual'
-                      )
-                    }
+                    onClick={() => {
+                      setConstellationDomain('all');
+                      setConstellationSubdomain(null);
+                    }}
+                    className="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border border-cyan-400/60 bg-cyan-500/20 text-cyan-100 hover:bg-cyan-500/30 transition cursor-pointer flex items-center gap-1"
+                    title="Revenir à tous les domaines"
+                  >
+                    <span>←</span>
+                    <span>Retour</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConstellationSubdomain(null)}
                     className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
-                      active
-                        ? 'bg-cyan-500/25 text-cyan-100 border-cyan-400'
+                      constellationSubdomain === null
+                        ? 'bg-white/15 text-white border-white/40'
                         : 'bg-slate-900/80 text-slate-300 border-white/10 hover:border-cyan-400/50'
                     }`}
                   >
-                    {tab.label}
+                    {constellationDomain === 'music'
+                      ? '🎵 Tout'
+                      : constellationDomain === 'stage'
+                      ? '🎭 Tout'
+                      : '🎨 Tout'}
                   </button>
-                );
-              })}
+                  {SUBDOMAINS_BY_DOMAIN[constellationDomain].map((sub) => {
+                    const active = constellationSubdomain === sub.id;
+                    return (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        onClick={() =>
+                          setConstellationSubdomain((cur) => (cur === sub.id ? null : sub.id))
+                        }
+                        className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                          active
+                            ? 'bg-cyan-500/25 text-cyan-100 border-cyan-400'
+                            : 'bg-slate-900/80 text-slate-300 border-white/10 hover:border-cyan-400/50'
+                        }`}
+                      >
+                        {sub.label}
+                      </button>
+                    );
+                  })}
+                </>
+              ) : (
+                [
+                  { id: 'all', label: 'Tous' },
+                  ...(creator.satellites && creator.satellites.length > 0
+                    ? [{ id: 'constellation', label: '✦ Constellation' }]
+                    : []),
+                  { id: 'music', label: '🎵 Musique' },
+                  { id: 'stage', label: '🎭 Scène & Art' },
+                  { id: 'visual', label: '🎨 Visuel & Street' },
+                ].map((tab) => {
+                  const active = constellationDomain === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setConstellationDomain(
+                          tab.id as 'all' | 'constellation' | 'music' | 'stage' | 'visual'
+                        );
+                        setConstellationSubdomain(null);
+                      }}
+                      className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                        active
+                          ? 'bg-cyan-500/25 text-cyan-100 border-cyan-400'
+                          : 'bg-slate-900/80 text-slate-300 border-white/10 hover:border-cyan-400/50'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })
+              )}
             </div>
 
-            {/* LISTE DÉFILABLE DES CRÉATEURS */}
-            <div className="max-h-72 overflow-y-auto pr-1 space-y-2">
+            {/* LISTE DÉFILABLE DES CRÉATEURS (ENCADRÉS AUX COULEURS DE LEUR AMBIANCE SPATIALE) */}
+            <div className="max-h-72 overflow-y-auto pr-1 space-y-2.5">
               {constellationEntries.length === 0 ? (
                 <div className="py-8 text-center text-xs text-slate-400">
                   Aucun créateur ne correspond à cette recherche.
@@ -5566,7 +5680,12 @@ export default function OrbitBioPage({
                     key={entry.slug}
                     href={`/${entry.slug}`}
                     onClick={() => setShowConstellationModal(false)}
-                    className="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-900/75 hover:bg-slate-900 border border-white/10 hover:border-cyan-400/50 transition group"
+                    style={{
+                      borderColor: `${entry.spaceColor}75`,
+                      background: `linear-gradient(145deg, ${entry.spaceColor}24 0%, rgba(15, 23, 42, 0.92) 58%, ${entry.spaceColor}12 100%)`,
+                      boxShadow: `0 0 16px ${entry.spaceColor}28, inset 0 0 14px ${entry.spaceColor}14`,
+                    }}
+                    className="flex items-center gap-3 p-2.5 rounded-2xl border hover:brightness-110 transition group"
                   >
                     {entry.avatarUrl ? (
                       <img
