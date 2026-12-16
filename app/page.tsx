@@ -378,6 +378,10 @@ export default function OrbitBioPage({
   const [isWarping, setIsWarping] = useState(true);
   const [hoveredHud, setHoveredHud] = useState<string | null>(null);
   const [energyCount, setEnergyCount] = useState<number>(0);
+  const [hasSentEnergy, setHasSentEnergy] = useState<boolean>(false);
+  const [botHoneypot, setBotHoneypot] = useState<string>('');
+  const energySendingRef = useRef<boolean>(false);
+  const pageLoadedAtRef = useRef<number>(0);
   const [avatarAuraColor, setAvatarAuraColor] = useState<string | null>(null);
   const [noteIndex, setNoteIndex] = useState<number>(0);
   const [notePhase, setNotePhase] = useState<'visible' | 'leaving'>('visible');
@@ -1399,22 +1403,94 @@ export default function OrbitBioPage({
 
   const canEdit = isAdmin || isPageOwner;
 
-  const handleSendForce = () => {
-    setEnergyCount((prev) => {
-      const next = prev + 1;
+  useEffect(() => {
+    pageLoadedAtRef.current = Date.now();
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const storageKey = `orb-energy-sent-${pageSlug}-${authUser ? authUser.id : 'anon'}`;
+      setHasSentEnergy(window.localStorage.getItem(storageKey) === '1');
+    } catch {
+      setHasSentEnergy(false);
+    }
+  }, [pageSlug, authUser]);
+
+  const handleSendForce = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (hasSentEnergy || energySendingRef.current) {
+      triggerToast(`Tu as déjà envoyé de la force à ${creator.handle}.`);
+      return;
+    }
+
+    // Couche anti-bot : événement humain réel + délai minimal + détection webdriver + honeypot
+    if (
+      !e.isTrusted ||
+      botHoneypot.trim().length > 0 ||
+      (typeof navigator !== 'undefined' && navigator.webdriver) ||
+      (pageLoadedAtRef.current > 0 && Date.now() - pageLoadedAtRef.current < 1200)
+    ) {
+      triggerToast('Action bloquée par la protection anti-bot.');
+      return;
+    }
+
+    energySendingRef.current = true;
+    try {
+      let voterKey = '';
+      if (authUser) {
+        voterKey = `user:${authUser.id}`;
+      } else if (typeof window !== 'undefined') {
+        try {
+          let anonId = window.localStorage.getItem('orb-voter-id');
+          if (!anonId || anonId.length < 12) {
+            anonId =
+              typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+                ? crypto.randomUUID()
+                : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+            window.localStorage.setItem('orb-voter-id', anonId);
+          }
+          voterKey = `anon:${anonId}`;
+        } catch {
+          voterKey = `anon:session-${pageLoadedAtRef.current}`;
+        }
+      }
+
+      const storageKey = `orb-energy-sent-${pageSlug}-${authUser ? authUser.id : 'anon'}`;
+      const res = await recordPageEnergy(pageSlug, voterKey);
+
+      if (res.alreadyVoted) {
+        setHasSentEnergy(true);
+        try {
+          window.localStorage.setItem(storageKey, '1');
+        } catch {
+          // Ignore storage errors
+        }
+        if (typeof res.energyCount === 'number') {
+          setEnergyCount(res.energyCount);
+        }
+        triggerToast(`Tu as déjà envoyé de la force à ${creator.handle}.`);
+        return;
+      }
+
+      setHasSentEnergy(true);
       try {
-        window.localStorage.setItem(`orbit-energy-${creator.handle}`, String(next));
+        window.localStorage.setItem(storageKey, '1');
       } catch {
         // Ignore storage errors
       }
-      return next;
-    });
-    recordPageEnergy(pageSlug).catch(() => {});
-    if (typeof window !== 'undefined') {
-      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, spaceStyle.starAccent, 14);
+      if (typeof res.energyCount === 'number') {
+        setEnergyCount(res.energyCount);
+      } else {
+        setEnergyCount((prev) => prev + 1);
+      }
+      if (typeof window !== 'undefined') {
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, spaceStyle.starAccent, 14);
+      }
+      playSpaceSound('unlock');
+      triggerToast(`⚡ Force envoyée à ${creator.handle} !`);
+    } finally {
+      energySendingRef.current = false;
     }
-    playSpaceSound('unlock');
-    triggerToast(`⚡ Force envoyée à ${creator.handle} !`);
   };
 
   const handleOpenPlanet = (planetId: string, e?: React.MouseEvent) => {
@@ -3333,12 +3409,26 @@ export default function OrbitBioPage({
                   ⚡ {energyCount}
                 </div>
               </div>
+              <input
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={botHoneypot}
+                onChange={(e) => setBotHoneypot(e.target.value)}
+                className="sr-only"
+              />
               <button
                 type="button"
+                disabled={hasSentEnergy}
                 onClick={handleSendForce}
-                className="px-3 py-1.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
+                className={`px-3 py-1.5 rounded-xl font-extrabold text-xs transition shrink-0 ${
+                  hasSentEnergy
+                    ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 cursor-default'
+                    : 'bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 cursor-pointer hover:brightness-110 active:scale-95'
+                }`}
               >
-                ⚡ Envoyer de la force
+                {hasSentEnergy ? '✓ Force envoyée' : '⚡ Envoyer de la force'}
               </button>
             </div>
 

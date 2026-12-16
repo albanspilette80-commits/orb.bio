@@ -111,16 +111,27 @@ export async function recordPlanetClick(slug: string, planetId: string): Promise
   }
 }
 
-export async function recordPageEnergy(slug: string): Promise<number | null> {
-  if (!supabase) return null;
+export async function recordPageEnergy(
+  slug: string,
+  voterKey: string
+): Promise<{ ok: boolean; alreadyVoted: boolean; energyCount: number | null }> {
+  if (!supabase) return { ok: false, alreadyVoted: false, energyCount: null };
   try {
-    const { data, error } = await supabase.rpc('increment_page_energy', {
+    const { data, error } = await supabase.rpc('send_page_energy', {
       p_slug: slug,
+      p_voter_key: voterKey,
     });
-    if (error) return null;
-    return typeof data === 'number' ? data : null;
+    if (error || !data || typeof data !== 'object') {
+      return { ok: false, alreadyVoted: false, energyCount: null };
+    }
+    const payload = data as { ok?: boolean; already_voted?: boolean; energy_count?: number };
+    return {
+      ok: Boolean(payload.ok),
+      alreadyVoted: Boolean(payload.already_voted),
+      energyCount: typeof payload.energy_count === 'number' ? payload.energy_count : null,
+    };
   } catch {
-    return null;
+    return { ok: false, alreadyVoted: false, energyCount: null };
   }
 }
 
