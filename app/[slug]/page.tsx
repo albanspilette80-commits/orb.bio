@@ -3,8 +3,6 @@ import OrbitBioPage from '../page';
 import { CREATORS_DB } from '../orbitData';
 import { loadOrbPage } from '../lib/supabase';
 
-export const dynamicParams = true;
-
 export function generateStaticParams() {
   return Object.keys(CREATORS_DB).map((slug) => ({
     slug,
