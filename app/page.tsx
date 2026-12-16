@@ -2509,6 +2509,36 @@ export default function OrbitBioPage({
               </>
             )}
 
+            {authUser && !isPageOwner && userOwnedSlug && (
+              <Link
+                href={userOwnedSlug === 'home' ? '/' : `/${userOwnedSlug}`}
+                title={`Retourner sur mon système solaire (/${userOwnedSlug})`}
+                aria-label="Retourner sur mon système solaire"
+                className="relative w-8 h-8 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/55 text-emerald-200 flex items-center justify-center transition shadow-[0_0_10px_rgba(16,185,129,0.28)] shrink-0"
+              >
+                <span
+                  style={{ width: '24px', height: '24px', animationDuration: '3.6s' }}
+                  className="emoji-orbit"
+                  aria-hidden="true"
+                >
+                  <span className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_6px_#34d399]" />
+                </span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-3.5 h-3.5 relative z-10"
+                  aria-hidden="true"
+                >
+                  <path d="M3 10.5L12 3l9 7.5" />
+                  <path d="M5.5 9.5V20h13V9.5" />
+                </svg>
+              </Link>
+            )}
+
             {!authUser && (
               <button
                 type="button"
@@ -2963,7 +2993,7 @@ export default function OrbitBioPage({
 
             {/* BOUTIQUE XXL UNIQUEMENT (SI DÉTECTÉE) */}
             {boutiquePlanets.length > 0 && (
-              <div className="w-full max-w-4xl mx-auto sm:mt-4 flex flex-wrap justify-center gap-2 sm:gap-2.5">
+              <div className="w-full max-w-4xl mx-auto mt-5 sm:mt-4 flex flex-wrap justify-center gap-2 sm:gap-2.5">
                 {boutiquePlanets.map((planet) => {
                   const style = THEME_STYLES[planet.theme];
                   const boutiqueWidth =
@@ -3517,21 +3547,12 @@ export default function OrbitBioPage({
               </button>
             </div>
 
-            {authUser && (
+            {authUser && isPageOwner && (
               <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="text-[10px] text-emerald-300/90 font-semibold truncate">
                     ● {authUser.email}
                   </div>
-                  {!isPageOwner && userOwnedSlug && (
-                    <Link
-                      href={userOwnedSlug === 'home' ? '/' : `/${userOwnedSlug}`}
-                      onClick={() => setShowCreatorModal(false)}
-                      className="text-[10px] font-mono text-cyan-300 hover:underline"
-                    >
-                      Aller sur ma page (/{userOwnedSlug}) →
-                    </Link>
-                  )}
                 </div>
                 <button
                   type="button"
