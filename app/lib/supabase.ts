@@ -13,12 +13,21 @@ const CACHE_TTL_MS = 60_000;
 const orbPageCache = new Map<string, { data: OrbPageRow; ts: number }>();
 const planetClicksCache = new Map<string, { data: Record<string, number>; ts: number }>();
 
+export type OrbPlan = 'free' | 'trial' | 'pro';
+
 export interface OrbPageRow {
   slug: string;
   owner_id: string | null;
   creator: CreatorProfile;
   planets: Planet[];
   energy_count: number;
+  page_views?: number;
+  plan?: OrbPlan;
+  login_count?: number;
+  trial_started_at?: string | null;
+  trial_ends_at?: string | null;
+  trial_offer_shown?: boolean;
+  trial_expired_shown?: boolean;
   updated_at: string;
 }
 
@@ -35,7 +44,9 @@ export async function loadOrbPage(slug: string): Promise<OrbPageRow | null> {
   try {
     const { data, error } = await supabase
       .from('orb_pages')
-      .select('slug, owner_id, creator, planets, energy_count, updated_at')
+      .select(
+        'slug, owner_id, creator, planets, energy_count, page_views, plan, login_count, trial_started_at, trial_ends_at, trial_offer_shown, trial_expired_shown, updated_at'
+      )
       .eq('slug', key)
       .maybeSingle();
 
@@ -184,5 +195,108 @@ export async function listPublicOrbPages(): Promise<
       }));
   } catch {
     return [];
+  }
+}
+
+export async function recordPageView(slug: string): Promise<number | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase.rpc('record_page_view', {
+      p_slug: slug,
+    });
+    if (error) return null;
+    return typeof data === 'number' ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface CreatorLoginStatus {
+  found: boolean;
+  plan?: OrbPlan;
+  login_count?: number;
+  trial_started_at?: string | null;
+  trial_ends_at?: string | null;
+  trial_offer_shown?: boolean;
+  trial_expired_shown?: boolean;
+  expired_now?: boolean;
+}
+
+export async function trackCreatorLogin(slug: string): Promise<CreatorLoginStatus | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase.rpc('track_creator_login', {
+      p_slug: slug,
+    });
+    if (error || !data || typeof data !== 'object') return null;
+    orbPageCache.delete(slug.toLowerCase());
+    return data as CreatorLoginStatus;
+  } catch {
+    return null;
+  }
+}
+
+export async function activateProTrial(slug: string): Promise<{
+  ok: boolean;
+  plan?: OrbPlan;
+  trial_ends_at?: string | null;
+}> {
+  if (!supabase) return { ok: false };
+  try {
+    const { data, error } = await supabase.rpc('activate_pro_trial', {
+      p_slug: slug,
+    });
+    if (error || !data || typeof data !== 'object') return { ok: false };
+    orbPageCache.delete(slug.toLowerCase());
+    const d = data as { ok?: boolean; plan?: OrbPlan; trial_ends_at?: string | null };
+    return { ok: Boolean(d.ok), plan: d.plan, trial_ends_at: d.trial_ends_at };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export async function dismissProBanner(slug: string, kind: 'offer' | 'expired'): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.rpc('dismiss_pro_banner', {
+      p_slug: slug,
+      p_kind: kind,
+    });
+    orbPageCache.delete(slug.toLowerCase());
+  } catch {
+    // Ignore
+  }
+}
+
+export async function loadClickHistory7Days(
+  slug: string
+): Promise<Array<{ dayKey: string; label: string; count: number }>> {
+  const days: Array<{ dayKey: string; label: string; count: number }> = [];
+  const now = new Date();
+  const dayNames = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    days.push({ dayKey: key, label: dayNames[d.getDay()], count: 0 });
+  }
+  if (!supabase) return days;
+  try {
+    const since = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const { data, error } = await supabase
+      .from('orb_click_events')
+      .select('created_at')
+      .eq('slug', slug.toLowerCase())
+      .gte('created_at', since)
+      .limit(1000);
+    if (error || !data) return days;
+    const countMap = new Map<string, number>();
+    for (const row of data) {
+      const k = String(row.created_at).slice(0, 10);
+      countMap.set(k, (countMap.get(k) || 0) + 1);
+    }
+    return days.map((d) => ({ ...d, count: countMap.get(d.dayKey) || 0 }));
+  } catch {
+    return days;
   }
 }

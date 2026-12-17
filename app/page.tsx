@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
 import {
   supabase,
+  type OrbPlan,
   loadOrbPage,
   getUserOwnedSlug,
   saveOrbPage,
@@ -13,6 +14,11 @@ import {
   recordPlanetClick,
   recordPageEnergy,
   listPublicOrbPages,
+  recordPageView,
+  trackCreatorLogin,
+  activateProTrial,
+  dismissProBanner,
+  loadClickHistory7Days,
 } from './lib/supabase';
 import {
   PlanetTheme,
@@ -345,6 +351,15 @@ export default function OrbitBioPage({
   const [showVCardModal, setShowVCardModal] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const [isProMode, setIsProMode] = useState(false);
+  const [pagePlan, setPagePlan] = useState<OrbPlan>('free');
+  const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
+  const [proModalMode, setProModalMode] = useState<'none' | 'trial-offer' | 'upgrade'>('none');
+  const [proModalReason, setProModalReason] = useState<string>('');
+  const [proActionLoading, setProActionLoading] = useState(false);
+  const [pageViews, setPageViews] = useState<number>(0);
+  const [clickHistory7d, setClickHistory7d] = useState<
+    Array<{ dayKey: string; label: string; count: number }>
+  >([]);
   const [newLabel, setNewLabel] = useState('');
   const [newTheme, setNewTheme] = useState<PlanetTheme>('amber');
   const [newOrbitChoice, setNewOrbitChoice] = useState<'auto' | OrbitShape>('auto');
@@ -1219,6 +1234,15 @@ export default function OrbitBioPage({
         if (typeof remotePage.energy_count === 'number') {
           setEnergyCount(remotePage.energy_count);
         }
+        if (typeof remotePage.page_views === 'number') {
+          setPageViews(remotePage.page_views);
+        }
+        if (remotePage.plan) {
+          setPagePlan(remotePage.plan);
+        }
+        if (remotePage.trial_ends_at !== undefined) {
+          setTrialEndsAt(remotePage.trial_ends_at ?? null);
+        }
       } else if (Object.keys(remoteClicks).length > 0) {
         setPlanets((prev) =>
           prev.map((p) => ({
@@ -1423,17 +1447,131 @@ export default function OrbitBioPage({
 
   const canEdit = isAdmin || isPageOwner;
 
+  const hasProAccess =
+    isAdmin ||
+    isProMode ||
+    pagePlan === 'pro' ||
+    (pagePlan === 'trial' && (!trialEndsAt || nowMs === 0 || nowMs < new Date(trialEndsAt).getTime()));
+
+  const trialDaysLeft =
+    pagePlan === 'trial' && trialEndsAt && nowMs > 0
+      ? Math.max(0, Math.ceil((new Date(trialEndsAt).getTime() - nowMs) / 86_400_000))
+      : 0;
+
+  const openProUpgrade = (reason = '') => {
+    setProModalReason(reason);
+    setProModalMode('upgrade');
+  };
+
   useEffect(() => {
-    pageLoadedAtRef.current = Date.now();
+    const now = Date.now();
+    pageLoadedAtRef.current = now;
+    setNowMs(now);
     try {
       if (window.localStorage.getItem('orb-show-onboarding') === '1') {
         window.localStorage.removeItem('orb-show-onboarding');
         setOnboardingStep(0);
       }
+      const viewKey = `orb-viewed-${pageSlug}`;
+      if (!window.sessionStorage.getItem(viewKey)) {
+        window.sessionStorage.setItem(viewKey, '1');
+        recordPageView(pageSlug).then((v) => {
+          if (typeof v === 'number' && v > 0) setPageViews(v);
+        });
+      }
     } catch {
       // Ignore storage errors
     }
   }, [pageSlug]);
+
+  // Suivi du nombre de connexions du propriétaire :
+  // - 2ème connexion : propose le mois PRO gratuit (30 jours)
+  // - Fin du mois gratuit : repasse en gratuit sans perte de données + affiche l'offre 6€/mois
+  useEffect(() => {
+    if (!authUser || !isPageOwner) return;
+    const trackKey = `orb-login-tracked-${pageSlug}-${authUser.id}`;
+    try {
+      if (window.sessionStorage.getItem(trackKey)) return;
+      window.sessionStorage.setItem(trackKey, '1');
+    } catch {
+      // Ignore storage errors
+    }
+    trackCreatorLogin(pageSlug).then((res) => {
+      if (!res || !res.found) return;
+      if (res.plan) setPagePlan(res.plan);
+      if (res.trial_ends_at !== undefined) setTrialEndsAt(res.trial_ends_at ?? null);
+      if (
+        res.plan === 'free' &&
+        (res.login_count || 0) >= 2 &&
+        !res.trial_started_at &&
+        !res.trial_offer_shown
+      ) {
+        setProModalMode('trial-offer');
+      } else if (
+        res.expired_now ||
+        (res.plan === 'free' && Boolean(res.trial_started_at) && !res.trial_expired_shown)
+      ) {
+        setProModalReason(
+          'Ton mois PRO gratuit est arrivé à son terme. Toutes tes données, planètes et statistiques sont conservées en sécurité.'
+        );
+        setProModalMode('upgrade');
+      }
+    });
+  }, [authUser, isPageOwner, pageSlug]);
+
+  useEffect(() => {
+    if (drawerMode !== 'analytics') return;
+    loadClickHistory7Days(pageSlug).then((rows) => setClickHistory7d(rows));
+  }, [drawerMode, pageSlug]);
+
+  const handleActivateTrial = async () => {
+    setProActionLoading(true);
+    try {
+      const res = await activateProTrial(pageSlug);
+      if (res.ok) {
+        setPagePlan('trial');
+        setTrialEndsAt(res.trial_ends_at ?? null);
+        setProModalMode('none');
+        triggerToast('Mois ORB.bio PRO gratuit activé pour 30 jours !');
+      } else {
+        triggerToast('Impossible d’activer l’essai pour le moment.');
+      }
+    } finally {
+      setProActionLoading(false);
+    }
+  };
+
+  const handleExportStatsCsv = () => {
+    const header = ['Planete', 'Categorie', 'Clics', 'Part (%)', 'Statut'];
+    const rows = planets.map((p) => {
+      const pct = totalClicks > 0 ? Math.round((p.clicks / totalClicks) * 100) : 0;
+      return [
+        `"${p.label.replace(/"/g, '""')}"`,
+        `"${(p.category || '').replace(/"/g, '""')}"`,
+        String(p.clicks),
+        `${pct}%`,
+        p.active ? 'Active' : 'Inactive',
+      ].join(',');
+    });
+    const summary = [
+      '',
+      `"Total Vues",${pageViews}`,
+      `"Total Clics",${totalClicks}`,
+      `"Energie recue",${energyCount}`,
+      `"Taux de clic (CTR)","${pageViews > 0 ? ((totalClicks / pageViews) * 100).toFixed(1) : '0.0'}%"`,
+    ];
+    const csv = [header.join(','), ...rows, ...summary].join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `orb-stats-${pageSlug}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    triggerToast('Statistiques exportées en CSV !');
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -1884,6 +2022,10 @@ export default function OrbitBioPage({
 
   const handleAddPlanet = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hasProAccess && planets.length >= 4) {
+      openProUpgrade('La version gratuite est limitée à 4 planètes. Passe à ORB.bio PRO pour des planètes illimitées.');
+      return;
+    }
     const cleanLabel = newLabel.trim() || 'Nouveau Lien';
     const nextOrbit = Math.min(96, 56 + (planets.length % 5) * 9);
     const isShop = /boutique|merch|shop|store|vinyle|billetterie/i.test(cleanLabel);
@@ -1958,11 +2100,19 @@ export default function OrbitBioPage({
   };
 
   const handleAddPlanetLink = (planetId: string) => {
+    const target = planets.find((p) => p.id === planetId);
+    const limit = hasProAccess ? MAX_PLANET_LINKS : 3;
+    if (target && getPlanetLinks(target).length >= limit) {
+      if (!hasProAccess) {
+        openProUpgrade('La version gratuite est limitée à 3 liens par planète. Passe à ORB.bio PRO pour aller jusqu’à 6 liens.');
+      }
+      return;
+    }
     setPlanets((prev) =>
       prev.map((item) => {
         if (item.id !== planetId) return item;
         const currentLinks = getPlanetLinks(item);
-        if (currentLinks.length >= MAX_PLANET_LINKS) return item;
+        if (currentLinks.length >= limit) return item;
         const nextNum = currentLinks.length + 1;
         return {
           ...item,
@@ -3034,8 +3184,8 @@ export default function OrbitBioPage({
             </div>
             </div>
 
-            {/* BOUTIQUE XXL UNIQUEMENT (SI DÉTECTÉE) */}
-            {boutiquePlanets.length > 0 && (
+            {/* BOUTIQUE XXL UNIQUEMENT (SI DÉTECTÉE + ACCÈS PRO) */}
+            {hasProAccess && boutiquePlanets.length > 0 && (
               <div className="w-full max-w-4xl mx-auto mt-5 sm:mt-8 flex flex-wrap justify-center gap-2 sm:gap-2.5">
                 {boutiquePlanets.map((planet) => {
                   const style = THEME_STYLES[planet.theme];
@@ -5158,51 +5308,183 @@ export default function OrbitBioPage({
         </aside>
       )}
 
-      {/* TIROIR STATISTIQUES (CRÉATEUR CONNECTÉ OU ?admin=1) */}
+      {/* TIROIR STATISTIQUES AVANCÉES (CRÉATEUR CONNECTÉ OU ?admin=1) */}
       {canEdit && drawerMode === 'analytics' && (
         <aside className="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
-          <div className="flex items-center justify-between pb-2.5 border-b border-cyan-500/25">
-            <h2 className="font-bold text-sm text-white">Statistiques en direct</h2>
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-cyan-500/25">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="font-bold text-sm text-white truncate">Statistiques &amp; Analytics</h2>
+              {hasProAccess ? (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-[10px] font-bold text-amber-200 shrink-0">
+                  {pagePlan === 'trial' ? `PRO (${trialDaysLeft}j)` : 'PRO'}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openProUpgrade('Débloque les analytics complets avec ORB.bio PRO.')}
+                  className="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/45 text-[10px] font-bold text-cyan-200 hover:bg-cyan-500/30 cursor-pointer shrink-0"
+                >
+                  Passer PRO
+                </button>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => setDrawerMode('none')}
-              className="px-2 py-1 rounded-lg bg-white/5 text-cyan-200 text-xs cursor-pointer"
+              className="px-2 py-1 rounded-lg bg-white/5 text-cyan-200 text-xs cursor-pointer shrink-0"
             >
               ✕
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto py-3 space-y-3">
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3">
-                <div className="text-xs text-cyan-300/75">Énergie (⚡)</div>
-                <div className="font-bold text-xl text-white">{energyCount}</div>
+          <div className="flex-1 overflow-y-auto py-3 space-y-3 pr-0.5">
+            {/* 4 KPI CARDS */}
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3">
+                <div className="text-[11px] text-cyan-300/75 font-semibold">Vues de la page</div>
+                <div className="font-extrabold text-xl text-white mt-0.5">{pageViews}</div>
               </div>
-              <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3">
-                <div className="text-xs text-cyan-300/75">Clics Planètes</div>
-                <div className="font-bold text-xl text-cyan-300">{totalClicks}</div>
+              <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3">
+                <div className="text-[11px] text-cyan-300/75 font-semibold">Clics Planètes</div>
+                <div className="font-extrabold text-xl text-cyan-300 mt-0.5">{totalClicks}</div>
+              </div>
+              <div className="rounded-2xl bg-slate-900/85 border border-emerald-500/25 p-3">
+                <div className="text-[11px] text-emerald-300/80 font-semibold">Taux de clic (CTR)</div>
+                <div className="font-extrabold text-xl text-emerald-300 mt-0.5">
+                  {pageViews > 0 ? `${Math.min(999, Math.round((totalClicks / pageViews) * 100))}%` : '—'}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-slate-900/85 border border-amber-500/25 p-3">
+                <div className="text-[11px] text-amber-300/80 font-semibold">Énergie reçue</div>
+                <div className="font-extrabold text-xl text-amber-300 mt-0.5">⚡ {energyCount}</div>
               </div>
             </div>
-            <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3 space-y-2.5">
-              {planets.map((p) => {
-                const pct = totalClicks > 0 ? Math.round((p.clicks / totalClicks) * 100) : 0;
-                return (
-                  <div key={`stat-${p.id}`}>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="text-white font-medium">{p.label}</span>
-                      <span className="font-mono text-cyan-200">
-                        {p.clicks} ({pct}%)
-                      </span>
-                    </div>
-                    <div className="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-linear-to-r from-blue-600 to-cyan-400"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
+
+            {hasProAccess ? (
+              <>
+                {/* GRAPHIQUE 7 DERNIERS JOURS */}
+                <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-white">Activité (7 derniers jours)</span>
+                    <span className="text-[10px] font-mono text-cyan-300">
+                      {clickHistory7d.reduce((s, d) => s + d.count, 0)} clics
+                    </span>
                   </div>
-                );
-              })}
-            </div>
+                  {(() => {
+                    const maxVal = Math.max(1, ...clickHistory7d.map((d) => d.count));
+                    return (
+                      <div className="flex items-end justify-between gap-1.5 h-24 pt-2">
+                        {clickHistory7d.map((d) => {
+                          const hPct = Math.max(8, Math.round((d.count / maxVal) * 100));
+                          return (
+                            <div
+                              key={d.dayKey}
+                              className="flex-1 flex flex-col items-center justify-end gap-1 h-full"
+                              title={`${d.label} : ${d.count} clic(s)`}
+                            >
+                              <span className="text-[9px] font-mono text-cyan-200/80">
+                                {d.count > 0 ? d.count : ''}
+                              </span>
+                              <div className="w-full flex-1 flex items-end">
+                                <div
+                                  style={{ height: `${hPct}%` }}
+                                  className={`w-full rounded-t-md transition-all ${
+                                    d.count > 0
+                                      ? 'bg-linear-to-t from-blue-600 to-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.35)]'
+                                      : 'bg-slate-800/80'
+                                  }`}
+                                />
+                              </div>
+                              <span className="text-[9px] text-slate-400 font-semibold">
+                                {d.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                {/* CLASSEMENT DES PLANÈTES */}
+                <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-white">Performance par planète</span>
+                    <span className="text-[10px] text-slate-400">{planets.length} planètes</span>
+                  </div>
+                  {[...planets]
+                    .sort((a, b) => b.clicks - a.clicks)
+                    .map((p, rank) => {
+                      const pct = totalClicks > 0 ? Math.round((p.clicks / totalClicks) * 100) : 0;
+                      const pColor = THEME_STYLES[p.theme].badgeColor;
+                      return (
+                        <div key={`stat-${p.id}`} className="space-y-1">
+                          <div className="flex justify-between items-center text-xs">
+                            <span className="text-white font-semibold flex items-center gap-1.5 truncate">
+                              <span
+                                className="w-2.5 h-2.5 rounded-full shrink-0"
+                                style={{ backgroundColor: pColor }}
+                              />
+                              <span className="truncate">{p.label}</span>
+                              {rank === 0 && p.clicks > 0 && (
+                                <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[9px] font-bold shrink-0">
+                                  TOP
+                                </span>
+                              )}
+                            </span>
+                            <span className="font-mono text-cyan-200 shrink-0">
+                              {p.clicks} ({pct}%)
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+                            <div
+                              style={{ width: `${pct}%`, backgroundColor: pColor }}
+                              className="h-full rounded-full transition-all"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+
+                {/* INSIGHT AUTOMATIQUE + EXPORT CSV */}
+                {(() => {
+                  const topPlanet = [...planets].sort((a, b) => b.clicks - a.clicks)[0];
+                  return (
+                    <div className="rounded-2xl bg-cyan-500/10 border border-cyan-400/30 p-3 space-y-2">
+                      <div className="text-xs font-bold text-cyan-200">Insight ORB.bio</div>
+                      <p className="text-[11px] text-slate-200 leading-relaxed">
+                        {topPlanet && topPlanet.clicks > 0
+                          ? `Ta planète la plus cliquée est « ${topPlanet.label} » (${topPlanet.clicks} clics). Active le Signal Pulsar sur ta priorité du moment pour booster son CTR.`
+                          : 'Partage ton lien orb.bio dans ta bio Instagram/TikTok pour commencer à enregistrer tes premiers clics et courbes sur 7 jours.'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleExportStatsCsv}
+                        className="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/40 text-cyan-200 text-xs font-bold cursor-pointer transition"
+                      >
+                        Exporter le rapport (.CSV)
+                      </button>
+                    </div>
+                  );
+                })()}
+              </>
+            ) : (
+              <div className="rounded-2xl bg-linear-to-br from-amber-500/15 via-slate-900/95 to-cyan-500/15 border border-amber-400/45 p-4 space-y-2.5 text-center">
+                <div className="text-xs font-extrabold text-amber-200 uppercase tracking-wider">
+                  Analytics PRO verrouillés
+                </div>
+                <p className="text-xs text-slate-200 leading-relaxed">
+                  Débloque le graphique d’activité sur 7 jours, le classement détaillé par planète, les insights et l’export CSV. Tes statistiques restent enregistrées.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => openProUpgrade('Débloque tes statistiques avancées et l’export CSV avec ORB.bio PRO.')}
+                  className="w-full py-2 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
+                >
+                  Passer à ORB.bio PRO — 6€/mois
+                </button>
+              </div>
+            )}
             <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-white">Demandes Booking / Collab</span>
@@ -6038,6 +6320,104 @@ export default function OrbitBioPage({
                 </>
               );
             })()}
+          </div>
+        </div>
+      )}
+
+      {/* AFFICHE 1 : OFFRE 1 MOIS PRO GRATUIT (2ÈME CONNEXION) & AFFICHE 2 : ABONNEMENT PRO 6€/MOIS */}
+      {proModalMode !== 'none' && (
+        <div
+          onClick={() => {
+            if (proModalMode === 'trial-offer') dismissProBanner(pageSlug, 'offer');
+            else dismissProBanner(pageSlug, 'expired');
+            setProModalMode('none');
+          }}
+          className="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-amber-400/55 p-5 space-y-4 shadow-[0_0_50px_rgba(245,158,11,0.22)] max-h-[90dvh] overflow-y-auto"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="space-y-1">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-linear-to-r from-amber-400/25 to-orange-500/25 border border-amber-400/50 text-[10px] font-mono uppercase tracking-wider text-amber-200 font-bold">
+                  {proModalMode === 'trial-offer'
+                    ? 'Cadeau de bienvenue · 30 jours offerts'
+                    : 'ORB.bio PRO · 6 € / mois'}
+                </span>
+                <h2 className="text-lg font-extrabold text-white leading-tight">
+                  {proModalMode === 'trial-offer'
+                    ? 'Essaie ORB.bio PRO gratuitement pendant 1 mois'
+                    : 'Passe à ORB.bio PRO'}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (proModalMode === 'trial-offer') dismissProBanner(pageSlug, 'offer');
+                  else dismissProBanner(pageSlug, 'expired');
+                  setProModalMode('none');
+                }}
+                className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+
+            {proModalReason && proModalMode === 'upgrade' && (
+              <div className="rounded-2xl bg-cyan-500/10 border border-cyan-400/35 px-3 py-2 text-xs text-cyan-100 leading-relaxed">
+                {proModalReason}
+              </div>
+            )}
+
+            <div className="space-y-2.5">
+              <div className="rounded-2xl bg-slate-900/85 border border-amber-400/30 p-3 space-y-1">
+                <div className="text-xs font-extrabold text-amber-200">Monétisation &amp; Outils Pro</div>
+                <p className="text-[11px] text-slate-200 leading-relaxed">
+                  Boutique XXL, formulaire Booking relié (Email/IG/WhatsApp), EPK éditable, Contact .vcf, Passe VIP QR, Dates &amp; Compte à rebours.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-slate-900/85 border border-cyan-400/30 p-3 space-y-1">
+                <div className="text-xs font-extrabold text-cyan-200">Stats &amp; Croissance</div>
+                <p className="text-[11px] text-slate-200 leading-relaxed">
+                  Graphique d’activité 7 jours, taux de clic (CTR), classement par planète, export CSV et Signal Pulsar.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-slate-900/85 border border-purple-400/30 p-3 space-y-1">
+                <div className="text-xs font-extrabold text-purple-200">Univers Illimité</div>
+                <p className="text-[11px] text-slate-200 leading-relaxed">
+                  Planètes illimitées, 6 liens/planète, Lecteur MP3 &amp; Embed, Code Secret Éclipse, GIFs, toutes les ambiances &amp; BPM.
+                </p>
+              </div>
+            </div>
+
+            {proModalMode === 'trial-offer' ? (
+              <div className="space-y-2 pt-1">
+                <button
+                  type="button"
+                  disabled={proActionLoading}
+                  onClick={handleActivateTrial}
+                  className="w-full py-2.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs shadow-[0_4px_16px_rgba(249,115,22,0.4)] hover:brightness-110 active:scale-95 transition cursor-pointer disabled:opacity-50"
+                >
+                  {proActionLoading ? 'Activation...' : 'Activer mon mois PRO gratuit (30 jours)'}
+                </button>
+                <p className="text-[10px] text-center text-slate-400">
+                  Aucune carte requise. Fin automatique au bout de 30 jours sans perte de données.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2 pt-1">
+                <a
+                  href={`mailto:contact@orb.bio?subject=${encodeURIComponent(`Abonnement ORB.bio PRO — /${pageSlug}`)}`}
+                  className="block w-full py-2.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs text-center shadow-[0_4px_16px_rgba(249,115,22,0.4)] hover:brightness-110 transition"
+                >
+                  Commencer ORB.bio PRO — 6 € / mois
+                </a>
+                <p className="text-[10px] text-center text-slate-400">
+                  Sans engagement · Toutes tes planètes et statistiques restent conservées.
+                </p>
+              </div>
+            )}
           </div>
         </div>
       )}
