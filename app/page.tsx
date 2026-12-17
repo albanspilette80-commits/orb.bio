@@ -1450,13 +1450,12 @@ export default function OrbitBioPage({
     triggerToast('Déconnecté');
   };
 
-  const canEdit = isAdmin || isPageOwner;
+  const canEdit = isPageOwner;
 
   const LIFETIME_PRO_SLUGS = new Set(['home', '2ken', 'el', 'loupbellem', 'yume']);
   const isLifetimePro = LIFETIME_PRO_SLUGS.has(pageSlug.toLowerCase());
 
   const hasProAccess =
-    isAdmin ||
     isProMode ||
     isLifetimePro ||
     pagePlan === 'pro' ||
@@ -3412,7 +3411,29 @@ export default function OrbitBioPage({
               </div>
             ) : (
               <>
-            <p className="text-xs text-cyan-100/85">{selectedPlanet.subtitle}</p>
+            {canEdit ? (
+              <div className="space-y-1">
+                <label className="text-[10px] font-semibold uppercase tracking-wider text-cyan-300/75">
+                  Description de la planète (éditable)
+                </label>
+                <input
+                  type="text"
+                  value={selectedPlanet.subtitle || ''}
+                  onChange={(e) => {
+                    const nextSubtitle = e.target.value;
+                    setPlanets((prev) =>
+                      prev.map((item) =>
+                        item.id === selectedPlanet.id ? { ...item, subtitle: nextSubtitle } : item
+                      )
+                    );
+                  }}
+                  placeholder="Ajoute une courte description..."
+                  className="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-500/35 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+            ) : (
+              <p className="text-xs text-cyan-100/85">{selectedPlanet.subtitle}</p>
+            )}
             {selectedPlanet.showPreview !== false ? (
               <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-3.5 space-y-1">
                 <div className="flex justify-between text-xs text-cyan-300/80">
@@ -4282,6 +4303,39 @@ export default function OrbitBioPage({
                 )}
               </div>
 
+              <div className="grid grid-cols-3 gap-2">
+                <div className="col-span-2 space-y-1">
+                  <span className="text-[11px] font-bold text-slate-200">Nom du compte</span>
+                  <input
+                    type="text"
+                    value={creator.handle}
+                    maxLength={32}
+                    onChange={(e) =>
+                      setCreator((prev) => ({ ...prev, handle: e.target.value }))
+                    }
+                    placeholder="@monpseudo"
+                    className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[11px] font-bold text-slate-200">Initiales</span>
+                  <input
+                    type="text"
+                    value={creator.shortName}
+                    maxLength={4}
+                    onChange={(e) =>
+                      setCreator((prev) => ({
+                        ...prev,
+                        shortName: e.target.value.toUpperCase().slice(0, 4),
+                      }))
+                    }
+                    placeholder="ORB"
+                    title="Initiales dans l'étoile (4 caractères max)"
+                    className="w-full px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-center font-mono font-bold uppercase text-cyan-200 focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+              </div>
+
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-full p-0.5 bg-linear-to-br from-cyan-300 to-blue-600 shrink-0">
                   <div className="w-full h-full rounded-full bg-slate-950 flex items-center justify-center overflow-hidden text-[10px] font-black text-cyan-200">
@@ -5042,6 +5096,26 @@ export default function OrbitBioPage({
                       </div>
                     );
                   })()}
+
+                  {/* DESCRIPTION DE LA PLANÈTE (AU-DESSUS DE L'APERÇU EN DIRECT) */}
+                  <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 p-2 space-y-1">
+                    <span className="block text-xs font-bold tracking-wide text-white">
+                      Description
+                    </span>
+                    <input
+                      type="text"
+                      value={p.subtitle || ''}
+                      onChange={(e) =>
+                        setPlanets((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, subtitle: e.target.value } : item
+                          )
+                        )
+                      }
+                      placeholder="Courte description affichée en haut de la planète"
+                      className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-100 focus:outline-none focus:border-cyan-400"
+                    />
+                  </div>
 
                   {/* ÉDITEUR APERÇU EN DIRECT (ON/OFF + TEXTES) */}
                   <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 p-2 space-y-1.5">
