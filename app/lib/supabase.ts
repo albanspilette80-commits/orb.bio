@@ -9,6 +9,10 @@ const supabaseAnonKey =
 export const supabase =
   supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
 
+const CACHE_TTL_MS = 60_000;
+const orbPageCache = new Map<string, { data: OrbPageRow; ts: number }>();
+const planetClicksCache = new Map<string, { data: Record<string, number>; ts: number }>();
+
 export interface OrbPageRow {
   slug: string;
   owner_id: string | null;
@@ -20,15 +24,27 @@ export interface OrbPageRow {
 
 export async function loadOrbPage(slug: string): Promise<OrbPageRow | null> {
   if (!supabase) return null;
+  const key = slug.toLowerCase();
+  const isBrowser = typeof window !== 'undefined';
+  if (isBrowser) {
+    const cached = orbPageCache.get(key);
+    if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+      return cached.data;
+    }
+  }
   try {
     const { data, error } = await supabase
       .from('orb_pages')
       .select('slug, owner_id, creator, planets, energy_count, updated_at')
-      .eq('slug', slug)
+      .eq('slug', key)
       .maybeSingle();
 
     if (error || !data) return null;
-    return data as OrbPageRow;
+    const row = data as OrbPageRow;
+    if (isBrowser) {
+      orbPageCache.set(key, { data: row, ts: Date.now() });
+    }
+    return row;
   } catch {
     return null;
   }
@@ -72,6 +88,7 @@ export async function saveOrbPage(
     );
 
     if (error) return { ok: false, error: error.message };
+    orbPageCache.delete(slug.toLowerCase());
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Erreur réseau' };
@@ -80,16 +97,27 @@ export async function saveOrbPage(
 
 export async function loadPlanetClicks(slug: string): Promise<Record<string, number>> {
   if (!supabase) return {};
+  const key = slug.toLowerCase();
+  const isBrowser = typeof window !== 'undefined';
+  if (isBrowser) {
+    const cached = planetClicksCache.get(key);
+    if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+      return cached.data;
+    }
+  }
   try {
     const { data, error } = await supabase
       .from('planet_clicks')
       .select('planet_id, clicks')
-      .eq('slug', slug);
+      .eq('slug', key);
 
     if (error || !data) return {};
     const map: Record<string, number> = {};
     for (const row of data) {
       map[row.planet_id] = row.clicks;
+    }
+    if (isBrowser) {
+      planetClicksCache.set(key, { data: map, ts: Date.now() });
     }
     return map;
   } catch {

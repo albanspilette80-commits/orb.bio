@@ -2512,6 +2512,7 @@ export default function OrbitBioPage({
             {authUser && !isPageOwner && userOwnedSlug && (
               <Link
                 href={userOwnedSlug === 'home' ? '/' : `/${userOwnedSlug}`}
+                prefetch={true}
                 title={`Retourner sur mon système solaire (/${userOwnedSlug})`}
                 aria-label="Retourner sur mon système solaire"
                 className="relative w-8 h-8 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/55 text-emerald-200 flex items-center justify-center transition shadow-[0_0_10px_rgba(16,185,129,0.28)] shrink-0"
@@ -5751,6 +5752,7 @@ export default function OrbitBioPage({
                   <Link
                     key={entry.slug}
                     href={`/${entry.slug}`}
+                    prefetch={true}
                     onClick={() => setShowConstellationModal(false)}
                     style={{
                       borderColor: `${entry.spaceColor}75`,

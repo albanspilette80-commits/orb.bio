@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 import OrbitBioPage from '../page';
 import { CREATORS_DB } from '../orbitData';
@@ -8,6 +9,12 @@ export function generateStaticParams() {
   return Object.keys(CREATORS_DB).map((slug) => ({
     slug,
   }));
+}
+
+async function getCachedRemoteOrbPage(normalizedSlug: string) {
+  'use cache';
+  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+  return loadOrbPage(normalizedSlug);
 }
 
 async function CreatorOrbitContent({
@@ -29,7 +36,7 @@ async function CreatorOrbitContent({
     );
   }
 
-  const remote = await loadOrbPage(normalizedSlug);
+  const remote = await getCachedRemoteOrbPage(normalizedSlug);
   if (!remote) {
     notFound();
   }
