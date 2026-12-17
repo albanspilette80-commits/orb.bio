@@ -2789,6 +2789,12 @@ export default function OrbitBioPage({
           50% { opacity: 1; transform: translate(-100%, -50%) scaleX(1.12); }
         }
         .meteor-tail { animation: meteorFlicker 1.3s ease-in-out infinite; transform-origin: right center; }
+        @media (prefers-reduced-motion: reduce) {
+          .nebula-breath, .bpm-star, .star-core, .meteor-tail, .holo-shimmer, .capsule-breath {
+            animation: none !important;
+          }
+        }
+        button, a { touch-action: manipulation; }
         .capsule-breath { animation: capsuleBreath 6s ease-in-out infinite; }
         .audio-marquee { display: inline-flex; white-space: nowrap; animation: audioMarquee 10s linear infinite; }
         .eq-bar { animation: eqBounce 0.75s ease-in-out infinite; transform-origin: bottom; }
@@ -3223,10 +3229,9 @@ export default function OrbitBioPage({
                               aria-hidden="true"
                               style={{
                                 background:
-                                  'linear-gradient(90deg, transparent 0%, rgba(251,191,36,0.45) 55%, rgba(254,240,138,0.95) 100%)',
-                                filter: 'blur(1.5px)',
+                                  'linear-gradient(90deg, transparent 0%, rgba(251,191,36,0.45) 55%, rgba(254,240,138,0.92) 100%)',
                               }}
-                              className="meteor-tail pointer-events-none absolute top-1/2 left-1/2 w-12 h-2.5 rounded-full -z-10"
+                              className="meteor-tail pointer-events-none absolute top-1/2 left-1/2 w-11 h-2 rounded-full -z-10"
                             />
                           )}
                           <span
