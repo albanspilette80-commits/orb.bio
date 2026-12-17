@@ -1297,6 +1297,10 @@ export default function OrbitBioPage({
     getUserOwnedSlug(authUser.id).then(async (owned) => {
       if (owned) {
         setUserOwnedSlug(owned);
+        if (emailJustConfirmed && pageSlug !== owned) {
+          setShowAuthModal(false);
+          router.replace(owned === 'home' ? '/' : `/${owned}`);
+        }
         return;
       }
       const meta = authUser.user_metadata as
@@ -1318,20 +1322,21 @@ export default function OrbitBioPage({
         const res = await saveOrbPage(meta.slug, authUser.id, newCreator, INITIAL_PLANETS, 0);
         if (res.ok) {
           setUserOwnedSlug(meta.slug);
+          setShowAuthModal(false);
           try {
             window.localStorage.setItem('orb-show-onboarding', '1');
           } catch {
             // Ignore storage errors
           }
           if (pageSlug !== meta.slug) {
-            router.push(`/${meta.slug}`);
+            router.replace(`/${meta.slug}`);
           } else {
             setOnboardingStep(0);
           }
         }
       }
     });
-  }, [authUser, pageSlug, router]);
+  }, [authUser, pageSlug, router, emailJustConfirmed]);
 
   // 2. Charger la config sauvegardée + les vrais compteurs de clics depuis Supabase
   useEffect(() => {
