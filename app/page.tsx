@@ -3340,16 +3340,6 @@ export default function OrbitBioPage({
                             aria-hidden="true"
                             className="meteor-corona pointer-events-none absolute -inset-1.5 rounded-full border border-dashed border-amber-300/90 shadow-[0_0_12px_rgba(251,146,60,0.65)]"
                           />
-                          {planet.releaseDate && nowMs > 0 && (() => {
-                            const diff = Math.max(0, new Date(planet.releaseDate).getTime() - nowMs);
-                            const hrs = Math.floor(diff / 3_600_000);
-                            const mins = Math.floor((diff % 3_600_000) / 60_000);
-                            return (
-                              <span className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-linear-to-r from-orange-500 to-amber-400 text-slate-950 font-mono font-black text-[8px] leading-none whitespace-nowrap shadow-[0_0_10px_rgba(249,115,22,0.8)]">
-                                {hrs > 0 ? `${hrs}h${String(mins).padStart(2, '0')}` : `${mins}m`}
-                              </span>
-                            );
-                          })()}
                         </>
                       )}
                       {planet.theme === 'emerald' && (
