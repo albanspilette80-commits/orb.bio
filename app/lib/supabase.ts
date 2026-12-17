@@ -174,10 +174,19 @@ export async function recordPageEnergy(
   }
 }
 
+let publicPagesCache: {
+  data: Array<{ slug: string; creator: CreatorProfile; planets: Planet[] }>;
+  ts: number;
+} | null = null;
+
 export async function listPublicOrbPages(): Promise<
   Array<{ slug: string; creator: CreatorProfile; planets: Planet[] }>
 > {
   if (!supabase) return [];
+  const isBrowser = typeof window !== 'undefined';
+  if (isBrowser && publicPagesCache && Date.now() - publicPagesCache.ts < CACHE_TTL_MS) {
+    return publicPagesCache.data;
+  }
   try {
     const { data, error } = await supabase
       .from('orb_pages')
@@ -186,13 +195,17 @@ export async function listPublicOrbPages(): Promise<
       .limit(50);
 
     if (error || !data) return [];
-    return data
+    const rows = data
       .filter((row) => row.slug && row.creator)
       .map((row) => ({
         slug: row.slug as string,
         creator: row.creator as CreatorProfile,
         planets: Array.isArray(row.planets) ? (row.planets as Planet[]) : [],
       }));
+    if (isBrowser) {
+      publicPagesCache = { data: rows, ts: Date.now() };
+    }
+    return rows;
   } catch {
     return [];
   }

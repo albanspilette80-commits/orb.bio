@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { detectBrowserLang, getUiStrings, type SupportedLang } from './lib/i18n';
 import { useRouter } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
 import {
@@ -357,6 +358,8 @@ export default function OrbitBioPage({
   const [proModalReason, setProModalReason] = useState<string>('');
   const [proActionLoading, setProActionLoading] = useState(false);
   const [pageViews, setPageViews] = useState<number>(0);
+  const [uiLang, setUiLang] = useState<SupportedLang>('fr');
+  const ui = useMemo(() => getUiStrings(uiLang), [uiLang]);
   const [clickHistory7d, setClickHistory7d] = useState<
     Array<{ dayKey: string; label: string; count: number }>
   >([]);
@@ -1467,6 +1470,7 @@ export default function OrbitBioPage({
     const now = Date.now();
     pageLoadedAtRef.current = now;
     setNowMs(now);
+    setUiLang(detectBrowserLang());
     try {
       if (window.localStorage.getItem('orb-show-onboarding') === '1') {
         window.localStorage.removeItem('orb-show-onboarding');
@@ -2286,6 +2290,14 @@ export default function OrbitBioPage({
     [planets, selectedPlanetId]
   );
   const totalClicks = useMemo(() => planets.reduce((sum, p) => sum + p.clicks, 0), [planets]);
+  const sortedAnalyticsPlanets = useMemo(
+    () => [...planets].sort((a, b) => b.clicks - a.clicks),
+    [planets]
+  );
+  const clicksLast7dTotal = useMemo(
+    () => clickHistory7d.reduce((s, d) => s + d.count, 0),
+    [clickHistory7d]
+  );
 
   // Raccourci clavier Ctrl+K / Cmd+K pour ouvrir la recherche de constellations
   useEffect(() => {
@@ -2656,7 +2668,7 @@ export default function OrbitBioPage({
               onClick={() => setIsListView((v) => !v)}
               className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/40 transition cursor-pointer"
             >
-              {isListView ? 'Orbite' : 'Liste'}
+              {isListView ? ui.orbit : ui.list}
             </button>
 
             {canEdit && (
@@ -2672,7 +2684,7 @@ export default function OrbitBioPage({
                       : 'bg-slate-900/80 text-cyan-200 border-cyan-500/30 hover:border-cyan-400'
                   }`}
                 >
-                  Éditer
+                  {ui.edit}
                 </button>
 
                 <button
@@ -2686,7 +2698,7 @@ export default function OrbitBioPage({
                       : 'bg-slate-900/80 text-cyan-200 border-cyan-500/30 hover:border-cyan-400'
                   }`}
                 >
-                  Stats
+                  {ui.stats}
                 </button>
               </>
             )}
@@ -2729,7 +2741,7 @@ export default function OrbitBioPage({
                 className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer bg-slate-900/80 text-cyan-200/90 border-cyan-500/30 hover:border-cyan-400"
                 title="Connexion créateur"
               >
-                Connexion
+                {ui.login}
               </button>
             )}
           </div>
@@ -3657,7 +3669,7 @@ export default function OrbitBioPage({
                     : 'bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 cursor-pointer hover:brightness-110 active:scale-95'
                 }`}
               >
-                {hasSentEnergy ? '✓ Force envoyée' : '⚡ Envoyer de la force'}
+                {hasSentEnergy ? ui.forceSent : ui.sendForce}
               </button>
             </div>
 
@@ -3708,7 +3720,7 @@ export default function OrbitBioPage({
                 }}
                 className="py-2.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs cursor-pointer"
               >
-                Partager
+                {ui.share}
               </button>
               <button
                 type="button"
@@ -3722,7 +3734,7 @@ export default function OrbitBioPage({
                 }}
                 className="py-2.5 px-3 rounded-xl bg-slate-900 border border-emerald-400/45 hover:border-emerald-300 text-emerald-200 text-xs font-bold cursor-pointer transition"
               >
-                + Contact (.vcf)
+                {ui.contactVcf}
               </button>
               <button
                 type="button"
@@ -3732,7 +3744,7 @@ export default function OrbitBioPage({
                 }}
                 className="py-2.5 px-3 rounded-xl bg-slate-900 border border-cyan-400/50 hover:border-cyan-300 text-cyan-200 text-xs font-bold cursor-pointer transition"
               >
-                Passe VIP QR
+                {ui.vipPass}
               </button>
               <button
                 type="button"
@@ -3742,7 +3754,7 @@ export default function OrbitBioPage({
                 }}
                 className="py-2.5 px-3 rounded-xl bg-slate-900 border border-cyan-500/30 hover:border-cyan-400 text-cyan-200 text-xs font-semibold cursor-pointer transition"
               >
-                EPK / Pro
+                {ui.epkPro}
               </button>
             </div>
 
@@ -4142,7 +4154,7 @@ export default function OrbitBioPage({
         <aside className="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-cyan-500/25">
             <div className="flex items-center gap-2 min-w-0">
-              <h2 className="font-bold text-sm text-white truncate">Éditeur Système Solaire</h2>
+              <h2 className="font-bold text-sm text-white truncate">{ui.editorTitle}</h2>
               {authUser ? (
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-mono shrink-0 ${
@@ -4178,6 +4190,31 @@ export default function OrbitBioPage({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto py-3 space-y-4 pr-1">
+            {/* BANDEAU COMPACT ABONNEMENT PRO (EN MODE GRATUIT UNIQUEMENT) */}
+            {!hasProAccess && (
+              <div className="rounded-2xl bg-linear-to-r from-amber-500/15 via-slate-900/95 to-cyan-500/15 border border-amber-400/45 px-3 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_0_16px_rgba(245,158,11,0.14)]">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-extrabold text-amber-200 truncate">
+                    {ui.freeEditorBannerTitle}
+                  </div>
+                  <p className="text-[10px] text-slate-300 leading-snug line-clamp-2">
+                    {ui.freeEditorBannerDesc}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openProUpgrade(
+                      'Débloque toutes les options d’édition avancées avec ORB.bio PRO.'
+                    )
+                  }
+                  className="px-2.5 py-1.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-[10px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
+                >
+                  {ui.upgradePro}
+                </button>
+              </div>
+            )}
+
             {/* AVATAR & UNIVERS DE L'ÉTOILE (EFFET RAYONNANT AU RYTHME DU BPM) */}
             <div
               style={
@@ -5366,7 +5403,7 @@ export default function OrbitBioPage({
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-white">Activité (7 derniers jours)</span>
                     <span className="text-[10px] font-mono text-cyan-300">
-                      {clickHistory7d.reduce((s, d) => s + d.count, 0)} clics
+                      {clicksLast7dTotal} clics
                     </span>
                   </div>
                   {(() => {
@@ -5411,9 +5448,7 @@ export default function OrbitBioPage({
                     <span className="text-xs font-bold text-white">Performance par planète</span>
                     <span className="text-[10px] text-slate-400">{planets.length} planètes</span>
                   </div>
-                  {[...planets]
-                    .sort((a, b) => b.clicks - a.clicks)
-                    .map((p, rank) => {
+                  {sortedAnalyticsPlanets.map((p, rank) => {
                       const pct = totalClicks > 0 ? Math.round((p.clicks / totalClicks) * 100) : 0;
                       const pColor = THEME_STYLES[p.theme].badgeColor;
                       return (
@@ -5448,7 +5483,7 @@ export default function OrbitBioPage({
 
                 {/* INSIGHT AUTOMATIQUE + EXPORT CSV */}
                 {(() => {
-                  const topPlanet = [...planets].sort((a, b) => b.clicks - a.clicks)[0];
+                  const topPlanet = sortedAnalyticsPlanets[0];
                   return (
                     <div className="rounded-2xl bg-cyan-500/10 border border-cyan-400/30 p-3 space-y-2">
                       <div className="text-xs font-bold text-cyan-200">Insight ORB.bio</div>
@@ -5998,7 +6033,7 @@ export default function OrbitBioPage({
               <div className="flex items-center gap-2">
                 <span className="text-cyan-300 text-sm">✦</span>
                 <h2 className="font-bold text-sm sm:text-base text-white">
-                  Constellations &amp; Créateurs
+                  {ui.constellations}
                 </h2>
               </div>
               <button
@@ -6021,7 +6056,7 @@ export default function OrbitBioPage({
                 autoFocus
                 value={constellationQuery}
                 onChange={(e) => setConstellationQuery(e.target.value)}
-                placeholder="Chercher un créateur, @pseudo ou domaine..."
+                placeholder={ui.searchPlaceholder}
                 className="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-cyan-400"
               />
               {constellationQuery && (
@@ -6212,7 +6247,7 @@ export default function OrbitBioPage({
                 className="px-3.5 py-1.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs border border-amber-300/60 shadow-[0_4px_14px_rgba(249,115,22,0.45),inset_0_1px_0_rgba(255,255,255,0.45)] hover:brightness-110 active:scale-95 cursor-pointer transition flex items-center gap-1.5"
               >
                 <span>🚀</span>
-                <span>Saut hyperespace</span>
+                <span>{ui.hyperspaceJump}</span>
               </button>
             </div>
           </div>
