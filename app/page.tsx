@@ -2656,7 +2656,13 @@ export default function OrbitBioPage({
             <span className="font-bold tracking-wider text-xs sm:text-base bg-clip-text text-transparent bg-linear-to-r from-white via-cyan-300 to-blue-400 shrink-0">
               ORB.bio
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-slate-900/90 border border-cyan-400/35 text-[11px] sm:text-xs font-semibold text-cyan-200 max-w-[115px] sm:max-w-[200px] truncate">
+            <span
+              className={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold max-w-[115px] sm:max-w-[200px] truncate border transition ${
+                hasProAccess
+                  ? 'bg-linear-to-r from-amber-500/20 via-slate-900/95 to-orange-500/20 border-amber-400/60 text-amber-100 shadow-[0_0_14px_rgba(245,158,11,0.28)]'
+                  : 'bg-slate-900/90 border-cyan-400/35 text-cyan-200'
+              }`}
+            >
               {creator.handle}
             </span>
             {isProMode && (
