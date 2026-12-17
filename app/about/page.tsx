@@ -90,6 +90,9 @@ export default function AboutPage() {
               Explorer la démo en direct →
             </Link>
           </div>
+          <p className="text-[11px] font-semibold text-emerald-300/90">
+            ✓ 100 % gratuit pour démarrer · Aucune carte bancaire requise
+          </p>
         </section>
 
         {/* 3 PILIERS */}
@@ -230,6 +233,9 @@ export default function AboutPage() {
             >
               Commencer gratuitement
             </Link>
+            <p className="text-[10px] text-center text-emerald-300/85 font-semibold">
+              Aucune carte de paiement requise
+            </p>
           </div>
 
           <div className="rounded-3xl bg-linear-to-br from-amber-500/15 via-slate-950/95 to-cyan-500/15 border border-amber-400/55 p-6 space-y-4 shadow-[0_0_40px_rgba(245,158,11,0.16)]">
@@ -256,6 +262,9 @@ export default function AboutPage() {
             >
               Essayer 30 jours gratuitement
             </Link>
+            <p className="text-[10px] text-center text-emerald-300/90 font-semibold">
+              Aucune carte de paiement requise pour la version gratuite et l’essai de 30 jours
+            </p>
           </div>
         </section>
 

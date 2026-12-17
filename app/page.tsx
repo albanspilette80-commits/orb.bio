@@ -7570,8 +7570,8 @@ export default function OrbitBioPage({
                 >
                   {proActionLoading ? 'Activation...' : 'Activer mon mois PRO gratuit (30 jours)'}
                 </button>
-                <p className="text-[10px] text-center text-slate-400">
-                  Aucune carte requise. Fin automatique au bout de 30 jours sans perte de données.
+                <p className="text-[11px] text-center text-emerald-300/90 font-semibold">
+                  ✓ Aucune carte de paiement requise pour la version gratuite ni pour l’essai de 30 jours. Fin automatique sans perte de données.
                 </p>
               </div>
             ) : (
