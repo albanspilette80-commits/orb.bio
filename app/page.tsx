@@ -19,7 +19,8 @@ import {
   trackCreatorLogin,
   activateProTrial,
   dismissProBanner,
-  loadClickHistory7Days,
+  loadDetailedClickAnalytics,
+  type DetailedClickAnalytics,
   loadFollowedSlugs,
   toggleFollowSlug,
   joinCreatorMission,
@@ -456,9 +457,8 @@ export default function OrbitBioPage({
   const [pageViews, setPageViews] = useState<number>(0);
   const [uiLang, setUiLang] = useState<SupportedLang>('fr');
   const ui = useMemo(() => getUiStrings(uiLang), [uiLang]);
-  const [clickHistory7d, setClickHistory7d] = useState<
-    Array<{ dayKey: string; label: string; count: number }>
-  >([]);
+  const [detailedAnalytics, setDetailedAnalytics] = useState<DetailedClickAnalytics | null>(null);
+  const clickHistory7d = detailedAnalytics?.days7 || [];
   const [newLabel, setNewLabel] = useState('');
   const [newTheme, setNewTheme] = useState<PlanetTheme>('amber');
   const [newOrbitChoice, setNewOrbitChoice] = useState<'auto' | OrbitShape>('auto');
@@ -1601,6 +1601,12 @@ export default function OrbitBioPage({
         params.delete('confirmed');
         const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
         window.history.replaceState({}, '', nextUrl);
+      } else if (params.get('signup') === '1') {
+        setAuthMode('signup');
+        setShowAuthModal(true);
+        params.delete('signup');
+        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+        window.history.replaceState({}, '', nextUrl);
       }
       if (window.localStorage.getItem('orb-show-onboarding') === '1') {
         window.localStorage.removeItem('orb-show-onboarding');
@@ -1692,7 +1698,7 @@ export default function OrbitBioPage({
 
   useEffect(() => {
     if (drawerMode !== 'analytics') return;
-    loadClickHistory7Days(pageSlug).then((rows) => setClickHistory7d(rows));
+    loadDetailedClickAnalytics(pageSlug).then((res) => setDetailedAnalytics(res));
     if (authUser && isPageOwner) {
       loadMissionSubscribers(pageSlug).then((subs) => setMissionSubscribers(subs));
     }
@@ -3047,6 +3053,14 @@ export default function OrbitBioPage({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {pageSlug === 'home' && (
+              <Link
+                href="/about"
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/80 hover:bg-slate-800 text-cyan-200 border border-cyan-500/30 hover:border-cyan-400 transition"
+              >
+                Découvrir
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => setIsListView((v) => !v)}
@@ -5992,6 +6006,24 @@ export default function OrbitBioPage({
                 <div className="text-[11px] text-amber-300/80 font-semibold">Énergie reçue</div>
                 <div className="font-extrabold text-xl text-amber-300 mt-0.5">⚡ {energyCount}</div>
               </div>
+              <div className="rounded-2xl bg-slate-900/85 border border-purple-500/25 p-3">
+                <div className="text-[11px] text-purple-300/80 font-semibold">Tendance 7j</div>
+                <div
+                  className={`font-extrabold text-lg mt-0.5 ${
+                    (detailedAnalytics?.trendPct ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300'
+                  }`}
+                >
+                  {detailedAnalytics?.trendPct !== null && detailedAnalytics?.trendPct !== undefined
+                    ? `${detailedAnalytics.trendPct >= 0 ? '+' : ''}${detailedAnalytics.trendPct}%`
+                    : '—'}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3">
+                <div className="text-[11px] text-cyan-300/80 font-semibold">Moyenne / jour</div>
+                <div className="font-extrabold text-lg text-white mt-0.5">
+                  {detailedAnalytics ? `${detailedAnalytics.avgPerDay}` : '0'}
+                </div>
+              </div>
             </div>
 
             {hasProAccess ? (
@@ -6038,7 +6070,42 @@ export default function OrbitBioPage({
                       </div>
                     );
                   })()}
+                  {detailedAnalytics?.bestDayLabel && (
+                    <div className="text-[10px] text-cyan-200/80 pt-1 border-t border-white/10">
+                      Meilleur jour : <strong className="text-white">{detailedAnalytics.bestDayLabel}</strong>
+                    </div>
+                  )}
                 </div>
+
+                {/* CRÉNEAUX HORAIRES DE POINTE */}
+                {detailedAnalytics && (
+                  <div className="rounded-2xl bg-slate-900/85 border border-purple-500/25 p-3 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-white">Heures de pointe (7j)</span>
+                      <span className="text-[10px] text-purple-300">Quand poster</span>
+                    </div>
+                    {(() => {
+                      const maxSlot = Math.max(1, ...detailedAnalytics.timeSlots.map((s) => s.count));
+                      return detailedAnalytics.timeSlots.map((slot) => {
+                        const wPct = Math.round((slot.count / maxSlot) * 100);
+                        return (
+                          <div key={slot.id} className="space-y-0.5">
+                            <div className="flex justify-between text-[11px]">
+                              <span className="text-slate-300">{slot.label}</span>
+                              <span className="font-mono text-purple-200">{slot.count}</span>
+                            </div>
+                            <div className="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+                              <div
+                                style={{ width: `${wPct}%` }}
+                                className="h-full rounded-full bg-linear-to-r from-purple-500 to-cyan-400"
+                              />
+                            </div>
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
+                )}
 
                 {/* CLASSEMENT DES PLANÈTES */}
                 <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3 space-y-2.5">
