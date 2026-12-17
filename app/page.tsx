@@ -24,6 +24,12 @@ import {
   toggleFollowSlug,
   joinCreatorMission,
   loadMissionSubscribers,
+  uploadOrbMedia,
+  loadRemoteChatMessages,
+  postRemoteChatMessage,
+  loadRemoteBookings,
+  postRemoteBooking,
+  deleteRemoteBooking,
 } from './lib/supabase';
 import {
   PlanetTheme,
@@ -584,6 +590,11 @@ export default function OrbitBioPage({
 
   const handleSendChat = (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmed = chatInput.trim();
+    if (trimmed) {
+      const author = canEdit ? creator.handle : chatAuthor.trim() || 'Visiteur';
+      postRemoteChatMessage(pageSlug, author, trimmed, canEdit).catch(() => {});
+    }
     sendChatText(chatInput);
   };
 
@@ -1106,6 +1117,7 @@ export default function OrbitBioPage({
       message: msg,
       time,
     };
+    postRemoteBooking(pageSlug, planet.label, sender, bookingType, msg).catch(() => {});
     setBookings((prev) => {
       const updated = [entry, ...prev].slice(0, 20);
       try {
@@ -1606,9 +1618,7 @@ export default function OrbitBioPage({
     }
   }, [pageSlug]);
 
-  // Suivi du nombre de connexions du propriétaire :
-  // - 2ème connexion : propose le mois PRO gratuit (30 jours)
-  // - Fin du mois gratuit : repasse en gratuit sans perte de données + affiche l'offre 6€/mois
+  // Suivi du statut PRO / expiration à la connexion
   useEffect(() => {
     if (!authUser || !isPageOwner) return;
     const trackKey = `orb-login-tracked-${pageSlug}-${authUser.id}`;
@@ -1623,13 +1633,6 @@ export default function OrbitBioPage({
       if (res.plan) setPagePlan(res.plan);
       if (res.trial_ends_at !== undefined) setTrialEndsAt(res.trial_ends_at ?? null);
       if (
-        res.plan === 'free' &&
-        (res.login_count || 0) >= 2 &&
-        !res.trial_started_at &&
-        !res.trial_offer_shown
-      ) {
-        setProModalMode('trial-offer');
-      } else if (
         res.expired_now ||
         (res.plan === 'free' && Boolean(res.trial_started_at) && !res.trial_expired_shown)
       ) {
@@ -1637,6 +1640,52 @@ export default function OrbitBioPage({
           'Ton mois PRO gratuit est arrivé à son terme. Toutes tes données, planètes et statistiques sont conservées en sécurité.'
         );
         setProModalMode('upgrade');
+      }
+    });
+  }, [authUser, isPageOwner, pageSlug]);
+
+  // Proposition automatique du mois PRO gratuit après 10 minutes (600s) passées sur le site
+  useEffect(() => {
+    if (!authUser || !isPageOwner || hasProAccess || pagePlan !== 'free') return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      try {
+        if (window.localStorage.getItem(`orb-trial-offered-${pageSlug}`) === '1') return;
+        const prevSec = parseInt(window.localStorage.getItem('orb-site-seconds') || '0', 10) || 0;
+        const nextSec = prevSec + 15;
+        window.localStorage.setItem('orb-site-seconds', String(nextSec));
+        if (nextSec >= 600) {
+          window.localStorage.setItem(`orb-trial-offered-${pageSlug}`, '1');
+          setProModalMode('trial-offer');
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }, 15_000);
+    return () => window.clearInterval(timer);
+  }, [authUser, isPageOwner, hasProAccess, pagePlan, pageSlug]);
+
+  // Chargement des messages Chat depuis Supabase (partagés entre tous les visiteurs)
+  useEffect(() => {
+    let cancelled = false;
+    loadRemoteChatMessages(pageSlug).then((remoteMsgs) => {
+      if (cancelled || remoteMsgs.length === 0) return;
+      setChatMessages((prev) => {
+        const welcome = prev.find((m) => m.id === 'welcome-1');
+        return welcome ? [welcome, ...remoteMsgs] : remoteMsgs;
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pageSlug]);
+
+  // Chargement des demandes Booking depuis Supabase pour le propriétaire
+  useEffect(() => {
+    if (!authUser || !isPageOwner) return;
+    loadRemoteBookings(pageSlug).then((remoteBks) => {
+      if (remoteBks.length > 0) {
+        setBookings(remoteBks);
       }
     });
   }, [authUser, isPageOwner, pageSlug]);
@@ -1759,6 +1808,7 @@ export default function OrbitBioPage({
   };
 
   const handleDeleteBooking = (bookingId: string) => {
+    deleteRemoteBooking(bookingId).catch(() => {});
     setBookings((prev) => {
       const updated = prev.filter((b) => b.id !== bookingId);
       try {
@@ -2058,6 +2108,19 @@ export default function OrbitBioPage({
     const objUrl = URL.createObjectURL(file);
     audioBlobUrlRef.current = objUrl;
     const cleanName = file.name.replace(/\.[^/.]+$/, '');
+    if (authUser) {
+      triggerToast('Upload audio vers le cloud...');
+      uploadOrbMedia(authUser.id, file, 'audio').then((res) => {
+        if (res.url) {
+          setCreator((prev) => ({
+            ...prev,
+            audioPreviewUrl: `${cleanName} | ${res.url}`,
+            audioTitle: cleanName,
+          }));
+          triggerToast('Audio sauvegardé dans le cloud !');
+        }
+      });
+    }
     setIsPlayingAudio(false);
     setCreator((prev) => ({
       ...prev,
@@ -2458,6 +2521,16 @@ export default function OrbitBioPage({
     avatarBlobUrlRef.current = objUrl;
     setAvatarError(false);
     setCreator((prev) => ({ ...prev, avatarUrl: objUrl }));
+    if (authUser) {
+      triggerToast('Upload image vers le cloud...');
+      uploadOrbMedia(authUser.id, file, 'avatars').then((res) => {
+        if (res.url) {
+          setAvatarError(false);
+          setCreator((prev) => ({ ...prev, avatarUrl: res.url }));
+          triggerToast('Avatar sauvegardé dans le cloud !');
+        }
+      });
+    }
     triggerToast(file.type === 'image/gif' ? 'GIF animé chargé sur l’étoile !' : 'Avatar de l’étoile mis à jour !');
   };
 
@@ -6597,6 +6670,15 @@ export default function OrbitBioPage({
                       : 'Retour à la connexion'}
                   </button>
                 )}
+                <div className="pt-1 text-center">
+                  <Link
+                    href="/legal"
+                    onClick={() => setShowAuthModal(false)}
+                    className="text-[10px] text-slate-400 hover:text-cyan-200 hover:underline"
+                  >
+                    Mentions légales · Confidentialité (RGPD) · CGU
+                  </Link>
+                </div>
               </form>
             )}
           </div>

@@ -391,3 +391,133 @@ export async function loadMissionSubscribers(
     return [];
   }
 }
+
+export async function uploadOrbMedia(
+  userId: string,
+  file: File,
+  folder: 'avatars' | 'audio'
+): Promise<{ url?: string; error?: string }> {
+  if (!supabase) return { error: 'Supabase non configuré' };
+  try {
+    const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const path = `${userId}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await supabase.storage.from('orb-media').upload(path, file, {
+      cacheControl: '31536000',
+      upsert: false,
+      contentType: file.type || undefined,
+    });
+    if (error) return { error: error.message };
+    const { data } = supabase.storage.from('orb-media').getPublicUrl(path);
+    return { url: data.publicUrl };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : 'Erreur upload' };
+  }
+}
+
+export async function loadRemoteChatMessages(
+  slug: string
+): Promise<Array<{ id: string; author: string; text: string; time: string; isCreator?: boolean }>> {
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from('orb_chat_messages')
+      .select('id, author, text, is_creator, created_at')
+      .eq('slug', slug.toLowerCase())
+      .order('created_at', { ascending: true })
+      .limit(60);
+    if (error || !data) return [];
+    return data.map((row) => ({
+      id: `db-${row.id}`,
+      author: String(row.author),
+      text: String(row.text),
+      isCreator: Boolean(row.is_creator),
+      time: new Date(String(row.created_at)).toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export async function postRemoteChatMessage(
+  slug: string,
+  author: string,
+  text: string,
+  isCreator: boolean
+): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.from('orb_chat_messages').insert({
+      slug: slug.toLowerCase(),
+      author,
+      text,
+      is_creator: isCreator,
+    });
+  } catch {
+    // Ignore
+  }
+}
+
+export async function loadRemoteBookings(
+  slug: string
+): Promise<
+  Array<{ id: string; planetLabel: string; sender: string; type: string; message: string; time: string }>
+> {
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from('orb_bookings')
+      .select('id, planet_label, sender, type, message, created_at')
+      .eq('slug', slug.toLowerCase())
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if (error || !data) return [];
+    return data.map((row) => ({
+      id: `db-${row.id}`,
+      planetLabel: String(row.planet_label || ''),
+      sender: String(row.sender),
+      type: String(row.type || 'Booking'),
+      message: String(row.message),
+      time: new Date(String(row.created_at)).toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export async function postRemoteBooking(
+  slug: string,
+  planetLabel: string,
+  sender: string,
+  type: string,
+  message: string
+): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.from('orb_bookings').insert({
+      slug: slug.toLowerCase(),
+      planet_label: planetLabel,
+      sender,
+      type,
+      message,
+    });
+  } catch {
+    // Ignore
+  }
+}
+
+export async function deleteRemoteBooking(bookingId: string): Promise<void> {
+  if (!supabase || !bookingId.startsWith('db-')) return;
+  const numericId = Number(bookingId.replace('db-', ''));
+  if (!Number.isFinite(numericId)) return;
+  try {
+    await supabase.from('orb_bookings').delete().eq('id', numericId);
+  } catch {
+    // Ignore
+  }
+}
