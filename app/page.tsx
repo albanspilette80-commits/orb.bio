@@ -22,6 +22,8 @@ import {
   loadClickHistory7Days,
   loadFollowedSlugs,
   toggleFollowSlug,
+  joinCreatorMission,
+  loadMissionSubscribers,
 } from './lib/supabase';
 import {
   PlanetTheme,
@@ -342,6 +344,13 @@ export default function OrbitBioPage({
     'all' | 'following' | 'constellation' | 'music' | 'stage' | 'visual' | 'video' | 'business' | 'shop'
   >('all');
   const [followedSlugs, setFollowedSlugs] = useState<string[]>([]);
+  const [constellationTab, setConstellationTab] = useState<'explore' | 'galaxy' | 'logbook'>('explore');
+  const [missionEmail, setMissionEmail] = useState('');
+  const [missionJoined, setMissionJoined] = useState(false);
+  const [missionLoading, setMissionLoading] = useState(false);
+  const [missionSubscribers, setMissionSubscribers] = useState<
+    Array<{ email: string; created_at: string }>
+  >([]);
   const [constellationSubdomain, setConstellationSubdomain] = useState<string | null>(null);
   const [remoteCreators, setRemoteCreators] = useState<
     Array<{ slug: string; creator: CreatorProfile; planets: Planet[] }>
@@ -1553,7 +1562,10 @@ export default function OrbitBioPage({
   useEffect(() => {
     if (drawerMode !== 'analytics') return;
     loadClickHistory7Days(pageSlug).then((rows) => setClickHistory7d(rows));
-  }, [drawerMode, pageSlug]);
+    if (authUser && isPageOwner) {
+      loadMissionSubscribers(pageSlug).then((subs) => setMissionSubscribers(subs));
+    }
+  }, [drawerMode, pageSlug, authUser, isPageOwner]);
 
   const handleActivateTrial = async () => {
     setProActionLoading(true);
@@ -1624,6 +1636,44 @@ export default function OrbitBioPage({
         ? `Tu gravites maintenant autour de ${creator.handle} !`
         : `Tu as quitté l’orbite de ${creator.handle}.`
     );
+  };
+
+  const handleJoinMission = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = missionEmail.trim();
+    if (!clean || !clean.includes('@')) {
+      triggerToast('Entre une adresse email valide');
+      return;
+    }
+    setMissionLoading(true);
+    try {
+      const res = await joinCreatorMission(pageSlug, clean);
+      if (res.ok) {
+        setMissionJoined(true);
+        setMissionEmail('');
+        triggerToast(`Bienvenue dans l’équipage de ${creator.handle} !`);
+      } else {
+        triggerToast(res.error || 'Inscription impossible');
+      }
+    } finally {
+      setMissionLoading(false);
+    }
+  };
+
+  const handleExportMissionCsv = () => {
+    const header = ['Email', 'Date inscription'];
+    const rows = missionSubscribers.map((s) => `"${s.email}","${s.created_at}"`);
+    const csv = [header.join(','), ...rows].join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `orb-equipage-${pageSlug}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    triggerToast('Liste d’équipage exportée en CSV !');
   };
 
   const handleDeleteBooking = (bookingId: string) => {
@@ -2369,7 +2419,18 @@ export default function OrbitBioPage({
   const activeNote = notesList.length > 0 ? notesList[noteIndex % notesList.length] : null;
   const bpmSeconds = (60 / Math.max(50, Math.min(180, creator.bpm || 90))).toFixed(3);
 
-  const activePlanets = useMemo(() => planets.filter((p) => p.active), [planets]);
+  const activePlanets = useMemo(
+    () =>
+      planets.filter((p) => {
+        if (!p.active) return false;
+        if (p.isMeteor && p.releaseDate && nowMs > 0) {
+          const endTs = new Date(p.releaseDate).getTime();
+          if (!Number.isNaN(endTs) && nowMs >= endTs) return false;
+        }
+        return true;
+      }),
+    [planets, nowMs]
+  );
   const hasFeaturedPlanet = useMemo(() => activePlanets.some((p) => p.isFeatured), [activePlanets]);
   const standardPlanets = useMemo(
     () => activePlanets.filter((p) => !isBoutiquePlanet(p)),
@@ -2723,6 +2784,11 @@ export default function OrbitBioPage({
           0%, 100% { transform: scaleY(0.35); }
           50% { transform: scaleY(1); }
         }
+        @keyframes meteorFlicker {
+          0%, 100% { opacity: 0.72; transform: translate(-100%, -50%) scaleX(0.92); }
+          50% { opacity: 1; transform: translate(-100%, -50%) scaleX(1.12); }
+        }
+        .meteor-tail { animation: meteorFlicker 1.3s ease-in-out infinite; transform-origin: right center; }
         .capsule-breath { animation: capsuleBreath 6s ease-in-out infinite; }
         .audio-marquee { display: inline-flex; white-space: nowrap; animation: audioMarquee 10s linear infinite; }
         .eq-bar { animation: eqBounce 0.75s ease-in-out infinite; transform-origin: bottom; }
@@ -3152,6 +3218,17 @@ export default function OrbitBioPage({
                       {planet.isFeatured && (
                         <>
                           <span className="featured-sonar w-full h-full" />
+                          {planet.isMeteor && (
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                background:
+                                  'linear-gradient(90deg, transparent 0%, rgba(251,191,36,0.45) 55%, rgba(254,240,138,0.95) 100%)',
+                                filter: 'blur(1.5px)',
+                              }}
+                              className="meteor-tail pointer-events-none absolute top-1/2 left-1/2 w-12 h-2.5 rounded-full -z-10"
+                            />
+                          )}
                           <span
                             className="featured-sonar w-full h-full"
                             style={{ animationDelay: '0.9s' }}
@@ -3893,6 +3970,36 @@ export default function OrbitBioPage({
               </div>
             )}
 
+            <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-cyan-200">Rejoindre la mission</span>
+                <span className="text-[10px] text-slate-400">Alertes drops &amp; dates</span>
+              </div>
+              {missionJoined ? (
+                <div className="text-xs font-semibold text-emerald-300">
+                  ✓ Tu fais partie de l’équipage de {creator.handle} !
+                </div>
+              ) : (
+                <form onSubmit={handleJoinMission} className="flex gap-1.5">
+                  <input
+                    type="email"
+                    required
+                    value={missionEmail}
+                    onChange={(e) => setMissionEmail(e.target.value)}
+                    placeholder="ton@email.com"
+                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                  <button
+                    type="submit"
+                    disabled={missionLoading}
+                    className="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-100 font-bold text-xs cursor-pointer transition shrink-0 disabled:opacity-50"
+                  >
+                    {missionLoading ? '...' : 'Rejoindre'}
+                  </button>
+                </form>
+              )}
+            </div>
+
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -4216,7 +4323,37 @@ export default function OrbitBioPage({
                 placeholder="Nom complet ou nom de scène"
                 className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/30 text-xs text-white focus:outline-none focus:border-emerald-400"
               />
-              <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-cyan-200">Rejoindre la mission</span>
+                <span className="text-[10px] text-slate-400">Alertes drops &amp; dates</span>
+              </div>
+              {missionJoined ? (
+                <div className="text-xs font-semibold text-emerald-300">
+                  ✓ Tu fais partie de l’équipage de {creator.handle} !
+                </div>
+              ) : (
+                <form onSubmit={handleJoinMission} className="flex gap-1.5">
+                  <input
+                    type="email"
+                    required
+                    value={missionEmail}
+                    onChange={(e) => setMissionEmail(e.target.value)}
+                    placeholder="ton@email.com"
+                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                  <button
+                    type="submit"
+                    disabled={missionLoading}
+                    className="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-100 font-bold text-xs cursor-pointer transition shrink-0 disabled:opacity-50"
+                  >
+                    {missionLoading ? '...' : 'Rejoindre'}
+                  </button>
+                </form>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
                 <input
                   type="tel"
                   value={creator.vcard?.phone || ''}
@@ -5400,11 +5537,40 @@ export default function OrbitBioPage({
                   })()}
 
                   <div className="rounded-xl bg-slate-950/75 border border-amber-400/35 p-2 space-y-1.5">
-                    <span className="block text-xs font-bold tracking-wide text-white">
-                      Compte à rebours
-                    </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold tracking-wide text-white">
+                        Compte à rebours / Météore
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {[24, 48].map((hrs) => (
+                          <button
+                            key={hrs}
+                            type="button"
+                            onClick={() => {
+                              const target = new Date(Date.now() + hrs * 3600 * 1000);
+                              const localIso = new Date(
+                                target.getTime() - target.getTimezoneOffset() * 60000
+                              )
+                                .toISOString()
+                                .slice(0, 16);
+                              setPlanets((prev) =>
+                                prev.map((item, i) =>
+                                  i === idx
+                                    ? { ...item, releaseDate: localIso, isMeteor: true }
+                                    : item
+                                )
+                              );
+                            }}
+                            className="px-1.5 py-0.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[10px] font-bold text-amber-200 cursor-pointer transition"
+                            title={`Activer une Capsule Météore de ${hrs}h`}
+                          >
+                            {hrs}h
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <p className="text-[10px] text-slate-400 leading-snug">
-                      Affiche un décompte avant une sortie, un concert ou un drop.
+                      Affiche un décompte. En mode Météore, la planète s’efface automatiquement à la fin.
                     </p>
                     <input
                       type="datetime-local"
@@ -5422,6 +5588,21 @@ export default function OrbitBioPage({
                       title="Compte à rebours Drop (optionnel)"
                       className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-amber-400/30 text-[11px] text-amber-200 focus:outline-none focus:border-amber-300"
                     />
+                    <label className="flex items-center justify-between text-[11px] font-semibold text-amber-200/95 cursor-pointer pt-0.5">
+                      <span>Mode Météore (éphémère)</span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(p.isMeteor)}
+                        onChange={(e) =>
+                          setPlanets((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, isMeteor: e.target.checked } : item
+                            )
+                          )
+                        }
+                        className="accent-amber-400"
+                      />
+                    </label>
                   </div>
 
                   <div className="rounded-xl bg-slate-950/75 border border-cyan-500/25 p-2 space-y-1.5">
@@ -5610,6 +5791,36 @@ export default function OrbitBioPage({
           </div>
           <div className="flex-1 overflow-y-auto py-3 space-y-3 pr-0.5">
             {/* 4 KPI CARDS */}
+            <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-cyan-200">Rejoindre la mission</span>
+                <span className="text-[10px] text-slate-400">Alertes drops &amp; dates</span>
+              </div>
+              {missionJoined ? (
+                <div className="text-xs font-semibold text-emerald-300">
+                  ✓ Tu fais partie de l’équipage de {creator.handle} !
+                </div>
+              ) : (
+                <form onSubmit={handleJoinMission} className="flex gap-1.5">
+                  <input
+                    type="email"
+                    required
+                    value={missionEmail}
+                    onChange={(e) => setMissionEmail(e.target.value)}
+                    placeholder="ton@email.com"
+                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                  <button
+                    type="submit"
+                    disabled={missionLoading}
+                    className="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-100 font-bold text-xs cursor-pointer transition shrink-0 disabled:opacity-50"
+                  >
+                    {missionLoading ? '...' : 'Rejoindre'}
+                  </button>
+                </form>
+              )}
+            </div>
+
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3">
                 <div className="text-[11px] text-cyan-300/75 font-semibold">Vues de la page</div>
@@ -5755,6 +5966,26 @@ export default function OrbitBioPage({
                 </button>
               </div>
             )}
+            <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-white">Équipage (Liste de lancement)</span>
+                <span className="font-mono text-emerald-300">{missionSubscribers.length}</span>
+              </div>
+              {missionSubscribers.length === 0 ? (
+                <p className="text-[11px] text-slate-400">
+                  Aucun inscrit via « Rejoindre la mission » pour le moment.
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleExportMissionCsv}
+                  className="w-full py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer transition"
+                >
+                  Exporter l’équipage (.CSV)
+                </button>
+              )}
+            </div>
+
             <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-white">Demandes Booking / Collab</span>
@@ -6320,11 +6551,165 @@ export default function OrbitBioPage({
               </button>
             </div>
 
-            {/* BARRE DE RECHERCHE DIRECTE */}
+            {/* ONGLETS ÉPURÉS : EXPLORER / GALAXIE / JOURNAL DE BORD */}
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-white/10">
+              {(
+                [
+                  { id: 'explore', label: 'Explorer' },
+                  { id: 'galaxy', label: 'Galaxie' },
+                  { id: 'logbook', label: 'Journal' },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setConstellationTab(t.id)}
+                  className={`py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    constellationTab === t.id
+                      ? 'bg-cyan-500/25 text-cyan-100 border border-cyan-400/50'
+                      : 'text-slate-400 hover:text-white border border-transparent'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {constellationTab === 'galaxy' ? (
+              /* CARTE DE LA GALAXIE (CONSTELLATION DES CRÉATEURS EN ORBITE) */
+              <div className="space-y-2.5">
+                {(() => {
+                  const orbitCreators = constellationEntries.filter((e) =>
+                    followedSlugs.includes(e.slug.toLowerCase())
+                  );
+                  if (orbitCreators.length === 0) {
+                    return (
+                      <div className="py-10 text-center space-y-2">
+                        <p className="text-xs text-slate-300 font-semibold">
+                          Ta Galaxie est encore vide.
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          Clique sur « + Graviter » sur d’autres systèmes solaires pour tracer ta constellation personnelle.
+                        </p>
+                      </div>
+                    );
+                  }
+                  const pts = orbitCreators.map((c, idx) => {
+                    const angle = (idx / Math.max(1, orbitCreators.length)) * Math.PI * 2 - Math.PI / 2;
+                    const rx = orbitCreators.length === 1 ? 0 : 34;
+                    const ry = orbitCreators.length === 1 ? 0 : 30;
+                    return {
+                      ...c,
+                      x: 50 + Math.cos(angle) * rx,
+                      y: 50 + Math.sin(angle) * ry,
+                    };
+                  });
+                  return (
+                    <div className="relative w-full h-64 rounded-2xl bg-slate-900/90 border border-cyan-400/25 overflow-hidden">
+                      <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full pointer-events-none">
+                        {pts.map((p, idx) => {
+                          const next = pts[(idx + 1) % pts.length];
+                          if (pts.length < 2) return null;
+                          return (
+                            <line
+                              key={`gal-line-${p.slug}`}
+                              x1={p.x}
+                              y1={p.y}
+                              x2={next.x}
+                              y2={next.y}
+                              stroke="rgba(56,189,248,0.35)"
+                              strokeWidth="0.6"
+                              strokeDasharray="1.8 1.4"
+                            />
+                          );
+                        })}
+                      </svg>
+                      {pts.map((p) => (
+                        <Link
+                          key={`gal-node-${p.slug}`}
+                          href={`/${p.slug}`}
+                          prefetch={true}
+                          onClick={() => setShowConstellationModal(false)}
+                          style={{ left: `${p.x}%`, top: `${p.y}%` }}
+                          className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 group"
+                        >
+                          <span
+                            style={{
+                              backgroundColor: p.spaceColor,
+                              boxShadow: `0 0 16px ${p.spaceColor}`,
+                            }}
+                            className="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-black text-slate-950 border-2 border-white/70 group-hover:scale-110 transition"
+                          >
+                            {p.shortName}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full bg-slate-950/90 border border-white/15 text-[10px] font-semibold text-white whitespace-nowrap">
+                            {p.name}
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+            ) : constellationTab === 'logbook' ? (
+              /* JOURNAL DE BORD (ACTUALITÉS DES CRÉATEURS EN ORBITE) */
+              <div className="max-h-72 overflow-y-auto pr-1 space-y-2">
+                {(() => {
+                  const orbitCreators = constellationEntries.filter((e) =>
+                    followedSlugs.includes(e.slug.toLowerCase())
+                  );
+                  if (orbitCreators.length === 0) {
+                    return (
+                      <div className="py-10 text-center space-y-2">
+                        <p className="text-xs text-slate-300 font-semibold">
+                          Aucun signal dans ton Journal de Bord.
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          Gravite autour de créateurs pour suivre leurs actualités ici.
+                        </p>
+                      </div>
+                    );
+                  }
+                  return orbitCreators.map((entry) => (
+                    <Link
+                      key={`log-${entry.slug}`}
+                      href={`/${entry.slug}`}
+                      prefetch={true}
+                      onClick={() => setShowConstellationModal(false)}
+                      style={{
+                        borderColor: `${entry.spaceColor}60`,
+                        background: `linear-gradient(145deg, ${entry.spaceColor}1c 0%, rgba(15, 23, 42, 0.92) 60%)`,
+                      }}
+                      className="block rounded-2xl border p-3 space-y-1 hover:brightness-110 transition"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white truncate">{entry.name}</span>
+                        <span className="text-[10px] font-mono text-emerald-300 shrink-0">
+                          ✦ En orbite
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-300 line-clamp-2">{entry.bio}</p>
+                    </Link>
+                  ));
+                })()}
+              </div>
+            ) : (
+              <>
+            {/* BARRE DE RECHERCHE DIRECTE (LOUPE SVG ÉPURÉE) */}
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-cyan-300/80 pointer-events-none">
-                🔍
-              </span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-cyan-300/80 pointer-events-none"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
               <input
                 type="text"
                 autoFocus
@@ -6542,8 +6927,10 @@ export default function OrbitBioPage({
                 ))
               )}
             </div>
+              </>
+            )}
 
-            {/* PIED DE MODALE : COMPTEUR + VOYAGE ALÉATOIRE */}
+            {/* PIED DE MODALE : COMPTEUR + SAUT HYPERESPACE */}
             <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
               <span className="text-slate-400">
                 {constellationEntries.length}{' '}
@@ -6552,9 +6939,8 @@ export default function OrbitBioPage({
               <button
                 type="button"
                 onClick={handleRandomCreator}
-                className="px-3.5 py-1.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs border border-amber-300/60 shadow-[0_4px_14px_rgba(249,115,22,0.45),inset_0_1px_0_rgba(255,255,255,0.45)] hover:brightness-110 active:scale-95 cursor-pointer transition flex items-center gap-1.5"
+                className="px-3.5 py-1.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs border border-amber-300/60 shadow-[0_4px_14px_rgba(249,115,22,0.45),inset_0_1px_0_rgba(255,255,255,0.45)] hover:brightness-110 active:scale-95 cursor-pointer transition flex items-center justify-center"
               >
-                <span>🚀</span>
                 <span>{ui.hyperspaceJump}</span>
               </button>
             </div>

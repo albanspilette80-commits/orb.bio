@@ -300,6 +300,7 @@ export interface Planet {
   links?: PlanetLink[];
   embedUrl?: string;
   releaseDate?: string;
+  isMeteor?: boolean;
   isBooking?: boolean;
   secretCode?: string;
   secretHint?: string;
