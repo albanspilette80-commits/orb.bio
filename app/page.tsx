@@ -239,6 +239,83 @@ function isBoutiquePlanet(planet: Planet): boolean {
   );
 }
 
+function CosmicSelect({
+  label,
+  value,
+  options,
+  onChange,
+  className = '',
+}: {
+  label: string;
+  value: string;
+  options: Array<{ value: string; label: string }>;
+  onChange: (nextVal: string) => void;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const current = options.find((o) => o.value === value);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={label}
+        className={`flex items-center justify-between gap-1.5 text-left cursor-pointer transition hover:border-cyan-400 ${className}`}
+      >
+        <span className="truncate">{current ? current.label : value}</span>
+        <span className="text-[10px] text-cyan-300/80 shrink-0">▾</span>
+      </button>
+      {open && (
+        <div
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center p-3 sm:p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-3xl bg-slate-950/95 border border-cyan-400/45 p-4 space-y-2.5 shadow-[0_0_40px_rgba(34,211,238,0.2)] max-h-[75dvh] flex flex-col"
+          >
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+              <span className="text-xs font-extrabold tracking-wide text-white truncate">
+                {label}
+              </span>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="px-2 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="overflow-y-auto overscroll-contain space-y-1.5 pr-0.5">
+              {options.map((opt) => {
+                const selected = opt.value === value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      onChange(opt.value);
+                      setOpen(false);
+                    }}
+                    className={`w-full px-3 py-2.5 rounded-2xl text-left text-xs font-semibold flex items-center justify-between gap-2 border transition cursor-pointer ${
+                      selected
+                        ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-100'
+                        : 'bg-slate-900/80 border-white/10 text-slate-200 hover:border-cyan-400/40'
+                    }`}
+                  >
+                    <span className="truncate">{opt.label}</span>
+                    {selected && <span className="text-cyan-300 text-xs shrink-0">✓</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 const ORBIT_VERTICAL_RATIO: Record<OrbitShape, number> = {
   circle: 1,
   oval: 0.62,
@@ -2795,6 +2872,17 @@ export default function OrbitBioPage({
           }
         }
         button, a { touch-action: manipulation; }
+        @keyframes meteorFlicker {
+          0%, 100% { opacity: 0.72; transform: translate(-100%, -50%) scaleX(0.92); }
+          50% { opacity: 1; transform: translate(-100%, -50%) scaleX(1.12); }
+        }
+        .meteor-tail { animation: meteorFlicker 1.3s ease-in-out infinite; transform-origin: right center; }
+        @media (prefers-reduced-motion: reduce) {
+          .nebula-breath, .bpm-star, .star-core, .meteor-tail, .holo-shimmer, .capsule-breath {
+            animation: none !important;
+          }
+        }
+        button, a { touch-action: manipulation; }
         .capsule-breath { animation: capsuleBreath 6s ease-in-out infinite; }
         .audio-marquee { display: inline-flex; white-space: nowrap; animation: audioMarquee 10s linear infinite; }
         .eq-bar { animation: eqBounce 0.75s ease-in-out infinite; transform-origin: bottom; }
@@ -3224,6 +3312,16 @@ export default function OrbitBioPage({
                       {planet.isFeatured && (
                         <>
                           <span className="featured-sonar w-full h-full" />
+                          {planet.isMeteor && (
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                background:
+                                  'linear-gradient(90deg, transparent 0%, rgba(251,191,36,0.45) 55%, rgba(254,240,138,0.92) 100%)',
+                              }}
+                              className="meteor-tail pointer-events-none absolute top-1/2 left-1/2 w-11 h-2 rounded-full -z-10"
+                            />
+                          )}
                           {planet.isMeteor && (
                             <span
                               aria-hidden="true"
@@ -4705,92 +4803,70 @@ export default function OrbitBioPage({
 
               <div className="pt-1.5 border-t border-white/10 space-y-1.5">
                 <span className="text-xs font-bold tracking-wide text-white">Ambiance spatiale</span>
-                <select
+                <CosmicSelect
+                  label="Ambiance spatiale"
                   value={creator.spaceTheme || 'cyber'}
-                  onChange={(e) =>
+                  options={SPACE_THEME_ENTRIES.map(([key, val]) => ({ value: key, label: val.label }))}
+                  onChange={(v) =>
                     setCreator((prev) => ({
                       ...prev,
-                      spaceTheme: e.target.value as SpaceTheme,
+                      spaceTheme: v as SpaceTheme,
                     }))
                   }
-                  aria-label="Ambiance spatiale"
                   className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
-                >
-                  {SPACE_THEME_ENTRIES.map(([key, val]) => (
-                    <option key={key} value={key}>
-                      {val.label}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
 
               <div className="pt-1.5 border-t border-white/10 space-y-1.5">
                 <span className="text-xs font-bold tracking-wide text-white">Statut Live (Étoile)</span>
-                <select
+                <CosmicSelect
+                  label="Statut Live (Étoile)"
                   value={creator.status || 'none'}
-                  onChange={(e) =>
+                  options={CREATOR_STATUS_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
+                  onChange={(v) =>
                     setCreator((prev) => ({
                       ...prev,
-                      status: e.target.value as CreatorStatus,
+                      status: v as CreatorStatus,
                     }))
                   }
-                  aria-label="Statut Live du créateur"
                   className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
-                >
-                  {CREATOR_STATUS_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
 
               <div className="pt-1.5 border-t border-white/10 space-y-1.5">
                 <span className="text-xs font-bold tracking-wide text-white">Personnalisation de l’univers</span>
                 <div className="grid grid-cols-2 gap-1.5">
-                  <select
+                  <CosmicSelect
+                    label="Style typographique"
                     value={creator.fontStyle || 'futuristic'}
-                    onChange={(e) =>
-                      setCreator((prev) => ({ ...prev, fontStyle: e.target.value as FontStyle }))
+                    options={FONT_STYLE_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
+                    onChange={(v) =>
+                      setCreator((prev) => ({ ...prev, fontStyle: v as FontStyle }))
                     }
-                    aria-label="Style typographique"
                     className="px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-white"
-                  >
-                    {FONT_STYLE_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                  <select
+                  />
+                  <CosmicSelect
+                    label="Forme de l'étoile"
                     value={creator.starShape || 'circle'}
-                    onChange={(e) =>
-                      setCreator((prev) => ({ ...prev, starShape: e.target.value as StarShape }))
+                    options={STAR_SHAPE_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
+                    onChange={(v) =>
+                      setCreator((prev) => ({ ...prev, starShape: v as StarShape }))
                     }
-                    aria-label="Forme de l'étoile"
                     className="px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-white"
-                  >
-                    {STAR_SHAPE_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
-                <select
+                <CosmicSelect
+                  label="Tonalité sonore"
                   value={creator.soundTone || 'crystalline'}
-                  onChange={(e) =>
-                    setCreator((prev) => ({ ...prev, soundTone: e.target.value as SoundTone }))
+                  options={SOUND_TONE_OPTIONS.map((opt) => ({
+                    value: opt.value,
+                    label: `Son : ${opt.label}`,
+                  }))}
+                  onChange={(v) =>
+                    setCreator((prev) => ({ ...prev, soundTone: v as SoundTone }))
                   }
-                  aria-label="Tonalité sonore"
                   className="w-full px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-cyan-100"
-                >
-                  {SOUND_TONE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      Son : {opt.label}
-                    </option>
-                  ))}
-                </select>
+                />
                 <div className="flex items-center justify-between pt-0.5">
                   <span className="text-xs font-semibold text-slate-200">Couleur d’accent</span>
                   <div className="flex items-center gap-1.5">
@@ -5128,10 +5204,12 @@ export default function OrbitBioPage({
                   </div>
 
                   <div className="flex gap-1.5">
-                    <select
+                    <CosmicSelect
+                      label={`Thème de ${p.label}`}
                       value={p.theme}
-                      onChange={(e) => {
-                        const chosenTheme = e.target.value as PlanetTheme;
+                      options={THEME_ENTRIES.map(([key, val]) => ({ value: key, label: val.label }))}
+                      onChange={(v) => {
+                        const chosenTheme = v as PlanetTheme;
                         setPlanets((prev) =>
                           prev.map((item, i) =>
                             i === idx
@@ -5144,20 +5222,19 @@ export default function OrbitBioPage({
                           )
                         );
                       }}
-                      aria-label={`Thème de ${p.label}`}
                       className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100"
-                    >
-                      {THEME_ENTRIES.map(([key, val]) => (
-                        <option key={key} value={key}>
-                          {val.label}
-                        </option>
-                      ))}
-                    </select>
+                    />
 
-                    <select
+                    <CosmicSelect
+                      label={`Orbite de ${p.label}`}
                       value={p.orbitShape}
-                      onChange={(e) => {
-                        const chosenShape = e.target.value as OrbitShape;
+                      options={[
+                        { value: 'circle', label: 'Ronde' },
+                        { value: 'oval', label: 'Ovale' },
+                        { value: 'electron', label: 'Électron' },
+                      ]}
+                      onChange={(v) => {
+                        const chosenShape = v as OrbitShape;
                         const nextTilt =
                           chosenShape === 'circle'
                             ? 0
@@ -5174,33 +5251,26 @@ export default function OrbitBioPage({
                           )
                         );
                       }}
-                      aria-label={`Orbite de ${p.label}`}
                       className="w-28 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 shrink-0"
-                    >
-                      <option value="circle">Ronde</option>
-                      <option value="oval">Ovale</option>
-                      <option value="electron">Électron</option>
-                    </select>
+                    />
                   </div>
 
                   <div className="flex gap-1.5">
-                    <select
+                    <CosmicSelect
+                      label={`Icône de ${p.label}`}
                       value={p.icon || 'auto'}
-                      onChange={(e) => {
-                        const chosenIcon = e.target.value as PlanetIconType;
+                      options={PLANET_ICON_OPTIONS.map((opt) => ({
+                        value: opt.value,
+                        label: opt.label,
+                      }))}
+                      onChange={(v) => {
+                        const chosenIcon = v as PlanetIconType;
                         setPlanets((prev) =>
                           prev.map((item, i) => (i === idx ? { ...item, icon: chosenIcon } : item))
                         );
                       }}
-                      aria-label={`Icône de ${p.label}`}
                       className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100"
-                    >
-                      {PLANET_ICON_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
+                    />
 
                     {(() => {
                       const currentEmojis = getPlanetOrbitEmojis(p);
