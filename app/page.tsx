@@ -1450,9 +1450,13 @@ export default function OrbitBioPage({
 
   const canEdit = isAdmin || isPageOwner;
 
+  const LIFETIME_PRO_SLUGS = new Set(['2ken', 'el', 'loupbellem', 'yume']);
+  const isLifetimePro = LIFETIME_PRO_SLUGS.has(pageSlug.toLowerCase());
+
   const hasProAccess =
     isAdmin ||
     isProMode ||
+    isLifetimePro ||
     pagePlan === 'pro' ||
     (pagePlan === 'trial' && (!trialEndsAt || nowMs === 0 || nowMs < new Date(trialEndsAt).getTime()));
 
