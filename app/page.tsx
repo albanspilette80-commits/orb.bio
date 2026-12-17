@@ -20,6 +20,8 @@ import {
   activateProTrial,
   dismissProBanner,
   loadClickHistory7Days,
+  loadFollowedSlugs,
+  toggleFollowSlug,
 } from './lib/supabase';
 import {
   PlanetTheme,
@@ -337,8 +339,9 @@ export default function OrbitBioPage({
   const [showConstellationModal, setShowConstellationModal] = useState(false);
   const [constellationQuery, setConstellationQuery] = useState('');
   const [constellationDomain, setConstellationDomain] = useState<
-    'all' | 'constellation' | 'music' | 'stage' | 'visual' | 'video' | 'business' | 'shop'
+    'all' | 'following' | 'constellation' | 'music' | 'stage' | 'visual' | 'video' | 'business' | 'shop'
   >('all');
+  const [followedSlugs, setFollowedSlugs] = useState<string[]>([]);
   const [constellationSubdomain, setConstellationSubdomain] = useState<string | null>(null);
   const [remoteCreators, setRemoteCreators] = useState<
     Array<{ slug: string; creator: CreatorProfile; planets: Planet[] }>
@@ -1569,6 +1572,60 @@ export default function OrbitBioPage({
     }
   };
 
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('orb-following-slugs');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setFollowedSlugs(parsed.map((s) => String(s).toLowerCase()));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!authUser) return;
+    loadFollowedSlugs(authUser.id).then((remoteList) => {
+      if (remoteList.length === 0) return;
+      setFollowedSlugs((prev) => {
+        const merged = Array.from(new Set([...prev, ...remoteList]));
+        try {
+          window.localStorage.setItem('orb-following-slugs', JSON.stringify(merged));
+        } catch {
+          // Ignore storage errors
+        }
+        return merged;
+      });
+    });
+  }, [authUser]);
+
+  const isFollowingCurrent = followedSlugs.includes(pageSlug.toLowerCase());
+
+  const handleToggleFollow = () => {
+    const slug = pageSlug.toLowerCase();
+    const willFollow = !isFollowingCurrent;
+    setFollowedSlugs((prev) => {
+      const next = willFollow
+        ? Array.from(new Set([...prev, slug]))
+        : prev.filter((s) => s !== slug);
+      try {
+        window.localStorage.setItem('orb-following-slugs', JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+    if (authUser) {
+      toggleFollowSlug(authUser.id, slug, willFollow).catch(() => {});
+    }
+    triggerToast(
+      willFollow
+        ? `Tu gravites maintenant autour de ${creator.handle} !`
+        : `Tu as quitté l’orbite de ${creator.handle}.`
+    );
+  };
+
   const handleDeleteBooking = (bookingId: string) => {
     setBookings((prev) => {
       const updated = prev.filter((b) => b.id !== bookingId);
@@ -2551,6 +2608,7 @@ export default function OrbitBioPage({
     const activeSubdef =
       constellationSubdomain &&
       constellationDomain !== 'all' &&
+      constellationDomain !== 'following' &&
       constellationDomain !== 'constellation'
         ? SUBDOMAINS_BY_DOMAIN[constellationDomain].find((s) => s.id === constellationSubdomain)
         : null;
@@ -2558,9 +2616,13 @@ export default function OrbitBioPage({
     const q = constellationQuery.trim().toLowerCase();
     return Array.from(bySlug.values())
       .filter((item) => {
+        if (constellationDomain === 'following' && !followedSlugs.includes(item.slug.toLowerCase())) {
+          return false;
+        }
         if (constellationDomain === 'constellation' && !item.isSatellite) return false;
         if (
           constellationDomain !== 'all' &&
+          constellationDomain !== 'following' &&
           constellationDomain !== 'constellation' &&
           !item.domains.includes(constellationDomain)
         ) {
@@ -2583,6 +2645,7 @@ export default function OrbitBioPage({
     remoteCreators,
     planets,
     pageSlug,
+    followedSlugs,
     constellationDomain,
     constellationSubdomain,
     constellationQuery,
@@ -2782,6 +2845,25 @@ export default function OrbitBioPage({
                   {ui.stats}
                 </button>
               </>
+            )}
+
+            {!isPageOwner && pageSlug !== 'home' && (
+              <button
+                type="button"
+                onClick={handleToggleFollow}
+                className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer shrink-0 ${
+                  isFollowingCurrent
+                    ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/60 shadow-[0_0_12px_rgba(16,185,129,0.28)]'
+                    : 'bg-slate-900/80 text-cyan-200 border-cyan-500/35 hover:border-emerald-400/60 hover:text-emerald-200'
+                }`}
+                title={
+                  isFollowingCurrent
+                    ? 'Tu gravites autour de ce créateur (cliquer pour quitter)'
+                    : 'Graviter autour de ce créateur pour le retrouver dans ta recherche'
+                }
+              >
+                {isFollowingCurrent ? '✦ En orbite' : '+ Graviter'}
+              </button>
             )}
 
             {authUser && !isPageOwner && userOwnedSlug && (
@@ -6265,7 +6347,9 @@ export default function OrbitBioPage({
 
             {/* FILTRES PAR DOMAINE & SOUS-DOMAINES (AVEC RÉTRACTATION + BOUTON RETOUR) */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-              {constellationDomain !== 'all' && constellationDomain !== 'constellation' ? (
+              {constellationDomain !== 'all' &&
+              constellationDomain !== 'following' &&
+              constellationDomain !== 'constellation' ? (
                 <>
                   <button
                     type="button"
@@ -6323,6 +6407,7 @@ export default function OrbitBioPage({
               ) : (
                 [
                   { id: 'all', label: 'Tous' },
+                  { id: 'following', label: `✦ En orbite (${followedSlugs.length})` },
                   ...(creator.satellites && creator.satellites.length > 0
                     ? [{ id: 'constellation', label: '✦ Constellation' }]
                     : []),
@@ -6342,6 +6427,7 @@ export default function OrbitBioPage({
                         setConstellationDomain(
                           tab.id as
                             | 'all'
+                            | 'following'
                             | 'constellation'
                             | 'music'
                             | 'stage'
@@ -6354,7 +6440,11 @@ export default function OrbitBioPage({
                       }}
                       className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
                         active
-                          ? 'bg-cyan-500/25 text-cyan-100 border-cyan-400'
+                          ? tab.id === 'following'
+                            ? 'bg-emerald-500/25 text-emerald-100 border-emerald-400'
+                            : 'bg-cyan-500/25 text-cyan-100 border-cyan-400'
+                          : tab.id === 'following'
+                          ? 'bg-emerald-500/10 text-emerald-200 border-emerald-400/40 hover:border-emerald-300'
                           : 'bg-slate-900/80 text-slate-300 border-white/10 hover:border-cyan-400/50'
                       }`}
                     >
@@ -6405,6 +6495,11 @@ export default function OrbitBioPage({
                         <span className="text-[10px] font-mono text-cyan-300/80 truncate">
                           {entry.handle}
                         </span>
+                        {followedSlugs.includes(entry.slug.toLowerCase()) && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[9px] font-bold text-emerald-200 shrink-0">
+                            ✦ En orbite
+                          </span>
+                        )}
                         {entry.isSatellite && (
                           <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[9px] font-semibold text-cyan-200 shrink-0">
                             ✦ Lié

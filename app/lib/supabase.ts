@@ -313,3 +313,43 @@ export async function loadClickHistory7Days(
     return days;
   }
 }
+
+export async function loadFollowedSlugs(userId: string): Promise<string[]> {
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from('orb_follows')
+      .select('target_slug')
+      .eq('follower_id', userId);
+    if (error || !data) return [];
+    return data.map((r) => String(r.target_slug).toLowerCase());
+  } catch {
+    return [];
+  }
+}
+
+export async function toggleFollowSlug(
+  userId: string,
+  targetSlug: string,
+  shouldFollow: boolean
+): Promise<boolean> {
+  if (!supabase) return false;
+  const slug = targetSlug.toLowerCase();
+  try {
+    if (shouldFollow) {
+      const { error } = await supabase
+        .from('orb_follows')
+        .upsert({ follower_id: userId, target_slug: slug }, { onConflict: 'follower_id,target_slug' });
+      return !error;
+    } else {
+      const { error } = await supabase
+        .from('orb_follows')
+        .delete()
+        .eq('follower_id', userId)
+        .eq('target_slug', slug);
+      return !error;
+    }
+  } catch {
+    return false;
+  }
+}
