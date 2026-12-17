@@ -3095,12 +3095,18 @@ export default function OrbitBioPage({
             <div className="space-y-2.5">
               {activePlanets.map((planet) => {
                 const style = THEME_STYLES[planet.theme];
+                const pColor = style.badgeColor;
                 return (
                   <button
                     key={`list-${planet.id}`}
                     type="button"
                     onClick={() => handleOpenPlanet(planet.id)}
-                    className="w-full text-left rounded-2xl bg-slate-950/80 hover:bg-slate-900 border border-cyan-500/25 hover:border-cyan-400 p-3 flex items-center justify-between gap-3 transition cursor-pointer"
+                    style={{
+                      borderColor: `${pColor}75`,
+                      background: `linear-gradient(145deg, ${pColor}24 0%, rgba(15, 23, 42, 0.92) 58%, ${pColor}12 100%)`,
+                      boxShadow: `0 0 18px ${pColor}28, inset 0 0 16px ${pColor}14`,
+                    }}
+                    className="w-full text-left rounded-2xl border hover:brightness-110 p-3 flex items-center justify-between gap-3 transition cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
