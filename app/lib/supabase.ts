@@ -588,3 +588,28 @@ export async function isSlugAvailable(slug: string): Promise<boolean> {
     return true;
   }
 }
+
+export async function deleteRemoteChatMessage(msgId: string): Promise<void> {
+  if (!supabase || !msgId.startsWith('db-')) return;
+  const numericId = Number(msgId.replace('db-', ''));
+  if (!Number.isFinite(numericId)) return;
+  try {
+    await supabase.from('orb_chat_messages').delete().eq('id', numericId);
+  } catch {
+    // Ignore
+  }
+}
+
+export async function deleteMyOrbAccount(): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase) return { ok: false, error: 'Supabase non configuré' };
+  try {
+    const { data, error } = await supabase.rpc('delete_my_orb_account');
+    if (error || !data || typeof data !== 'object') {
+      return { ok: false, error: error?.message || 'Erreur suppression' };
+    }
+    const res = data as { ok?: boolean; error?: string };
+    return { ok: Boolean(res.ok), error: res.error };
+  } catch {
+    return { ok: false, error: 'Erreur réseau' };
+  }
+}

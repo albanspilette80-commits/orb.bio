@@ -32,6 +32,8 @@ import {
   postRemoteBooking,
   deleteRemoteBooking,
   isSlugAvailable,
+  deleteRemoteChatMessage,
+  deleteMyOrbAccount,
 } from './lib/supabase';
 import {
   PlanetTheme,
@@ -600,6 +602,7 @@ export default function OrbitBioPage({
   };
 
   const handleDeleteChatMessage = (msgId: string) => {
+    deleteRemoteChatMessage(msgId).catch(() => {});
     setChatMessages((prev) => {
       const updated = prev.filter((m) => m.id !== msgId);
       try {
@@ -1574,6 +1577,27 @@ export default function OrbitBioPage({
     await supabase.auth.signOut();
     setDrawerMode('none');
     triggerToast('Déconnecté');
+  };
+
+  const handleDeleteAccount = async () => {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(
+        'Supprimer définitivement ton compte, ta page et toutes tes statistiques ? Cette action est irréversible.'
+      )
+    ) {
+      return;
+    }
+    const res = await deleteMyOrbAccount();
+    if (res.ok) {
+      if (supabase) await supabase.auth.signOut();
+      setShowCreatorModal(false);
+      setDrawerMode('none');
+      triggerToast('Compte supprimé définitivement.');
+      router.replace('/');
+    } else {
+      triggerToast(res.error || 'Impossible de supprimer le compte.');
+    }
   };
 
   const canEdit = isPageOwner;
@@ -4252,22 +4276,40 @@ export default function OrbitBioPage({
             </div>
 
             {authUser && isPageOwner && (
-              <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-[10px] text-emerald-300/90 font-semibold truncate">
-                    ● {authUser.email}
+              <div className="pt-3 border-t border-white/10 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[10px] text-emerald-300/90 font-semibold truncate">
+                      ● {authUser.email}
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyUrl}
+                    className="px-2.5 py-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold text-[11px] cursor-pointer transition shrink-0"
+                  >
+                    Copier mon lien
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleSignOut();
-                    setShowCreatorModal(false);
-                  }}
-                  className="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 font-bold text-[11px] cursor-pointer transition shrink-0"
-                >
-                  Se déconnecter
-                </button>
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={handleDeleteAccount}
+                    className="text-[10px] text-slate-400 hover:text-rose-300 hover:underline cursor-pointer transition"
+                  >
+                    Supprimer mon compte
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleSignOut();
+                      setShowCreatorModal(false);
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 font-bold text-[11px] cursor-pointer transition shrink-0"
+                  >
+                    Se déconnecter
+                  </button>
+                </div>
               </div>
             )}
           </div>
