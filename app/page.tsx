@@ -2866,13 +2866,18 @@ export default function OrbitBioPage({
           0%, 100% { transform: scaleY(0.35); }
           50% { transform: scaleY(1); }
         }
-        @keyframes meteorFlicker {
-          0%, 100% { opacity: 0.72; transform: translate(-100%, -50%) scaleX(0.92); }
-          50% { opacity: 1; transform: translate(-100%, -50%) scaleX(1.12); }
+        @keyframes meteorShockwave {
+          0% { transform: scale(0.95); opacity: 0.92; }
+          100% { transform: scale(1.75); opacity: 0; }
         }
-        .meteor-tail { animation: meteorFlicker 1.3s ease-in-out infinite; transform-origin: right center; }
+        @keyframes meteorCorona {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .meteor-shockwave { animation: meteorShockwave 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+        .meteor-corona { animation: meteorCorona 3.2s linear infinite; }
         @media (prefers-reduced-motion: reduce) {
-          .nebula-breath, .bpm-star, .star-core, .meteor-tail, .holo-shimmer, .capsule-breath {
+          .nebula-breath, .bpm-star, .star-core, .meteor-shockwave, .meteor-corona, .holo-shimmer, .capsule-breath {
             animation: none !important;
           }
         }
@@ -3316,17 +3321,27 @@ export default function OrbitBioPage({
                         <>
                           <span
                             aria-hidden="true"
-                            style={{
-                              background:
-                                'linear-gradient(90deg, transparent 0%, rgba(249,115,22,0.55) 45%, rgba(254,240,138,0.98) 100%)',
-                              boxShadow: '0 0 12px rgba(251,191,36,0.75)',
-                            }}
-                            className="meteor-tail pointer-events-none absolute top-1/2 left-1/2 w-14 h-2.5 rounded-full -z-10"
+                            className="meteor-shockwave pointer-events-none absolute inset-0 rounded-full border-2 border-orange-400/90 shadow-[0_0_14px_rgba(249,115,22,0.85)]"
                           />
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute -inset-1 rounded-full border border-amber-300/75 shadow-[0_0_14px_rgba(251,191,36,0.65)]"
+                            style={{ animationDelay: '0.75s' }}
+                            className="meteor-shockwave pointer-events-none absolute inset-0 rounded-full border border-amber-300/80"
                           />
+                          <span
+                            aria-hidden="true"
+                            className="meteor-corona pointer-events-none absolute -inset-1.5 rounded-full border border-dashed border-amber-300/90 shadow-[0_0_12px_rgba(251,146,60,0.65)]"
+                          />
+                          {planet.releaseDate && nowMs > 0 && (() => {
+                            const diff = Math.max(0, new Date(planet.releaseDate).getTime() - nowMs);
+                            const hrs = Math.floor(diff / 3_600_000);
+                            const mins = Math.floor((diff % 3_600_000) / 60_000);
+                            return (
+                              <span className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-linear-to-r from-orange-500 to-amber-400 text-slate-950 font-mono font-black text-[8px] leading-none whitespace-nowrap shadow-[0_0_10px_rgba(249,115,22,0.8)]">
+                                {hrs > 0 ? `${hrs}h${String(mins).padStart(2, '0')}` : `${mins}m`}
+                              </span>
+                            );
+                          })()}
                         </>
                       )}
                       {planet.theme === 'emerald' && (
