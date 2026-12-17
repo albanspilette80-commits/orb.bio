@@ -1393,9 +1393,14 @@ export default function OrbitBioPage({
         (pageOwnerId === null && (!userOwnedSlug || userOwnedSlug === pageSlug)))
   );
 
-  // 3. Sauvegarde automatique (Auto-Save 900ms) dès que le propriétaire connecté modifie sa page
+  const SUPER_ADMIN_EMAILS = new Set(['binos.spilette@gmail.com']);
+  const isSuperAdmin = Boolean(
+    authUser?.email && SUPER_ADMIN_EMAILS.has(authUser.email.toLowerCase())
+  );
+
+  // 3. Sauvegarde automatique (Auto-Save 900ms) dès que le propriétaire connecté ou le Super-Admin modifie la page
   useEffect(() => {
-    if (!authUser || !isPageOwner || !cloudLoadedRef.current) return;
+    if (!authUser || (!isPageOwner && !isSuperAdmin) || !cloudLoadedRef.current) return;
     setSaveStatus('saving');
     window.clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(async () => {
@@ -1410,10 +1415,13 @@ export default function OrbitBioPage({
             ? ''
             : creator.audioPreviewUrl,
       };
-      const res = await saveOrbPage(pageSlug, authUser.id, cleanCreator, planets, energyCount);
+      const targetOwnerId = isPageOwner ? authUser.id : pageOwnerId;
+      const res = await saveOrbPage(pageSlug, targetOwnerId, cleanCreator, planets, energyCount);
       if (res.ok) {
-        setPageOwnerId(authUser.id);
-        setUserOwnedSlug(pageSlug);
+        if (isPageOwner) {
+          setPageOwnerId(authUser.id);
+          setUserOwnedSlug(pageSlug);
+        }
         setSaveStatus('saved');
       } else {
         setSaveStatus('error');
@@ -1423,7 +1431,7 @@ export default function OrbitBioPage({
       }
     }, 900);
     return () => window.clearTimeout(saveTimerRef.current);
-  }, [authUser, isPageOwner, creator, planets, energyCount, pageSlug]);
+  }, [authUser, isPageOwner, isSuperAdmin, pageOwnerId, creator, planets, energyCount, pageSlug]);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1600,7 +1608,7 @@ export default function OrbitBioPage({
     }
   };
 
-  const canEdit = isPageOwner;
+  const canEdit = isPageOwner || isSuperAdmin;
 
   const LIFETIME_PRO_SLUGS = new Set(['home', '2ken', 'el', 'loupbellem', 'yume']);
   const isLifetimePro = LIFETIME_PRO_SLUGS.has(pageSlug.toLowerCase());

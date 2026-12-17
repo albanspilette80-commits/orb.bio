@@ -78,7 +78,7 @@ export async function getUserOwnedSlug(userId: string): Promise<string | null> {
 
 export async function saveOrbPage(
   slug: string,
-  ownerId: string,
+  ownerId: string | null,
   creator: CreatorProfile,
   planets: Planet[],
   energyCount: number
