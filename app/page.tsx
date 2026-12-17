@@ -316,10 +316,12 @@ export default function OrbitBioPage({
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
+  const [authPasswordConfirm, setAuthPasswordConfirm] = useState('');
   const [authAccountName, setAuthAccountName] = useState('');
   const [authInitials, setAuthInitials] = useState('');
   const [authMode, setAuthMode] = useState<'login' | 'signup' | 'forgot' | 'reset'>('login');
   const [authLoading, setAuthLoading] = useState(false);
+  const [onboardingStep, setOnboardingStep] = useState<number | null>(null);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const cloudLoadedRef = useRef<boolean>(false);
   const saveTimerRef = useRef<number>(0);
@@ -1181,8 +1183,15 @@ export default function OrbitBioPage({
         const res = await saveOrbPage(meta.slug, authUser.id, newCreator, INITIAL_PLANETS, 0);
         if (res.ok) {
           setUserOwnedSlug(meta.slug);
+          try {
+            window.localStorage.setItem('orb-show-onboarding', '1');
+          } catch {
+            // Ignore storage errors
+          }
           if (pageSlug !== meta.slug) {
             router.push(`/${meta.slug}`);
+          } else {
+            setOnboardingStep(0);
           }
         }
       }
@@ -1325,6 +1334,10 @@ export default function OrbitBioPage({
     setAuthLoading(true);
     try {
       if (authMode === 'signup') {
+        if (password !== authPasswordConfirm) {
+          triggerToast('Les mots de passe ne correspondent pas.');
+          return;
+        }
         const cleanName = authAccountName.trim();
         const cleanInitials = authInitials.trim().toUpperCase().slice(0, 4);
         if (cleanName.length < 2) {
@@ -1372,12 +1385,19 @@ export default function OrbitBioPage({
             };
             await saveOrbPage(newSlug, data.user.id, newCreator, INITIAL_PLANETS, 0);
             setUserOwnedSlug(newSlug);
-            triggerToast(`Compte ${cleanName} créé ! Bienvenue sur /${newSlug}`);
+            try {
+              window.localStorage.setItem('orb-show-onboarding', '1');
+            } catch {
+              // Ignore storage errors
+            }
+            triggerToast(`Bienvenue ${cleanName} ! Ton système solaire est prêt.`);
             setShowAuthModal(false);
+            setAuthPasswordConfirm('');
             router.push(`/${newSlug}`);
           } else {
             triggerToast('Compte créé ! Confirme ton email puis connecte-toi.');
             setShowAuthModal(false);
+            setAuthPasswordConfirm('');
           }
         }
       } else {
@@ -1405,7 +1425,15 @@ export default function OrbitBioPage({
 
   useEffect(() => {
     pageLoadedAtRef.current = Date.now();
-  }, []);
+    try {
+      if (window.localStorage.getItem('orb-show-onboarding') === '1') {
+        window.localStorage.removeItem('orb-show-onboarding');
+        setOnboardingStep(0);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [pageSlug]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -2487,7 +2515,9 @@ export default function OrbitBioPage({
                   type="button"
                   onClick={() => setDrawerMode((m) => (m === 'editor' ? 'none' : 'editor'))}
                   className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
-                    drawerMode === 'editor'
+                    onboardingStep === 3
+                      ? 'bg-cyan-400 text-slate-950 font-bold border-white ring-2 ring-cyan-300 shadow-[0_0_22px_#22d3ee] scale-105'
+                      : drawerMode === 'editor'
                       ? 'bg-cyan-400 text-slate-950 font-bold border-cyan-300'
                       : 'bg-slate-900/80 text-cyan-200 border-cyan-500/30 hover:border-cyan-400'
                   }`}
@@ -2499,7 +2529,9 @@ export default function OrbitBioPage({
                   type="button"
                   onClick={() => setDrawerMode((m) => (m === 'analytics' ? 'none' : 'analytics'))}
                   className={`inline-flex px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
-                    drawerMode === 'analytics'
+                    onboardingStep === 3
+                      ? 'bg-cyan-400 text-slate-950 font-bold border-white ring-2 ring-cyan-300 shadow-[0_0_22px_#22d3ee] scale-105'
+                      : drawerMode === 'analytics'
                       ? 'bg-cyan-400 text-slate-950 font-bold border-cyan-300'
                       : 'bg-slate-900/80 text-cyan-200 border-cyan-500/30 hover:border-cyan-400'
                   }`}
@@ -2554,7 +2586,13 @@ export default function OrbitBioPage({
         </div>
 
         {/* SOUS-BARRE DE CONTRÔLES (PAUSE / SON / HOLOGRAMME 3D / RECHERCHE) */}
-        <div className="max-w-4xl mx-auto mt-2 flex items-center justify-center gap-2">
+        <div
+          className={`max-w-4xl mx-auto mt-2 flex items-center justify-center gap-2 transition ${
+            onboardingStep === 4
+              ? 'px-3 py-1.5 rounded-full bg-cyan-500/15 ring-2 ring-cyan-300 shadow-[0_0_24px_rgba(34,211,238,0.5)] w-fit'
+              : ''
+          }`}
+        >
           <button
             type="button"
             onClick={() => setIsPaused((p) => !p)}
@@ -2665,7 +2703,11 @@ export default function OrbitBioPage({
             >
             <div
               ref={solarSystemRef}
-              className="relative flex items-center justify-center w-76 h-76 sm:w-[clamp(24rem,62vw,38rem)] sm:h-[clamp(17rem,50dvh,26rem)] shrink-0"
+              className={`relative flex items-center justify-center w-76 h-76 sm:w-[clamp(24rem,62vw,38rem)] sm:h-[clamp(17rem,50dvh,26rem)] shrink-0 transition ${
+                onboardingStep === 2
+                  ? 'rounded-full ring-2 ring-cyan-300/80 shadow-[0_0_45px_rgba(34,211,238,0.35)]'
+                  : ''
+              }`}
             >
               <div
                 style={{
@@ -4933,6 +4975,9 @@ export default function OrbitBioPage({
                     <span className="block text-xs font-bold tracking-wide text-white">
                       Compte à rebours
                     </span>
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Affiche un décompte avant une sortie, un concert ou un drop.
+                    </p>
                     <input
                       type="datetime-local"
                       value={p.releaseDate ? p.releaseDate.slice(0, 16) : ''}
@@ -4951,7 +4996,13 @@ export default function OrbitBioPage({
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 gap-1.5 pt-0.5">
+                  <div className="rounded-xl bg-slate-950/75 border border-cyan-500/25 p-2 space-y-1.5">
+                    <span className="block text-xs font-bold tracking-wide text-white">
+                      Lecteur intégré (Embed)
+                    </span>
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Colle un lien Spotify ou SoundCloud pour l’écouter directement dans la planète.
+                    </p>
                     <input
                       type="url"
                       value={p.embedUrl || ''}
@@ -4962,11 +5013,14 @@ export default function OrbitBioPage({
                           )
                         )
                       }
-                      placeholder="Embed Spotify/SoundCloud (optionnel)"
+                      placeholder="https://open.spotify.com/... ou SoundCloud"
                       aria-label={`Embed audio pour ${p.label}`}
-                      className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
+                      className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
                     />
-                    <label className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950/75 border border-cyan-400/35 text-xs font-semibold text-white cursor-pointer">
+                  </div>
+
+                  <div className="rounded-xl bg-slate-950/75 border border-cyan-400/35 p-2 space-y-1">
+                    <label className="flex items-center justify-between text-xs font-bold text-white cursor-pointer">
                       <span>Mettre en avant (Signal Pulsar)</span>
                       <input
                         type="checkbox"
@@ -4983,7 +5037,13 @@ export default function OrbitBioPage({
                         className="accent-cyan-400"
                       />
                     </label>
-                    <label className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950/75 border border-cyan-500/25 text-xs font-semibold text-white cursor-pointer">
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Ajoute un halo radar lumineux autour de cette planète prioritaire.
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-slate-950/75 border border-cyan-500/25 p-2 space-y-1">
+                    <label className="flex items-center justify-between text-xs font-bold text-white cursor-pointer">
                       <span>Formulaire Booking / Contact</span>
                       <input
                         type="checkbox"
@@ -4998,6 +5058,18 @@ export default function OrbitBioPage({
                         className="accent-cyan-400"
                       />
                     </label>
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Permet aux visiteurs de t’envoyer une demande pro reliée à ton canal Booking.
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-slate-950/75 border border-purple-400/35 p-2 space-y-1.5">
+                    <span className="block text-xs font-bold tracking-wide text-white">
+                      🔒 Code secret (Éclipse)
+                    </span>
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Verrouille cette planète par un mot de passe pour du contenu exclusif.
+                    </p>
                     <div className="flex gap-1.5">
                       <input
                         type="text"
@@ -5009,8 +5081,8 @@ export default function OrbitBioPage({
                             )
                           )
                         }
-                        placeholder="🔒 Code secret (Éclipse)"
-                        className="w-1/2 px-2 py-1 rounded-lg bg-slate-950 border border-purple-400/30 text-[11px] text-purple-200 focus:outline-none focus:border-purple-300"
+                        placeholder="🔒 Code secret"
+                        className="w-1/2 px-2 py-1 rounded-lg bg-slate-900 border border-purple-400/30 text-[11px] text-purple-200 focus:outline-none focus:border-purple-300"
                       />
                       <input
                         type="text"
@@ -5023,7 +5095,7 @@ export default function OrbitBioPage({
                           )
                         }
                         placeholder="Indice (ex: Story IG)"
-                        className="w-1/2 px-2 py-1 rounded-lg bg-slate-950 border border-purple-400/25 text-[11px] text-purple-100/90 focus:outline-none focus:border-purple-300"
+                        className="w-1/2 px-2 py-1 rounded-lg bg-slate-900 border border-purple-400/25 text-[11px] text-purple-100/90 focus:outline-none focus:border-purple-300"
                       />
                     </div>
                   </div>
@@ -5521,6 +5593,28 @@ export default function OrbitBioPage({
                     className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
                   />
                 )}
+                {authMode === 'signup' && (
+                  <div className="space-y-1">
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={authPasswordConfirm}
+                      onChange={(e) => setAuthPasswordConfirm(e.target.value)}
+                      placeholder="Confirmer le mot de passe"
+                      className={`w-full px-3 py-2 rounded-xl bg-slate-900 border text-xs text-white focus:outline-none ${
+                        authPasswordConfirm && authPassword !== authPasswordConfirm
+                          ? 'border-rose-400 focus:border-rose-400'
+                          : 'border-cyan-500/30 focus:border-cyan-400'
+                      }`}
+                    />
+                    {authPasswordConfirm && authPassword !== authPasswordConfirm && (
+                      <p className="text-[11px] text-rose-300 px-1">
+                        Les mots de passe ne correspondent pas.
+                      </p>
+                    )}
+                  </div>
+                )}
                 <button
                   type="submit"
                   disabled={authLoading}
@@ -5833,6 +5927,111 @@ export default function OrbitBioPage({
                 <span>Saut hyperespace</span>
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* TUTORIEL DE BIENVENUE INTERACTIF POUR NOUVEAUX CRÉATEURS */}
+      {onboardingStep !== null && (
+        <div className="fixed inset-x-0 bottom-5 z-50 flex justify-center px-4 pointer-events-none">
+          <div className="pointer-events-auto w-full max-w-md rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/60 p-5 shadow-[0_0_40px_rgba(34,211,238,0.28)] space-y-3.5">
+            {(() => {
+              const steps = [
+                {
+                  badge: 'Bienvenue sur ORB.bio',
+                  title: `Bienvenue dans ton univers, ${creator.handle} !`,
+                  body: "Tu es maintenant sur ta page de départ. Ton profil est un système solaire interactif : ton étoile te présente, et chaque planète regroupe tes liens, sons, dates ou projets.",
+                },
+                {
+                  badge: 'Étape 1 / 4 · Ton Étoile',
+                  title: 'L’Étoile centrale',
+                  body: "Clique sur l’étoile au centre pour afficher ta bio, ton bouton « Envoyer de la force », ta fiche Contact (.vcf), ton dossier presse EPK, ton Passe VIP QR et la déconnexion.",
+                },
+                {
+                  badge: 'Étape 2 / 4 · Tes Planètes',
+                  title: 'Les Planètes en orbite',
+                  body: "Chaque planète peut contenir jusqu’à 6 liens, un aperçu, des dates, un compte à rebours, un lecteur Spotify/SoundCloud ou un formulaire Booking.",
+                },
+                {
+                  badge: 'Étape 3 / 4 · Personnalisation',
+                  title: 'Boutons Éditer & Stats (en haut)',
+                  body: "Clique sur « Éditer » pour personnaliser ton avatar, ton ambiance spatiale, ton BPM et tes planètes (sauvegarde automatique). « Stats » suit les clics de tes visiteurs.",
+                },
+                {
+                  badge: 'Étape 4 / 4 · Navigation',
+                  title: 'Contrôles, Recherche & Chat',
+                  body: "La barre du haut met les orbites en pause, active le son ou la 3D, et la loupe permet d’explorer les constellations des autres créateurs. Tout est prêt !",
+                },
+              ];
+              const current = steps[onboardingStep] || steps[0];
+              const isLast = onboardingStep === steps.length - 1;
+              return (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-[10px] font-mono uppercase tracking-wider text-cyan-200">
+                      {current.badge}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setOnboardingStep(null)}
+                      className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                    >
+                      Passer ✕
+                    </button>
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-sm sm:text-base font-extrabold text-white">
+                      {current.title}
+                    </h3>
+                    <p className="text-xs text-slate-200/90 leading-relaxed">{current.body}</p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-1.5">
+                      {steps.map((_, idx) => (
+                        <span
+                          key={`ob-dot-${idx}`}
+                          className={`h-1.5 rounded-full transition-all ${
+                            idx === onboardingStep
+                              ? 'w-5 bg-cyan-300'
+                              : idx < onboardingStep
+                              ? 'w-1.5 bg-cyan-500/70'
+                              : 'w-1.5 bg-slate-700'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {onboardingStep > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setOnboardingStep((s) => (s && s > 0 ? s - 1 : 0))}
+                          className="px-3 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-xs font-semibold text-slate-200 hover:border-cyan-400/50 cursor-pointer transition"
+                        >
+                          Précédent
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isLast) {
+                            setOnboardingStep(null);
+                          } else {
+                            setOnboardingStep((s) => (s === null ? 0 : s + 1));
+                          }
+                        }}
+                        className="px-4 py-1.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
+                      >
+                        {onboardingStep === 0
+                          ? 'Commencer la visite'
+                          : isLast
+                          ? "C'est parti !"
+                          : 'Suivant →'}
+                      </button>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
       )}
