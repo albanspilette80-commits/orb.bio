@@ -326,7 +326,8 @@ export default function OrbitBioPage({
   const [authPasswordConfirm, setAuthPasswordConfirm] = useState('');
   const [authAccountName, setAuthAccountName] = useState('');
   const [authInitials, setAuthInitials] = useState('');
-  const [authMode, setAuthMode] = useState<'login' | 'signup' | 'forgot' | 'reset'>('login');
+  const [authMode, setAuthMode] = useState<'login' | 'signup' | 'forgot' | 'reset' | 'verify-email'>('login');
+  const [emailJustConfirmed, setEmailJustConfirmed] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState<number | null>(null);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -1390,6 +1391,8 @@ export default function OrbitBioPage({
           email,
           password,
           options: {
+            emailRedirectTo:
+              typeof window !== 'undefined' ? `${window.location.origin}/?confirmed=1` : undefined,
             data: {
               account_name: cleanName,
               initials: cleanInitials,
@@ -1422,9 +1425,8 @@ export default function OrbitBioPage({
             setAuthPasswordConfirm('');
             router.push(`/${newSlug}`);
           } else {
-            triggerToast('Compte créé ! Confirme ton email puis connecte-toi.');
-            setShowAuthModal(false);
             setAuthPasswordConfirm('');
+            setAuthMode('verify-email');
           }
         }
       } else {
@@ -1476,6 +1478,15 @@ export default function OrbitBioPage({
     setNowMs(now);
     setUiLang(detectBrowserLang());
     try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('confirmed') === '1') {
+        setEmailJustConfirmed(true);
+        setAuthMode('login');
+        setShowAuthModal(true);
+        params.delete('confirmed');
+        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+        window.history.replaceState({}, '', nextUrl);
+      }
       if (window.localStorage.getItem('orb-show-onboarding') === '1') {
         window.localStorage.removeItem('orb-show-onboarding');
         setOnboardingStep(0);
@@ -1547,6 +1558,19 @@ export default function OrbitBioPage({
     } finally {
       setProActionLoading(false);
     }
+  };
+
+  const handleDeleteBooking = (bookingId: string) => {
+    setBookings((prev) => {
+      const updated = prev.filter((b) => b.id !== bookingId);
+      try {
+        window.localStorage.setItem(`orbit-bookings-${creator.handle}`, JSON.stringify(updated));
+      } catch {
+        // Ignore storage errors
+      }
+      return updated;
+    });
+    triggerToast('Demande supprimée');
   };
 
   const handleExportStatsCsv = () => {
@@ -5548,7 +5572,18 @@ export default function OrbitBioPage({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-bold text-cyan-200 truncate">{bk.sender}</span>
-                        <span className="text-[10px] text-amber-300 shrink-0">{bk.type}</span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-[10px] text-amber-300">{bk.type}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteBooking(bk.id)}
+                            title="Supprimer cette demande"
+                            aria-label="Supprimer cette demande"
+                            className="px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer transition"
+                          >
+                            ✕
+                          </button>
+                        </div>
                       </div>
                       <p className="text-slate-200 leading-snug">{bk.message}</p>
                     </div>
@@ -5801,6 +5836,8 @@ export default function OrbitBioPage({
               <h2 className="font-bold text-base text-white">
                 {authMode === 'reset'
                   ? 'Nouveau mot de passe'
+                  : authMode === 'verify-email'
+                  ? 'Confirme ton adresse email'
                   : authUser
                   ? 'Mon Compte Créateur'
                   : authMode === 'login'
@@ -5818,7 +5855,28 @@ export default function OrbitBioPage({
               </button>
             </div>
 
-            {authUser && authMode !== 'reset' ? (
+            {authMode === 'verify-email' ? (
+              <div className="space-y-3.5 text-center">
+                <div className="rounded-2xl bg-cyan-500/10 border border-cyan-400/35 p-4 space-y-2">
+                  <div className="text-sm font-extrabold text-cyan-200">
+                    Email de confirmation envoyé !
+                  </div>
+                  <p className="text-xs text-slate-200 leading-relaxed">
+                    Ouvre ta boîte mail (<span className="font-mono text-cyan-300">{authEmail}</span>) et clique sur le lien de confirmation Supabase (pense à vérifier tes spams).
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    Une fois confirmé, tu seras ramené ici automatiquement pour te connecter à ton système solaire.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAuthMode('login')}
+                  className="w-full py-2.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
+                >
+                  J’ai confirmé mon email → Me connecter
+                </button>
+              </div>
+            ) : authUser && authMode !== 'reset' ? (
               <div className="space-y-3">
                 <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/35 p-3 text-xs space-y-1">
                   <div className="text-emerald-300 font-bold">✓ Connecté (1 page max / compte)</div>
@@ -5854,6 +5912,11 @@ export default function OrbitBioPage({
               </div>
             ) : (
               <form onSubmit={handleAuthSubmit} className="space-y-3">
+                {emailJustConfirmed && authMode === 'login' && (
+                  <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/45 px-3 py-2 text-xs text-emerald-200 font-semibold">
+                    ✓ Email confirmé ! Connecte-toi pour entrer dans ton système solaire.
+                  </div>
+                )}
                 <p className="text-xs text-cyan-100/80 leading-relaxed">
                   {authMode === 'forgot'
                     ? 'Entre ton email pour recevoir un lien de réinitialisation de mot de passe.'
@@ -6264,110 +6327,145 @@ export default function OrbitBioPage({
         </div>
       )}
 
-      {/* TUTORIEL DE BIENVENUE INTERACTIF POUR NOUVEAUX CRÉATEURS */}
-      {onboardingStep !== null && (
-        <div className="fixed inset-x-0 bottom-5 z-50 flex justify-center px-4 pointer-events-none">
-          <div className="pointer-events-auto w-full max-w-md rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/60 p-5 shadow-[0_0_40px_rgba(34,211,238,0.28)] space-y-3.5">
-            {(() => {
-              const steps = [
-                {
-                  badge: 'Bienvenue sur ORB.bio',
-                  title: `Bienvenue dans ton univers, ${creator.handle} !`,
-                  body: "Tu es maintenant sur ta page de départ. Ton profil est un système solaire interactif : ton étoile te présente, et chaque planète regroupe tes liens, sons, dates ou projets.",
-                },
-                {
-                  badge: 'Étape 1 / 4 · Ton Étoile',
-                  title: 'L’Étoile centrale',
-                  body: "Clique sur l’étoile au centre pour afficher ta bio, ton bouton « Envoyer de la force », ta fiche Contact (.vcf), ton dossier presse EPK, ton Passe VIP QR et la déconnexion.",
-                },
-                {
-                  badge: 'Étape 2 / 4 · Tes Planètes',
-                  title: 'Les Planètes en orbite',
-                  body: "Chaque planète peut contenir jusqu’à 6 liens, un aperçu, des dates, un compte à rebours, un lecteur Spotify/SoundCloud ou un formulaire Booking.",
-                },
-                {
-                  badge: 'Étape 3 / 4 · Personnalisation',
-                  title: 'Boutons Éditer & Stats (en haut)',
-                  body: "Clique sur « Éditer » pour personnaliser ton avatar, ton ambiance spatiale, ton BPM et tes planètes (sauvegarde automatique). « Stats » suit les clics de tes visiteurs.",
-                },
-                {
-                  badge: 'Étape 4 / 4 · Navigation',
-                  title: 'Contrôles, Recherche & Chat',
-                  body: "La barre du haut met les orbites en pause, active le son ou la 3D, et la loupe permet d’explorer les constellations des autres créateurs. Tout est prêt !",
-                },
-              ];
-              const current = steps[onboardingStep] || steps[0];
-              const isLast = onboardingStep === steps.length - 1;
-              return (
-                <>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-[10px] font-mono uppercase tracking-wider text-cyan-200">
-                      {current.badge}
-                    </span>
+      {/* TUTORIEL DE BIENVENUE INTERACTIF EN 10 ÉTAPES (POSITIONNEMENT INTELLIGENT) */}
+      {onboardingStep !== null && (() => {
+        const steps = [
+          {
+            pos: 'bottom',
+            badge: 'Bienvenue sur ORB.bio',
+            title: `Bienvenue dans ton univers, ${creator.handle} !`,
+            body: "Ta page ORB.bio est prête. Au lieu d’une simple liste de liens, tu offres à tes visiteurs un véritable système solaire interactif à explorer.",
+          },
+          {
+            pos: 'bottom',
+            badge: 'Étape 1 / 9 · Ton Étoile',
+            title: 'L’Étoile centrale : ton identité',
+            body: "Ton étoile pulse au rythme de ton BPM. En cliquant dessus, tes visiteurs découvrent ta bio, ton avatar (ou GIF) et peuvent t’envoyer de la force (⚡).",
+          },
+          {
+            pos: 'bottom',
+            badge: 'Étape 2 / 9 · Tes Planètes',
+            title: 'Chaque planète = un univers',
+            body: "Musique, Instagram, YouTube, Boutique ou Portfolio : chaque planète en orbite regroupe jusqu’à 6 liens, un aperçu en direct et un thème lumineux unique.",
+          },
+          {
+            pos: 'bottom',
+            badge: 'Étape 3 / 9 · Éditeur',
+            title: 'Bouton « Éditer » (en haut à droite)',
+            body: "C’est ton cockpit ! Modifie ton ambiance spatiale, ton avatar, ton tempo BPM, ton extrait MP3 et tes planètes. Chaque changement est sauvegardé automatiquement.",
+          },
+          {
+            pos: 'bottom',
+            badge: 'Étape 4 / 9 · Statistiques',
+            title: 'Bouton « Stats » (en haut à droite)',
+            body: "Suis tes vues, tes clics par planète, ton taux d’engagement (CTR), ton graphique sur 7 jours, tes demandes Booking et exporte tes stats en CSV.",
+          },
+          {
+            pos: 'bottom',
+            badge: 'Étape 5 / 9 · Contrôles',
+            title: 'Barre de contrôles (Pause · Son · 3D)',
+            body: "En haut au centre : mets les orbites en pause, active le son spatial interactif ou l’effet hologramme 3D au gyroscope sur téléphone.",
+          },
+          {
+            pos: 'bottom',
+            badge: 'Étape 6 / 9 · Exploration',
+            title: 'La Loupe & les Constellations',
+            body: "Clique sur la loupe (ou Ctrl+K) pour chercher d’autres créateurs par domaine et sous-domaine, ou lance un « Saut hyperespace » aléatoire.",
+          },
+          {
+            pos: 'top',
+            badge: 'Étape 7 / 9 · Accessibilité & Échange',
+            title: 'Vue Liste & Chat visiteurs',
+            body: "Le bouton « Liste » offre un affichage rapide de tes planètes. En bas à gauche, le Chat permet à tes visiteurs de te laisser un mot dans ton univers.",
+          },
+          {
+            pos: 'bottom',
+            badge: 'Étape 8 / 9 · Outils Pro',
+            title: 'Contact .vcf, EPK & Passe VIP QR',
+            body: "Dans ton Étoile, tes contacts pro peuvent enregistrer ta fiche .vcf en 1 clic, consulter ton dossier presse (EPK) ou scanner ton Passe VIP QR en concert.",
+          },
+          {
+            pos: 'bottom',
+            badge: 'Étape 9 / 9 · Prêt au décollage',
+            title: 'Partage ton lien ORB.bio !',
+            body: `Copie ton lien orb.bio/${pageSlug} dans ta bio Instagram, TikTok ou YouTube. Tu peux maintenant cliquer sur « Éditer » pour façonner ton système solaire.`,
+          },
+        ];
+        const current = steps[onboardingStep] || steps[0];
+        const isLast = onboardingStep === steps.length - 1;
+        return (
+          <div
+            className={`fixed inset-x-0 z-50 flex justify-center px-4 pointer-events-none transition-all ${
+              current.pos === 'top' ? 'top-24' : 'bottom-5'
+            }`}
+          >
+            <div className="pointer-events-auto w-full max-w-md rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/60 p-4 sm:p-5 shadow-[0_0_40px_rgba(34,211,238,0.28)] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-[10px] font-mono uppercase tracking-wider text-cyan-200">
+                  {current.badge}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setOnboardingStep(null)}
+                  className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                >
+                  Passer ✕
+                </button>
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-sm sm:text-base font-extrabold text-white">
+                  {current.title}
+                </h3>
+                <p className="text-xs text-slate-200/90 leading-relaxed">{current.body}</p>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <div className="flex items-center gap-1">
+                  {steps.map((_, idx) => (
+                    <span
+                      key={`ob-dot-${idx}`}
+                      className={`h-1.5 rounded-full transition-all ${
+                        idx === onboardingStep
+                          ? 'w-4 bg-cyan-300'
+                          : idx < onboardingStep
+                          ? 'w-1.5 bg-cyan-500/70'
+                          : 'w-1.5 bg-slate-700'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  {onboardingStep > 0 && (
                     <button
                       type="button"
-                      onClick={() => setOnboardingStep(null)}
-                      className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                      onClick={() => setOnboardingStep((s) => (s && s > 0 ? s - 1 : 0))}
+                      className="px-3 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-xs font-semibold text-slate-200 hover:border-cyan-400/50 cursor-pointer transition"
                     >
-                      Passer ✕
+                      Précédent
                     </button>
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="text-sm sm:text-base font-extrabold text-white">
-                      {current.title}
-                    </h3>
-                    <p className="text-xs text-slate-200/90 leading-relaxed">{current.body}</p>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <div className="flex items-center gap-1.5">
-                      {steps.map((_, idx) => (
-                        <span
-                          key={`ob-dot-${idx}`}
-                          className={`h-1.5 rounded-full transition-all ${
-                            idx === onboardingStep
-                              ? 'w-5 bg-cyan-300'
-                              : idx < onboardingStep
-                              ? 'w-1.5 bg-cyan-500/70'
-                              : 'w-1.5 bg-slate-700'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {onboardingStep > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => setOnboardingStep((s) => (s && s > 0 ? s - 1 : 0))}
-                          className="px-3 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-xs font-semibold text-slate-200 hover:border-cyan-400/50 cursor-pointer transition"
-                        >
-                          Précédent
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (isLast) {
-                            setOnboardingStep(null);
-                          } else {
-                            setOnboardingStep((s) => (s === null ? 0 : s + 1));
-                          }
-                        }}
-                        className="px-4 py-1.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
-                      >
-                        {onboardingStep === 0
-                          ? 'Commencer la visite'
-                          : isLast
-                          ? "C'est parti !"
-                          : 'Suivant →'}
-                      </button>
-                    </div>
-                  </div>
-                </>
-              );
-            })()}
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isLast) {
+                        setOnboardingStep(null);
+                      } else {
+                        setOnboardingStep((s) => (s === null ? 0 : s + 1));
+                      }
+                    }}
+                    className="px-4 py-1.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
+                  >
+                    {onboardingStep === 0
+                      ? 'Commencer la visite'
+                      : isLast
+                      ? "C'est parti !"
+                      : 'Suivant →'}
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* AFFICHE 1 : OFFRE 1 MOIS PRO GRATUIT (2ÈME CONNEXION) & AFFICHE 2 : ABONNEMENT PRO 6€/MOIS */}
       {proModalMode !== 'none' && (
