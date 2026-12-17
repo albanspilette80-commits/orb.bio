@@ -2872,17 +2872,6 @@ export default function OrbitBioPage({
           }
         }
         button, a { touch-action: manipulation; }
-        @keyframes meteorFlicker {
-          0%, 100% { opacity: 0.72; transform: translate(-100%, -50%) scaleX(0.92); }
-          50% { opacity: 1; transform: translate(-100%, -50%) scaleX(1.12); }
-        }
-        .meteor-tail { animation: meteorFlicker 1.3s ease-in-out infinite; transform-origin: right center; }
-        @media (prefers-reduced-motion: reduce) {
-          .nebula-breath, .bpm-star, .star-core, .meteor-tail, .holo-shimmer, .capsule-breath {
-            animation: none !important;
-          }
-        }
-        button, a { touch-action: manipulation; }
         .capsule-breath { animation: capsuleBreath 6s ease-in-out infinite; }
         .audio-marquee { display: inline-flex; white-space: nowrap; animation: audioMarquee 10s linear infinite; }
         .eq-bar { animation: eqBounce 0.75s ease-in-out infinite; transform-origin: bottom; }
@@ -3312,29 +3301,26 @@ export default function OrbitBioPage({
                       {planet.isFeatured && (
                         <>
                           <span className="featured-sonar w-full h-full" />
-                          {planet.isMeteor && (
-                            <span
-                              aria-hidden="true"
-                              style={{
-                                background:
-                                  'linear-gradient(90deg, transparent 0%, rgba(251,191,36,0.45) 55%, rgba(254,240,138,0.92) 100%)',
-                              }}
-                              className="meteor-tail pointer-events-none absolute top-1/2 left-1/2 w-11 h-2 rounded-full -z-10"
-                            />
-                          )}
-                          {planet.isMeteor && (
-                            <span
-                              aria-hidden="true"
-                              style={{
-                                background:
-                                  'linear-gradient(90deg, transparent 0%, rgba(251,191,36,0.45) 55%, rgba(254,240,138,0.92) 100%)',
-                              }}
-                              className="meteor-tail pointer-events-none absolute top-1/2 left-1/2 w-11 h-2 rounded-full -z-10"
-                            />
-                          )}
                           <span
                             className="featured-sonar w-full h-full"
                             style={{ animationDelay: '0.9s' }}
+                          />
+                        </>
+                      )}
+                      {planet.isMeteor && (
+                        <>
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              background:
+                                'linear-gradient(90deg, transparent 0%, rgba(249,115,22,0.55) 45%, rgba(254,240,138,0.98) 100%)',
+                              boxShadow: '0 0 12px rgba(251,191,36,0.75)',
+                            }}
+                            className="meteor-tail pointer-events-none absolute top-1/2 left-1/2 w-14 h-2.5 rounded-full -z-10"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -inset-1 rounded-full border border-amber-300/75 shadow-[0_0_14px_rgba(251,191,36,0.65)]"
                           />
                         </>
                       )}
