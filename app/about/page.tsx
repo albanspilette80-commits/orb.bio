@@ -94,26 +94,85 @@ export default function AboutPage() {
 
         {/* 3 PILIERS */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-3xl bg-slate-950/85 border border-cyan-400/30 p-5 space-y-2">
-            <div className="text-xs font-mono uppercase tracking-wider text-cyan-300">01 · Identité</div>
-            <h2 className="text-base font-extrabold text-white">Un univers à ton image</h2>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Ambiances spatiales, rythme BPM de ton étoile, avatar photo ou GIF, lecteur MP3 intégré, son spatial et mode 3D au gyroscope.
-            </p>
+          <div className="rounded-3xl bg-slate-950/85 border border-cyan-400/35 p-5 space-y-3 shadow-[0_0_24px_rgba(34,211,238,0.08)]">
+            <div className="space-y-1">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-cyan-300">
+                01 · Identité
+              </div>
+              <h2 className="text-base font-extrabold text-white">Un univers à ton image</h2>
+            </div>
+            <ul className="space-y-1.5 text-xs text-slate-300 leading-relaxed">
+              <li>
+                <span className="text-cyan-300 mr-1.5">✦</span>
+                <strong className="text-white">Ambiances &amp; Étoile</strong> : thèmes spatiaux, polices, formes d’étoile et rythme BPM.
+              </li>
+              <li>
+                <span className="text-cyan-300 mr-1.5">✦</span>
+                <strong className="text-white">Médias immersifs</strong> : avatar photo ou GIF, lecteur MP3 intégré et son spatial.
+              </li>
+              <li>
+                <span className="text-cyan-300 mr-1.5">✦</span>
+                <strong className="text-white">Planètes sur mesure</strong> : jusqu’à 6 liens, orbites rondes/ovales/électron et mode 3D.
+              </li>
+              <li>
+                <span className="text-cyan-300 mr-1.5">✦</span>
+                <strong className="text-white">Galaxie &amp; Constellations</strong> : fais-toi découvrir par domaine ou via le Saut hyperespace.
+              </li>
+            </ul>
           </div>
-          <div className="rounded-3xl bg-slate-950/85 border border-amber-400/30 p-5 space-y-2">
-            <div className="text-xs font-mono uppercase tracking-wider text-amber-300">02 · Outils Pro</div>
-            <h2 className="text-base font-extrabold text-white">Pensé pour convertir</h2>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Boutique XXL, Booking relié (Email/Instagram/WhatsApp), dossier presse EPK, fiche Contact .vcf 1-clic, Passe VIP QR et Capsules Météores 24h/48h.
-            </p>
+
+          <div className="rounded-3xl bg-slate-950/85 border border-amber-400/35 p-5 space-y-3 shadow-[0_0_24px_rgba(245,158,11,0.08)]">
+            <div className="space-y-1">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-amber-300">
+                02 · Outils Pro
+              </div>
+              <h2 className="text-base font-extrabold text-white">Pensé pour convertir</h2>
+            </div>
+            <ul className="space-y-1.5 text-xs text-slate-300 leading-relaxed">
+              <li>
+                <span className="text-amber-300 mr-1.5">✦</span>
+                <strong className="text-white">Boutique XXL</strong> : détection automatique de tes liens de vente et mise en avant.
+              </li>
+              <li>
+                <span className="text-amber-300 mr-1.5">✦</span>
+                <strong className="text-white">Booking &amp; EPK Presse</strong> : demandes reliées (Email/IG/WhatsApp) et dossier presse éditable.
+              </li>
+              <li>
+                <span className="text-amber-300 mr-1.5">✦</span>
+                <strong className="text-white">Contact .vcf &amp; Passe VIP QR</strong> : carte de visite 1-clic et mode événement NFC (`?focus=1`).
+              </li>
+              <li>
+                <span className="text-amber-300 mr-1.5">✦</span>
+                <strong className="text-white">Urgence &amp; Exclusivité</strong> : Capsules Météores 24h/48h, Compte à rebours et Code Secret Éclipse.
+              </li>
+            </ul>
           </div>
-          <div className="rounded-3xl bg-slate-950/85 border border-purple-400/30 p-5 space-y-2">
-            <div className="text-xs font-mono uppercase tracking-wider text-purple-300">03 · Analytics</div>
-            <h2 className="text-base font-extrabold text-white">Pilote ton audience</h2>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Vues, clics par planète, CTR, tendance 7 jours, créneaux horaires de pointe, liste de lancement (« Rejoindre la mission ») et export CSV.
-            </p>
+
+          <div className="rounded-3xl bg-slate-950/85 border border-purple-400/35 p-5 space-y-3 shadow-[0_0_24px_rgba(168,85,247,0.08)]">
+            <div className="space-y-1">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-purple-300">
+                03 · Analytics
+              </div>
+              <h2 className="text-base font-extrabold text-white">Pilote ton audience</h2>
+            </div>
+            <ul className="space-y-1.5 text-xs text-slate-300 leading-relaxed">
+              <li>
+                <span className="text-purple-300 mr-1.5">✦</span>
+                <strong className="text-white">KPIs en direct</strong> : vues de page, clics par planète, taux de clic (CTR) et énergie reçue (⚡).
+              </li>
+              <li>
+                <span className="text-purple-300 mr-1.5">✦</span>
+                <strong className="text-white">Tendances 7 jours</strong> : évolution hebdomadaire (`+X%`), moyenne/jour et meilleur jour.
+              </li>
+              <li>
+                <span className="text-purple-300 mr-1.5">✦</span>
+                <strong className="text-white">Heures de pointe</strong> : découvre exactement à quel créneau ton audience clique le plus.
+              </li>
+              <li>
+                <span className="text-purple-300 mr-1.5">✦</span>
+                <strong className="text-white">Équipage &amp; Export CSV</strong> : capture d’emails (« Rejoindre la mission ») et rapports exportables.
+              </li>
+            </ul>
           </div>
         </section>
 
