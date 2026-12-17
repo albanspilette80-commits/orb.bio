@@ -573,3 +573,18 @@ export async function deleteRemoteBooking(bookingId: string): Promise<void> {
     // Ignore
   }
 }
+
+export async function isSlugAvailable(slug: string): Promise<boolean> {
+  if (!supabase) return true;
+  try {
+    const { data, error } = await supabase
+      .from('orb_pages')
+      .select('slug')
+      .eq('slug', slug.toLowerCase())
+      .maybeSingle();
+    if (error) return true;
+    return !data;
+  } catch {
+    return true;
+  }
+}

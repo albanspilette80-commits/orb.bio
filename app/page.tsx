@@ -31,6 +31,7 @@ import {
   loadRemoteBookings,
   postRemoteBooking,
   deleteRemoteBooking,
+  isSlugAvailable,
 } from './lib/supabase';
 import {
   PlanetTheme,
@@ -1504,8 +1505,12 @@ export default function OrbitBioPage({
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/^-+|-+$/g, '')
           .slice(0, 32);
-        if (!newSlug || newSlug === 'home') {
-          triggerToast('Nom de compte invalide pour une URL');
+        if (!newSlug || newSlug === 'home' || newSlug === 'about' || newSlug === 'legal') {
+          triggerToast('Nom de compte réservé ou invalide pour une URL');
+          return;
+        }
+        if (CREATORS_DB[newSlug] || !(await isSlugAvailable(newSlug))) {
+          triggerToast(`Le nom /${newSlug} est déjà pris — choisis-en un autre.`);
           return;
         }
         const { data, error } = await supabase.auth.signUp({
