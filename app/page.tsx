@@ -3116,7 +3116,7 @@ export default function OrbitBioPage({
                     : 'Graviter autour de ce créateur pour le retrouver dans ta recherche'
                 }
               >
-                {isFollowingCurrent ? '✦ En orbite' : '+ Graviter'}
+                {isFollowingCurrent ? '✦ ✓' : '+ Graviter'}
               </button>
             )}
 
