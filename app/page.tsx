@@ -2672,7 +2672,7 @@ export default function OrbitBioPage({
         {!isListView ? (
           <>
             {activeNote ? (
-              <div className="flex flex-col items-center justify-center gap-1.5 z-20">
+              <div className="flex flex-col items-center justify-center gap-1.5 z-20 sm:-mt-3 sm:mb-2">
                 <div
                   style={{
                     borderColor: `${accentColor}45`,
@@ -3036,7 +3036,7 @@ export default function OrbitBioPage({
 
             {/* BOUTIQUE XXL UNIQUEMENT (SI DÉTECTÉE) */}
             {boutiquePlanets.length > 0 && (
-              <div className="w-full max-w-4xl mx-auto mt-5 sm:mt-4 flex flex-wrap justify-center gap-2 sm:gap-2.5">
+              <div className="w-full max-w-4xl mx-auto mt-5 sm:mt-8 flex flex-wrap justify-center gap-2 sm:gap-2.5">
                 {boutiquePlanets.map((planet) => {
                   const style = THEME_STYLES[planet.theme];
                   const boutiqueWidth =
