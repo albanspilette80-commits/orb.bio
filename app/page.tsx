@@ -642,9 +642,14 @@ export default function OrbitBioPage({
       setIsAdmin(params.get('admin') === '1');
       setIsFocusMode(params.get('focus') === '1');
     }
-    const timer = window.setTimeout(() => setIsWarping(false), 450);
-    return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    warpRef.current = 1;
+    setIsWarping(true);
+    const timer = window.setTimeout(() => setIsWarping(false), 480);
+    return () => window.clearTimeout(timer);
+  }, [pageSlug]);
 
   const triggerToast = (message: string) => {
     setToast(message);
