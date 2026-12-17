@@ -337,7 +337,7 @@ export default function OrbitBioPage({
   const [showConstellationModal, setShowConstellationModal] = useState(false);
   const [constellationQuery, setConstellationQuery] = useState('');
   const [constellationDomain, setConstellationDomain] = useState<
-    'all' | 'constellation' | 'music' | 'stage' | 'visual'
+    'all' | 'constellation' | 'music' | 'stage' | 'visual' | 'video' | 'business' | 'shop'
   >('all');
   const [constellationSubdomain, setConstellationSubdomain] = useState<string | null>(null);
   const [remoteCreators, setRemoteCreators] = useState<
@@ -626,20 +626,6 @@ export default function OrbitBioPage({
     let height = window.innerHeight;
     let resizeTimer = 0;
 
-    const setupCanvasSize = () => {
-      if (!canvas) return;
-      const isMob = window.innerWidth < 640;
-      const dpr = Math.min(window.devicePixelRatio || 1, isMob ? 1.5 : 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    setupCanvasSize();
-
     const isMobile = width < 640;
     const starCount = isMobile ? 50 : 90;
     const stars = Array.from({ length: starCount }, (_, idx) => {
@@ -655,6 +641,30 @@ export default function OrbitBioPage({
         color: Math.random() > 0.35 ? '#00f0ff' : '#ffffff',
       };
     });
+
+    const setupCanvasSize = () => {
+      if (!canvas) return;
+      const prevW = width || 1;
+      const prevH = height || 1;
+      const isMob = window.innerWidth < 640;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMob ? 1.5 : 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = '100vw';
+      canvas.style.height = '100vh';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (prevW > 0 && prevH > 0) {
+        const sx = width / prevW;
+        const sy = height / prevH;
+        for (let i = 0; i < stars.length; i++) {
+          stars[i].x = ((stars[i].x * sx) % width + width) % width;
+          stars[i].y = ((stars[i].y * sy) % height + height) % height;
+        }
+      }
+    };
+    setupCanvasSize();
 
     const handleResize = () => {
       // Ignore minor pinch-zoom viewport jitters on mobile to prevent 0.5s GPU stall
@@ -2349,8 +2359,10 @@ export default function OrbitBioPage({
     });
   }, [showConstellationModal]);
 
+  type MainDomain = 'music' | 'stage' | 'visual' | 'video' | 'business' | 'shop';
+
   const SUBDOMAINS_BY_DOMAIN: Record<
-    'music' | 'stage' | 'visual',
+    MainDomain,
     Array<{ id: string; label: string; pattern: RegExp }>
   > = {
     music: [
@@ -2372,6 +2384,22 @@ export default function OrbitBioPage({
       { id: 'photo', label: 'Photo / DA', pattern: /photo|direction art|shoot|portrait|visuel/i },
       { id: 'design', label: 'Design / 3D', pattern: /design|graphis|3d|motion|typo|logo|behance|dribbble/i },
     ],
+    video: [
+      { id: 'youtube', label: 'YouTube / Vlog', pattern: /youtube\.com|youtu\.be|vlog|chaîne|chaine|vidéaste/i },
+      { id: 'stream', label: 'Twitch / Gaming', pattern: /twitch\.tv|stream|gaming|esport|kick\.com|discord/i },
+      { id: 'short', label: 'TikTok / Reels', pattern: /tiktok\.com|reels|shorts|créateur de contenu/i },
+      { id: 'podcast', label: 'Podcast / Radio', pattern: /podcast|radio|interview|émission/i },
+    ],
+    business: [
+      { id: 'tech', label: 'Dev / Tech / SaaS', pattern: /github\.com|dev|code|tech|saas|app|ia\b|ai\b|web/i },
+      { id: 'agency', label: 'Agence / Studio', pattern: /agence|studio|collectif|label|production|management/i },
+      { id: 'coach', label: 'Coach / Conseil', pattern: /coach|consult|formation|mentor|freelance|linkedin\.com/i },
+    ],
+    shop: [
+      { id: 'merch', label: 'Merch / Streetwear', pattern: /merch|streetwear|t-?shirt|hoodie|mode|vêtement/i },
+      { id: 'craft', label: 'Artisanal / Prints', pattern: /etsy\.com|print|tirage|vinyle|vinyl|création|boutique/i },
+      { id: 'tickets', label: 'Billetterie', pattern: /billet|ticket|shotgun\.live|dice\.fm|eventbrite/i },
+    ],
   };
 
   const constellationEntries = useMemo(() => {
@@ -2389,7 +2417,7 @@ export default function OrbitBioPage({
         avatarUrl?: string;
         isSatellite: boolean;
         isCurrent: boolean;
-        domains: Array<'music' | 'stage' | 'visual'>;
+        domains: Array<MainDomain>;
         searchCorpus: string;
       }
     >();
@@ -2406,8 +2434,8 @@ export default function OrbitBioPage({
       return `${text} ${planetCorpus}`.toLowerCase();
     };
 
-    const classifyDomains = (corpus: string): Array<'music' | 'stage' | 'visual'> => {
-      const d: Array<'music' | 'stage' | 'visual'> = [];
+    const classifyDomains = (corpus: string): Array<MainDomain> => {
+      const d: Array<MainDomain> = [];
       if (
         /spotify\.com|soundcloud\.com|music\.apple|deezer\.com|bandcamp\.com|tidal\.com|rap|musi|son|chanteu|dj|beat|mixtape|album|audio|single|ep\b|discograph/.test(
           corpus
@@ -2416,7 +2444,7 @@ export default function OrbitBioPage({
         d.push('music');
       }
       if (
-        /youtube\.com|youtu\.be|vimeo\.com|scène|scene|actr|théâtre|theatre|clip|ciné|cine|spectacle|concert|live|tournée|tournee|performance|film|vidéo|video/.test(
+        /scène|scene|actr|théâtre|theatre|clip|ciné|cine|spectacle|concert|live|tournée|tournee|performance|film/.test(
           corpus
         )
       ) {
@@ -2428,6 +2456,27 @@ export default function OrbitBioPage({
         )
       ) {
         d.push('visual');
+      }
+      if (
+        /youtube\.com|youtu\.be|vimeo\.com|twitch\.tv|tiktok\.com|stream|podcast|vlog|vidéo|video|gaming|reels/.test(
+          corpus
+        )
+      ) {
+        d.push('video');
+      }
+      if (
+        /linkedin\.com|github\.com|portfolio|agence|freelance|coach|consult|saas|startup|tech|dev|studio|management/.test(
+          corpus
+        )
+      ) {
+        d.push('business');
+      }
+      if (
+        /\b(boutique|merch|shop|store|billetterie|vente|acheter|commande)\b|shopify\.com|etsy\.com|gumroad\.com|vinted\.|depop\.com|bigcartel\.com|shotgun\.live|dice\.fm/.test(
+          corpus
+        )
+      ) {
+        d.push('shop');
       }
       return d;
     };
@@ -2501,9 +2550,8 @@ export default function OrbitBioPage({
 
     const activeSubdef =
       constellationSubdomain &&
-      (constellationDomain === 'music' ||
-        constellationDomain === 'stage' ||
-        constellationDomain === 'visual')
+      constellationDomain !== 'all' &&
+      constellationDomain !== 'constellation'
         ? SUBDOMAINS_BY_DOMAIN[constellationDomain].find((s) => s.id === constellationSubdomain)
         : null;
 
@@ -3367,10 +3415,7 @@ export default function OrbitBioPage({
                   <PlanetIcon theme={selectedPlanet.theme} icon={selectedPlanet.icon} />
                 </div>
                 <div>
-                  <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
-                    {selectedPlanet.category}
-                  </span>
-                  <h2 className="font-bold text-lg text-white mt-1">{selectedPlanet.label}</h2>
+                  <h2 className="font-bold text-lg text-white">{selectedPlanet.label}</h2>
                 </div>
               </div>
               <button
@@ -4286,7 +4331,7 @@ export default function OrbitBioPage({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-extrabold tracking-wide text-white">
-                  Étoile &amp; Avatar
+                  ÉTOILE
                 </span>
                 {creator.avatarUrl && (
                   <button
@@ -4301,6 +4346,33 @@ export default function OrbitBioPage({
                     Réinitialiser
                   </button>
                 )}
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-full p-0.5 bg-linear-to-br from-cyan-300 to-blue-600 shrink-0">
+                  <div className="w-full h-full rounded-full bg-slate-950 flex items-center justify-center overflow-hidden text-[10px] font-black text-cyan-200">
+                    {hasValidAvatar ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={normalizedAvatarUrl}
+                        alt={creator.handle}
+                        onError={() => setAvatarError(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      creator.shortName
+                    )}
+                  </div>
+                </div>
+                <label className="flex-1 py-1.5 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-semibold text-center transition cursor-pointer">
+                  Importer image / GIF
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif,image/*"
+                    onChange={handleAvatarFileChange}
+                    className="hidden"
+                  />
+                </label>
               </div>
 
               <div className="grid grid-cols-3 gap-2">
@@ -4334,33 +4406,6 @@ export default function OrbitBioPage({
                     className="w-full px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-center font-mono font-bold uppercase text-cyan-200 focus:outline-none focus:border-cyan-400"
                   />
                 </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-full p-0.5 bg-linear-to-br from-cyan-300 to-blue-600 shrink-0">
-                  <div className="w-full h-full rounded-full bg-slate-950 flex items-center justify-center overflow-hidden text-[10px] font-black text-cyan-200">
-                    {hasValidAvatar ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={normalizedAvatarUrl}
-                        alt={creator.handle}
-                        onError={() => setAvatarError(true)}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      creator.shortName
-                    )}
-                  </div>
-                </div>
-                <label className="flex-1 py-1.5 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-semibold text-center transition cursor-pointer">
-                  Importer image / GIF
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp,image/gif,image/*"
-                    onChange={handleAvatarFileChange}
-                    className="hidden"
-                  />
-                </label>
               </div>
 
               {/* ACCORDÉON MULTI-IMAGES / GIFS (COMME LES LIENS DES PLANÈTES) */}
@@ -6220,9 +6265,7 @@ export default function OrbitBioPage({
 
             {/* FILTRES PAR DOMAINE & SOUS-DOMAINES (AVEC RÉTRACTATION + BOUTON RETOUR) */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-              {constellationDomain === 'music' ||
-              constellationDomain === 'stage' ||
-              constellationDomain === 'visual' ? (
+              {constellationDomain !== 'all' && constellationDomain !== 'constellation' ? (
                 <>
                   <button
                     type="button"
@@ -6249,7 +6292,13 @@ export default function OrbitBioPage({
                       ? '🎵 Tout'
                       : constellationDomain === 'stage'
                       ? '🎭 Tout'
-                      : '🎨 Tout'}
+                      : constellationDomain === 'visual'
+                      ? '🎨 Tout'
+                      : constellationDomain === 'video'
+                      ? '🎬 Tout'
+                      : constellationDomain === 'business'
+                      ? '💼 Tout'
+                      : '🛍️ Tout'}
                   </button>
                   {SUBDOMAINS_BY_DOMAIN[constellationDomain].map((sub) => {
                     const active = constellationSubdomain === sub.id;
@@ -6280,6 +6329,9 @@ export default function OrbitBioPage({
                   { id: 'music', label: '🎵 Musique' },
                   { id: 'stage', label: '🎭 Scène & Art' },
                   { id: 'visual', label: '🎨 Visuel & Street' },
+                  { id: 'video', label: '🎬 Vidéo & Stream' },
+                  { id: 'business', label: '💼 Business & Tech' },
+                  { id: 'shop', label: '🛍️ Mode & Boutique' },
                 ].map((tab) => {
                   const active = constellationDomain === tab.id;
                   return (
@@ -6288,7 +6340,15 @@ export default function OrbitBioPage({
                       type="button"
                       onClick={() => {
                         setConstellationDomain(
-                          tab.id as 'all' | 'constellation' | 'music' | 'stage' | 'visual'
+                          tab.id as
+                            | 'all'
+                            | 'constellation'
+                            | 'music'
+                            | 'stage'
+                            | 'visual'
+                            | 'video'
+                            | 'business'
+                            | 'shop'
                         );
                         setConstellationSubdomain(null);
                       }}
@@ -6368,7 +6428,13 @@ export default function OrbitBioPage({
                                 ? '🎵 Musique'
                                 : dom === 'stage'
                                 ? '🎭 Scène & Art'
-                                : '🎨 Visuel'}
+                                : dom === 'visual'
+                                ? '🎨 Visuel'
+                                : dom === 'video'
+                                ? '🎬 Vidéo'
+                                : dom === 'business'
+                                ? '💼 Business'
+                                : '🛍️ Boutique'}
                             </span>
                           ))}
                         </div>
