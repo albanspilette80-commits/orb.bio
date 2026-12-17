@@ -6637,7 +6637,7 @@ export default function OrbitBioPage({
             </div>
 
             {constellationTab === 'galaxy' ? (
-              /* CARTE DE LA GALAXIE (CONSTELLATION DES CRÉATEURS EN ORBITE) */
+              /* CARTE DE LA GALAXIE ANIMÉE (SPIRALE COSMIQUE + ÉTOILES CRÉATEURS EN MOUVEMENT) */
               <div className="space-y-2.5">
                 {(() => {
                   const orbitCreators = constellationEntries.filter((e) =>
@@ -6650,64 +6650,130 @@ export default function OrbitBioPage({
                           Ta Galaxie est encore vide.
                         </p>
                         <p className="text-[11px] text-slate-400">
-                          Clique sur « + Graviter » sur d’autres systèmes solaires pour tracer ta constellation personnelle.
+                          Clique sur « + Graviter » sur d’autres systèmes solaires pour voir leurs étoiles orbiter dans ta galaxie.
                         </p>
                       </div>
                     );
                   }
-                  const pts = orbitCreators.map((c, idx) => {
-                    const angle = (idx / Math.max(1, orbitCreators.length)) * Math.PI * 2 - Math.PI / 2;
-                    const rx = orbitCreators.length === 1 ? 0 : 34;
-                    const ry = orbitCreators.length === 1 ? 0 : 30;
-                    return {
-                      ...c,
-                      x: 50 + Math.cos(angle) * rx,
-                      y: 50 + Math.sin(angle) * ry,
-                    };
-                  });
                   return (
-                    <div className="relative w-full h-64 rounded-2xl bg-slate-900/90 border border-cyan-400/25 overflow-hidden">
-                      <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full pointer-events-none">
-                        {pts.map((p, idx) => {
-                          const next = pts[(idx + 1) % pts.length];
-                          if (pts.length < 2) return null;
-                          return (
-                            <line
-                              key={`gal-line-${p.slug}`}
-                              x1={p.x}
-                              y1={p.y}
-                              x2={next.x}
-                              y2={next.y}
-                              stroke="rgba(56,189,248,0.35)"
-                              strokeWidth="0.6"
-                              strokeDasharray="1.8 1.4"
-                            />
-                          );
-                        })}
-                      </svg>
-                      {pts.map((p) => (
-                        <Link
-                          key={`gal-node-${p.slug}`}
-                          href={`/${p.slug}`}
-                          prefetch={true}
-                          onClick={() => setShowConstellationModal(false)}
-                          style={{ left: `${p.x}%`, top: `${p.y}%` }}
-                          className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 group"
+                    <div
+                      style={{
+                        background:
+                          'radial-gradient(circle at 50% 50%, rgba(56,189,248,0.22) 0%, rgba(99,102,241,0.14) 36%, rgba(2,6,23,0.98) 78%)',
+                      }}
+                      className="relative w-full h-72 rounded-2xl border border-cyan-400/35 overflow-hidden shadow-[inset_0_0_45px_rgba(34,211,238,0.14)]"
+                    >
+                      {/* BRAS SPIRAUX & POUSSIÈRE D'ÉTOILES EN ROTATION LENTE */}
+                      <svg
+                        viewBox="0 0 200 200"
+                        className="absolute inset-0 w-full h-full pointer-events-none"
+                        aria-hidden="true"
+                      >
+                        <defs>
+                          <radialGradient id="galCore" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+                            <stop offset="30%" stopColor="#67e8f9" stopOpacity="0.55" />
+                            <stop offset="70%" stopColor="#6366f1" stopOpacity="0.15" />
+                            <stop offset="100%" stopColor="#020617" stopOpacity="0" />
+                          </radialGradient>
+                        </defs>
+                        <circle cx="100" cy="100" r="32" fill="url(#galCore)" />
+                        <g
+                          style={{
+                            transformOrigin: '100px 100px',
+                            animation: 'spinOrbit 58s linear infinite',
+                          }}
+                          opacity="0.45"
                         >
-                          <span
+                          <path
+                            d="M100 100 C 122 86, 146 96, 158 122 C 166 142, 154 168, 128 176"
+                            fill="none"
+                            stroke="#38bdf8"
+                            strokeWidth="1.2"
+                            strokeDasharray="2 3"
+                          />
+                          <path
+                            d="M100 100 C 78 114, 54 104, 42 78 C 34 58, 46 32, 72 24"
+                            fill="none"
+                            stroke="#a78bfa"
+                            strokeWidth="1.2"
+                            strokeDasharray="2 3"
+                          />
+                          <circle cx="100" cy="100" r="38" fill="none" stroke="rgba(125,211,252,0.22)" strokeWidth="0.7" strokeDasharray="2 4" />
+                          <circle cx="100" cy="100" r="64" fill="none" stroke="rgba(167,139,250,0.22)" strokeWidth="0.7" strokeDasharray="3 5" />
+                          <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(56,189,248,0.16)" strokeWidth="0.6" strokeDasharray="2 6" />
+                        </g>
+                        {[
+                          [22, 28, 1.1],
+                          [174, 34, 1.3],
+                          [35, 168, 1.0],
+                          [168, 162, 1.2],
+                          [142, 46, 0.9],
+                          [52, 62, 0.9],
+                          [148, 142, 1.1],
+                          [78, 174, 0.8],
+                          [118, 22, 1.0],
+                        ].map(([cx, cy, r], sIdx) => (
+                          <circle
+                            key={`gal-bg-star-${sIdx}`}
+                            cx={cx}
+                            cy={cy}
+                            r={r}
+                            fill="#e0f2fe"
+                            opacity="0.7"
+                          />
+                        ))}
+                      </svg>
+
+                      {/* NOYAU GALACTIQUE CENTRAL */}
+                      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white shadow-[0_0_24px_#67e8f9,0_0_48px_#6366f1]" />
+
+                      {/* ÉTOILES CRÉATEURS EN MOUVEMENT ORBITAL (ÉTIQUETTES TOUJOURS DROITES) */}
+                      {orbitCreators.map((p, idx) => {
+                        const ringRadius = orbitCreators.length === 1 ? 66 : 52 + (idx % 3) * 32;
+                        const durationSec = 22 + (idx % 4) * 9;
+                        const startDelay = -(idx * (durationSec / Math.max(1, orbitCreators.length)));
+                        return (
+                          <div
+                            key={`gal-orbit-${p.slug}`}
                             style={{
-                              backgroundColor: p.spaceColor,
-                              boxShadow: `0 0 16px ${p.spaceColor}`,
+                              width: `${ringRadius * 2}px`,
+                              height: `${ringRadius * 2}px`,
+                              animation: `spinOrbit ${durationSec}s linear infinite`,
+                              animationDelay: `${startDelay.toFixed(2)}s`,
                             }}
-                            className="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-black text-slate-950 border-2 border-white/70 group-hover:scale-110 transition"
+                            className="pointer-events-none absolute top-1/2 left-1/2"
                           >
-                            {p.shortName}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full bg-slate-950/90 border border-white/15 text-[10px] font-semibold text-white whitespace-nowrap">
-                            {p.name}
-                          </span>
-                        </Link>
-                      ))}
+                            <div
+                              style={{
+                                animation: `spinOrbitReverse ${durationSec}s linear infinite`,
+                                animationDelay: `${startDelay.toFixed(2)}s`,
+                              }}
+                              className="pointer-events-auto absolute top-0 left-1/2"
+                            >
+                              <Link
+                                href={`/${p.slug}`}
+                                prefetch={true}
+                                onClick={() => setShowConstellationModal(false)}
+                                className="flex flex-col items-center gap-1 group"
+                              >
+                                <span
+                                  style={{
+                                    background: `radial-gradient(circle at 35% 35%, #ffffff 0%, ${p.spaceColor} 60%, #0f172a 100%)`,
+                                    boxShadow: `0 0 16px ${p.spaceColor}, 0 0 28px ${p.spaceColor}80`,
+                                  }}
+                                  className="w-8 h-8 rounded-full flex items-center justify-center text-[9px] font-black text-slate-950 border border-white/80 group-hover:scale-120 transition"
+                                >
+                                  {p.shortName}
+                                </span>
+                                <span className="px-2 py-0.5 rounded-full bg-slate-950/90 border border-white/20 text-[9px] font-bold text-white whitespace-nowrap shadow-md">
+                                  {p.name}
+                                </span>
+                              </Link>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   );
                 })()}
