@@ -1934,6 +1934,7 @@ export default function OrbitBioPage({
   };
 
   const handleToggleFollow = () => {
+    if (!authUser) return;
     const slug = pageSlug.toLowerCase();
     const willFollow = !isFollowingCurrent;
     setFollowerCount((c) => Math.max(0, c + (willFollow ? 1 : -1)));
@@ -3487,7 +3488,7 @@ export default function OrbitBioPage({
               </>
             )}
 
-            {!isPageOwner && pageSlug !== 'home' && (
+            {authUser && !isPageOwner && pageSlug !== 'home' && (
               <button
                 type="button"
                 onClick={handleToggleFollow}
