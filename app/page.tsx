@@ -7621,20 +7621,6 @@ export default function OrbitBioPage({
                         </button>
                       </div>
 
-                      {/* BOUTON SAUT ALÉATOIRE */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const target = orbitCreators[Math.floor(Math.random() * orbitCreators.length)];
-                          if (!target) return;
-                          setShowConstellationModal(false);
-                          window.location.href = `/${target.slug}`;
-                        }}
-                        className="absolute bottom-2.5 left-2.5 z-20 px-2.5 py-1 rounded-full bg-slate-950/85 hover:bg-cyan-500/20 border border-cyan-400/40 text-[10px] font-bold text-cyan-200 backdrop-blur-md cursor-pointer transition"
-                      >
-                        ✦ Saut aléatoire
-                      </button>
-
                       <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-20 text-[9px] text-slate-400/80 font-mono">
                         {orbitCreators.length} étoile{orbitCreators.length > 1 ? 's' : ''} · glisser / zoomer
                       </span>
