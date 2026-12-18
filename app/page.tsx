@@ -4798,7 +4798,7 @@ export default function OrbitBioPage({
               </div>
             )}
 
-            {!isPageOwner && (
+            {!isPageOwner ? (
             <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-cyan-200">Rejoindre la mission</span>
@@ -4827,6 +4827,25 @@ export default function OrbitBioPage({
                   </button>
                 </form>
               )}
+            </div>
+            ) : (
+            <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3">
+              <div className="min-w-0">
+                <div className="text-[11px] font-bold text-cyan-100 truncate">
+                  Carte Story
+                </div>
+                <p className="text-[10px] text-slate-400 truncate">
+                  {storyCardMsg || 'Partage ton système solaire sur tous tes réseaux et applis.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={storyCardBusy}
+                onClick={handleExportStoryCard}
+                className="px-3 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-indigo-500 text-slate-950 font-extrabold text-[11px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0 disabled:opacity-50"
+              >
+                {storyCardBusy ? 'Création...' : '✦ Carte Story'}
+              </button>
             </div>
             )}
 
@@ -5182,7 +5201,7 @@ export default function OrbitBioPage({
                 placeholder="Nom complet ou nom de scène"
                 className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/30 text-xs text-white focus:outline-none focus:border-emerald-400"
               />
-              {!isPageOwner && (
+              {!isPageOwner ? (
             <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-cyan-200">Rejoindre la mission</span>
@@ -5211,6 +5230,25 @@ export default function OrbitBioPage({
                   </button>
                 </form>
               )}
+            </div>
+            ) : (
+            <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3">
+              <div className="min-w-0">
+                <div className="text-[11px] font-bold text-cyan-100 truncate">
+                  Carte Story
+                </div>
+                <p className="text-[10px] text-slate-400 truncate">
+                  {storyCardMsg || 'Partage ton système solaire sur tous tes réseaux et applis.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={storyCardBusy}
+                onClick={handleExportStoryCard}
+                className="px-3 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-indigo-500 text-slate-950 font-extrabold text-[11px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0 disabled:opacity-50"
+              >
+                {storyCardBusy ? 'Création...' : '✦ Carte Story'}
+              </button>
             </div>
             )}
 
@@ -5370,26 +5408,6 @@ export default function OrbitBioPage({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto py-3 space-y-4 pr-1">
-            {/* BOUTON CARTE STORY (UNIVERSEL TOUS RÉSEAUX & APPLIS) */}
-            <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-900/80 border border-cyan-400/30 px-3 py-2">
-              <div className="min-w-0">
-                <div className="text-[11px] font-bold text-cyan-100 truncate">
-                  Carte Story
-                </div>
-                <p className="text-[10px] text-slate-400 truncate">
-                  {storyCardMsg || 'Partage ton système solaire sur tous tes réseaux et applis.'}
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={storyCardBusy}
-                onClick={handleExportStoryCard}
-                className="px-2.5 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-indigo-500 text-slate-950 font-extrabold text-[10px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0 disabled:opacity-50"
-              >
-                {storyCardBusy ? 'Création...' : '✦ Carte Story'}
-              </button>
-            </div>
-
             {/* BANDEAU COMPACT ABONNEMENT PRO (EN MODE GRATUIT UNIQUEMENT) */}
             {!hasProAccess && (
               <div className="rounded-2xl bg-linear-to-r from-amber-500/15 via-slate-900/95 to-cyan-500/15 border border-amber-400/45 px-3 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_0_16px_rgba(245,158,11,0.14)]">
@@ -6798,7 +6816,7 @@ export default function OrbitBioPage({
           </div>
           <div className="flex-1 overflow-y-auto py-3 space-y-3 pr-0.5">
             {/* 4 KPI CARDS */}
-            {!isPageOwner && (
+            {!isPageOwner ? (
             <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-cyan-200">Rejoindre la mission</span>
@@ -6827,6 +6845,25 @@ export default function OrbitBioPage({
                   </button>
                 </form>
               )}
+            </div>
+            ) : (
+            <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3">
+              <div className="min-w-0">
+                <div className="text-[11px] font-bold text-cyan-100 truncate">
+                  Carte Story
+                </div>
+                <p className="text-[10px] text-slate-400 truncate">
+                  {storyCardMsg || 'Partage ton système solaire sur tous tes réseaux et applis.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={storyCardBusy}
+                onClick={handleExportStoryCard}
+                className="px-3 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-indigo-500 text-slate-950 font-extrabold text-[11px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0 disabled:opacity-50"
+              >
+                {storyCardBusy ? 'Création...' : '✦ Carte Story'}
+              </button>
             </div>
             )}
 
@@ -8316,7 +8353,7 @@ export default function OrbitBioPage({
             pos: 'bottom',
             badge: 'Étape 9 / 9 · Prêt au décollage',
             title: 'Partage & installe l’appli ORB.bio !',
-            body: `Copie orb.bio/${pageSlug} dans ta bio et exporte ta Carte Story depuis « Éditer » pour tous tes réseaux. Pour revenir sur ton compte en 1 clic sans passer par Insta, installe l’appli depuis ton Étoile (iPhone : Safari → Partager □↑ → Sur l’écran d’accueil ; Android : Chrome → ⋮ → Installer l’application).`,
+            body: `Copie orb.bio/${pageSlug} dans ta bio et exporte ta Carte Story depuis ton Étoile pour tous tes réseaux. Pour revenir sur ton compte en 1 clic sans passer par Insta, installe l’appli depuis ton Étoile (iPhone : Safari → Partager □↑ → Sur l’écran d’accueil ; Android : Chrome → ⋮ → Installer l’application).`,
           },
         ];
         const current = steps[onboardingStep] || steps[0];
