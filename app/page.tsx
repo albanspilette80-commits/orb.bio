@@ -3777,7 +3777,12 @@ export default function OrbitBioPage({
       )}
 
       {/* ZONE CENTRALE : SYSTÈME SOLAIRE CENTRÉ SUR MOBILE & PC */}
-      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-1 gap-3 sm:gap-2 min-h-0">
+      <section
+        onClick={() => {
+          if (isListView) setIsListView(false);
+        }}
+        className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-1 gap-3 sm:gap-2 min-h-0"
+      >
         {!isListView ? (
           <>
             {activeNote ? (
@@ -4197,7 +4202,10 @@ export default function OrbitBioPage({
           </>
         ) : (
           /* VUE LISTE MOBILE */
-          <div className="w-full max-w-md rounded-3xl bg-slate-950/85 backdrop-blur-md border border-cyan-400/30 p-5 space-y-4">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl bg-slate-950/85 backdrop-blur-md border border-cyan-400/30 p-5 space-y-4"
+          >
             <div className="flex items-center gap-3 pb-3 border-b border-cyan-500/20">
               <div className="w-12 h-12 rounded-full bg-linear-to-br from-cyan-300 to-blue-600 p-0.5 shrink-0 shadow-[0_0_12px_rgba(0,240,255,0.35)]">
                 <div className="w-full h-full rounded-full bg-slate-950 flex items-center justify-center font-black text-xs text-cyan-300 overflow-hidden">
@@ -4927,7 +4935,7 @@ export default function OrbitBioPage({
                     >
                       Supprimer mon compte
                     </button>
-                    {!isLifetimePro && (pagePlan === 'pro' || pagePlan === 'trial') && (
+                    {!isLifetimePro && (pagePlan === 'pro' || pagePlan === 'trial') ? (
                       <button
                         type="button"
                         onClick={handleDowngradeToFree}
@@ -4935,7 +4943,11 @@ export default function OrbitBioPage({
                       >
                         Revenir en version Gratuite
                       </button>
-                    )}
+                    ) : isLifetimePro ? (
+                      <span className="text-[10px] text-amber-300/80 font-semibold">
+                        ✦ Abonnement PRO à vie
+                      </span>
+                    ) : null}
                   </div>
                   <button
                     type="button"
