@@ -4700,7 +4700,7 @@ export default function OrbitBioPage({
                       : 'bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-100 border border-cyan-400/50 cursor-pointer'
                   }`}
                 >
-                  {isPwaInstalled ? '✓ Installée' : '📲 Installer'}
+                  {isPwaInstalled ? '✓ Installée' : 'Installer'}
                 </button>
               </div>
               {showPwaGuide && !isPwaInstalled && (
