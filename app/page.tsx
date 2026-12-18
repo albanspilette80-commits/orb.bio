@@ -3474,7 +3474,11 @@ export default function OrbitBioPage({
             <button
               type="button"
               onClick={() => setIsListView((v) => !v)}
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/40 transition cursor-pointer"
+              className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                onboardingStep === 7
+                  ? 'bg-cyan-400 text-slate-950 font-bold border-white ring-2 ring-cyan-300 shadow-[0_0_22px_#22d3ee] scale-105'
+                  : 'bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border-cyan-400/40'
+              }`}
             >
               {isListView ? ui.orbit : ui.list}
             </button>
@@ -3499,7 +3503,7 @@ export default function OrbitBioPage({
                   type="button"
                   onClick={() => setDrawerMode((m) => (m === 'analytics' ? 'none' : 'analytics'))}
                   className={`inline-flex px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
-                    onboardingStep === 3
+                    onboardingStep === 4
                       ? 'bg-cyan-400 text-slate-950 font-bold border-white ring-2 ring-cyan-300 shadow-[0_0_22px_#22d3ee] scale-105'
                       : drawerMode === 'analytics'
                       ? 'bg-cyan-400 text-slate-950 font-bold border-cyan-300'
@@ -3577,7 +3581,7 @@ export default function OrbitBioPage({
         {/* SOUS-BARRE DE CONTRÔLES (PAUSE / SON / HOLOGRAMME 3D / RECHERCHE) */}
         <div
           className={`max-w-4xl mx-auto mt-2 flex items-center justify-center gap-2 transition ${
-            onboardingStep === 4
+            onboardingStep === 5 || onboardingStep === 6
               ? 'px-3 py-1.5 rounded-full bg-cyan-500/15 ring-2 ring-cyan-300 shadow-[0_0_24px_rgba(34,211,238,0.5)] w-fit'
               : ''
           }`}
@@ -3693,7 +3697,7 @@ export default function OrbitBioPage({
             <div
               ref={solarSystemRef}
               className={`relative flex items-center justify-center w-76 h-76 sm:w-[clamp(24rem,62vw,38rem)] sm:h-[clamp(17rem,50dvh,26rem)] shrink-0 transition ${
-                onboardingStep === 2
+                onboardingStep === 1 || onboardingStep === 2 || onboardingStep === 8
                   ? 'rounded-full ring-2 ring-cyan-300/80 shadow-[0_0_45px_rgba(34,211,238,0.35)]'
                   : ''
               }`}
@@ -8152,7 +8156,7 @@ export default function OrbitBioPage({
             pos: 'bottom',
             badge: 'Étape 9 / 9 · Prêt au décollage',
             title: 'Partage ton lien ORB.bio !',
-            body: `Copie ton lien orb.bio/${pageSlug} dans ta bio Instagram, TikTok ou YouTube. Tu peux maintenant cliquer sur « Éditer » pour façonner ton système solaire.`,
+            body: `Copie ton lien orb.bio/${pageSlug} dans ta bio Instagram, TikTok ou YouTube, exporte ta Carte Story 9:16 depuis « Éditer », et ajoute ORB.bio sur l’écran d’accueil de ton téléphone pour y revenir en 1 clic.`,
           },
         ];
         const current = steps[onboardingStep] || steps[0];
