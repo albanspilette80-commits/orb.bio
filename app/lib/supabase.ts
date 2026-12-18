@@ -406,6 +406,72 @@ export async function toggleFollowSlug(
   }
 }
 
+export async function loadFollowerCount(targetSlug: string): Promise<number> {
+  if (!supabase) return 0;
+  try {
+    const { count, error } = await supabase
+      .from('orb_follows')
+      .select('follower_id', { count: 'exact', head: true })
+      .eq('target_slug', targetSlug.toLowerCase());
+    if (error || typeof count !== 'number') return 0;
+    return count;
+  } catch {
+    return 0;
+  }
+}
+
+export interface OrbFollowerEntry {
+  followerId: string;
+  slug: string | null;
+  handle: string;
+  avatarUrl?: string;
+  createdAt?: string;
+}
+
+export async function loadFollowersOfSlug(targetSlug: string): Promise<OrbFollowerEntry[]> {
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from('orb_follows')
+      .select('follower_id, created_at')
+      .eq('target_slug', targetSlug.toLowerCase())
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (error || !data || data.length === 0) return [];
+
+    const followerIds = Array.from(new Set(data.map((r) => String(r.follower_id))));
+    const { data: pages } = await supabase
+      .from('orb_pages')
+      .select('owner_id, slug, creator')
+      .in('owner_id', followerIds);
+
+    const byOwner = new Map<string, { slug: string; handle: string; avatarUrl?: string }>();
+    for (const row of pages || []) {
+      if (!row.owner_id) continue;
+      const c = row.creator as { handle?: string; avatarUrl?: string } | null;
+      byOwner.set(String(row.owner_id), {
+        slug: String(row.slug),
+        handle: c?.handle || String(row.slug),
+        avatarUrl: c?.avatarUrl || undefined,
+      });
+    }
+
+    return data.map((r) => {
+      const fid = String(r.follower_id);
+      const profile = byOwner.get(fid);
+      return {
+        followerId: fid,
+        slug: profile?.slug ?? null,
+        handle: profile?.handle ?? 'Explorateur ORB.bio',
+        avatarUrl: profile?.avatarUrl,
+        createdAt: r.created_at ? String(r.created_at) : undefined,
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
 export async function joinCreatorMission(
   slug: string,
   email: string
