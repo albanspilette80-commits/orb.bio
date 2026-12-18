@@ -34,6 +34,7 @@ import {
   isSlugAvailable,
   deleteRemoteChatMessage,
   deleteMyOrbAccount,
+  downgradeMyOrbPlan,
 } from './lib/supabase';
 import {
   PlanetTheme,
@@ -433,6 +434,7 @@ export default function OrbitBioPage({
   const [emailJustConfirmed, setEmailJustConfirmed] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState<number | null>(null);
+  const [proTourStep, setProTourStep] = useState<number | null>(null);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const cloudLoadedRef = useRef<boolean>(false);
   const saveTimerRef = useRef<number>(0);
@@ -1604,6 +1606,26 @@ export default function OrbitBioPage({
     triggerToast('Déconnecté');
   };
 
+  const handleDowngradeToFree = async () => {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(
+        'Revenir en version Gratuite ? Toutes tes planètes, liens et statistiques seront conservés en sécurité.'
+      )
+    ) {
+      return;
+    }
+    const res = await downgradeMyOrbPlan(pageSlug);
+    if (res.ok) {
+      setPagePlan('free');
+      setTrialEndsAt(null);
+      setShowCreatorModal(false);
+      triggerToast('Tu es repassé en version Gratuite (tes données sont conservées).');
+    } else {
+      triggerToast(res.error || 'Impossible de changer de version.');
+    }
+  };
+
   const handleDeleteAccount = async () => {
     if (
       typeof window !== 'undefined' &&
@@ -1669,6 +1691,7 @@ export default function OrbitBioPage({
       } else if (params.get('pro_success') === '1') {
         setPagePlan('pro');
         setProModalMode('none');
+        setProTourStep(0);
         triggerToast('Bienvenue dans ORB.bio PRO ! Toutes les options sont débloquées.');
         params.delete('pro_success');
         const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
@@ -1812,6 +1835,7 @@ export default function OrbitBioPage({
         setPagePlan('trial');
         setTrialEndsAt(res.trial_ends_at ?? null);
         setProModalMode('none');
+        setProTourStep(0);
         triggerToast('Mois ORB.bio PRO gratuit activé pour 30 jours !');
       } else {
         triggerToast('Impossible d’activer l’essai pour le moment.');
@@ -4419,13 +4443,24 @@ export default function OrbitBioPage({
                   </button>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={handleDeleteAccount}
-                    className="text-[10px] text-slate-400 hover:text-rose-300 hover:underline cursor-pointer transition"
-                  >
-                    Supprimer mon compte
-                  </button>
+                  <div className="flex flex-col items-start gap-1">
+                    <button
+                      type="button"
+                      onClick={handleDeleteAccount}
+                      className="text-[10px] text-slate-400 hover:text-rose-300 hover:underline cursor-pointer transition"
+                    >
+                      Supprimer mon compte
+                    </button>
+                    {!isLifetimePro && (pagePlan === 'pro' || pagePlan === 'trial') && (
+                      <button
+                        type="button"
+                        onClick={handleDowngradeToFree}
+                        className="text-[10px] text-amber-300/85 hover:text-amber-200 hover:underline cursor-pointer transition"
+                      >
+                        Revenir en version Gratuite
+                      </button>
+                    )}
+                  </div>
                   <button
                     type="button"
                     onClick={() => {
@@ -7887,6 +7922,117 @@ export default function OrbitBioPage({
           </div>
         </div>
       )}
+
+      {/* TUTORIEL DÉDIÉ AU PASSAGE EN ORB.BIO PRO (6 ÉTAPES CONCISES) */}
+      {proTourStep !== null && (() => {
+        const proSteps = [
+          {
+            pos: 'bottom',
+            badge: 'ORB.bio PRO Activé',
+            title: 'Bienvenue dans ORB.bio PRO !',
+            body: 'Ton nom en haut est désormais encadré d’or et le badge « Propulsé par ORB.bio » a disparu. Voici tes nouvelles fonctionnalités débloquées.',
+          },
+          {
+            pos: 'bottom',
+            badge: 'PRO 1 / 5 · Éditeur Illimité',
+            title: 'Planètes illimitées, 6 liens & Galerie',
+            body: 'Dans « Éditer », crée autant de planètes que tu veux, ajoute jusqu’à 6 liens (avec badges Spotify/Apple/Deezer), un bouton Pre-save et une Galerie swipeable 5 photos.',
+          },
+          {
+            pos: 'top',
+            badge: 'PRO 2 / 5 · Monétisation',
+            title: 'Boutique XXL & Booking relié',
+            body: 'Toute planète liée à la vente, merch ou billetterie active automatiquement ton grand bouton Boutique XXL en bas. Relie aussi ton formulaire Booking à ton email, IG ou WhatsApp.',
+          },
+          {
+            pos: 'bottom',
+            badge: 'PRO 3 / 5 · Urgence & Exclusivité',
+            title: 'Capsules Météores, Pulsar & Éclipse',
+            body: 'Lance des Capsules Météores 24h/48h qui s’effacent à la fin du décompte, mets une planète en avant avec Signal Pulsar ou verrouille du contenu exclusif avec Code Secret Éclipse.',
+          },
+          {
+            pos: 'bottom',
+            badge: 'PRO 4 / 5 · Ton Étoile Pro',
+            title: 'EPK Presse, Contact .vcf & Passe VIP QR',
+            body: 'Clique sur ton Étoile pour éditer ton dossier presse (EPK), personnaliser ta fiche Contact .vcf et afficher ton Passe VIP QR en concert ou événement.',
+          },
+          {
+            pos: 'bottom',
+            badge: 'PRO 5 / 5 · Analytics Complets',
+            title: 'Stats 7j, Heures de pointe & Export CSV',
+            body: 'Ouvre « Stats » pour voir ta tendance hebdomadaire, les créneaux horaires où ton audience clique le plus, tes inscrits Équipage et exporter tes rapports en .CSV.',
+          },
+        ];
+        const cur = proSteps[proTourStep] || proSteps[0];
+        const isLast = proTourStep === proSteps.length - 1;
+        return (
+          <div
+            className={`fixed inset-x-0 z-50 flex justify-center px-4 pointer-events-none transition-all ${
+              cur.pos === 'top' ? 'top-24' : 'bottom-5'
+            }`}
+          >
+            <div className="pointer-events-auto w-full max-w-md rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-amber-400/65 p-4 sm:p-5 shadow-[0_0_45px_rgba(245,158,11,0.3)] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-mono uppercase tracking-wider text-amber-200 font-bold">
+                  {cur.badge}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setProTourStep(null)}
+                  className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                >
+                  Fermer ✕
+                </button>
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-sm sm:text-base font-extrabold text-white">{cur.title}</h3>
+                <p className="text-xs text-slate-200/90 leading-relaxed">{cur.body}</p>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <div className="flex items-center gap-1">
+                  {proSteps.map((_, idx) => (
+                    <span
+                      key={`pro-dot-${idx}`}
+                      className={`h-1.5 rounded-full transition-all ${
+                        idx === proTourStep
+                          ? 'w-4 bg-amber-300'
+                          : idx < proTourStep
+                          ? 'w-1.5 bg-amber-500/70'
+                          : 'w-1.5 bg-slate-700'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  {proTourStep > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setProTourStep((s) => (s && s > 0 ? s - 1 : 0))}
+                      className="px-3 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-xs font-semibold text-slate-200 hover:border-amber-400/50 cursor-pointer transition"
+                    >
+                      Précédent
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isLast) setProTourStep(null);
+                      else setProTourStep((s) => (s === null ? 0 : s + 1));
+                    }}
+                    className="px-4 py-1.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
+                  >
+                    {proTourStep === 0
+                      ? 'Découvrir mes outils PRO'
+                      : isLast
+                      ? 'C’est parti !'
+                      : 'Suivant →'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {toast && (
         <div className="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 border border-cyan-400/50 text-xs font-medium text-white shadow-lg">

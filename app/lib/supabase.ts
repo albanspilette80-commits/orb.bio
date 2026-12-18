@@ -613,3 +613,18 @@ export async function deleteMyOrbAccount(): Promise<{ ok: boolean; error?: strin
     return { ok: false, error: 'Erreur réseau' };
   }
 }
+
+export async function downgradeMyOrbPlan(slug: string): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase) return { ok: false, error: 'Supabase non configuré' };
+  try {
+    const { data, error } = await supabase.rpc('downgrade_my_orb_plan', { p_slug: slug });
+    if (error || !data || typeof data !== 'object') {
+      return { ok: false, error: error?.message || 'Erreur changement de plan' };
+    }
+    orbPageCache.delete(slug.toLowerCase());
+    const res = data as { ok?: boolean; error?: string };
+    return { ok: Boolean(res.ok), error: res.error };
+  } catch {
+    return { ok: false, error: 'Erreur réseau' };
+  }
+}
