@@ -26,17 +26,21 @@ export async function POST(request: Request) {
       );
     }
 
-    const origin = request.headers.get('origin') || 'https://orb.bio';
+    const rawOrigin = request.headers.get('origin') || '';
+    const origin = /^https:\/\/[a-z0-9.-]+$/i.test(rawOrigin)
+      ? rawOrigin
+      : 'https://orbit-bio-snowy.vercel.app';
+    const safeSlug = slug && /^[a-z0-9-]{1,40}$/i.test(slug) ? slug.toLowerCase() : '';
     const params = new URLSearchParams();
     params.append('mode', 'subscription');
     params.append('managed_payments[enabled]', 'false');
     params.append('line_items[0][price]', priceId);
     params.append('line_items[0][quantity]', '1');
-    params.append('success_url', `${origin}/${slug || ''}?pro_success=1`);
-    params.append('cancel_url', `${origin}/${slug || ''}`);
-    if (slug) {
-      params.append('metadata[orb_slug]', slug);
-      params.append('subscription_data[metadata][orb_slug]', slug);
+    params.append('success_url', `${origin}/${safeSlug}?pro_success=1`);
+    params.append('cancel_url', `${origin}/${safeSlug}`);
+    if (safeSlug) {
+      params.append('metadata[orb_slug]', safeSlug);
+      params.append('subscription_data[metadata][orb_slug]', safeSlug);
     }
     if (email) params.append('customer_email', email);
 

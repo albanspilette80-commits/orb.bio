@@ -15,6 +15,11 @@ function verifyStripeSignature(payload: string, sigHeader: string | null, secret
   const signature = parts.v1;
   if (!timestamp || !signature) return false;
 
+  const tsNum = Number(timestamp);
+  if (!Number.isFinite(tsNum) || Math.abs(Math.floor(Date.now() / 1000) - tsNum) > 300) {
+    return false;
+  }
+
   const expected = crypto
     .createHmac('sha256', secret)
     .update(`${timestamp}.${payload}`, 'utf8')
@@ -54,10 +59,13 @@ async function updateOrbPlanInSupabase(slug: string, plan: 'pro' | 'free') {
 
 export async function POST(request: Request) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    return NextResponse.json({ error: 'Webhook secret not configured' }, { status: 500 });
+  }
   const rawBody = await request.text();
   const sigHeader = request.headers.get('stripe-signature');
 
-  if (webhookSecret && !verifyStripeSignature(rawBody, sigHeader, webhookSecret)) {
+  if (!verifyStripeSignature(rawBody, sigHeader, webhookSecret)) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
   }
 
