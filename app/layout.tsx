@@ -15,6 +15,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "ORB.bio",
   description: "Ton univers créatif en orbite — ORB.bio",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "ORB.bio",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
