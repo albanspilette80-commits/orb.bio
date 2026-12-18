@@ -1545,13 +1545,27 @@ export default function OrbitBioPage({
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/^-+|-+$/g, '')
           .slice(0, 32);
-        if (!newSlug || newSlug === 'home' || newSlug === 'about' || newSlug === 'legal') {
+        if (!newSlug || newSlug === 'home' || newSlug === 'about' || newSlug === 'legal' || newSlug === 'me') {
           triggerToast('Nom de compte réservé ou invalide pour une URL');
           return;
         }
-        if (CREATORS_DB[newSlug] || !(await isSlugAvailable(newSlug))) {
-          triggerToast(`Le nom /${newSlug} est déjà pris — choisis-en un autre.`);
-          return;
+        let finalSlug = newSlug;
+        let slugAutoDisambiguated = false;
+        if (CREATORS_DB[finalSlug] || !(await isSlugAvailable(finalSlug))) {
+          slugAutoDisambiguated = true;
+          let suffix = 2;
+          while (
+            suffix <= 99 &&
+            (CREATORS_DB[`${newSlug}-${suffix}`] || !(await isSlugAvailable(`${newSlug}-${suffix}`)))
+          ) {
+            suffix += 1;
+          }
+          finalSlug = `${newSlug}-${suffix}`;
+        }
+        try {
+          window.localStorage.setItem('orb-show-onboarding', '1');
+        } catch {
+          // Ignore storage errors
         }
         const { data, error } = await supabase.auth.signUp({
           email,
@@ -1562,7 +1576,7 @@ export default function OrbitBioPage({
             data: {
               account_name: cleanName,
               initials: cleanInitials,
-              slug: newSlug,
+              slug: finalSlug,
             },
           },
         });
@@ -1577,20 +1591,24 @@ export default function OrbitBioPage({
                 ? cleanName
                 : `@${cleanName.replace(/\s+/g, '')}`,
               bio: `Univers créatif de ${cleanName}`,
-              profileUrl: `https://orb.bio/${newSlug}`,
+              profileUrl: `https://orb.bio/${finalSlug}`,
             };
-            await saveOrbPage(newSlug, data.user.id, newCreator, INITIAL_PLANETS, 0);
-            setUserOwnedSlug(newSlug);
-            try {
-              window.localStorage.setItem('orb-show-onboarding', '1');
-            } catch {
-              // Ignore storage errors
-            }
-            triggerToast(`Bienvenue ${cleanName} ! Ton système solaire est prêt.`);
+            await saveOrbPage(finalSlug, data.user.id, newCreator, INITIAL_PLANETS, 0);
+            setUserOwnedSlug(finalSlug);
+            triggerToast(
+              slugAutoDisambiguated
+                ? `Nom « ${cleanName} » accepté ! Pour éviter tout malentendu, ton lien unique est /${finalSlug}.`
+                : `Bienvenue ${cleanName} ! Ton système solaire est prêt.`
+            );
             setShowAuthModal(false);
             setAuthPasswordConfirm('');
-            router.push(`/${newSlug}`);
+            router.push(`/${finalSlug}`);
           } else {
+            if (slugAutoDisambiguated) {
+              triggerToast(
+                `Nom « ${cleanName} » accepté ! Pour éviter tout malentendu, ton lien unique sera /${finalSlug}.`
+              );
+            }
             setAuthPasswordConfirm('');
             setAuthMode('verify-email');
           }
@@ -1647,6 +1665,11 @@ export default function OrbitBioPage({
     }
     const res = await deleteMyOrbAccount();
     if (res.ok) {
+      try {
+        window.localStorage.setItem('orb-show-onboarding', '1');
+      } catch {
+        // Ignore storage errors
+      }
       if (supabase) await supabase.auth.signOut();
       setShowCreatorModal(false);
       setDrawerMode('none');
