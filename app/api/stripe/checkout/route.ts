@@ -33,7 +33,10 @@ export async function POST(request: Request) {
     params.append('line_items[0][quantity]', '1');
     params.append('success_url', `${origin}/${slug || ''}?pro_success=1`);
     params.append('cancel_url', `${origin}/${slug || ''}`);
-    if (slug) params.append('metadata[orb_slug]', slug);
+    if (slug) {
+      params.append('metadata[orb_slug]', slug);
+      params.append('subscription_data[metadata][orb_slug]', slug);
+    }
     if (email) params.append('customer_email', email);
 
     const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {

@@ -1666,6 +1666,13 @@ export default function OrbitBioPage({
         params.delete('signup');
         const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
         window.history.replaceState({}, '', nextUrl);
+      } else if (params.get('pro_success') === '1') {
+        setPagePlan('pro');
+        setProModalMode('none');
+        triggerToast('Bienvenue dans ORB.bio PRO ! Toutes les options sont débloquées.');
+        params.delete('pro_success');
+        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+        window.history.replaceState({}, '', nextUrl);
       }
       if (window.localStorage.getItem('orb-show-onboarding') === '1') {
         window.localStorage.removeItem('orb-show-onboarding');
