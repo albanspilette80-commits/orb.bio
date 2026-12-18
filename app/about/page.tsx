@@ -245,13 +245,17 @@ export default function AboutPage() {
                 <div className="text-3xl font-black text-white mt-1">
                   6 € <span className="text-xs font-normal text-slate-300">/ mois</span>
                 </div>
+                <div className="text-[11px] font-semibold text-amber-200/90 mt-0.5">
+                  ou <strong className="text-white">49 € / an</strong> (2 mois offerts · -32 %)
+                </div>
               </div>
               <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-[10px] font-bold text-amber-200">
                 1 mois offert
               </span>
             </div>
             <ul className="space-y-2 text-xs text-slate-200">
-              <li>✓ Planètes illimitées &amp; 6 liens par planète</li>
+              <li>✓ Planètes illimitées, 6 liens/planète &amp; suppression du badge ORB.bio</li>
+              <li>✓ Smart Links musicaux, Pre-save &amp; Galerie d’images swipeable</li>
               <li>✓ Boutique XXL, Booking, EPK, Contact .vcf &amp; Passe VIP QR</li>
               <li>✓ Capsules Météores 24h/48h, Code Secret Éclipse, MP3 &amp; GIFs</li>
               <li>✓ Analytics complets (7j, heures de pointe, CTR, export CSV)</li>

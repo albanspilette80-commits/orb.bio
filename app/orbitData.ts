@@ -299,6 +299,8 @@ export interface Planet {
   ctaText: string;
   links?: PlanetLink[];
   embedUrl?: string;
+  preSaveUrl?: string;
+  galleryImages?: string[];
   releaseDate?: string;
   isMeteor?: boolean;
   isBooking?: boolean;

@@ -231,6 +231,18 @@ function PlanetIcon({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIconType
   );
 }
 
+function detectMusicPlatform(url: string): { name: string; color: string } | null {
+  const u = (url || '').toLowerCase();
+  if (u.includes('spotify.com')) return { name: 'Spotify', color: '#1db954' };
+  if (u.includes('music.apple.com')) return { name: 'Apple Music', color: '#fc3c44' };
+  if (u.includes('deezer.com')) return { name: 'Deezer', color: '#a238ff' };
+  if (u.includes('soundcloud.com')) return { name: 'SoundCloud', color: '#ff5500' };
+  if (u.includes('music.youtube.com')) return { name: 'YT Music', color: '#ff0000' };
+  if (u.includes('tidal.com')) return { name: 'Tidal', color: '#38bdf8' };
+  if (u.includes('bandcamp.com')) return { name: 'Bandcamp', color: '#629aa9' };
+  return null;
+}
+
 function isBoutiquePlanet(planet: Planet): boolean {
   if (planet.id === 'merch') return true;
   const linksText = getPlanetLinks(planet)
@@ -456,6 +468,7 @@ export default function OrbitBioPage({
   const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
   const [proModalMode, setProModalMode] = useState<'none' | 'trial-offer' | 'upgrade'>('none');
   const [proModalReason, setProModalReason] = useState<string>('');
+  const [proBillingCycle, setProBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [proActionLoading, setProActionLoading] = useState(false);
   const [pageViews, setPageViews] = useState<number>(0);
   const [uiLang, setUiLang] = useState<SupportedLang>('fr');
@@ -1745,6 +1758,40 @@ export default function OrbitBioPage({
       loadMissionSubscribers(pageSlug).then((subs) => setMissionSubscribers(subs));
     }
   }, [drawerMode, pageSlug, authUser, isPageOwner]);
+
+  const handleStartProCheckout = async () => {
+    setProActionLoading(true);
+    try {
+      const res = await fetch('/api/stripe/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug: pageSlug,
+          billing: proBillingCycle,
+          email: authUser?.email,
+        }),
+      });
+      const data = (await res.json()) as {
+        configured?: boolean;
+        url?: string;
+        fallbackEmail?: string;
+        error?: string;
+      };
+      if (data.url) {
+        window.location.assign(data.url);
+        return;
+      }
+      if (data.fallbackEmail) {
+        window.location.assign(data.fallbackEmail);
+        return;
+      }
+      triggerToast(data.error || 'Paiement indisponible pour le moment.');
+    } catch {
+      triggerToast('Erreur réseau lors du lancement du paiement.');
+    } finally {
+      setProActionLoading(false);
+    }
+  };
 
   const handleActivateTrial = async () => {
     setProActionLoading(true);
@@ -3784,6 +3831,15 @@ export default function OrbitBioPage({
             </span>
           </button>
 
+          {!hasProAccess && pageSlug !== 'home' && (
+            <Link
+              href="/about"
+              className="px-3 py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/35 text-[11px] font-semibold text-cyan-200/90 hover:text-white transition shadow-md"
+            >
+              Propulsé par <strong className="text-white">ORB.bio</strong> →
+            </Link>
+          )}
+
         </div>
       </footer>
       )}
@@ -4036,9 +4092,44 @@ export default function OrbitBioPage({
               </div>
             )}
 
+            {selectedPlanet.preSaveUrl && (
+              <a
+                href={ensureSafeUrl(selectedPlanet.preSaveUrl)}
+                onClick={(e) => handleWarpToUrl(e, selectedPlanet.preSaveUrl!)}
+                className="flex items-center justify-between gap-2 w-full py-2.5 px-4 rounded-2xl bg-linear-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-xs shadow-[0_0_20px_rgba(52,211,153,0.4)] hover:brightness-110 transition"
+              >
+                <span>Pre-save / Pré-enregistrer la sortie</span>
+                <span>↗</span>
+              </a>
+            )}
+            {selectedPlanet.galleryImages && selectedPlanet.galleryImages.filter(Boolean).length > 0 && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[10px] text-cyan-300/80 font-mono uppercase">
+                  <span>Galerie</span>
+                  <span>{selectedPlanet.galleryImages.filter(Boolean).length} visuels · glisser →</span>
+                </div>
+                <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory pb-1 no-scrollbar">
+                  {selectedPlanet.galleryImages.filter(Boolean).map((imgUrl, gIdx) => (
+                    <div
+                      key={`gal-img-${gIdx}`}
+                      className="snap-center shrink-0 w-44 h-36 rounded-2xl overflow-hidden border border-white/15 bg-slate-900"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={ensureSafeUrl(imgUrl)}
+                        alt={`${selectedPlanet.label} ${gIdx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="space-y-2">
               {getPlanetLinks(selectedPlanet).map((lnk, linkIdx) => {
                 const domain = getDomainFromUrl(lnk.url);
+                const platform = detectMusicPlatform(lnk.url);
                 return (
                   <a
                     key={lnk.id}
@@ -4052,8 +4143,15 @@ export default function OrbitBioPage({
                         : 'w-full py-2.5 px-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border border-cyan-500/30 hover:border-cyan-400/70 text-cyan-100 font-semibold text-xs sm:text-sm flex items-center justify-between gap-2 transition'
                     }
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      {domain && (
+                    <div className="flex items-center gap-2 min-w-0">
+                      {platform ? (
+                        <span
+                          style={{ backgroundColor: platform.color }}
+                          className="px-1.5 py-0.5 rounded-md text-[9px] font-black text-slate-950 shrink-0"
+                        >
+                          {platform.name}
+                        </span>
+                      ) : domain ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
                           src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`}
@@ -4063,7 +4161,7 @@ export default function OrbitBioPage({
                           loading="lazy"
                           className="w-4 h-4 rounded-sm shrink-0 bg-white/90 p-0.5"
                         />
-                      )}
+                      ) : null}
                       <div className="min-w-0">
                         <div className="truncate leading-tight">{lnk.label || 'Ouvrir le lien'}</div>
                         {domain && (
@@ -5831,6 +5929,97 @@ export default function OrbitBioPage({
                     </label>
                   </div>
 
+                  <div className="rounded-xl bg-slate-950/75 border border-emerald-400/30 p-2 space-y-1.5">
+                    <span className="block text-xs font-bold tracking-wide text-white">
+                      Pre-save musical
+                    </span>
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Ajoute un bouton Pre-save lumineux en haut de cette planète.
+                    </p>
+                    <input
+                      type="url"
+                      value={p.preSaveUrl || ''}
+                      onChange={(e) =>
+                        setPlanets((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, preSaveUrl: e.target.value || undefined } : item
+                          )
+                        )
+                      }
+                      placeholder="https://... (lien Pre-save Spotify / Apple)"
+                      className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-emerald-500/25 text-[11px] text-emerald-100 focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+
+                  <div className="rounded-xl bg-slate-950/75 border border-cyan-500/25 p-2 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold tracking-wide text-white">
+                        Galerie swipeable ({(p.galleryImages || []).length}/5)
+                      </span>
+                      {(p.galleryImages || []).length < 5 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPlanets((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? { ...item, galleryImages: [...(item.galleryImages || []), ''] }
+                                  : item
+                              )
+                            )
+                          }
+                          className="text-[10px] font-bold text-cyan-300 hover:underline cursor-pointer"
+                        >
+                          + Image
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Carrousel photo glissable directement dans la planète (œuvres, merch, clips).
+                    </p>
+                    {(p.galleryImages || []).map((gUrl, gIdx) => (
+                      <div key={`g-edit-${p.id}-${gIdx}`} className="flex items-center gap-1">
+                        <input
+                          type="url"
+                          value={gUrl}
+                          onChange={(e) => {
+                            const nextUrl = e.target.value;
+                            setPlanets((prev) =>
+                              prev.map((item, i) => {
+                                if (i !== idx) return item;
+                                const list = [...(item.galleryImages || [])];
+                                list[gIdx] = nextUrl;
+                                return { ...item, galleryImages: list };
+                              })
+                            );
+                          }}
+                          placeholder="https://... (URL image)"
+                          className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-100 focus:outline-none focus:border-cyan-400"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPlanets((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? {
+                                      ...item,
+                                      galleryImages: (item.galleryImages || []).filter(
+                                        (_, j) => j !== gIdx
+                                      ),
+                                    }
+                                  : item
+                              )
+                            )
+                          }
+                          className="px-1.5 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
                   <div className="rounded-xl bg-slate-950/75 border border-cyan-500/25 p-2 space-y-1.5">
                     <span className="block text-xs font-bold tracking-wide text-white">
                       Lecteur intégré (Embed)
@@ -7583,13 +7772,43 @@ export default function OrbitBioPage({
                 </p>
               </div>
             ) : (
-              <div className="space-y-2 pt-1">
-                <a
-                  href={`mailto:contact@orb.bio?subject=${encodeURIComponent(`Abonnement ORB.bio PRO — /${pageSlug}`)}`}
-                  className="block w-full py-2.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs text-center shadow-[0_4px_16px_rgba(249,115,22,0.4)] hover:brightness-110 transition"
+              <div className="space-y-2.5 pt-1">
+                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900 border border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setProBillingCycle('monthly')}
+                    className={`py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
+                      proBillingCycle === 'monthly'
+                        ? 'bg-amber-400/20 text-amber-200 border border-amber-400/50'
+                        : 'text-slate-400 hover:text-white border border-transparent'
+                    }`}
+                  >
+                    Mensuel · 6 €/mois
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setProBillingCycle('yearly')}
+                    className={`py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
+                      proBillingCycle === 'yearly'
+                        ? 'bg-amber-400/20 text-amber-200 border border-amber-400/50'
+                        : 'text-slate-400 hover:text-white border border-transparent'
+                    }`}
+                  >
+                    Annuel · 49 €/an (-32%)
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  disabled={proActionLoading}
+                  onClick={handleStartProCheckout}
+                  className="w-full py-2.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs text-center shadow-[0_4px_16px_rgba(249,115,22,0.4)] hover:brightness-110 active:scale-95 transition cursor-pointer disabled:opacity-50"
                 >
-                  Commencer ORB.bio PRO — 6 € / mois
-                </a>
+                  {proActionLoading
+                    ? 'Redirection sécurisée...'
+                    : proBillingCycle === 'yearly'
+                    ? 'Commencer ORB.bio PRO — 49 € / an'
+                    : 'Commencer ORB.bio PRO — 6 € / mois'}
+                </button>
                 <p className="text-[10px] text-center text-slate-400">
                   Sans engagement · Toutes tes planètes et statistiques restent conservées.
                 </p>
