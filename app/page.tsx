@@ -7702,27 +7702,6 @@ export default function OrbitBioPage({
                             <circle cx="120" cy="120" r="106" fill="none" stroke="rgba(244,114,182,0.2)" strokeWidth="0.8" strokeDasharray="2 7" />
                           </g>
 
-                          {/* Lignes de constellations entre étoiles suivies */}
-                          {orbitCreators.map((_, idx) => {
-                            const r1 = orbitCreators.length === 1 ? 52 : 42 + (idx % 3) * 26;
-                            const a1 = (idx / Math.max(1, orbitCreators.length)) * Math.PI * 2 - Math.PI / 2;
-                            const x1 = 120 + Math.cos(a1) * r1;
-                            const y1 = 120 + Math.sin(a1) * r1;
-                            const nextIdx = (idx + 1) % orbitCreators.length;
-                            const r2 = orbitCreators.length === 1 ? 52 : 42 + (nextIdx % 3) * 26;
-                            const a2 = (nextIdx / Math.max(1, orbitCreators.length)) * Math.PI * 2 - Math.PI / 2;
-                            const x2 = 120 + Math.cos(a2) * r2;
-                            const y2 = 120 + Math.sin(a2) * r2;
-                            return (
-                              <g key={`const-line-${idx}`}>
-                                <line x1="120" y1="120" x2={x1} y2={y1} stroke="rgba(103,232,249,0.22)" strokeWidth="0.7" strokeDasharray="2 3" />
-                                {orbitCreators.length > 1 && (
-                                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(167,139,250,0.45)" strokeWidth="0.9" strokeDasharray="3 3" />
-                                )}
-                              </g>
-                            );
-                          })}
-
                           {/* Champ d'étoiles scintillantes */}
                           {[
                             [24, 30, 1.3, '#e0f2fe'],
@@ -7749,44 +7728,54 @@ export default function OrbitBioPage({
                           <span className="w-6 h-6 rounded-full bg-white shadow-[0_0_24px_#ffffff,0_0_46px_#22d3ee,0_0_72px_#818cf8]" />
                         </div>
 
-                        {/* ÉTOILES CRÉATEURS EN CONSTELLATION */}
+                        {/* ÉTOILES CRÉATEURS EN MOUVEMENT ORBITAL CENTRÉ */}
                         {orbitCreators.map((p, idx) => {
                           const ringRadius = orbitCreators.length === 1 ? 66 : 54 + (idx % 3) * 32;
-                          const angle = (idx / Math.max(1, orbitCreators.length)) * Math.PI * 2 - Math.PI / 2;
-                          const offsetX = Math.cos(angle) * ringRadius;
-                          const offsetY = Math.sin(angle) * ringRadius;
+                          const durationSec = 18 + (idx % 4) * 7;
+                          const startDelay = -(idx * (durationSec / Math.max(1, orbitCreators.length)));
                           return (
                             <div
                               key={`gal-orbit-${p.slug}`}
                               style={{
-                                transform: `translate(${offsetX.toFixed(1)}px, ${offsetY.toFixed(1)}px)`,
+                                width: `${ringRadius * 2}px`,
+                                height: `${ringRadius * 2}px`,
+                                animation: `galaxySpin ${durationSec}s linear infinite`,
+                                animationDelay: `${startDelay.toFixed(2)}s`,
                               }}
-                              className="pointer-events-auto absolute"
+                              className="pointer-events-none absolute flex items-start justify-center"
                             >
-                              <Link
-                                href={`/${p.slug}`}
-                                prefetch={true}
-                                onClick={() => setShowConstellationModal(false)}
-                                className="flex flex-col items-center gap-1 group"
+                              <div
+                                style={{
+                                  animation: `galaxySpinRev ${durationSec}s linear infinite`,
+                                  animationDelay: `${startDelay.toFixed(2)}s`,
+                                }}
+                                className="pointer-events-auto -mt-4"
                               >
-                                <span
-                                  style={{
-                                    background: `radial-gradient(circle at 35% 35%, #ffffff 0%, ${p.spaceColor} 58%, #0f172a 100%)`,
-                                    boxShadow: `0 0 18px ${p.spaceColor}, 0 0 34px ${p.spaceColor}90`,
-                                  }}
-                                  className="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-black text-slate-950 border-2 border-white/85 group-hover:scale-125 transition overflow-hidden"
+                                <Link
+                                  href={`/${p.slug}`}
+                                  prefetch={true}
+                                  onClick={() => setShowConstellationModal(false)}
+                                  className="flex flex-col items-center gap-1 group"
                                 >
-                                  {p.avatarUrl ? (
-                                    /* eslint-disable-next-line @next/next/no-img-element */
-                                    <img src={p.avatarUrl} alt={p.name} className="w-full h-full object-cover" />
-                                  ) : (
-                                    p.shortName
-                                  )}
-                                </span>
-                                <span className="px-2 py-0.5 rounded-full bg-slate-950/90 border border-cyan-300/35 text-[9px] font-extrabold text-white whitespace-nowrap shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
-                                  {p.name}
-                                </span>
-                              </Link>
+                                  <span
+                                    style={{
+                                      background: `radial-gradient(circle at 35% 35%, #ffffff 0%, ${p.spaceColor} 58%, #0f172a 100%)`,
+                                      boxShadow: `0 0 18px ${p.spaceColor}, 0 0 34px ${p.spaceColor}90`,
+                                    }}
+                                    className="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-black text-slate-950 border-2 border-white/85 group-hover:scale-125 transition overflow-hidden"
+                                  >
+                                    {p.avatarUrl ? (
+                                      /* eslint-disable-next-line @next/next/no-img-element */
+                                      <img src={p.avatarUrl} alt={p.name} className="w-full h-full object-cover" />
+                                    ) : (
+                                      p.shortName
+                                    )}
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-full bg-slate-950/90 border border-cyan-300/35 text-[9px] font-extrabold text-white whitespace-nowrap shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
+                                    {p.name}
+                                  </span>
+                                </Link>
+                              </div>
                             </div>
                           );
                         })}
