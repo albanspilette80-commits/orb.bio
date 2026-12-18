@@ -29,6 +29,7 @@ export async function POST(request: Request) {
     const origin = request.headers.get('origin') || 'https://orb.bio';
     const params = new URLSearchParams();
     params.append('mode', 'subscription');
+    params.append('managed_payments[enabled]', 'false');
     params.append('line_items[0][price]', priceId);
     params.append('line_items[0][quantity]', '1');
     params.append('success_url', `${origin}/${slug || ''}?pro_success=1`);
