@@ -446,6 +446,11 @@ export default function OrbitBioPage({
   >('all');
   const [followedSlugs, setFollowedSlugs] = useState<string[]>([]);
   const [constellationTab, setConstellationTab] = useState<'explore' | 'galaxy' | 'logbook'>('explore');
+  const [galaxyZoom, setGalaxyZoom] = useState(1);
+  const [galaxyPan, setGalaxyPan] = useState({ x: 0, y: 0 });
+  const galaxyDragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
+  const [storyCardBusy, setStoryCardBusy] = useState(false);
+  const [storyCardMsg, setStoryCardMsg] = useState<string | null>(null);
   const [missionEmail, setMissionEmail] = useState('');
   const [missionJoined, setMissionJoined] = useState(false);
   const [missionLoading, setMissionLoading] = useState(false);
@@ -2716,6 +2721,204 @@ export default function OrbitBioPage({
       }),
     [planets, nowMs]
   );
+
+  const handleExportStoryCard = async () => {
+    if (storyCardBusy) return;
+    setStoryCardBusy(true);
+    setStoryCardMsg(null);
+    try {
+      const W = 1080;
+      const H = 1920;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas indisponible');
+
+      // Deep space background
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#020617');
+      bg.addColorStop(0.5, '#070b24');
+      bg.addColorStop(1, '#020617');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Nebula tinted with creator accentColor
+      const neb = ctx.createRadialGradient(W / 2, H * 0.46, 40, W / 2, H * 0.46, 620);
+      neb.addColorStop(0, `${accentColor}55`);
+      neb.addColorStop(0.45, `${accentColor}22`);
+      neb.addColorStop(1, 'rgba(2,6,23,0)');
+      ctx.fillStyle = neb;
+      ctx.fillRect(0, 0, W, H);
+
+      // Starfield
+      for (let i = 0; i < 140; i++) {
+        const sx = ((i * 7919) % W);
+        const sy = ((i * 6271) % H);
+        const sr = (i % 3) * 0.9 + 0.8;
+        ctx.fillStyle = i % 5 === 0 ? accentColor : 'rgba(255,255,255,0.8)';
+        ctx.globalAlpha = 0.25 + ((i * 17) % 75) / 100;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Top brand badge
+      ctx.font = '800 32px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillText('✦  ORB.BIO  ✦', W / 2, 160);
+
+      // Solar system center
+      const cx = W / 2;
+      const cy = H * 0.46;
+      const rings = [180, 290, 400];
+      rings.forEach((r, idx) => {
+        ctx.save();
+        ctx.strokeStyle = idx === 0 ? `${accentColor}66` : 'rgba(148,163,184,0.28)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([10, 14]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Central star glow
+      const starGlow = ctx.createRadialGradient(cx, cy, 12, cx, cy, 145);
+      starGlow.addColorStop(0, '#ffffff');
+      starGlow.addColorStop(0.35, accentColor);
+      starGlow.addColorStop(1, 'rgba(2,6,23,0)');
+      ctx.fillStyle = starGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 145, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Central star core
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 74, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 42px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText((creator.shortName || creator.handle.slice(0, 3)).toUpperCase(), cx, cy);
+
+      // Active planets on orbits
+      const STORY_THEME_HEX: Record<string, string> = {
+        emerald: '#34d399',
+        rose: '#fb7185',
+        amber: '#fbbf24',
+        violet: '#a78bfa',
+        cyan: '#22d3ee',
+        indigo: '#818cf8',
+        fuchsia: '#e879f9',
+        sky: '#38bdf8',
+      };
+      const displayPlanets = activePlanets.slice(0, 9);
+      displayPlanets.forEach((p, i) => {
+        const ringR = rings[i % rings.length];
+        const angle = (i / Math.max(1, displayPlanets.length)) * Math.PI * 2 - Math.PI / 2;
+        const px = cx + Math.cos(angle) * ringR;
+        const py = cy + Math.sin(angle) * ringR;
+        const pCol = STORY_THEME_HEX[p.theme] || '#38bdf8';
+
+        // Planet glow
+        const pg = ctx.createRadialGradient(px, py, 6, px, py, 56);
+        pg.addColorStop(0, '#ffffff');
+        pg.addColorStop(0.45, pCol);
+        pg.addColorStop(1, 'rgba(2,6,23,0)');
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.arc(px, py, 56, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Planet sphere
+        ctx.fillStyle = pCol;
+        ctx.beginPath();
+        ctx.arc(px, py, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Planet label
+        ctx.font = '700 24px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(p.label.slice(0, 14), px, py + 34);
+      });
+
+      // Creator Name & Bio
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 68px system-ui, -apple-system, sans-serif';
+      ctx.fillText(creator.handle.slice(0, 22), W / 2, H * 0.77);
+
+      if (creator.bio) {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '500 32px system-ui, -apple-system, sans-serif';
+        const bioShort = creator.bio.length > 48 ? `${creator.bio.slice(0, 48)}…` : creator.bio;
+        ctx.fillText(bioShort, W / 2, H * 0.815);
+      }
+
+      // Bottom URL Pill
+      const urlText = `orb.bio/${pageSlug === 'home' ? '' : pageSlug}`;
+      const pillW = 640;
+      const pillH = 96;
+      const pillX = (W - pillW) / 2;
+      const pillY = H * 0.86;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(pillX, pillY, pillW, pillH, 48);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 38px ui-monospace, SFMono-Regular, monospace';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(urlText, W / 2, pillY + pillH / 2);
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((b) => resolve(b), 'image/png')
+      );
+      if (!blob) throw new Error('Export impossible');
+
+      const fileName = `orb-bio-story-${pageSlug}.png`;
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (typeof navigator !== 'undefined' && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          title: `${creator.handle} · ORB.bio`,
+          text: `Explore mon système solaire sur ${urlText}`,
+          files: [file],
+        });
+        setStoryCardMsg('Story partagée ✓');
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        setStoryCardMsg('Carte 9:16 téléchargée ✓');
+      }
+      setTimeout(() => setStoryCardMsg(null), 3500);
+    } catch {
+      setStoryCardMsg('Partage annulé');
+      setTimeout(() => setStoryCardMsg(null), 2500);
+    } finally {
+      setStoryCardBusy(false);
+    }
+  };
   const hasFeaturedPlanet = useMemo(() => activePlanets.some((p) => p.isFeatured), [activePlanets]);
   const standardPlanets = useMemo(
     () => activePlanets.filter((p) => !isBoutiquePlanet(p)),
@@ -4922,6 +5125,26 @@ export default function OrbitBioPage({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto py-3 space-y-4 pr-1">
+            {/* BOUTON PARTAGER EN STORY 9:16 */}
+            <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-900/80 border border-cyan-400/30 px-3 py-2">
+              <div className="min-w-0">
+                <div className="text-[11px] font-bold text-cyan-100 truncate">
+                  Carte Story 9:16 (Insta / TikTok)
+                </div>
+                <p className="text-[10px] text-slate-400 truncate">
+                  {storyCardMsg || 'Exporte ton système solaire en HD prêt à poster.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={storyCardBusy}
+                onClick={handleExportStoryCard}
+                className="px-2.5 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-indigo-500 text-slate-950 font-extrabold text-[10px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0 disabled:opacity-50"
+              >
+                {storyCardBusy ? 'Création...' : '✦ Story 9:16'}
+              </button>
+            </div>
+
             {/* BANDEAU COMPACT ABONNEMENT PRO (EN MODE GRATUIT UNIQUEMENT) */}
             {!hasProAccess && (
               <div className="rounded-2xl bg-linear-to-r from-amber-500/15 via-slate-900/95 to-cyan-500/15 border border-amber-400/45 px-3 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_0_16px_rgba(245,158,11,0.14)]">
@@ -7210,149 +7433,216 @@ export default function OrbitBioPage({
                   }
                   return (
                     <div
+                      onWheel={(e) => {
+                        e.preventDefault();
+                        const delta = e.deltaY < 0 ? 0.16 : -0.16;
+                        setGalaxyZoom((z) => Math.max(0.65, Math.min(2.4, Number((z + delta).toFixed(2)))));
+                      }}
+                      onPointerDown={(e) => {
+                        if ((e.target as HTMLElement).closest('a,button')) return;
+                        galaxyDragRef.current = {
+                          startX: e.clientX,
+                          startY: e.clientY,
+                          origX: galaxyPan.x,
+                          origY: galaxyPan.y,
+                        };
+                      }}
+                      onPointerMove={(e) => {
+                        if (!galaxyDragRef.current) return;
+                        const dx = e.clientX - galaxyDragRef.current.startX;
+                        const dy = e.clientY - galaxyDragRef.current.startY;
+                        setGalaxyPan({
+                          x: Math.max(-160, Math.min(160, galaxyDragRef.current.origX + dx)),
+                          y: Math.max(-140, Math.min(140, galaxyDragRef.current.origY + dy)),
+                        });
+                      }}
+                      onPointerUp={() => {
+                        galaxyDragRef.current = null;
+                      }}
+                      onPointerLeave={() => {
+                        galaxyDragRef.current = null;
+                      }}
                       style={{
                         background:
                           'radial-gradient(circle at 50% 50%, rgba(56,189,248,0.28) 0%, rgba(139,92,246,0.22) 32%, rgba(236,72,153,0.10) 54%, rgba(2,6,23,0.99) 82%)',
                       }}
-                      className="relative w-full h-80 rounded-3xl border border-cyan-400/45 overflow-hidden shadow-[0_0_35px_rgba(34,211,238,0.2),inset_0_0_55px_rgba(99,102,241,0.25)] flex items-center justify-center"
+                      className="relative w-full h-80 rounded-3xl border border-cyan-400/45 overflow-hidden shadow-[0_0_35px_rgba(34,211,238,0.2),inset_0_0_55px_rgba(99,102,241,0.25)] flex items-center justify-center cursor-grab active:cursor-grabbing select-none touch-none"
                     >
-                      {/* NÉBULEUSE RESPIRANTE CENTRÉE */}
-                      <div
-                        style={{
-                          background:
-                            'conic-gradient(from 0deg, rgba(56,189,248,0.25), rgba(168,85,247,0.22), rgba(244,114,182,0.16), rgba(56,189,248,0.25))',
-                          animation: 'galaxySpin 36s linear infinite',
-                        }}
-                        className="pointer-events-none absolute w-72 h-72 rounded-full opacity-55 blur-2xl"
-                      />
-
-                      {/* DISQUE SPIRAL SVG PARFAITEMENT CENTRÉ */}
-                      <svg
-                        viewBox="0 0 240 240"
-                        className="pointer-events-none absolute inset-0 w-full h-full"
-                        aria-hidden="true"
-                      >
-                        <defs>
-                          <radialGradient id="galCoreWow" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-                            <stop offset="22%" stopColor="#67e8f9" stopOpacity="0.85" />
-                            <stop offset="52%" stopColor="#818cf8" stopOpacity="0.35" />
-                            <stop offset="100%" stopColor="#020617" stopOpacity="0" />
-                          </radialGradient>
-                          <linearGradient id="armCyan" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.9" />
-                            <stop offset="55%" stopColor="#818cf8" stopOpacity="0.45" />
-                            <stop offset="100%" stopColor="#f472b6" stopOpacity="0" />
-                          </linearGradient>
-                          <linearGradient id="armViolet" x1="100%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stopColor="#e879f9" stopOpacity="0.85" />
-                            <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.4" />
-                            <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
-                          </linearGradient>
-                        </defs>
-
-                        {/* Halo central */}
-                        <circle cx="120" cy="120" r="46" fill="url(#galCoreWow)" />
-
-                        {/* 4 bras spiraux en rotation centrée sur (120, 120) */}
-                        <g
-                          style={{
-                            transformBox: 'fill-box',
-                            transformOrigin: 'center',
-                            animation: 'galaxySpin 42s linear infinite',
-                          }}
+                      {/* CONTROLES ZOOM & RECENTRER */}
+                      <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1 rounded-full bg-slate-950/85 border border-cyan-400/35 px-1.5 py-1 backdrop-blur-md">
+                        <button
+                          type="button"
+                          onClick={() => setGalaxyZoom((z) => Math.max(0.65, Number((z - 0.25).toFixed(2))))}
+                          className="w-5 h-5 rounded-full hover:bg-white/10 text-cyan-200 text-xs font-bold cursor-pointer"
+                          title="Dézoomer"
                         >
-                          <path
-                            d="M120 120 C 145 102, 178 112, 194 144 C 204 166, 190 198, 158 212"
-                            fill="none"
-                            stroke="url(#armCyan)"
-                            strokeWidth="2.4"
-                            strokeLinecap="round"
-                          />
-                          <path
-                            d="M120 120 C 95 138, 62 128, 46 96 C 36 74, 50 42, 82 28"
-                            fill="none"
-                            stroke="url(#armCyan)"
-                            strokeWidth="2.4"
-                            strokeLinecap="round"
-                          />
-                          <path
-                            d="M120 120 C 138 145, 128 178, 96 194 C 74 204, 42 190, 28 158"
-                            fill="none"
-                            stroke="url(#armViolet)"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                          />
-                          <path
-                            d="M120 120 C 102 95, 112 62, 144 46 C 166 36, 198 50, 212 82"
-                            fill="none"
-                            stroke="url(#armViolet)"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                          />
-                          <circle cx="120" cy="120" r="46" fill="none" stroke="rgba(103,232,249,0.28)" strokeWidth="0.9" strokeDasharray="3 5" />
-                          <circle cx="120" cy="120" r="78" fill="none" stroke="rgba(167,139,250,0.26)" strokeWidth="0.9" strokeDasharray="4 6" />
-                          <circle cx="120" cy="120" r="106" fill="none" stroke="rgba(244,114,182,0.2)" strokeWidth="0.8" strokeDasharray="2 7" />
-                        </g>
-
-                        {/* Champ d'étoiles scintillantes */}
-                        {[
-                          [24, 30, 1.3, '#e0f2fe'],
-                          [210, 38, 1.5, '#f5d0fe'],
-                          [36, 204, 1.2, '#bae6fd'],
-                          [206, 196, 1.4, '#fde68a'],
-                          [172, 48, 1.1, '#ffffff'],
-                          [56, 68, 1.1, '#c4b5fd'],
-                          [182, 174, 1.3, '#67e8f9'],
-                          [84, 212, 1.0, '#ffffff'],
-                          [142, 24, 1.2, '#f9a8d4'],
-                          [26, 124, 1.1, '#ffffff'],
-                          [216, 118, 1.2, '#67e8f9'],
-                          [94, 42, 0.9, '#fde68a'],
-                          [158, 206, 1.0, '#c4b5fd'],
-                        ].map(([cx, cy, r, fill], sIdx) => (
-                          <circle
-                            key={`gal-bg-star-${sIdx}`}
-                            cx={Number(cx)}
-                            cy={Number(cy)}
-                            r={Number(r)}
-                            fill={String(fill)}
-                            opacity="0.85"
-                          />
-                        ))}
-                      </svg>
-
-                      {/* SINGULARITÉ / NOYAU GALACTIQUE CENTRAL */}
-                      <div className="pointer-events-none relative flex items-center justify-center">
-                        <span
-                          style={{ animation: 'galaxySpin 8s linear infinite' }}
-                          className="absolute w-11 h-11 rounded-full border border-dashed border-cyan-300/70"
-                        />
-                        <span className="w-6 h-6 rounded-full bg-white shadow-[0_0_24px_#ffffff,0_0_46px_#22d3ee,0_0_72px_#818cf8]" />
+                          −
+                        </button>
+                        <span className="text-[9px] font-mono text-cyan-100/90 px-1">
+                          {Math.round(galaxyZoom * 100)}%
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setGalaxyZoom((z) => Math.min(2.4, Number((z + 0.25).toFixed(2))))}
+                          className="w-5 h-5 rounded-full hover:bg-white/10 text-cyan-200 text-xs font-bold cursor-pointer"
+                          title="Zoomer"
+                        >
+                          +
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGalaxyZoom(1);
+                            setGalaxyPan({ x: 0, y: 0 });
+                          }}
+                          className="w-5 h-5 rounded-full hover:bg-white/10 text-cyan-300 text-[10px] font-bold cursor-pointer"
+                          title="Recentrer la galaxie"
+                        >
+                          ⌖
+                        </button>
                       </div>
 
-                      {/* ÉTOILES CRÉATEURS EN MOUVEMENT ORBITAL CENTRÉ */}
-                      {orbitCreators.map((p, idx) => {
-                        const ringRadius = orbitCreators.length === 1 ? 66 : 54 + (idx % 3) * 32;
-                        const durationSec = 18 + (idx % 4) * 7;
-                        const startDelay = -(idx * (durationSec / Math.max(1, orbitCreators.length)));
-                        return (
-                          <div
-                            key={`gal-orbit-${p.slug}`}
+                      {/* BOUTON SAUT ALÉATOIRE */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const target = orbitCreators[Math.floor(Math.random() * orbitCreators.length)];
+                          if (!target) return;
+                          setShowConstellationModal(false);
+                          window.location.href = `/${target.slug}`;
+                        }}
+                        className="absolute bottom-2.5 left-2.5 z-20 px-2.5 py-1 rounded-full bg-slate-950/85 hover:bg-cyan-500/20 border border-cyan-400/40 text-[10px] font-bold text-cyan-200 backdrop-blur-md cursor-pointer transition"
+                      >
+                        ✦ Saut aléatoire
+                      </button>
+
+                      <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-20 text-[9px] text-slate-400/80 font-mono">
+                        {orbitCreators.length} étoile{orbitCreators.length > 1 ? 's' : ''} · glisser / zoomer
+                      </span>
+
+                      {/* CALQUE ZOOMABLE & DÉPLAÇABLE */}
+                      <div
+                        style={{
+                          transform: `translate(${galaxyPan.x}px, ${galaxyPan.y}px) scale(${galaxyZoom})`,
+                          transition: galaxyDragRef.current ? 'none' : 'transform 160ms ease-out',
+                        }}
+                        className="relative w-full h-full flex items-center justify-center"
+                      >
+                        {/* NÉBULEUSE RESPIRANTE CENTRÉE */}
+                        <div
+                          style={{
+                            background:
+                              'conic-gradient(from 0deg, rgba(56,189,248,0.25), rgba(168,85,247,0.22), rgba(244,114,182,0.16), rgba(56,189,248,0.25))',
+                            animation: 'galaxySpin 36s linear infinite',
+                          }}
+                          className="pointer-events-none absolute w-72 h-72 rounded-full opacity-55 blur-2xl"
+                        />
+
+                        {/* DISQUE SPIRAL SVG + LIGNES DE CONSTELLATIONS */}
+                        <svg
+                          viewBox="0 0 240 240"
+                          className="pointer-events-none absolute inset-0 w-full h-full"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <radialGradient id="galCoreWow" cx="50%" cy="50%" r="50%">
+                              <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+                              <stop offset="22%" stopColor="#67e8f9" stopOpacity="0.85" />
+                              <stop offset="52%" stopColor="#818cf8" stopOpacity="0.35" />
+                              <stop offset="100%" stopColor="#020617" stopOpacity="0" />
+                            </radialGradient>
+                            <linearGradient id="armCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.9" />
+                              <stop offset="55%" stopColor="#818cf8" stopOpacity="0.45" />
+                              <stop offset="100%" stopColor="#f472b6" stopOpacity="0" />
+                            </linearGradient>
+                            <linearGradient id="armViolet" x1="100%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stopColor="#e879f9" stopOpacity="0.85" />
+                              <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.4" />
+                              <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+                            </linearGradient>
+                          </defs>
+
+                          {/* Halo central */}
+                          <circle cx="120" cy="120" r="46" fill="url(#galCoreWow)" />
+
+                          {/* 4 bras spiraux en rotation centrée sur (120, 120) */}
+                          <g
                             style={{
-                              width: `${ringRadius * 2}px`,
-                              height: `${ringRadius * 2}px`,
-                              animation: `galaxySpin ${durationSec}s linear infinite`,
-                              animationDelay: `${startDelay.toFixed(2)}s`,
+                              transformBox: 'fill-box',
+                              transformOrigin: 'center',
+                              animation: 'galaxySpin 42s linear infinite',
                             }}
-                            className="pointer-events-none absolute flex items-start justify-center"
                           >
+                            <path d="M120 120 C 145 102, 178 112, 194 144 C 204 166, 190 198, 158 212" fill="none" stroke="url(#armCyan)" strokeWidth="2.4" strokeLinecap="round" />
+                            <path d="M120 120 C 95 138, 62 128, 46 96 C 36 74, 50 42, 82 28" fill="none" stroke="url(#armCyan)" strokeWidth="2.4" strokeLinecap="round" />
+                            <path d="M120 120 C 138 145, 128 178, 96 194 C 74 204, 42 190, 28 158" fill="none" stroke="url(#armViolet)" strokeWidth="2" strokeLinecap="round" />
+                            <path d="M120 120 C 102 95, 112 62, 144 46 C 166 36, 198 50, 212 82" fill="none" stroke="url(#armViolet)" strokeWidth="2" strokeLinecap="round" />
+                            <circle cx="120" cy="120" r="46" fill="none" stroke="rgba(103,232,249,0.28)" strokeWidth="0.9" strokeDasharray="3 5" />
+                            <circle cx="120" cy="120" r="78" fill="none" stroke="rgba(167,139,250,0.26)" strokeWidth="0.9" strokeDasharray="4 6" />
+                            <circle cx="120" cy="120" r="106" fill="none" stroke="rgba(244,114,182,0.2)" strokeWidth="0.8" strokeDasharray="2 7" />
+                          </g>
+
+                          {/* Lignes de constellations entre étoiles suivies */}
+                          {orbitCreators.map((_, idx) => {
+                            const r1 = orbitCreators.length === 1 ? 52 : 42 + (idx % 3) * 26;
+                            const a1 = (idx / Math.max(1, orbitCreators.length)) * Math.PI * 2 - Math.PI / 2;
+                            const x1 = 120 + Math.cos(a1) * r1;
+                            const y1 = 120 + Math.sin(a1) * r1;
+                            const nextIdx = (idx + 1) % orbitCreators.length;
+                            const r2 = orbitCreators.length === 1 ? 52 : 42 + (nextIdx % 3) * 26;
+                            const a2 = (nextIdx / Math.max(1, orbitCreators.length)) * Math.PI * 2 - Math.PI / 2;
+                            const x2 = 120 + Math.cos(a2) * r2;
+                            const y2 = 120 + Math.sin(a2) * r2;
+                            return (
+                              <g key={`const-line-${idx}`}>
+                                <line x1="120" y1="120" x2={x1} y2={y1} stroke="rgba(103,232,249,0.22)" strokeWidth="0.7" strokeDasharray="2 3" />
+                                {orbitCreators.length > 1 && (
+                                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(167,139,250,0.45)" strokeWidth="0.9" strokeDasharray="3 3" />
+                                )}
+                              </g>
+                            );
+                          })}
+
+                          {/* Champ d'étoiles scintillantes */}
+                          {[
+                            [24, 30, 1.3, '#e0f2fe'],
+                            [210, 38, 1.5, '#f5d0fe'],
+                            [36, 204, 1.2, '#bae6fd'],
+                            [206, 196, 1.4, '#fde68a'],
+                            [172, 48, 1.1, '#ffffff'],
+                            [56, 68, 1.1, '#c4b5fd'],
+                            [182, 174, 1.3, '#67e8f9'],
+                            [84, 212, 1.0, '#ffffff'],
+                            [142, 24, 1.2, '#f9a8d4'],
+                            [26, 124, 1.1, '#ffffff'],
+                            [216, 118, 1.2, '#67e8f9'],
+                            [94, 42, 0.9, '#fde68a'],
+                            [158, 206, 1.0, '#c4b5fd'],
+                          ].map(([cx, cy, r, fill], sIdx) => (
+                            <circle key={`gal-bg-star-${sIdx}`} cx={Number(cx)} cy={Number(cy)} r={Number(r)} fill={String(fill)} opacity="0.85" />
+                          ))}
+                        </svg>
+
+                        {/* SINGULARITÉ / NOYAU GALACTIQUE CENTRAL */}
+                        <div className="pointer-events-none relative flex items-center justify-center">
+                          <span style={{ animation: 'galaxySpin 8s linear infinite' }} className="absolute w-11 h-11 rounded-full border border-dashed border-cyan-300/70" />
+                          <span className="w-6 h-6 rounded-full bg-white shadow-[0_0_24px_#ffffff,0_0_46px_#22d3ee,0_0_72px_#818cf8]" />
+                        </div>
+
+                        {/* ÉTOILES CRÉATEURS EN CONSTELLATION */}
+                        {orbitCreators.map((p, idx) => {
+                          const ringRadius = orbitCreators.length === 1 ? 66 : 54 + (idx % 3) * 32;
+                          const angle = (idx / Math.max(1, orbitCreators.length)) * Math.PI * 2 - Math.PI / 2;
+                          const offsetX = Math.cos(angle) * ringRadius;
+                          const offsetY = Math.sin(angle) * ringRadius;
+                          return (
                             <div
+                              key={`gal-orbit-${p.slug}`}
                               style={{
-                                animation: `galaxySpinRev ${durationSec}s linear infinite`,
-                                animationDelay: `${startDelay.toFixed(2)}s`,
+                                transform: `translate(${offsetX.toFixed(1)}px, ${offsetY.toFixed(1)}px)`,
                               }}
-                              className="pointer-events-auto -mt-4"
+                              className="pointer-events-auto absolute"
                             >
                               <Link
                                 href={`/${p.slug}`}
@@ -7369,11 +7659,7 @@ export default function OrbitBioPage({
                                 >
                                   {p.avatarUrl ? (
                                     /* eslint-disable-next-line @next/next/no-img-element */
-                                    <img
-                                      src={p.avatarUrl}
-                                      alt={p.name}
-                                      className="w-full h-full object-cover"
-                                    />
+                                    <img src={p.avatarUrl} alt={p.name} className="w-full h-full object-cover" />
                                   ) : (
                                     p.shortName
                                   )}
@@ -7383,9 +7669,9 @@ export default function OrbitBioPage({
                                 </span>
                               </Link>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
                   );
                 })()}
