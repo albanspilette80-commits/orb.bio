@@ -1,17 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#0f172a"/>
+    <radialGradient id="spaceBg" cx="35%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#0c2348"/>
+      <stop offset="52%" stop-color="#061028"/>
       <stop offset="100%" stop-color="#020617"/>
     </radialGradient>
-    <radialGradient id="star" cx="35%" cy="35%" r="65%">
+    <radialGradient id="nebulaGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.42"/>
+      <stop offset="55%" stop-color="#2563eb" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="orbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5f3fc"/>
+      <stop offset="45%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <radialGradient id="starCore" cx="38%" cy="34%" r="66%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="38%" stop-color="#a5f3fc"/>
+      <stop offset="72%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </radialGradient>
+    <radialGradient id="planetCyan" cx="32%" cy="32%" r="68%">
       <stop offset="0%" stop-color="#ffffff"/>
       <stop offset="45%" stop-color="#67e8f9"/>
-      <stop offset="100%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0284c7"/>
     </radialGradient>
+    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
-  <ellipse cx="32" cy="32" rx="24" ry="11" transform="rotate(-24 32 32)" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.85"/>
-  <circle cx="32" cy="32" r="11" fill="url(#star)"/>
-  <circle cx="51" cy="23" r="4" fill="#fbbf24"/>
+
+  <!-- Deep space rounded icon base -->
+  <rect x="1.5" y="1.5" width="61" height="61" rx="16" fill="url(#spaceBg)" stroke="url(#borderGrad)" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="27" fill="url(#nebulaGlow)"/>
+
+  <!-- Subtle background stars -->
+  <circle cx="14" cy="15" r="1" fill="#e0f2fe" opacity="0.85"/>
+  <circle cx="51" cy="49" r="1.1" fill="#67e8f9" opacity="0.8"/>
+  <circle cx="16" cy="49" r="0.85" fill="#93c5fd" opacity="0.7"/>
+  <circle cx="49" cy="14" r="0.9" fill="#ffffff" opacity="0.75"/>
+
+  <!-- Secondary faint counter-orbit -->
+  <ellipse cx="32" cy="32" rx="22" ry="9.5" transform="rotate(32 32 32)" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.35" stroke-dasharray="3 3"/>
+
+  <!-- Primary luminous cyan-blue orbit -->
+  <ellipse cx="32" cy="32" rx="24.5" ry="10.5" transform="rotate(-26 32 32)" fill="none" stroke="url(#orbitGrad)" stroke-width="2.6" filter="url(#softGlow)"/>
+
+  <!-- Central glowing star -->
+  <circle cx="32" cy="32" r="11.5" fill="url(#starCore)" filter="url(#softGlow)"/>
+  <circle cx="29" cy="28.5" r="3" fill="#ffffff" opacity="0.75"/>
+
+  <!-- Orbiting cyan planet -->
+  <circle cx="51.5" cy="22.5" r="4.6" fill="url(#planetCyan)" stroke="#e0f2fe" stroke-width="0.9" filter="url(#softGlow)"/>
+  <!-- Small inner satellite -->
+  <circle cx="15.5" cy="40.5" r="2.6" fill="#38bdf8" stroke="#bae6fd" stroke-width="0.7"/>
 </svg>
