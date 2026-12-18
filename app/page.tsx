@@ -3550,8 +3550,11 @@ export default function OrbitBioPage({
             <span className="font-bold tracking-wider text-xs sm:text-base bg-clip-text text-transparent bg-linear-to-r from-white via-cyan-300 to-blue-400 shrink-0">
               ORB.bio
             </span>
-            <span
-              className={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold max-w-[115px] sm:max-w-[200px] truncate border transition ${
+            <button
+              type="button"
+              onClick={() => setShowCreatorModal(true)}
+              title="Ouvrir la fiche de l’étoile"
+              className={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold max-w-[115px] sm:max-w-[200px] truncate border transition cursor-pointer hover:brightness-110 active:scale-95 ${
                 proTourStep === 0
                   ? 'bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold border-white ring-2 ring-amber-300 shadow-[0_0_24px_#f59e0b] scale-105'
                   : hasProAccess
@@ -3560,7 +3563,7 @@ export default function OrbitBioPage({
               }`}
             >
               {creator.handle}
-            </span>
+            </button>
             {isProMode && (
               <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-300 border border-cyan-400/40 shrink-0">
                 PRO
