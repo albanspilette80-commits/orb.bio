@@ -456,6 +456,12 @@ export default function OrbitBioPage({
   const galaxyDragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
   const [storyCardBusy, setStoryCardBusy] = useState(false);
   const [storyCardMsg, setStoryCardMsg] = useState<string | null>(null);
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<{
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+  } | null>(null);
+  const [isPwaInstalled, setIsPwaInstalled] = useState(false);
+  const [showPwaGuide, setShowPwaGuide] = useState(false);
   const [missionEmail, setMissionEmail] = useState('');
   const [missionJoined, setMissionJoined] = useState(false);
   const [missionLoading, setMissionLoading] = useState(false);
@@ -1917,6 +1923,63 @@ export default function OrbitBioPage({
       active = false;
     };
   }, [pageSlug]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const standaloneMedia = window.matchMedia('(display-mode: standalone)');
+    const navStandalone = (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (standaloneMedia.matches || navStandalone) {
+      setIsPwaInstalled(true);
+    }
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      // If the browser fires beforeinstallprompt, the app is NOT currently installed -> re-enable button!
+      setIsPwaInstalled(false);
+      setDeferredInstallPrompt(
+        e as unknown as {
+          prompt: () => Promise<void>;
+          userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+        }
+      );
+    };
+    const onAppInstalled = () => {
+      setIsPwaInstalled(true);
+      setDeferredInstallPrompt(null);
+      setShowPwaGuide(false);
+      triggerToast('Appli ORB.bio installée ✓');
+    };
+    const onDisplayModeChange = (ev: MediaQueryListEvent) => {
+      if (ev.matches) setIsPwaInstalled(true);
+    };
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    standaloneMedia.addEventListener?.('change', onDisplayModeChange);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+      standaloneMedia.removeEventListener?.('change', onDisplayModeChange);
+    };
+  }, []);
+
+  const handleInstallPwaClick = async () => {
+    if (isPwaInstalled) return;
+    if (deferredInstallPrompt) {
+      try {
+        await deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          setIsPwaInstalled(true);
+          setDeferredInstallPrompt(null);
+        }
+      } catch {
+        setShowPwaGuide((v) => !v);
+      }
+    } else {
+      setShowPwaGuide((v) => !v);
+    }
+  };
 
   useEffect(() => {
     if (drawerMode !== 'analytics' || !canEdit) return;
@@ -4612,6 +4675,48 @@ export default function OrbitBioPage({
               >
                 {hasSentEnergy ? ui.forceSent : ui.sendForce}
               </button>
+            </div>
+
+            {/* RACCOURCI APPLI TÉLÉPHONE (PWA) */}
+            <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
+                    Appli raccourci téléphone
+                  </div>
+                  <p className="text-[11px] text-slate-300 truncate">
+                    {isPwaInstalled
+                      ? 'Installée sur ton écran d’accueil'
+                      : 'Ouvre ton système solaire en 1 clic'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleInstallPwaClick}
+                  disabled={isPwaInstalled}
+                  className={`px-3 py-1.5 rounded-xl font-extrabold text-xs transition shrink-0 ${
+                    isPwaInstalled
+                      ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/50 cursor-default'
+                      : 'bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-100 border border-cyan-400/50 cursor-pointer'
+                  }`}
+                >
+                  {isPwaInstalled ? '✓ Installée' : '📲 Installer'}
+                </button>
+              </div>
+              {showPwaGuide && !isPwaInstalled && (
+                <div className="rounded-xl bg-slate-950/90 border border-cyan-400/25 p-2.5 text-[11px] text-slate-200 space-y-1 leading-snug">
+                  <p>
+                    <strong className="text-cyan-200">iPhone (Safari) :</strong> appuie sur{' '}
+                    <span className="font-mono text-white">Partager (□↑)</span> →{' '}
+                    <em>« Sur l’écran d’accueil »</em> → <strong>Ajouter</strong>.
+                  </p>
+                  <p>
+                    <strong className="text-emerald-300">Android (Chrome) :</strong> appuie sur{' '}
+                    <span className="font-mono text-white">⋮</span> en haut à droite →{' '}
+                    <em>« Installer l’application »</em>.
+                  </p>
+                </div>
+              )}
             </div>
 
             {creator.audioPreviewUrl && (
@@ -8163,8 +8268,8 @@ export default function OrbitBioPage({
           {
             pos: 'bottom',
             badge: 'Étape 9 / 9 · Prêt au décollage',
-            title: 'Partage ton lien ORB.bio !',
-            body: `Copie ton lien orb.bio/${pageSlug} dans ta bio Instagram, TikTok ou YouTube, exporte ta Carte Story 9:16 depuis « Éditer », et ajoute ORB.bio sur l’écran d’accueil de ton téléphone pour y revenir en 1 clic.`,
+            title: 'Partage & installe l’appli ORB.bio !',
+            body: `Copie orb.bio/${pageSlug} dans ta bio et exporte ta Carte Story 9:16 depuis « Éditer ». Pour revenir sur ton compte en 1 clic sans passer par Insta, installe l’appli depuis ton Étoile (iPhone : Safari → Partager □↑ → Sur l’écran d’accueil ; Android : Chrome → ⋮ → Installer l’application).`,
           },
         ];
         const current = steps[onboardingStep] || steps[0];
