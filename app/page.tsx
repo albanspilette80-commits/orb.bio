@@ -470,7 +470,7 @@ export default function OrbitBioPage({
   const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
   const [proModalMode, setProModalMode] = useState<'none' | 'trial-offer' | 'upgrade'>('none');
   const [proModalReason, setProModalReason] = useState<string>('');
-  const [proBillingCycle, setProBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
+  const [proBillingCycle, setProBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [proActionLoading, setProActionLoading] = useState(false);
   const [pageViews, setPageViews] = useState<number>(0);
   const [uiLang, setUiLang] = useState<SupportedLang>('fr');
@@ -3085,6 +3085,11 @@ export default function OrbitBioPage({
           from { transform: rotate(360deg); }
           to { transform: rotate(0deg); }
         }
+        @keyframes proAnnualBreath {
+          0%, 100% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.35), inset 0 0 8px rgba(251, 191, 36, 0.14); }
+          50% { box-shadow: 0 0 22px rgba(249, 115, 22, 0.72), inset 0 0 14px rgba(251, 191, 36, 0.28); }
+        }
+        .pro-annual-breath { animation: proAnnualBreath 2.4s ease-in-out infinite; }
         .meteor-shockwave { animation: meteorShockwave 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
         .meteor-corona { animation: meteorCorona 3.2s linear infinite; }
         @media (prefers-reduced-motion: reduce) {
@@ -7807,7 +7812,11 @@ export default function OrbitBioPage({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-amber-400/55 p-5 space-y-4 shadow-[0_0_50px_rgba(245,158,11,0.22)] max-h-[90dvh] overflow-y-auto"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 0%, rgba(245,158,11,0.18) 0%, rgba(2,6,23,0.98) 52%)',
+            }}
+            className="w-full max-w-md rounded-3xl border border-amber-400/55 p-5 space-y-4 shadow-[0_0_55px_rgba(245,158,11,0.26)] max-h-[90dvh] overflow-y-auto overscroll-contain"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="space-y-1">
@@ -7878,44 +7887,49 @@ export default function OrbitBioPage({
               </div>
             ) : (
               <div className="space-y-2.5 pt-1">
-                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900 border border-white/10">
+                <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-900/90 border border-white/10">
                   <button
                     type="button"
                     onClick={() => setProBillingCycle('monthly')}
-                    className={`py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
+                    className={`py-2 px-2 rounded-xl text-xs font-bold cursor-pointer transition flex flex-col items-center justify-center ${
                       proBillingCycle === 'monthly'
-                        ? 'bg-amber-400/20 text-amber-200 border border-amber-400/50'
-                        : 'text-slate-400 hover:text-white border border-transparent'
+                        ? 'bg-cyan-500/20 text-white border border-cyan-400/60 shadow-[0_0_12px_rgba(34,211,238,0.25)]'
+                        : 'text-slate-300 hover:text-white border border-transparent'
                     }`}
                   >
-                    Mensuel · 6 €/mois
+                    <span>Mensuel</span>
+                    <span className="text-[11px] font-mono text-cyan-200">6 € / mois</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setProBillingCycle('yearly')}
-                    className={`py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
+                    className={`pro-annual-breath relative py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer transition flex flex-col items-center justify-center border ${
                       proBillingCycle === 'yearly'
-                        ? 'bg-amber-400/20 text-amber-200 border border-amber-400/50'
-                        : 'text-slate-400 hover:text-white border border-transparent'
+                        ? 'bg-linear-to-r from-amber-400/25 to-orange-500/25 text-amber-100 border-amber-300'
+                        : 'bg-amber-500/10 text-amber-200 border-amber-400/55 hover:border-amber-300'
                     }`}
                   >
-                    Annuel · 49 €/an (-32%)
+                    <span className="absolute -top-2 right-2 px-1.5 py-0.2 rounded-full bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 text-[8px] font-black uppercase">
+                      -32 %
+                    </span>
+                    <span>Annuel</span>
+                    <span className="text-[11px] font-mono text-amber-200">49 € / an</span>
                   </button>
                 </div>
                 <button
                   type="button"
                   disabled={proActionLoading}
                   onClick={handleStartProCheckout}
-                  className="w-full py-2.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs text-center shadow-[0_4px_16px_rgba(249,115,22,0.4)] hover:brightness-110 active:scale-95 transition cursor-pointer disabled:opacity-50"
+                  className="w-full py-2.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs text-center shadow-[0_4px_18px_rgba(249,115,22,0.45),inset_0_1px_0_rgba(255,255,255,0.45)] hover:brightness-110 active:scale-95 transition cursor-pointer disabled:opacity-50"
                 >
                   {proActionLoading
-                    ? 'Redirection sécurisée...'
+                    ? 'Redirection sécurisée Stripe...'
                     : proBillingCycle === 'yearly'
                     ? 'Commencer ORB.bio PRO — 49 € / an'
                     : 'Commencer ORB.bio PRO — 6 € / mois'}
                 </button>
                 <p className="text-[10px] text-center text-slate-400">
-                  Sans engagement · Toutes tes planètes et statistiques restent conservées.
+                  0 % de commission · Sans engagement · Données &amp; stats toujours conservées.
                 </p>
               </div>
             )}
