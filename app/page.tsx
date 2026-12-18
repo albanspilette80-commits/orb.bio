@@ -3010,17 +3010,27 @@ export default function OrbitBioPage({
         ctx.fillText(bioShort, W / 2, H * 0.815);
       }
 
-      // Bottom URL Pill
+      // Bottom URL Pill (safe rounded rect for all mobile browsers / WebViews)
       const urlText = `orb.bio/${pageSlug === 'home' ? '' : pageSlug}`;
-      const pillW = 640;
-      const pillH = 96;
+      const pillW = 680;
+      const pillH = 104;
       const pillX = (W - pillW) / 2;
-      const pillY = H * 0.86;
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      const pillY = H * 0.855;
+      const pillR = 52;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
       ctx.strokeStyle = accentColor;
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.roundRect(pillX, pillY, pillW, pillH, 48);
+      ctx.moveTo(pillX + pillR, pillY);
+      ctx.lineTo(pillX + pillW - pillR, pillY);
+      ctx.quadraticCurveTo(pillX + pillW, pillY, pillX + pillW, pillY + pillR);
+      ctx.lineTo(pillX + pillW, pillY + pillH - pillR);
+      ctx.quadraticCurveTo(pillX + pillW, pillY + pillH, pillX + pillW - pillR, pillY + pillH);
+      ctx.lineTo(pillX + pillR, pillY + pillH);
+      ctx.quadraticCurveTo(pillX, pillY + pillH, pillX, pillY + pillH - pillR);
+      ctx.lineTo(pillX, pillY + pillR);
+      ctx.quadraticCurveTo(pillX, pillY, pillX + pillR, pillY);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
@@ -3029,32 +3039,62 @@ export default function OrbitBioPage({
       ctx.textBaseline = 'middle';
       ctx.fillText(urlText, W / 2, pillY + pillH / 2);
 
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob((b) => resolve(b), 'image/png')
-      );
-      if (!blob) throw new Error('Export impossible');
-
-      const fileName = `orb-bio-story-${pageSlug}.png`;
-      const file = new File([blob], fileName, { type: 'image/png' });
-      if (typeof navigator !== 'undefined' && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({
-          title: `${creator.handle} · ORB.bio`,
-          text: `Explore mon système solaire sur ${urlText}`,
-          files: [file],
-        });
-        setStoryCardMsg('Story partagée ✓');
-      } else {
-        const url = URL.createObjectURL(blob);
+      const fileName = `orb-bio-carte-story-${pageSlug}.png`;
+      const downloadDataUrl = (href: string, revokeAfter = false) => {
         const a = document.createElement('a');
-        a.href = url;
+        a.href = href;
         a.download = fileName;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
         a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        setStoryCardMsg('Carte 9:16 téléchargée ✓');
+        a.remove();
+        if (revokeAfter) setTimeout(() => URL.revokeObjectURL(href), 2000);
+      };
+
+      const blob = await new Promise<Blob | null>((resolve) => {
+        try {
+          canvas.toBlob((b) => resolve(b), 'image/png', 0.96);
+        } catch {
+          resolve(null);
+        }
+      });
+
+      if (!blob) {
+        downloadDataUrl(canvas.toDataURL('image/png'));
+        setStoryCardMsg('Carte Story téléchargée ✓');
+        setTimeout(() => setStoryCardMsg(null), 3500);
+        return;
+      }
+
+      const file = new File([blob], fileName, { type: 'image/png' });
+      const canNativeShare =
+        typeof navigator !== 'undefined' &&
+        typeof navigator.share === 'function' &&
+        typeof navigator.canShare === 'function' &&
+        navigator.canShare({ files: [file] });
+
+      if (canNativeShare) {
+        try {
+          await navigator.share({
+            title: `${creator.handle} · ORB.bio`,
+            text: `Explore mon système solaire sur ${urlText}`,
+            files: [file],
+          });
+          setStoryCardMsg('Carte Story partagée ✓');
+        } catch (shareErr) {
+          const errName = shareErr instanceof Error ? shareErr.name : '';
+          if (errName !== 'AbortError') {
+            downloadDataUrl(URL.createObjectURL(blob), true);
+            setStoryCardMsg('Carte Story téléchargée ✓');
+          }
+        }
+      } else {
+        downloadDataUrl(URL.createObjectURL(blob), true);
+        setStoryCardMsg('Carte Story téléchargée ✓');
       }
       setTimeout(() => setStoryCardMsg(null), 3500);
     } catch {
-      setStoryCardMsg('Partage annulé');
+      setStoryCardMsg('Réessaie dans un instant');
       setTimeout(() => setStoryCardMsg(null), 2500);
     } finally {
       setStoryCardBusy(false);
@@ -5325,14 +5365,14 @@ export default function OrbitBioPage({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto py-3 space-y-4 pr-1">
-            {/* BOUTON PARTAGER EN STORY 9:16 */}
+            {/* BOUTON CARTE STORY (UNIVERSEL TOUS RÉSEAUX & APPLIS) */}
             <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-900/80 border border-cyan-400/30 px-3 py-2">
               <div className="min-w-0">
                 <div className="text-[11px] font-bold text-cyan-100 truncate">
-                  Carte Story 9:16 (Insta / TikTok)
+                  Carte Story
                 </div>
                 <p className="text-[10px] text-slate-400 truncate">
-                  {storyCardMsg || 'Exporte ton système solaire en HD prêt à poster.'}
+                  {storyCardMsg || 'Partage ton système solaire sur tous tes réseaux et applis.'}
                 </p>
               </div>
               <button
@@ -5341,7 +5381,7 @@ export default function OrbitBioPage({
                 onClick={handleExportStoryCard}
                 className="px-2.5 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-indigo-500 text-slate-950 font-extrabold text-[10px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0 disabled:opacity-50"
               >
-                {storyCardBusy ? 'Création...' : '✦ Story 9:16'}
+                {storyCardBusy ? 'Création...' : '✦ Carte Story'}
               </button>
             </div>
 
@@ -8269,7 +8309,7 @@ export default function OrbitBioPage({
             pos: 'bottom',
             badge: 'Étape 9 / 9 · Prêt au décollage',
             title: 'Partage & installe l’appli ORB.bio !',
-            body: `Copie orb.bio/${pageSlug} dans ta bio et exporte ta Carte Story 9:16 depuis « Éditer ». Pour revenir sur ton compte en 1 clic sans passer par Insta, installe l’appli depuis ton Étoile (iPhone : Safari → Partager □↑ → Sur l’écran d’accueil ; Android : Chrome → ⋮ → Installer l’application).`,
+            body: `Copie orb.bio/${pageSlug} dans ta bio et exporte ta Carte Story depuis « Éditer » pour tous tes réseaux. Pour revenir sur ton compte en 1 clic sans passer par Insta, installe l’appli depuis ton Étoile (iPhone : Safari → Partager □↑ → Sur l’écran d’accueil ; Android : Chrome → ⋮ → Installer l’application).`,
           },
         ];
         const current = steps[onboardingStep] || steps[0];
