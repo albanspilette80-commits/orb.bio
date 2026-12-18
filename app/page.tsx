@@ -3448,7 +3448,9 @@ export default function OrbitBioPage({
             </span>
             <span
               className={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold max-w-[115px] sm:max-w-[200px] truncate border transition ${
-                hasProAccess
+                proTourStep === 0
+                  ? 'bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold border-white ring-2 ring-amber-300 shadow-[0_0_24px_#f59e0b] scale-105'
+                  : hasProAccess
                   ? 'bg-linear-to-r from-amber-500/20 via-slate-900/95 to-orange-500/20 border-amber-400/60 text-amber-100 shadow-[0_0_14px_rgba(245,158,11,0.28)]'
                   : 'bg-slate-900/90 border-cyan-400/35 text-cyan-200'
               }`}
@@ -3491,6 +3493,8 @@ export default function OrbitBioPage({
                   className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
                     onboardingStep === 3
                       ? 'bg-cyan-400 text-slate-950 font-bold border-white ring-2 ring-cyan-300 shadow-[0_0_22px_#22d3ee] scale-105'
+                      : proTourStep === 1 || proTourStep === 3
+                      ? 'bg-amber-400 text-slate-950 font-bold border-white ring-2 ring-amber-300 shadow-[0_0_22px_#f59e0b] scale-105'
                       : drawerMode === 'editor'
                       ? 'bg-cyan-400 text-slate-950 font-bold border-cyan-300'
                       : 'bg-slate-900/80 text-cyan-200 border-cyan-500/30 hover:border-cyan-400'
@@ -3505,6 +3509,8 @@ export default function OrbitBioPage({
                   className={`inline-flex px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
                     onboardingStep === 4
                       ? 'bg-cyan-400 text-slate-950 font-bold border-white ring-2 ring-cyan-300 shadow-[0_0_22px_#22d3ee] scale-105'
+                      : proTourStep === 5
+                      ? 'bg-amber-400 text-slate-950 font-bold border-white ring-2 ring-amber-300 shadow-[0_0_22px_#f59e0b] scale-105'
                       : drawerMode === 'analytics'
                       ? 'bg-cyan-400 text-slate-950 font-bold border-cyan-300'
                       : 'bg-slate-900/80 text-cyan-200 border-cyan-500/30 hover:border-cyan-400'
@@ -3699,6 +3705,8 @@ export default function OrbitBioPage({
               className={`relative flex items-center justify-center w-76 h-76 sm:w-[clamp(24rem,62vw,38rem)] sm:h-[clamp(17rem,50dvh,26rem)] shrink-0 transition ${
                 onboardingStep === 1 || onboardingStep === 2 || onboardingStep === 8
                   ? 'rounded-full ring-2 ring-cyan-300/80 shadow-[0_0_45px_rgba(34,211,238,0.35)]'
+                  : proTourStep === 4
+                  ? 'rounded-full ring-2 ring-amber-300/85 shadow-[0_0_45px_rgba(245,158,11,0.4)]'
                   : ''
               }`}
             >
