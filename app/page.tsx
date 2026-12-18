@@ -497,6 +497,7 @@ export default function OrbitBioPage({
   const audioBlobUrlRef = useRef<string | null>(null);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
   const [bookingSender, setBookingSender] = useState('');
+  const [bookingContact, setBookingContact] = useState('');
   const [bookingType, setBookingType] = useState('Concert / Live');
   const [bookingMessage, setBookingMessage] = useState('');
   const [bookingSent, setBookingSent] = useState(false);
@@ -1118,12 +1119,14 @@ export default function OrbitBioPage({
 
   const handleSubmitBooking = (e: React.FormEvent, planet: Planet) => {
     e.preventDefault();
-    const sender = bookingSender.trim();
+    const senderName = bookingSender.trim();
+    const contactInfo = bookingContact.trim();
     const msg = bookingMessage.trim();
-    if (!sender || !msg) {
-      triggerToast('Renseigne ton nom/@ et ton message');
+    if (!senderName || !contactInfo || !msg) {
+      triggerToast('Renseigne ton nom, ton moyen de contact et ton message');
       return;
     }
+    const sender = `${senderName} · ${contactInfo}`;
     const now = new Date();
     const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const entry: BookingRequest = {
@@ -1145,6 +1148,7 @@ export default function OrbitBioPage({
       return updated;
     });
     setBookingSender('');
+    setBookingContact('');
     setBookingMessage('');
     setBookingSent(true);
 
@@ -4055,9 +4059,10 @@ export default function OrbitBioPage({
                     <div className="flex gap-1.5">
                       <input
                         type="text"
+                        required
                         value={bookingSender}
                         onChange={(e) => setBookingSender(e.target.value)}
-                        placeholder="Nom ou @Instagram"
+                        placeholder="Ton nom"
                         maxLength={32}
                         className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400"
                       />
@@ -4073,6 +4078,15 @@ export default function OrbitBioPage({
                         <option value="Autre">Autre</option>
                       </select>
                     </div>
+                    <input
+                      type="text"
+                      required
+                      value={bookingContact}
+                      onChange={(e) => setBookingContact(e.target.value)}
+                      placeholder="Ton email, @Instagram ou téléphone"
+                      maxLength={64}
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
+                    />
                     <textarea
                       value={bookingMessage}
                       onChange={(e) => setBookingMessage(e.target.value)}
@@ -5952,26 +5966,62 @@ export default function OrbitBioPage({
                   </div>
 
                   <div className="rounded-xl bg-slate-950/75 border border-cyan-500/25 p-2 space-y-1.5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold tracking-wide text-white">
                         Galerie swipeable ({(p.galleryImages || []).length}/5)
                       </span>
                       {(p.galleryImages || []).length < 5 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setPlanets((prev) =>
-                              prev.map((item, i) =>
-                                i === idx
-                                  ? { ...item, galleryImages: [...(item.galleryImages || []), ''] }
-                                  : item
+                        <div className="flex items-center gap-2">
+                          {authUser && (
+                            <label className="text-[10px] font-bold text-emerald-300 hover:underline cursor-pointer">
+                              + Importer
+                              <input
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp,image/gif"
+                                className="hidden"
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0];
+                                  e.target.value = '';
+                                  if (!f || !authUser) return;
+                                  triggerToast('Upload photo vers la galerie...');
+                                  uploadOrbMedia(authUser.id, f, 'avatars').then((res) => {
+                                    if (res.url) {
+                                      setPlanets((prev) =>
+                                        prev.map((item, i) =>
+                                          i === idx
+                                            ? {
+                                                ...item,
+                                                galleryImages: [
+                                                  ...(item.galleryImages || []),
+                                                  res.url!,
+                                                ].slice(0, 5),
+                                              }
+                                            : item
+                                        )
+                                      );
+                                      triggerToast('Photo ajoutée à la galerie !');
+                                    }
+                                  });
+                                }}
+                              />
+                            </label>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPlanets((prev) =>
+                                prev.map((item, i) =>
+                                  i === idx
+                                    ? { ...item, galleryImages: [...(item.galleryImages || []), ''] }
+                                    : item
+                                )
                               )
-                            )
-                          }
-                          className="text-[10px] font-bold text-cyan-300 hover:underline cursor-pointer"
-                        >
-                          + Image
-                        </button>
+                            }
+                            className="text-[10px] font-bold text-cyan-300 hover:underline cursor-pointer"
+                          >
+                            + URL
+                          </button>
+                        </div>
                       )}
                     </div>
                     <p className="text-[10px] text-slate-400 leading-snug">
@@ -6472,8 +6522,21 @@ export default function OrbitBioPage({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-bold text-cyan-200 truncate">{bk.sender}</span>
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex items-center gap-1 shrink-0">
                           <span className="text-[10px] text-amber-300">{bk.type}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                                navigator.clipboard.writeText(bk.sender).catch(() => {});
+                              }
+                              triggerToast('Contact copié !');
+                            }}
+                            title="Copier les coordonnées"
+                            className="px-1.5 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-200 text-[10px] cursor-pointer transition"
+                          >
+                            Copier
+                          </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteBooking(bk.id)}
