@@ -5513,6 +5513,33 @@ export default function OrbitBioPage({
                     </button>
                   </div>
 
+                  {p.isMeteor &&
+                    p.releaseDate &&
+                    nowMs > 0 &&
+                    !Number.isNaN(new Date(p.releaseDate).getTime()) &&
+                    nowMs >= new Date(p.releaseDate).getTime() && (
+                      <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-200">
+                        <span className="text-[11px] font-bold tracking-wide">
+                          ☄️ Météore expiré · masquée en orbite
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPlanets((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? { ...item, active: true, isMeteor: false, releaseDate: undefined }
+                                  : item
+                              )
+                            )
+                          }
+                          className="px-2 py-0.5 rounded-lg bg-amber-400/25 hover:bg-amber-400/40 border border-amber-300/60 text-[10px] font-extrabold text-amber-100 cursor-pointer transition shrink-0"
+                        >
+                          Réafficher
+                        </button>
+                      </div>
+                    )}
+
                   <div className="flex gap-1.5">
                     <CosmicSelect
                       label={`Thème de ${p.label}`}
