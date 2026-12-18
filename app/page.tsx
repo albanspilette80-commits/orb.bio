@@ -1926,6 +1926,9 @@ export default function OrbitBioPage({
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
     const standaloneMedia = window.matchMedia('(display-mode: standalone)');
     const navStandalone = (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
     if (standaloneMedia.matches || navStandalone) {
