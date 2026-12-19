@@ -1,4 +1,4 @@
-﻿import Link from 'next/link';
+import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -41,35 +41,51 @@ export default function AboutPage() {
       }}
     >
       <div className="w-full max-w-4xl space-y-12">
-        {/* TOP NAV ÉPURÉ — SYMBOLE ORB FIÈREMENT CENTRÉ */}
-        <header className="flex items-center justify-center pt-2">
-          <Link
-            href="/?from=about"
-            className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-slate-950/70 border border-cyan-400/30 shadow-[0_0_28px_rgba(34,211,238,0.2)] hover:border-cyan-300/60 transition"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/orb-icon.jpg"
-              alt="ORB"
-              className="w-8 h-8 rounded-xl object-cover border border-cyan-400/45 shadow-[0_0_16px_rgba(34,211,238,0.45)]"
-            />
-            <span className="font-black text-xl tracking-[0.18em] bg-linear-to-r from-white via-cyan-200 to-blue-400 bg-clip-text text-transparent">
-              ORB
-            </span>
-          </Link>
-        </header>
-
-        {/* HERO */}
-        <section className="relative text-center space-y-5 pt-2">
-          {/* HALO AMBIANT TROUBLE DU SYMBOLE ORB EN ARRIÈRE-PLAN */}
-          <div className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-64 h-64 sm:w-80 sm:h-80 opacity-30 blur-2xl">
+        {/* HERO MONUMENTAL — SYMBOLE ORB EN ORBITE */}
+        <section className="relative text-center space-y-6 pt-6 sm:pt-10 pb-2">
+          {/* DOUBLE HALO AMBIANT CYAN / VIOLET */}
+          <div className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-80 h-80 sm:w-[28rem] sm:h-[28rem] opacity-40 blur-3xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/orb-icon.jpg" alt="" aria-hidden="true" className="w-full h-full object-cover rounded-full" />
           </div>
-          <span className="relative inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-[11px] font-mono uppercase tracking-wider text-cyan-200">
-            Fini les listes de liens banales
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+
+          {/* EMBLÈME ORB EN LÉVITATION AVEC ANNEAUX ORBITAUX */}
+          <div className="relative mx-auto w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center">
+            <span
+              style={{ animation: 'spin 28s linear infinite' }}
+              className="pointer-events-none absolute inset-0 rounded-full border border-dashed border-cyan-400/45"
+            >
+              <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_12px_#22d3ee]" />
+            </span>
+            <span
+              style={{ animation: 'spin 18s linear infinite reverse' }}
+              className="pointer-events-none absolute inset-2.5 rounded-full border border-blue-400/30"
+            >
+              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-indigo-300 shadow-[0_0_10px_#818cf8]" />
+            </span>
+            <Link
+              href="/?from=about"
+              className="relative group block w-20 h-20 sm:w-24 sm:h-24 rounded-3xl p-0.5 bg-linear-to-br from-cyan-300/80 via-blue-500/60 to-violet-500/80 shadow-[0_0_45px_rgba(34,211,238,0.45),0_0_80px_rgba(99,102,241,0.28)] hover:scale-105 transition duration-300"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/orb-icon.jpg"
+                alt="ORB"
+                className="w-full h-full rounded-[22px] object-cover"
+              />
+            </Link>
+          </div>
+
+          <div className="relative space-y-2">
+            <div className="text-4xl sm:text-6xl font-black tracking-[0.26em] pl-[0.26em] bg-linear-to-r from-white via-cyan-200 to-blue-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(34,211,238,0.35)]">
+              ORB
+            </div>
+            <span className="inline-block px-3.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-[11px] font-mono uppercase tracking-widest text-cyan-200">
+              Fini les listes de liens banales
+            </span>
+          </div>
+
+          <h1 className="relative text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight max-w-2xl mx-auto">
             Transforme ton lien en bio en un{' '}
             <span className="bg-linear-to-r from-cyan-300 via-blue-400 to-purple-400 bg-clip-text text-transparent">
               système solaire vivant
