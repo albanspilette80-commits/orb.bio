@@ -43,12 +43,12 @@ export default function AboutPage() {
       <div className="w-full max-w-4xl space-y-12">
         {/* TOP NAV */}
         <header className="flex items-center justify-between gap-3">
-          <Link href="/" className="font-black text-lg tracking-tight text-white">
+          <Link href="/?from=about" className="font-black text-lg tracking-tight text-white">
             ORB.bio
           </Link>
           <div className="flex items-center gap-2">
             <Link
-              href="/"
+              href="/?from=about"
               className="px-3 py-1.5 rounded-xl bg-slate-900/80 border border-cyan-500/30 hover:border-cyan-400 text-xs font-semibold text-cyan-200 transition"
             >
               Voir la démo
@@ -84,7 +84,7 @@ export default function AboutPage() {
               Créer mon ORB.bio gratuitement
             </Link>
             <Link
-              href="/"
+              href="/?from=about"
               className="px-5 py-3 rounded-2xl bg-slate-900/90 border border-cyan-400/45 hover:border-cyan-300 text-cyan-100 font-bold text-sm transition"
             >
               Explorer la démo en direct →
