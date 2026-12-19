@@ -1615,7 +1615,16 @@ export default function OrbitBioPage({
         if (error) {
           triggerToast(error.message);
         } else {
-          if (data.user && data.session) {
+          let activeUser = data.user;
+          let activeSession = data.session;
+          if (!activeSession) {
+            const signInRes = await supabase.auth.signInWithPassword({ email, password });
+            if (!signInRes.error && signInRes.data.session) {
+              activeUser = signInRes.data.user;
+              activeSession = signInRes.data.session;
+            }
+          }
+          if (activeUser && activeSession) {
             let draftPlanets: Planet[] = INITIAL_PLANETS;
             let draftVisuals: Partial<CreatorProfile> = {};
             try {
@@ -1646,7 +1655,7 @@ export default function OrbitBioPage({
               bio: `Univers créatif de ${cleanName}`,
               profileUrl: `https://orb.bio/${finalSlug}`,
             };
-            await saveOrbPage(finalSlug, data.user.id, newCreator, draftPlanets, 0);
+            await saveOrbPage(finalSlug, activeUser.id, newCreator, draftPlanets, 0);
             setUserOwnedSlug(finalSlug);
             triggerToast(
               slugAutoDisambiguated
@@ -1658,13 +1667,9 @@ export default function OrbitBioPage({
             setIsPageReady(false);
             router.replace(`/${finalSlug}?welcome=1`);
           } else {
-            if (slugAutoDisambiguated) {
-              triggerToast(
-                `Nom « ${cleanName} » accepté ! Pour éviter tout malentendu, ton lien unique sera /${finalSlug}.`
-              );
-            }
+            triggerToast('Compte créé ! Connecte-toi pour ouvrir ton univers.');
             setAuthPasswordConfirm('');
-            setAuthMode('verify-email');
+            setAuthMode('login');
           }
         }
       } else {
