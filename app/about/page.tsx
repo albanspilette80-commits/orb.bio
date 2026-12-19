@@ -189,7 +189,7 @@ export default function AboutPage() {
             {FEATURED.map((c) => (
               <Link
                 key={c.slug}
-                href={`/${c.slug}`}
+                href={`/${c.slug}?from=about`}
                 style={{
                   borderColor: `${c.color}65`,
                   background: `linear-gradient(145deg, ${c.color}1e 0%, rgba(15, 23, 42, 0.92) 60%)`,

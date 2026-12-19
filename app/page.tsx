@@ -1748,7 +1748,12 @@ export default function OrbitBioPage({
         setOnboardingStep(0);
       }
       const viewKey = `orb-viewed-${pageSlug}`;
-      if (!window.sessionStorage.getItem(viewKey)) {
+      const isShowcaseFromAbout =
+        new Set(['2ken', 'el', 'loupbellem']).has(pageSlug.toLowerCase()) &&
+        !authUser &&
+        (new URLSearchParams(window.location.search).get('from') === 'about' ||
+          document.referrer.includes('/about'));
+      if (!isShowcaseFromAbout && !window.sessionStorage.getItem(viewKey)) {
         window.sessionStorage.setItem(viewKey, '1');
         recordPageView(pageSlug).then((v) => {
           if (typeof v === 'number' && v > 0) setPageViews(v);
@@ -2231,6 +2236,13 @@ export default function OrbitBioPage({
     if (target && e) {
       spawnBurst(e.clientX, e.clientY, target.badgeColor, 12);
     }
+    const isShowcaseFromAbout =
+      typeof window !== 'undefined' &&
+      new Set(['2ken', 'el', 'loupbellem']).has(pageSlug.toLowerCase()) &&
+      !authUser &&
+      (new URLSearchParams(window.location.search).get('from') === 'about' ||
+        document.referrer.includes('/about'));
+    if (isShowcaseFromAbout) return;
     setPlanets((prev) =>
       prev.map((p) => (p.id === planetId ? { ...p, clicks: p.clicks + 1 } : p))
     );
