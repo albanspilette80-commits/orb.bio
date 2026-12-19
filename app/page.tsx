@@ -4314,10 +4314,10 @@ export default function OrbitBioPage({
             </span>
           </button>
 
-          {((!hasProAccess && pageSlug !== 'home') || (pageSlug === 'home' && !authUser)) && (
+          {(!hasProAccess || pageSlug === 'home') && (
             <Link
               href="/about"
-              className="px-3 py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/35 text-[11px] font-semibold text-cyan-200/90 hover:text-white transition shadow-md"
+              className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/35 text-[10px] sm:text-[11px] font-semibold text-cyan-200/90 hover:text-white transition shadow-md whitespace-nowrap"
             >
               Propulsé par <strong className="text-white">ORB.bio</strong> →
             </Link>
