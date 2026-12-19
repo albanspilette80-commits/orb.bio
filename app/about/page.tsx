@@ -67,12 +67,14 @@ export default function AboutPage() {
               href="/?from=about"
               className="relative group block w-20 h-20 sm:w-24 sm:h-24 rounded-3xl p-0.5 bg-linear-to-br from-cyan-300/80 via-blue-500/60 to-violet-500/80 shadow-[0_0_45px_rgba(34,211,238,0.45),0_0_80px_rgba(99,102,241,0.28)] hover:scale-105 transition duration-300"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/orb-icon.jpg"
-                alt="ORB"
-                className="w-full h-full rounded-[22px] object-cover"
-              />
+              <span className="block w-full h-full rounded-[22px] overflow-hidden bg-slate-950">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/orb-icon.jpg"
+                  alt="ORB"
+                  className="w-full h-full object-cover scale-120 brightness-110 contrast-110"
+                />
+              </span>
             </Link>
           </div>
 
