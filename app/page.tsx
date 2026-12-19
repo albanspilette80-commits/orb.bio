@@ -3564,7 +3564,7 @@ export default function OrbitBioPage({
               type="button"
               onClick={() => setShowCreatorModal(true)}
               title="Ouvrir la fiche de l’étoile"
-              className={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold max-w-[115px] sm:max-w-[200px] truncate border transition cursor-pointer hover:brightness-110 active:scale-95 ${
+              className={`${pageSlug === 'home' ? 'hidden sm:inline-flex' : ''} px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold max-w-[115px] sm:max-w-[200px] truncate border transition cursor-pointer hover:brightness-110 active:scale-95 ${
                 proTourStep === 0
                   ? 'bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold border-white ring-2 ring-amber-300 shadow-[0_0_24px_#f59e0b] scale-105'
                   : hasProAccess
@@ -3623,7 +3623,7 @@ export default function OrbitBioPage({
                 <button
                   type="button"
                   onClick={() => setDrawerMode((m) => (m === 'analytics' ? 'none' : 'analytics'))}
-                  className={`inline-flex px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
+                  className={`${pageSlug === 'home' ? 'hidden sm:inline-flex' : 'inline-flex'} px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
                     onboardingStep === 4
                       ? 'bg-cyan-400 text-slate-950 font-bold border-white ring-2 ring-cyan-300 shadow-[0_0_22px_#22d3ee] scale-105'
                       : proTourStep === 5
