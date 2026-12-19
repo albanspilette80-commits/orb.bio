@@ -16,9 +16,9 @@ export const metadata: Metadata = {
   title: "ORB.bio",
   description: "Ton univers créatif en orbite — ORB.bio",
   icons: {
-    icon: "/icon.svg",
-    shortcut: "/icon.svg",
-    apple: "/icon.svg",
+    icon: "/orb-icon-v2.svg",
+    shortcut: "/orb-icon-v2.svg",
+    apple: "/orb-icon-v2.svg",
   },
   appleWebApp: {
     capable: true,
