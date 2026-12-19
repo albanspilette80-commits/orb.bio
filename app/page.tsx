@@ -1614,8 +1614,29 @@ export default function OrbitBioPage({
           triggerToast(error.message);
         } else {
           if (data.user && data.session) {
+            let draftPlanets: Planet[] = INITIAL_PLANETS;
+            let draftVisuals: Partial<CreatorProfile> = {};
+            try {
+              const rawDraft = window.sessionStorage.getItem('orb-demo-draft');
+              if (rawDraft) {
+                const parsed = JSON.parse(rawDraft) as {
+                  planets?: Planet[];
+                  visuals?: Partial<CreatorProfile>;
+                };
+                if (Array.isArray(parsed.planets) && parsed.planets.length > 0) {
+                  draftPlanets = parsed.planets;
+                }
+                if (parsed.visuals && typeof parsed.visuals === 'object') {
+                  draftVisuals = parsed.visuals;
+                }
+                window.sessionStorage.removeItem('orb-demo-draft');
+              }
+            } catch {
+              // Ignore malformed draft
+            }
             const newCreator: CreatorProfile = {
               ...CREATOR,
+              ...draftVisuals,
               shortName: cleanInitials,
               handle: cleanName.startsWith('@')
                 ? cleanName
@@ -1623,7 +1644,7 @@ export default function OrbitBioPage({
               bio: `Univers créatif de ${cleanName}`,
               profileUrl: `https://orb.bio/${finalSlug}`,
             };
-            await saveOrbPage(finalSlug, data.user.id, newCreator, INITIAL_PLANETS, 0);
+            await saveOrbPage(finalSlug, data.user.id, newCreator, draftPlanets, 0);
             setUserOwnedSlug(finalSlug);
             triggerToast(
               slugAutoDisambiguated
@@ -5625,6 +5646,24 @@ export default function OrbitBioPage({
                 <button
                   type="button"
                   onClick={() => {
+                    try {
+                      window.sessionStorage.setItem(
+                        'orb-demo-draft',
+                        JSON.stringify({
+                          planets,
+                          visuals: {
+                            spaceTheme: creator.spaceTheme,
+                            bpm: creator.bpm,
+                            fontStyle: creator.fontStyle,
+                            starShape: creator.starShape,
+                            dailyNote: creator.dailyNote,
+                            rotatingNotes: creator.rotatingNotes,
+                          },
+                        })
+                      );
+                    } catch {
+                      // Ignore storage errors
+                    }
                     setAuthMode('signup');
                     setShowAuthModal(true);
                   }}
@@ -5634,6 +5673,94 @@ export default function OrbitBioPage({
                 </button>
               </div>
             )}
+
+            {/* 4 MODÈLES PRÊTS À L'EMPLOI EN 1 CLIC */}
+            <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold tracking-wide text-white">
+                  Modèles prêts à l’emploi
+                </span>
+                <span className="text-[10px] text-cyan-300/80 font-mono">1 clic</span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  {
+                    id: 'music',
+                    label: '🎵 Musicien / DJ',
+                    theme: 'nebula' as SpaceTheme,
+                    bpm: 118,
+                    note: 'Nouveau single disponible partout ✨',
+                    planets: [
+                      { ...INITIAL_PLANETS[0], id: 'preset-sp', label: 'Spotify', category: 'Musique', theme: 'emerald' as PlanetTheme, orbitPercent: 48, angle: 0.4, speed: 0.0022, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[1], id: 'preset-yt', label: 'Clips & Live', category: 'Vidéo', theme: 'rose' as PlanetTheme, orbitPercent: 68, angle: 2.1, speed: 0.0018, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Instagram', category: 'Réseaux', theme: 'violet' as PlanetTheme, orbitPercent: 84, angle: 3.9, speed: 0.0015, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[3], id: 'preset-bk', label: 'Booking / Dates', category: 'Scène', theme: 'amber' as PlanetTheme, orbitPercent: 96, angle: 5.2, speed: 0.0012, active: true, clicks: 0 },
+                    ],
+                  },
+                  {
+                    id: 'artist',
+                    label: '🎨 Artiste / Visuel',
+                    theme: 'aurora' as SpaceTheme,
+                    bpm: 84,
+                    note: 'Commandes & prints signés ouverts',
+                    planets: [
+                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Instagram', category: 'Art', theme: 'fuchsia' as PlanetTheme, orbitPercent: 50, angle: 0.5, speed: 0.002, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[3], id: 'preset-shop', label: 'Boutique Prints', category: 'Boutique', theme: 'amber' as PlanetTheme, orbitPercent: 70, angle: 2.3, speed: 0.0016, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[1], id: 'preset-pf', label: 'Portfolio', category: 'Art', theme: 'cyan' as PlanetTheme, orbitPercent: 88, angle: 4.2, speed: 0.0013, active: true, clicks: 0 },
+                    ],
+                  },
+                  {
+                    id: 'video',
+                    label: '🎬 Vidéo / Stream',
+                    theme: 'cyber' as SpaceTheme,
+                    bpm: 110,
+                    note: 'En live cette semaine — rejoins le chat',
+                    planets: [
+                      { ...INITIAL_PLANETS[1], id: 'preset-yt', label: 'YouTube', category: 'Vidéo', theme: 'rose' as PlanetTheme, orbitPercent: 50, angle: 0.3, speed: 0.0022, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[2], id: 'preset-tw', label: 'Twitch / TikTok', category: 'Vidéo', theme: 'violet' as PlanetTheme, orbitPercent: 72, angle: 2.4, speed: 0.0017, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[3], id: 'preset-dc', label: 'Discord / Collab', category: 'Communauté', theme: 'indigo' as PlanetTheme, orbitPercent: 90, angle: 4.5, speed: 0.0014, active: true, clicks: 0 },
+                    ],
+                  },
+                  {
+                    id: 'shop',
+                    label: '🛍️ Marque / Shop',
+                    theme: 'solar' as SpaceTheme,
+                    bpm: 92,
+                    note: 'Nouvelle collection en édition limitée',
+                    planets: [
+                      { ...INITIAL_PLANETS[3], id: 'preset-shop', label: 'Boutique', category: 'Boutique', theme: 'amber' as PlanetTheme, orbitPercent: 52, angle: 0.6, speed: 0.002, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Lookbook IG', category: 'Réseaux', theme: 'rose' as PlanetTheme, orbitPercent: 72, angle: 2.6, speed: 0.0016, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[0], id: 'preset-ct', label: 'Contact / Pro', category: 'Business', theme: 'cyan' as PlanetTheme, orbitPercent: 90, angle: 4.7, speed: 0.0013, active: true, clicks: 0 },
+                    ],
+                  },
+                ].map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => {
+                      if (
+                        typeof window !== 'undefined' &&
+                        !window.confirm(`Appliquer le modèle « ${preset.label} » ? Tes planètes actuelles seront remplacées par ce modèle prêt à l’emploi.`)
+                      ) {
+                        return;
+                      }
+                      setPlanets(preset.planets);
+                      setCreator((prev) => ({
+                        ...prev,
+                        spaceTheme: preset.theme,
+                        bpm: preset.bpm,
+                        dailyNote: preset.note,
+                        rotatingNotes: undefined,
+                      }));
+                      triggerToast(`Modèle ${preset.label} appliqué !`);
+                    }}
+                    className="px-2.5 py-2 rounded-xl bg-slate-950/85 hover:bg-cyan-500/15 border border-cyan-500/25 hover:border-cyan-400/55 text-[11px] font-bold text-cyan-100 text-left transition cursor-pointer truncate"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             {/* BANDEAU COMPACT ABONNEMENT PRO (EN MODE GRATUIT UNIQUEMENT) */}
             {!hasProAccess && (
@@ -7118,6 +7245,56 @@ export default function OrbitBioPage({
                 — garde tes outils dès <strong className="text-white">4,08 €/mois</strong> →
               </button>
             )}
+            {/* BILAN HEBDOMADAIRE MOTIVANT */}
+            <div className="rounded-2xl bg-linear-to-r from-cyan-500/12 via-slate-900/95 to-indigo-500/12 border border-cyan-400/35 p-3 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-bold">
+                  ✦ Bilan de la semaine
+                </span>
+                {detailedAnalytics && detailedAnalytics.trendPct !== null && (
+                  <span
+                    className={`text-[10px] font-mono font-bold ${
+                      detailedAnalytics.trendPct >= 0 ? 'text-emerald-300' : 'text-amber-300'
+                    }`}
+                  >
+                    {detailedAnalytics.trendPct >= 0 ? `+${detailedAnalytics.trendPct}%` : `${detailedAnalytics.trendPct}%`}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-200 leading-snug">
+                {(() => {
+                  const topP = [...planets].sort((a, b) => b.clicks - a.clicks)[0];
+                  const clicks7 = detailedAnalytics?.curr7Total ?? totalClicks;
+                  return (
+                    <>
+                      <strong className="text-white">{pageViews}</strong> visite{pageViews > 1 ? 's' : ''} et{' '}
+                      <strong className="text-cyan-200">{clicks7}</strong> clic{clicks7 > 1 ? 's' : ''} sur 7 jours
+                      {topP && topP.clicks > 0 ? (
+                        <>
+                          {' '}· planète star : <strong className="text-white">{topP.label}</strong>
+                        </>
+                      ) : null}
+                      {missionSubscribers.length > 0 ? (
+                        <>
+                          {' '}· <strong className="text-emerald-300">{missionSubscribers.length}</strong> fan{missionSubscribers.length > 1 ? 's' : ''} en Équipage
+                        </>
+                      ) : null}
+                      .
+                    </>
+                  );
+                })()}
+              </p>
+              {!isLifetimePro && !isFromAbout && pagePlan !== 'pro' && pageViews >= 50 && (
+                <button
+                  type="button"
+                  onClick={() => openProUpgrade('Passe en Annuel (-32 %, soit 4,08 €/mois) pour sécuriser ton univers toute l’année.')}
+                  className="text-[10px] font-bold text-amber-300 hover:text-amber-200 hover:underline cursor-pointer"
+                >
+                  ✦ Passe en annuel à 4,08 €/mois (-32 %) →
+                </button>
+              )}
+            </div>
+
             {/* 4 KPI CARDS */}
             {!isPageOwner ? (
             <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
