@@ -3800,7 +3800,7 @@ export default function OrbitBioPage({
         ) : !isListView ? (
           <>
             {(activeNote || (pageSlug === 'home' && !authUser && !dismissedHomeWelcome && onboardingStep === null && !showAuthModal)) && (
-              <div className="absolute top-0.5 sm:top-1.5 inset-x-0 z-20 pointer-events-none flex flex-col items-center justify-center gap-1.5 px-3">
+              <div className="absolute top-4 sm:top-8 inset-x-0 z-20 pointer-events-none flex flex-col items-center justify-center gap-1.5 px-3">
                 {activeNote ? (
                   <div
                     style={{
