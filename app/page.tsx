@@ -3800,7 +3800,7 @@ export default function OrbitBioPage({
         ) : !isListView ? (
           <>
             {(activeNote || (pageSlug === 'home' && !authUser && !dismissedHomeWelcome && onboardingStep === null && !showAuthModal)) && (
-              <div className="flex flex-col items-center justify-center gap-2 z-20 -mt-9 sm:mt-0 mb-0.5 sm:mb-2">
+              <div className="absolute top-0.5 sm:top-1.5 inset-x-0 z-20 pointer-events-none flex flex-col items-center justify-center gap-1.5 px-3">
                 {activeNote ? (
                   <div
                     style={{
@@ -3817,7 +3817,7 @@ export default function OrbitBioPage({
                     }}
                     className={`${
                       notesList.length === 1 ? 'capsule-breath' : ''
-                    } max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-[11px] text-cyan-100/90 shadow-sm flex items-center gap-1.5`}
+                    } pointer-events-auto max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-[11px] text-cyan-100/90 shadow-sm flex items-center gap-1.5`}
                   >
                     <span className="shrink-0">💭</span>
                     <span className="truncate">{activeNote}</span>
@@ -3825,7 +3825,7 @@ export default function OrbitBioPage({
                 ) : null}
 
                 {pageSlug === 'home' && !authUser && !dismissedHomeWelcome && onboardingStep === null && !showAuthModal && (
-                  <div className="flex items-center gap-2 max-w-xs sm:max-w-md rounded-2xl bg-slate-950/88 backdrop-blur-xl border border-cyan-400/45 px-3 py-1.5 shadow-[0_0_24px_rgba(34,211,238,0.2)]">
+                  <div className="pointer-events-auto flex items-center gap-2 max-w-xs sm:max-w-md rounded-2xl bg-slate-950/88 backdrop-blur-xl border border-cyan-400/45 px-3 py-1.5 shadow-[0_0_24px_rgba(34,211,238,0.2)]">
                     <div className="min-w-0 flex-1">
                       <span className="text-[11px] font-extrabold text-white">✦ Bienvenue sur ORB.bio</span>
                       <span className="text-[10px] text-cyan-200/85 ml-1.5 hidden sm:inline">
