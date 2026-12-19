@@ -462,6 +462,7 @@ export default function OrbitBioPage({
   } | null>(null);
   const [isPwaInstalled, setIsPwaInstalled] = useState(false);
   const [showPwaGuide, setShowPwaGuide] = useState(false);
+  const [dismissedHomeWelcome, setDismissedHomeWelcome] = useState(false);
   const [missionEmail, setMissionEmail] = useState('');
   const [missionJoined, setMissionJoined] = useState(false);
   const [missionLoading, setMissionLoading] = useState(false);
@@ -8306,6 +8307,37 @@ export default function OrbitBioPage({
                 <span>{ui.hyperspaceJump}</span>
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* PETIT MESSAGE DE BIENVENUE SUR LA MAQUETTE ORB.BIO (VISITEURS NON CONNECTÉS) */}
+      {pageSlug === 'home' && !authUser && !dismissedHomeWelcome && onboardingStep === null && !showAuthModal && (
+        <div className="fixed bottom-4 inset-x-0 z-30 flex justify-center px-3 pointer-events-none">
+          <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 max-w-md w-full sm:w-auto rounded-2xl bg-slate-950/90 backdrop-blur-xl border border-cyan-400/45 px-3.5 py-2.5 shadow-[0_0_28px_rgba(34,211,238,0.22)]">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-extrabold text-white truncate">
+                ✦ Bienvenue sur ORB.bio
+              </div>
+              <p className="text-[11px] text-cyan-200/85 leading-snug">
+                Connecte-toi pour créer ton propre système solaire gratuitement.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAuthModal(true)}
+              className="px-3 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-[11px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
+            >
+              Se connecter
+            </button>
+            <button
+              type="button"
+              onClick={() => setDismissedHomeWelcome(true)}
+              aria-label="Fermer le message de bienvenue"
+              className="text-slate-400 hover:text-white text-xs px-1 cursor-pointer shrink-0"
+            >
+              ✕
+            </button>
           </div>
         </div>
       )}
