@@ -3817,7 +3817,7 @@ export default function OrbitBioPage({
                     }}
                     className={`${
                       notesList.length === 1 ? 'capsule-breath' : ''
-                    } pointer-events-auto max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-[11px] text-cyan-100/90 shadow-sm flex items-center gap-1.5`}
+                    } ${pageSlug === 'home' ? 'hidden sm:flex' : 'flex'} pointer-events-auto max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-[11px] text-cyan-100/90 shadow-sm items-center gap-1.5`}
                   >
                     <span className="shrink-0">💭</span>
                     <span className="truncate">{activeNote}</span>
