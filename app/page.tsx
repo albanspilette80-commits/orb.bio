@@ -2016,28 +2016,26 @@ export default function OrbitBioPage({
       setFollowerCount(24);
       setFollowersList([]);
       setDetailedAnalytics({
-        totalClicks7d: 312,
-        prevClicks7d: 248,
+        curr7Total: 312,
+        prev7Total: 248,
         trendPct: 26,
-        avgDailyClicks: 44.6,
+        avgPerDay: 44.6,
         bestDayLabel: 'Sam',
-        bestDayClicks: 68,
-        dailyBuckets: [
-          { date: '2026-12-13', label: 'Dim', count: 34 },
-          { date: '2026-12-14', label: 'Lun', count: 41 },
-          { date: '2026-12-15', label: 'Mar', count: 38 },
-          { date: '2026-12-16', label: 'Mer', count: 49 },
-          { date: '2026-12-17', label: 'Jeu', count: 42 },
-          { date: '2026-12-18', label: 'Ven', count: 40 },
-          { date: '2026-12-19', label: 'Sam', count: 68 },
+        days7: [
+          { dayKey: '2026-12-13', label: 'Dim', count: 34 },
+          { dayKey: '2026-12-14', label: 'Lun', count: 41 },
+          { dayKey: '2026-12-15', label: 'Mar', count: 38 },
+          { dayKey: '2026-12-16', label: 'Mer', count: 49 },
+          { dayKey: '2026-12-17', label: 'Jeu', count: 42 },
+          { dayKey: '2026-12-18', label: 'Ven', count: 40 },
+          { dayKey: '2026-12-19', label: 'Sam', count: 68 },
         ],
-        hourSlots: [
-          { label: 'Nuit (00h-06h)', count: 22 },
-          { label: 'Matin (06h-12h)', count: 54 },
-          { label: 'Après-midi (12h-18h)', count: 108 },
-          { label: 'Soir (18h-00h)', count: 128 },
+        timeSlots: [
+          { id: 'night', label: 'Nuit (00h-06h)', count: 22 },
+          { id: 'morning', label: 'Matin (06h-12h)', count: 54 },
+          { id: 'afternoon', label: 'Après-midi (12h-18h)', count: 108 },
+          { id: 'evening', label: 'Soir (18h-00h)', count: 128 },
         ],
-        planetBreakdown: {},
       });
       return;
     }
