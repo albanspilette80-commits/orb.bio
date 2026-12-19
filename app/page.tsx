@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -5024,6 +5024,18 @@ export default function OrbitBioPage({
             </div>
             )}
 
+            {!isPageOwner && !authUser && (
+              <div className="text-center">
+                <Link
+                  href="/about"
+                  onClick={() => setShowCreatorModal(false)}
+                  className="text-[11px] font-semibold text-cyan-300/85 hover:text-cyan-200 transition"
+                >
+                  Crée ton propre système solaire <strong className="text-white">ORB</strong> en 30 sec →
+                </Link>
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -5587,6 +5599,29 @@ export default function OrbitBioPage({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto py-3 space-y-4 pr-1">
+            {pageSlug === 'home' && !authUser && (
+              <div className="rounded-2xl bg-linear-to-r from-cyan-500/20 via-slate-900/95 to-blue-500/20 border border-cyan-400/50 px-3 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_0_18px_rgba(34,211,238,0.18)]">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-extrabold text-cyan-100 truncate">
+                    Mode démo en direct
+                  </div>
+                  <p className="text-[10px] text-slate-300 leading-snug">
+                    Crée ton compte gratuit pour sauvegarder ton univers.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('signup');
+                    setShowAuthModal(true);
+                  }}
+                  className="px-2.5 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-[10px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
+                >
+                  ✦ Garder (gratuit)
+                </button>
+              </div>
+            )}
+
             {/* BANDEAU COMPACT ABONNEMENT PRO (EN MODE GRATUIT UNIQUEMENT) */}
             {!hasProAccess && (
               <div className="rounded-2xl bg-linear-to-r from-amber-500/15 via-slate-900/95 to-cyan-500/15 border border-amber-400/45 px-3 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_0_16px_rgba(245,158,11,0.14)]">
@@ -7054,6 +7089,22 @@ export default function OrbitBioPage({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto py-3 space-y-3 pr-0.5">
+            {pagePlan === 'trial' && trialDaysLeft > 0 && trialDaysLeft <= 3 && !isFromAbout && (
+              <button
+                type="button"
+                onClick={() =>
+                  openProUpgrade(
+                    `Plus que ${trialDaysLeft} jour${trialDaysLeft > 1 ? 's' : ''} d’essai PRO — garde tes planètes illimitées et tes analytics dès 4,08 €/mois.`
+                  )
+                }
+                className="w-full text-left rounded-2xl bg-linear-to-r from-amber-500/20 via-slate-900/95 to-orange-500/20 border border-amber-400/55 px-3 py-2 text-[11px] text-amber-100 hover:brightness-110 transition cursor-pointer"
+              >
+                <span className="font-extrabold text-amber-200">
+                  ⏳ Plus que {trialDaysLeft} jour{trialDaysLeft > 1 ? 's' : ''} d’essai PRO
+                </span>{' '}
+                — garde tes outils dès <strong className="text-white">4,08 €/mois</strong> →
+              </button>
+            )}
             {/* 4 KPI CARDS */}
             {!isPageOwner ? (
             <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
@@ -8791,6 +8842,7 @@ export default function OrbitBioPage({
                     </span>
                     <span>Annuel</span>
                     <span className="text-[11px] font-mono text-amber-200">49 € / an</span>
+                    <span className="text-[9px] text-emerald-300/90 font-semibold">soit 4,08 € / mois</span>
                   </button>
                 </div>
                 <button

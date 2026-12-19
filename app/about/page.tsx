@@ -109,7 +109,7 @@ export default function AboutPage() {
             </Link>
           </div>
           <p className="text-[11px] font-semibold text-emerald-300/90">
-            ✓ 100 % gratuit pour démarrer · Aucune carte bancaire requise
+            ✓ Adopté par des musiciens, artistes visuels &amp; créateurs · 100 % gratuit, sans carte bancaire · Prêt en 60 secondes
           </p>
         </section>
 
