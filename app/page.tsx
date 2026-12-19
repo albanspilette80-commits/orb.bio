@@ -3798,7 +3798,7 @@ export default function OrbitBioPage({
         ) : !isListView ? (
           <>
             {(activeNote || (pageSlug === 'home' && !authUser && !dismissedHomeWelcome && onboardingStep === null && !showAuthModal)) && (
-              <div className="flex flex-col items-center justify-center gap-2 z-20 -mt-6 sm:-mt-5 mb-1">
+              <div className="flex flex-col items-center justify-center gap-2 z-20 -mt-9 sm:mt-0 mb-0.5 sm:mb-2">
                 {activeNote ? (
                   <div
                     style={{
@@ -3857,7 +3857,7 @@ export default function OrbitBioPage({
             >
             <div
               ref={solarSystemRef}
-              className={`relative flex items-center justify-center w-[21rem] h-[21rem] sm:w-[clamp(26rem,68vw,42rem)] sm:h-[clamp(20rem,58dvh,31rem)] shrink-0 transition ${
+              className={`relative flex items-center justify-center w-[20rem] h-[20rem] sm:w-[clamp(24rem,62vw,38rem)] sm:h-[clamp(17.5rem,48dvh,26.5rem)] shrink-0 transition ${
                 onboardingStep === 1 || onboardingStep === 2 || onboardingStep === 8
                   ? 'rounded-full ring-2 ring-cyan-300/80 shadow-[0_0_45px_rgba(34,211,238,0.35)]'
                   : proTourStep === 4
