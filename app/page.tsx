@@ -5697,57 +5697,57 @@ export default function OrbitBioPage({
                 <span className="text-[10px] text-cyan-300/80 font-mono">1 clic</span>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
-                {[
+                {([
                   {
                     id: 'music',
                     label: '🎵 Musicien / DJ',
-                    theme: 'nebula' as SpaceTheme,
+                    theme: 'nebula' as const,
                     bpm: 118,
                     note: 'Nouveau single disponible partout ✨',
                     planets: [
-                      { ...INITIAL_PLANETS[0], id: 'preset-sp', label: 'Spotify', category: 'Musique', theme: 'emerald' as PlanetTheme, orbitPercent: 48, angle: 0.4, speed: 0.0022, active: true, clicks: 0 },
-                      { ...INITIAL_PLANETS[1], id: 'preset-yt', label: 'Clips & Live', category: 'Vidéo', theme: 'rose' as PlanetTheme, orbitPercent: 68, angle: 2.1, speed: 0.0018, active: true, clicks: 0 },
-                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Instagram', category: 'Réseaux', theme: 'violet' as PlanetTheme, orbitPercent: 84, angle: 3.9, speed: 0.0015, active: true, clicks: 0 },
-                      { ...INITIAL_PLANETS[3], id: 'preset-bk', label: 'Booking / Dates', category: 'Scène', theme: 'amber' as PlanetTheme, orbitPercent: 96, angle: 5.2, speed: 0.0012, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[0], id: 'preset-sp', label: 'Spotify', category: 'Musique', theme: 'emerald' as const, orbitPercent: 48, angle: 0.4, speed: 0.0022, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[1], id: 'preset-yt', label: 'Clips & Live', category: 'Vidéo', theme: 'crimson' as const, orbitPercent: 68, angle: 2.1, speed: 0.0018, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Instagram', category: 'Réseaux', theme: 'royal' as const, orbitPercent: 84, angle: 3.9, speed: 0.0015, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[3], id: 'preset-bk', label: 'Booking / Dates', category: 'Scène', theme: 'amber' as const, orbitPercent: 96, angle: 5.2, speed: 0.0012, active: true, clicks: 0 },
                     ],
                   },
                   {
                     id: 'artist',
                     label: '🎨 Artiste / Visuel',
-                    theme: 'aurora' as SpaceTheme,
+                    theme: 'emerald' as const,
                     bpm: 84,
                     note: 'Commandes & prints signés ouverts',
                     planets: [
-                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Instagram', category: 'Art', theme: 'fuchsia' as PlanetTheme, orbitPercent: 50, angle: 0.5, speed: 0.002, active: true, clicks: 0 },
-                      { ...INITIAL_PLANETS[3], id: 'preset-shop', label: 'Boutique Prints', category: 'Boutique', theme: 'amber' as PlanetTheme, orbitPercent: 70, angle: 2.3, speed: 0.0016, active: true, clicks: 0 },
-                      { ...INITIAL_PLANETS[1], id: 'preset-pf', label: 'Portfolio', category: 'Art', theme: 'cyan' as PlanetTheme, orbitPercent: 88, angle: 4.2, speed: 0.0013, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Instagram', category: 'Art', theme: 'prism' as const, orbitPercent: 50, angle: 0.5, speed: 0.002, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[3], id: 'preset-shop', label: 'Boutique Prints', category: 'Boutique', theme: 'amber' as const, orbitPercent: 70, angle: 2.3, speed: 0.0016, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[1], id: 'preset-pf', label: 'Portfolio', category: 'Art', theme: 'cyber' as const, orbitPercent: 88, angle: 4.2, speed: 0.0013, active: true, clicks: 0 },
                     ],
                   },
                   {
                     id: 'video',
                     label: '🎬 Vidéo / Stream',
-                    theme: 'cyber' as SpaceTheme,
+                    theme: 'cyber' as const,
                     bpm: 110,
                     note: 'En live cette semaine — rejoins le chat',
                     planets: [
-                      { ...INITIAL_PLANETS[1], id: 'preset-yt', label: 'YouTube', category: 'Vidéo', theme: 'rose' as PlanetTheme, orbitPercent: 50, angle: 0.3, speed: 0.0022, active: true, clicks: 0 },
-                      { ...INITIAL_PLANETS[2], id: 'preset-tw', label: 'Twitch / TikTok', category: 'Vidéo', theme: 'violet' as PlanetTheme, orbitPercent: 72, angle: 2.4, speed: 0.0017, active: true, clicks: 0 },
-                      { ...INITIAL_PLANETS[3], id: 'preset-dc', label: 'Discord / Collab', category: 'Communauté', theme: 'indigo' as PlanetTheme, orbitPercent: 90, angle: 4.5, speed: 0.0014, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[1], id: 'preset-yt', label: 'YouTube', category: 'Vidéo', theme: 'crimson' as const, orbitPercent: 50, angle: 0.3, speed: 0.0022, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[2], id: 'preset-tw', label: 'Twitch / TikTok', category: 'Vidéo', theme: 'royal' as const, orbitPercent: 72, angle: 2.4, speed: 0.0017, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[3], id: 'preset-dc', label: 'Discord / Collab', category: 'Communauté', theme: 'eclipse' as const, orbitPercent: 90, angle: 4.5, speed: 0.0014, active: true, clicks: 0 },
                     ],
                   },
                   {
                     id: 'shop',
                     label: '🛍️ Marque / Shop',
-                    theme: 'solar' as SpaceTheme,
+                    theme: 'supernova' as const,
                     bpm: 92,
                     note: 'Nouvelle collection en édition limitée',
                     planets: [
-                      { ...INITIAL_PLANETS[3], id: 'preset-shop', label: 'Boutique', category: 'Boutique', theme: 'amber' as PlanetTheme, orbitPercent: 52, angle: 0.6, speed: 0.002, active: true, clicks: 0 },
-                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Lookbook IG', category: 'Réseaux', theme: 'rose' as PlanetTheme, orbitPercent: 72, angle: 2.6, speed: 0.0016, active: true, clicks: 0 },
-                      { ...INITIAL_PLANETS[0], id: 'preset-ct', label: 'Contact / Pro', category: 'Business', theme: 'cyan' as PlanetTheme, orbitPercent: 90, angle: 4.7, speed: 0.0013, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[3], id: 'preset-shop', label: 'Boutique', category: 'Boutique', theme: 'amber' as const, orbitPercent: 52, angle: 0.6, speed: 0.002, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Lookbook IG', category: 'Réseaux', theme: 'crimson' as const, orbitPercent: 72, angle: 2.6, speed: 0.0016, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[0], id: 'preset-ct', label: 'Contact / Pro', category: 'Business', theme: 'cyber' as const, orbitPercent: 90, angle: 4.7, speed: 0.0013, active: true, clicks: 0 },
                     ],
                   },
-                ].map((preset) => (
+                ] satisfies Array<{ id: string; label: string; theme: SpaceTheme; bpm: number; note: string; planets: Planet[] }>).map((preset) => (
                   <button
                     key={preset.id}
                     type="button"

@@ -25,15 +25,15 @@ function classifyLink(url: string, rawLabel: string) {
     return { label: label || 'Musique', category: 'Musique', theme: 'emerald' as const };
   }
   if (/youtube|youtu\.be|twitch|tiktok|vimeo/.test(u)) {
-    return { label: label || 'Vidéo', category: 'Vidéo', theme: 'rose' as const };
+    return { label: label || 'Vidéo', category: 'Vidéo', theme: 'crimson' as const };
   }
   if (/instagram|twitter|x\.com|threads|facebook|snapchat|linkedin/.test(u)) {
-    return { label: label || 'Réseaux', category: 'Réseaux', theme: 'violet' as const };
+    return { label: label || 'Réseaux', category: 'Réseaux', theme: 'royal' as const };
   }
   if (/shop|store|merch|shopify|etsy|bigcartel|gumroad|ticket|billet|shotgun|dice\.fm/.test(u)) {
     return { label: label || 'Boutique', category: 'Boutique', theme: 'amber' as const };
   }
-  return { label, category: 'Liens', theme: 'cyan' as const };
+  return { label, category: 'Liens', theme: 'cyber' as const };
 }
 
 export async function POST(req: NextRequest) {
@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
       url: string;
       label: string;
       category: string;
-      theme: 'emerald' | 'rose' | 'violet' | 'amber' | 'cyan';
+      theme: 'emerald' | 'crimson' | 'royal' | 'amber' | 'cyber';
     }> = [];
 
     let match: RegExpExecArray | null;
