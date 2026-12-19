@@ -1797,7 +1797,6 @@ export default function OrbitBioPage({
         window.history.replaceState({}, '', nextUrl);
       }
       if (pageSlug !== 'home' && window.localStorage.getItem('orb-show-onboarding') === '1') {
-        window.localStorage.removeItem('orb-show-onboarding');
         setOnboardingStep(0);
       }
       const viewKey = `orb-viewed-${pageSlug}`;
@@ -2047,6 +2046,18 @@ export default function OrbitBioPage({
       setShowPwaGuide((v) => !v);
     }
   };
+
+  useEffect(() => {
+    if (!authUser || !isPageOwner || pageSlug === 'home' || isFromAbout) return;
+    try {
+      const doneKey = `orb-onboarding-completed-${authUser.id}`;
+      if (window.localStorage.getItem(doneKey) !== '1') {
+        setOnboardingStep((prev) => (prev === null ? 0 : prev));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [authUser, isPageOwner, pageSlug, isFromAbout]);
 
   useEffect(() => {
     if (drawerMode !== 'analytics' || !canViewStats) return;
@@ -8942,7 +8953,17 @@ export default function OrbitBioPage({
                 </span>
                 <button
                   type="button"
-                  onClick={() => setOnboardingStep(null)}
+                  onClick={() => {
+                    try {
+                      if (authUser) {
+                        window.localStorage.setItem(`orb-onboarding-completed-${authUser.id}`, '1');
+                      }
+                      window.localStorage.removeItem('orb-show-onboarding');
+                    } catch {
+                      // Ignore storage errors
+                    }
+                    setOnboardingStep(null);
+                  }}
                   className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
                 >
                   Passer ✕
@@ -8983,6 +9004,14 @@ export default function OrbitBioPage({
                     type="button"
                     onClick={() => {
                       if (isLast) {
+                        try {
+                          if (authUser) {
+                            window.localStorage.setItem(`orb-onboarding-completed-${authUser.id}`, '1');
+                          }
+                          window.localStorage.removeItem('orb-show-onboarding');
+                        } catch {
+                          // Ignore storage errors
+                        }
                         setOnboardingStep(null);
                       } else {
                         setOnboardingStep((s) => (s === null ? 0 : s + 1));
