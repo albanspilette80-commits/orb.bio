@@ -3712,7 +3712,7 @@ export default function OrbitBioPage({
           <button
             type="button"
             onClick={() => setIsPaused((p) => !p)}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center justify-center ${
+            className={`${pageSlug === 'home' ? 'hidden sm:flex' : 'flex'} px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer items-center justify-center ${
               isPaused
                 ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
                 : 'bg-slate-950/80 text-cyan-200/85 border-cyan-500/25 hover:border-cyan-400'
@@ -3730,7 +3730,7 @@ export default function OrbitBioPage({
               setSoundEnabled(next);
               triggerToast(next ? 'Son spatial activé' : 'Son spatial coupé');
             }}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center justify-center ${
+            className={`${pageSlug === 'home' ? 'hidden sm:flex' : 'flex'} px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer items-center justify-center ${
               soundEnabled
                 ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
                 : 'bg-slate-950/80 text-cyan-200/80 border-cyan-500/25 hover:border-cyan-400'
@@ -3757,7 +3757,7 @@ export default function OrbitBioPage({
           <button
             type="button"
             onClick={() => setShowConstellationModal(true)}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center justify-center ${
+            className={`${pageSlug === 'home' ? 'hidden sm:flex' : 'flex'} px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer items-center justify-center ${
               showConstellationModal
                 ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
                 : 'bg-slate-950/80 text-cyan-200/80 border-cyan-500/25 hover:border-cyan-400'
@@ -7388,7 +7388,7 @@ export default function OrbitBioPage({
                 boxShadow: isPlayingAudio ? `0 0 16px ${accentColor}45` : `0 0 12px ${accentColor}22`,
                 animationDuration: `${bpmSeconds}s`,
               }}
-              className="bpm-star flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border text-xs font-semibold text-cyan-100 transition cursor-pointer"
+              className={`bpm-star ${pageSlug === 'home' ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border text-xs font-semibold text-cyan-100 transition cursor-pointer`}
               aria-label="Ouvrir le lecteur audio"
             >
               <span
