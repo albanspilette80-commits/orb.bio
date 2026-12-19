@@ -3582,14 +3582,6 @@ export default function OrbitBioPage({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {pageSlug === 'home' && (
-              <Link
-                href="/about"
-                className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/80 hover:bg-slate-800 text-cyan-200 border border-cyan-500/30 hover:border-cyan-400 transition"
-              >
-                Découvrir
-              </Link>
-            )}
             <button
               type="button"
               onClick={() => setIsListView((v) => !v)}
@@ -4322,7 +4314,7 @@ export default function OrbitBioPage({
             </span>
           </button>
 
-          {!hasProAccess && pageSlug !== 'home' && (
+          {((!hasProAccess && pageSlug !== 'home') || (pageSlug === 'home' && !authUser)) && (
             <Link
               href="/about"
               className="px-3 py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/35 text-[11px] font-semibold text-cyan-200/90 hover:text-white transition shadow-md"
