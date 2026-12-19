@@ -467,9 +467,8 @@ export default function OrbitBioPage({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (
-      pageSlug !== 'home' &&
-      (new URLSearchParams(window.location.search).get('from') === 'about' ||
-        document.referrer.includes('/about'))
+      new URLSearchParams(window.location.search).get('from') === 'about' ||
+      document.referrer.includes('/about')
     ) {
       setIsFromAbout(true);
     } else {
@@ -1707,7 +1706,7 @@ export default function OrbitBioPage({
     }
   };
 
-  const canEdit = (isPageOwner || isSuperAdmin || pageSlug === 'home') && !isFromAbout;
+  const canEdit = pageSlug === 'home' || ((isPageOwner || isSuperAdmin) && !isFromAbout);
   const canViewStats = canEdit || isFromAbout;
 
   const LIFETIME_PRO_SLUGS = new Set(['home', '2ken', 'el', 'loupbellem', 'yume']);
