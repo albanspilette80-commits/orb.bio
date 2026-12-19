@@ -1704,7 +1704,8 @@ export default function OrbitBioPage({
     }
   };
 
-  const canEdit = isPageOwner || isSuperAdmin || pageSlug === 'home' || isFromAbout;
+  const canEdit = (isPageOwner || isSuperAdmin || pageSlug === 'home') && !isFromAbout;
+  const canViewStats = canEdit || isFromAbout;
 
   const LIFETIME_PRO_SLUGS = new Set(['home', '2ken', 'el', 'loupbellem', 'yume']);
   const isLifetimePro = LIFETIME_PRO_SLUGS.has(pageSlug.toLowerCase());
@@ -2007,7 +2008,39 @@ export default function OrbitBioPage({
   };
 
   useEffect(() => {
-    if (drawerMode !== 'analytics' || !canEdit) return;
+    if (drawerMode !== 'analytics' || !canViewStats) return;
+    if (isFromAbout) {
+      // Données de démonstration fictives (aucun accès à la base de données privée)
+      setPageViews(1248);
+      setEnergyCount(86);
+      setFollowerCount(24);
+      setFollowersList([]);
+      setDetailedAnalytics({
+        totalClicks7d: 312,
+        prevClicks7d: 248,
+        trendPct: 26,
+        avgDailyClicks: 44.6,
+        bestDayLabel: 'Sam',
+        bestDayClicks: 68,
+        dailyBuckets: [
+          { date: '2026-12-13', label: 'Dim', count: 34 },
+          { date: '2026-12-14', label: 'Lun', count: 41 },
+          { date: '2026-12-15', label: 'Mar', count: 38 },
+          { date: '2026-12-16', label: 'Mer', count: 49 },
+          { date: '2026-12-17', label: 'Jeu', count: 42 },
+          { date: '2026-12-18', label: 'Ven', count: 40 },
+          { date: '2026-12-19', label: 'Sam', count: 68 },
+        ],
+        hourSlots: [
+          { label: 'Nuit (00h-06h)', count: 22 },
+          { label: 'Matin (06h-12h)', count: 54 },
+          { label: 'Après-midi (12h-18h)', count: 108 },
+          { label: 'Soir (18h-00h)', count: 128 },
+        ],
+        planetBreakdown: {},
+      });
+      return;
+    }
     let active = true;
     loadFollowersOfSlug(pageSlug).then((rows) => {
       if (active) {
@@ -2018,7 +2051,7 @@ export default function OrbitBioPage({
     return () => {
       active = false;
     };
-  }, [drawerMode, canEdit, pageSlug]);
+  }, [drawerMode, canViewStats, isFromAbout, pageSlug]);
 
   const handleToggleFollowSlugTarget = (targetSlug: string) => {
     const slug = targetSlug.toLowerCase();
@@ -3620,7 +3653,6 @@ export default function OrbitBioPage({
             </button>
 
             {canEdit && (
-              <>
                 <button
                   type="button"
                   onClick={() => setDrawerMode((m) => (m === 'editor' ? 'none' : 'editor'))}
@@ -3636,7 +3668,8 @@ export default function OrbitBioPage({
                 >
                   {ui.edit}
                 </button>
-
+            )}
+            {canViewStats && (
                 <button
                   type="button"
                   onClick={() => setDrawerMode((m) => (m === 'analytics' ? 'none' : 'analytics'))}
@@ -3652,10 +3685,9 @@ export default function OrbitBioPage({
                 >
                   {ui.stats}
                 </button>
-              </>
             )}
 
-            {authUser && !isPageOwner && pageSlug !== 'home' && (
+            {authUser && !isPageOwner && pageSlug !== 'home' && !isFromAbout && (
               <button
                 type="button"
                 onClick={handleToggleFollow}
@@ -6861,8 +6893,8 @@ export default function OrbitBioPage({
         </aside>
       )}
 
-      {/* TIROIR STATISTIQUES AVANCÉES (CRÉATEUR CONNECTÉ OU ?admin=1) */}
-      {canEdit && drawerMode === 'analytics' && (
+      {/* TIROIR STATISTIQUES AVANCÉES (CRÉATEUR CONNECTÉ OU APERÇU /ABOUT) */}
+      {canViewStats && drawerMode === 'analytics' && (
         <aside className="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-cyan-500/25">
             <div className="flex items-center gap-2 min-w-0">
