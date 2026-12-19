@@ -5711,7 +5711,7 @@ export default function OrbitBioPage({
                 {([
                   {
                     id: 'music',
-                    label: '🎵 Musicien / DJ',
+                    label: 'Musicien / DJ',
                     theme: 'nebula' as const,
                     bpm: 118,
                     note: 'Nouveau single disponible partout ✨',
@@ -5724,7 +5724,7 @@ export default function OrbitBioPage({
                   },
                   {
                     id: 'artist',
-                    label: '🎨 Artiste / Visuel',
+                    label: 'Artiste / Visuel',
                     theme: 'emerald' as const,
                     bpm: 84,
                     note: 'Commandes & prints signés ouverts',
@@ -5736,7 +5736,7 @@ export default function OrbitBioPage({
                   },
                   {
                     id: 'video',
-                    label: '🎬 Vidéo / Stream',
+                    label: 'Vidéo / Stream',
                     theme: 'cyber' as const,
                     bpm: 110,
                     note: 'En live cette semaine — rejoins le chat',
@@ -5748,7 +5748,7 @@ export default function OrbitBioPage({
                   },
                   {
                     id: 'shop',
-                    label: '🛍️ Marque / Shop',
+                    label: 'Marque / Shop',
                     theme: 'supernova' as const,
                     bpm: 92,
                     note: 'Nouvelle collection en édition limitée',
