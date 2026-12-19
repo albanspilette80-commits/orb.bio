@@ -41,30 +41,32 @@ export default function AboutPage() {
       }}
     >
       <div className="w-full max-w-4xl space-y-12">
-        {/* TOP NAV */}
-        <header className="flex items-center justify-between gap-3">
-          <Link href="/?from=about" className="font-black text-lg tracking-tight text-white">
-            ORB
+        {/* TOP NAV ÉPURÉ — SYMBOLE ORB FIÈREMENT CENTRÉ */}
+        <header className="flex items-center justify-center pt-2">
+          <Link
+            href="/?from=about"
+            className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-slate-950/70 border border-cyan-400/30 shadow-[0_0_28px_rgba(34,211,238,0.2)] hover:border-cyan-300/60 transition"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/orb-icon.jpg"
+              alt="ORB"
+              className="w-8 h-8 rounded-xl object-cover border border-cyan-400/45 shadow-[0_0_16px_rgba(34,211,238,0.45)]"
+            />
+            <span className="font-black text-xl tracking-[0.18em] bg-linear-to-r from-white via-cyan-200 to-blue-400 bg-clip-text text-transparent">
+              ORB
+            </span>
           </Link>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/?from=about"
-              className="px-3 py-1.5 rounded-xl bg-slate-900/80 border border-cyan-500/30 hover:border-cyan-400 text-xs font-semibold text-cyan-200 transition"
-            >
-              Voir la démo
-            </Link>
-            <Link
-              href="/?signup=1"
-              className="px-3.5 py-1.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-extrabold text-xs hover:brightness-110 transition"
-            >
-              Créer mon univers
-            </Link>
-          </div>
         </header>
 
         {/* HERO */}
-        <section className="text-center space-y-5 pt-4">
-          <span className="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-[11px] font-mono uppercase tracking-wider text-cyan-200">
+        <section className="relative text-center space-y-5 pt-2">
+          {/* HALO AMBIANT TROUBLE DU SYMBOLE ORB EN ARRIÈRE-PLAN */}
+          <div className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-64 h-64 sm:w-80 sm:h-80 opacity-30 blur-2xl">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/orb-icon.jpg" alt="" aria-hidden="true" className="w-full h-full object-cover rounded-full" />
+          </div>
+          <span className="relative inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-[11px] font-mono uppercase tracking-wider text-cyan-200">
             Fini les listes de liens banales
           </span>
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">

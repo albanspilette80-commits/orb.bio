@@ -3670,8 +3670,16 @@ export default function OrbitBioPage({
                 <span className="w-2.5 h-2.5 rounded-full bg-slate-950" />
               </div>
             )}
-            <span className="font-bold tracking-wider text-xs sm:text-base bg-clip-text text-transparent bg-linear-to-r from-white via-cyan-300 to-blue-400 shrink-0">
-              ORB
+            <span className="inline-flex items-center gap-1.5 shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/orb-icon.jpg"
+                alt="ORB"
+                className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg object-cover border border-cyan-400/40 shadow-[0_0_12px_rgba(34,211,238,0.35)]"
+              />
+              <span className="font-bold tracking-wider text-xs sm:text-base bg-clip-text text-transparent bg-linear-to-r from-white via-cyan-300 to-blue-400">
+                ORB
+              </span>
             </span>
             <button
               type="button"
@@ -3894,9 +3902,14 @@ export default function OrbitBioPage({
       >
         {!isPageReady ? (
           <div className="flex flex-col items-center justify-center gap-3 py-20">
-            <div className="relative w-14 h-14 flex items-center justify-center">
+            <div className="relative w-16 h-16 flex items-center justify-center">
               <span className="absolute inset-0 rounded-full border-2 border-dashed border-cyan-400/70 animate-spin" />
-              <span className="w-6 h-6 rounded-full bg-white shadow-[0_0_24px_#22d3ee,0_0_48px_#818cf8]" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/orb-icon.jpg"
+                alt="ORB"
+                className="w-10 h-10 rounded-full object-cover shadow-[0_0_24px_#22d3ee]"
+              />
             </div>
           </div>
         ) : !isListView ? (
@@ -4429,9 +4442,13 @@ export default function OrbitBioPage({
           {(!hasProAccess || pageSlug === 'home') && (
             <Link
               href="/about"
-              className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/35 text-[10px] sm:text-[11px] font-semibold text-cyan-200/90 hover:text-white transition shadow-md whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/35 text-[10px] sm:text-[11px] font-semibold text-cyan-200/90 hover:text-white transition shadow-md whitespace-nowrap"
             >
-              Propulsé par <strong className="text-white">ORB</strong> →
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/orb-icon.jpg" alt="" aria-hidden="true" className="w-3.5 h-3.5 rounded-sm object-cover" />
+              <span>
+                Propulsé par <strong className="text-white">ORB</strong> →
+              </span>
             </Link>
           )}
 

@@ -45,9 +45,14 @@ export default function MeRedirectPage() {
 
   return (
     <main className="min-h-screen w-full bg-[#020617] text-white flex flex-col items-center justify-center gap-4 px-4">
-      <div className="relative w-14 h-14 flex items-center justify-center">
+      <div className="relative w-16 h-16 flex items-center justify-center">
         <span className="absolute inset-0 rounded-full border-2 border-dashed border-cyan-400/70 animate-spin" />
-        <span className="w-6 h-6 rounded-full bg-white shadow-[0_0_24px_#22d3ee,0_0_48px_#818cf8]" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/orb-icon.jpg"
+          alt="ORB"
+          className="w-10 h-10 rounded-full object-cover shadow-[0_0_24px_#22d3ee]"
+        />
       </div>
       <p className="text-xs font-mono tracking-widest uppercase text-cyan-200/90">
         Ouverture de ton système solaire…
