@@ -2292,17 +2292,18 @@ export default function OrbitBioPage({
       (typeof window !== 'undefined' &&
         (new URLSearchParams(window.location.search).get('from') === 'about' ||
           document.referrer.includes('/about')));
-    if (fromAboutNow) return;
-    setPlanets((prev) =>
-      prev.map((p) => (p.id === planetId ? { ...p, clicks: p.clicks + 1 } : p))
-    );
-    recordPlanetClick(pageSlug, planetId).then((realClicks) => {
-      if (typeof realClicks === 'number') {
-        setPlanets((prev) =>
-          prev.map((p) => (p.id === planetId ? { ...p, clicks: realClicks } : p))
-        );
-      }
-    });
+    if (!fromAboutNow) {
+      setPlanets((prev) =>
+        prev.map((p) => (p.id === planetId ? { ...p, clicks: p.clicks + 1 } : p))
+      );
+      recordPlanetClick(pageSlug, planetId).then((realClicks) => {
+        if (typeof realClicks === 'number') {
+          setPlanets((prev) =>
+            prev.map((p) => (p.id === planetId ? { ...p, clicks: realClicks } : p))
+          );
+        }
+      });
+    }
     playSpaceSound('planet');
     setBookingSent(false);
     setSecretInput('');
