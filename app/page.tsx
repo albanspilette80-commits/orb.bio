@@ -463,6 +463,16 @@ export default function OrbitBioPage({
   const [isPwaInstalled, setIsPwaInstalled] = useState(false);
   const [showPwaGuide, setShowPwaGuide] = useState(false);
   const [dismissedHomeWelcome, setDismissedHomeWelcome] = useState(false);
+  const [isFromAbout, setIsFromAbout] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (
+      new URLSearchParams(window.location.search).get('from') === 'about' ||
+      document.referrer.includes('/about')
+    ) {
+      setIsFromAbout(true);
+    }
+  }, [pageSlug]);
   const [isPageReady, setIsPageReady] = useState(
     () => pageSlug === 'home' || Boolean(initialCreator) || Boolean(CREATORS_DB[pageSlug])
   );
@@ -629,6 +639,7 @@ export default function OrbitBioPage({
 
   const handleSendChat = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isFromAbout) return;
     const trimmed = chatInput.trim();
     if (trimmed) {
       const author = canEdit ? creator.handle : chatAuthor.trim() || 'Visiteur';
@@ -1748,12 +1759,11 @@ export default function OrbitBioPage({
         setOnboardingStep(0);
       }
       const viewKey = `orb-viewed-${pageSlug}`;
-      const isShowcaseFromAbout =
-        new Set(['2ken', 'el', 'loupbellem']).has(pageSlug.toLowerCase()) &&
-        !authUser &&
-        (new URLSearchParams(window.location.search).get('from') === 'about' ||
-          document.referrer.includes('/about'));
-      if (!isShowcaseFromAbout && !window.sessionStorage.getItem(viewKey)) {
+      const fromAboutNow =
+        isFromAbout ||
+        new URLSearchParams(window.location.search).get('from') === 'about' ||
+        document.referrer.includes('/about');
+      if (!fromAboutNow && !window.sessionStorage.getItem(viewKey)) {
         window.sessionStorage.setItem(viewKey, '1');
         recordPageView(pageSlug).then((v) => {
           if (typeof v === 'number' && v > 0) setPageViews(v);
@@ -2062,7 +2072,7 @@ export default function OrbitBioPage({
 
   const handleJoinMission = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isPageOwner) return;
+    if (isPageOwner || isFromAbout) return;
     const clean = missionEmail.trim();
     if (!clean || !clean.includes('@')) {
       triggerToast('Entre une adresse email valide');
@@ -2156,6 +2166,10 @@ export default function OrbitBioPage({
   }, [pageSlug, authUser]);
 
   const handleSendForce = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (isFromAbout) {
+      triggerToast('Mode aperçu — interaction désactivée.');
+      return;
+    }
     if (hasSentEnergy || energySendingRef.current) {
       triggerToast(`Tu as déjà envoyé de la force à ${creator.handle}.`);
       return;
@@ -2236,13 +2250,12 @@ export default function OrbitBioPage({
     if (target && e) {
       spawnBurst(e.clientX, e.clientY, target.badgeColor, 12);
     }
-    const isShowcaseFromAbout =
-      typeof window !== 'undefined' &&
-      new Set(['2ken', 'el', 'loupbellem']).has(pageSlug.toLowerCase()) &&
-      !authUser &&
-      (new URLSearchParams(window.location.search).get('from') === 'about' ||
-        document.referrer.includes('/about'));
-    if (isShowcaseFromAbout) return;
+    const fromAboutNow =
+      isFromAbout ||
+      (typeof window !== 'undefined' &&
+        (new URLSearchParams(window.location.search).get('from') === 'about' ||
+          document.referrer.includes('/about')));
+    if (fromAboutNow) return;
     setPlanets((prev) =>
       prev.map((p) => (p.id === planetId ? { ...p, clicks: p.clicks + 1 } : p))
     );
@@ -3758,7 +3771,7 @@ export default function OrbitBioPage({
             <span>3D</span>
           </button>
 
-          {authUser && (
+          {authUser && !isFromAbout && (
           <button
             type="button"
             onClick={() => setShowConstellationModal(true)}
@@ -7332,6 +7345,11 @@ export default function OrbitBioPage({
               <div ref={chatEndRef} />
             </div>
 
+            {isFromAbout ? (
+              <div className="p-2.5 border-t border-cyan-500/20 bg-slate-900/60 text-center text-[11px] text-cyan-200/80">
+                Mode aperçu vitrine — lecture seule.
+              </div>
+            ) : (
             <form
               onSubmit={handleSendChat}
               className="p-2 border-t border-cyan-500/20 bg-slate-900/60 space-y-1.5"
@@ -7375,6 +7393,7 @@ export default function OrbitBioPage({
                 </button>
               </div>
             </form>
+            )}
         </div>
       )}
 
