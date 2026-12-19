@@ -467,10 +467,13 @@ export default function OrbitBioPage({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (
-      new URLSearchParams(window.location.search).get('from') === 'about' ||
-      document.referrer.includes('/about')
+      pageSlug !== 'home' &&
+      (new URLSearchParams(window.location.search).get('from') === 'about' ||
+        document.referrer.includes('/about'))
     ) {
       setIsFromAbout(true);
+    } else {
+      setIsFromAbout(false);
     }
   }, [pageSlug]);
   const [isPageReady, setIsPageReady] = useState(
