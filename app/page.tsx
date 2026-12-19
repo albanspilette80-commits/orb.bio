@@ -390,6 +390,117 @@ function getDomainFromUrl(rawUrl: string): string | null {
   }
 }
 
+function resolveMediaEmbed(rawUrl?: string): { kind: 'audio' | 'iframe'; src: string; height: number } | null {
+  const input = (rawUrl || '').trim();
+  if (!input) return null;
+
+  if (/^(blob:|data:audio)/i.test(input)) {
+    return { kind: 'audio', src: input, height: 54 };
+  }
+
+  const withProto = /^https?:\/\//i.test(input) ? input : `https://${input}`;
+  let u: URL;
+  try {
+    u = new URL(withProto);
+  } catch {
+    return null;
+  }
+  const host = u.hostname.toLowerCase();
+  const full = u.toString();
+
+  // Spotify (including mobile /intl-fr/ links)
+  const spMatch = full.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]+)/i);
+  if (spMatch) {
+    return {
+      kind: 'iframe',
+      src: `https://open.spotify.com/embed/${spMatch[1].toLowerCase()}/${spMatch[2]}?utm_source=generator&theme=0`,
+      height: spMatch[1].toLowerCase() === 'track' ? 152 : 232,
+    };
+  }
+
+  // YouTube / YouTube Music / Shorts / youtu.be
+  const ytMatch =
+    full.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/|music\.youtube\.com\/watch\?.*v=)([A-Za-z0-9_-]{11})/i);
+  if (ytMatch) {
+    return {
+      kind: 'iframe',
+      src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`,
+      height: 185,
+    };
+  }
+
+  // SoundCloud
+  if (host.includes('soundcloud.com')) {
+    if (host === 'w.soundcloud.com') {
+      return { kind: 'iframe', src: full, height: 120 };
+    }
+    return {
+      kind: 'iframe',
+      src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(full)}&color=%2322d3ee&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false`,
+      height: 120,
+    };
+  }
+
+  // Apple Music
+  if (host === 'music.apple.com' || host === 'embed.music.apple.com') {
+    return {
+      kind: 'iframe',
+      src: full.replace('://music.apple.com', '://embed.music.apple.com'),
+      height: 150,
+    };
+  }
+
+  // Deezer
+  const dzMatch = full.match(/deezer\.com\/(?:[a-z]{2}\/)?(track|album|playlist|artist)\/(\d+)/i);
+  if (dzMatch) {
+    return {
+      kind: 'iframe',
+      src: `https://widget.deezer.com/widget/dark/${dzMatch[1].toLowerCase()}/${dzMatch[2]}`,
+      height: 110,
+    };
+  }
+
+  // Vimeo
+  const vmMatch = full.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+  if (vmMatch) {
+    return {
+      kind: 'iframe',
+      src: `https://player.vimeo.com/video/${vmMatch[1]}`,
+      height: 185,
+    };
+  }
+
+  // TikTok
+  const ttMatch = full.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/i);
+  if (ttMatch) {
+    return {
+      kind: 'iframe',
+      src: `https://www.tiktok.com/embed/v2/${ttMatch[1]}`,
+      height: 310,
+    };
+  }
+
+  // Dropbox direct audio
+  if (host.includes('dropbox.com')) {
+    const rawDropbox = full.replace(/[?&]dl=[01]/g, '');
+    const sep = rawDropbox.includes('?') ? '&' : '?';
+    return { kind: 'audio', src: `${rawDropbox}${sep}raw=1`, height: 54 };
+  }
+
+  // Google Drive direct audio
+  const gdMatch = full.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/i);
+  if (gdMatch) {
+    return { kind: 'audio', src: `https://drive.google.com/uc?export=download&id=${gdMatch[1]}`, height: 54 };
+  }
+
+  // Direct audio extensions or Supabase storage
+  if (/\.(mp3|wav|ogg|m4a|aac|flac|webm)(\?|$)/i.test(full) || host.includes('supabase.co')) {
+    return { kind: 'audio', src: full, height: 54 };
+  }
+
+  return { kind: 'iframe', src: full, height: 152 };
+}
+
 function formatCountdown(releaseDate: string, nowMs: number): { label: string; isLive: boolean } | null {
   if (!nowMs) return null;
   const target = Date.parse(releaseDate);
@@ -2517,6 +2628,8 @@ export default function OrbitBioPage({
   const activeTrack =
     audioTrackList.length > 0 ? audioTrackList[trackIdx % audioTrackList.length] : null;
   const normalizedAudioUrl = activeTrack?.url || '';
+  const activeAudioMedia = useMemo(() => resolveMediaEmbed(normalizedAudioUrl), [normalizedAudioUrl]);
+  const directAudioSrc = activeAudioMedia?.kind === 'audio' ? activeAudioMedia.src : '';
   const activeTrackTitle = activeTrack?.title || creator.audioTitle || 'Extrait exclusif';
 
   useEffect(() => {
@@ -3680,10 +3793,10 @@ export default function OrbitBioPage({
           }}
         />
       )}
-      {normalizedAudioUrl && (
+      {directAudioSrc && (
         <audio
           ref={audioRef}
-          src={normalizedAudioUrl}
+          src={directAudioSrc}
           preload="metadata"
           playsInline
           onEnded={() => {
@@ -4663,19 +4776,29 @@ export default function OrbitBioPage({
               </div>
             )}
 
-            {selectedPlanet.embedUrl && (
-              <div className="rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-900/80">
-                <iframe
-                  src={selectedPlanet.embedUrl}
-                  width="100%"
-                  height="80"
-                  loading="lazy"
-                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                  title={`Lecteur ${selectedPlanet.label}`}
-                  className="block"
-                />
-              </div>
-            )}
+            {selectedPlanet.embedUrl && (() => {
+              const media = resolveMediaEmbed(selectedPlanet.embedUrl);
+              if (!media) return null;
+              return (
+                <div className="rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-900/80">
+                  {media.kind === 'audio' ? (
+                    <div className="p-2.5">
+                      <audio controls preload="metadata" playsInline src={media.src} className="w-full h-9" />
+                    </div>
+                  ) : (
+                    <iframe
+                      src={media.src}
+                      width="100%"
+                      height={media.height}
+                      loading="lazy"
+                      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                      title={`Lecteur ${selectedPlanet.label}`}
+                      className="block border-0"
+                    />
+                  )}
+                </div>
+              );
+            })()}
 
             {(() => {
               if (!selectedPlanet.releaseDate) return null;
@@ -7928,8 +8051,10 @@ export default function OrbitBioPage({
                 borderColor: `${accentColor}70`,
                 boxShadow: isPlayingAudio ? `0 0 20px ${accentColor}38` : '0 8px 24px rgba(0,0,0,0.6)',
               }}
-              className="w-64 rounded-2xl bg-slate-950/95 backdrop-blur-xl border p-2.5 flex items-center gap-2"
+              className="w-72 sm:w-80 rounded-2xl bg-slate-950/95 backdrop-blur-xl border p-2.5 space-y-2"
             >
+              <div className="flex items-center gap-2">
+              {activeAudioMedia?.kind !== 'iframe' && (
               <button
                 type="button"
                 onClick={handleToggleAudio}
@@ -7939,6 +8064,7 @@ export default function OrbitBioPage({
               >
                 {isPlayingAudio ? '⏸' : '▶'}
               </button>
+              )}
 
               <div className="flex-1 min-w-0 overflow-hidden">
                 <div className={isPlayingAudio ? 'audio-marquee' : 'inline-flex whitespace-nowrap'}>
@@ -8003,6 +8129,20 @@ export default function OrbitBioPage({
               >
                 —
               </button>
+              </div>
+              {activeAudioMedia?.kind === 'iframe' && (
+                <div className="rounded-xl overflow-hidden border border-cyan-500/25 bg-slate-900">
+                  <iframe
+                    src={activeAudioMedia.src}
+                    width="100%"
+                    height={Math.min(152, activeAudioMedia.height)}
+                    loading="lazy"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    className="border-0 block"
+                    title={activeTrackTitle}
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>
