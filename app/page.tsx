@@ -463,6 +463,9 @@ export default function OrbitBioPage({
   const [isPwaInstalled, setIsPwaInstalled] = useState(false);
   const [showPwaGuide, setShowPwaGuide] = useState(false);
   const [dismissedHomeWelcome, setDismissedHomeWelcome] = useState(false);
+  const [isPageReady, setIsPageReady] = useState(
+    () => pageSlug === 'home' || Boolean(initialCreator) || Boolean(CREATORS_DB[pageSlug])
+  );
   const [missionEmail, setMissionEmail] = useState('');
   const [missionJoined, setMissionJoined] = useState(false);
   const [missionLoading, setMissionLoading] = useState(false);
@@ -1417,6 +1420,7 @@ export default function OrbitBioPage({
         );
       }
       cloudLoadedRef.current = true;
+      setIsPageReady(true);
     })();
     return () => {
       cancelled = true;
@@ -3784,41 +3788,76 @@ export default function OrbitBioPage({
         }}
         className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-1 gap-3 sm:gap-2 min-h-0"
       >
-        {!isListView ? (
+        {!isPageReady ? (
+          <div className="flex flex-col items-center justify-center gap-3 py-20">
+            <div className="relative w-14 h-14 flex items-center justify-center">
+              <span className="absolute inset-0 rounded-full border-2 border-dashed border-cyan-400/70 animate-spin" />
+              <span className="w-6 h-6 rounded-full bg-white shadow-[0_0_24px_#22d3ee,0_0_48px_#818cf8]" />
+            </div>
+          </div>
+        ) : !isListView ? (
           <>
-            {activeNote ? (
-              <div className="flex flex-col items-center justify-center gap-1.5 z-20 sm:-mt-3 sm:mb-2">
-                <div
-                  style={{
-                    borderColor: `${accentColor}45`,
-                    ...(notesList.length > 1
-                      ? {
-                          opacity: notePhase === 'leaving' ? 0 : 1,
-                          transform: notePhase === 'leaving' ? 'scale(0.92)' : 'scale(1)',
-                          filter: notePhase === 'leaving' ? 'blur(4px)' : 'blur(0px)',
-                          transition:
-                            'opacity 460ms ease, transform 460ms cubic-bezier(0.22, 1, 0.36, 1), filter 460ms ease',
-                        }
-                      : {}),
-                  }}
-                  className={`${
-                    notesList.length === 1 ? 'capsule-breath' : ''
-                  } max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-[11px] text-cyan-100/90 shadow-sm flex items-center gap-1.5`}
-                >
-                  <span className="shrink-0">💭</span>
-                  <span className="truncate">{activeNote}</span>
-                </div>
+            {(activeNote || (pageSlug === 'home' && !authUser && !dismissedHomeWelcome && onboardingStep === null && !showAuthModal)) && (
+              <div className="flex flex-col items-center justify-center gap-2 z-20 -mt-6 sm:-mt-5 mb-1">
+                {activeNote ? (
+                  <div
+                    style={{
+                      borderColor: `${accentColor}45`,
+                      ...(notesList.length > 1
+                        ? {
+                            opacity: notePhase === 'leaving' ? 0 : 1,
+                            transform: notePhase === 'leaving' ? 'scale(0.92)' : 'scale(1)',
+                            filter: notePhase === 'leaving' ? 'blur(4px)' : 'blur(0px)',
+                            transition:
+                              'opacity 460ms ease, transform 460ms cubic-bezier(0.22, 1, 0.36, 1), filter 460ms ease',
+                          }
+                        : {}),
+                    }}
+                    className={`${
+                      notesList.length === 1 ? 'capsule-breath' : ''
+                    } max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-[11px] text-cyan-100/90 shadow-sm flex items-center gap-1.5`}
+                  >
+                    <span className="shrink-0">💭</span>
+                    <span className="truncate">{activeNote}</span>
+                  </div>
+                ) : null}
+
+                {pageSlug === 'home' && !authUser && !dismissedHomeWelcome && onboardingStep === null && !showAuthModal && (
+                  <div className="flex items-center gap-2 max-w-xs sm:max-w-md rounded-2xl bg-slate-950/88 backdrop-blur-xl border border-cyan-400/45 px-3 py-1.5 shadow-[0_0_24px_rgba(34,211,238,0.2)]">
+                    <div className="min-w-0 flex-1">
+                      <span className="text-[11px] font-extrabold text-white">✦ Bienvenue sur ORB.bio</span>
+                      <span className="text-[10px] text-cyan-200/85 ml-1.5 hidden sm:inline">
+                        Crée ton système solaire gratuitement.
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowAuthModal(true)}
+                      className="px-2.5 py-1 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-[10px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
+                    >
+                      Se connecter
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDismissedHomeWelcome(true)}
+                      aria-label="Fermer le message de bienvenue"
+                      className="text-slate-400 hover:text-white text-[11px] px-0.5 cursor-pointer shrink-0"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )}
               </div>
-            ) : null}
+            )}
 
             <div
               ref={parallaxRef}
               style={{ transition: 'transform 120ms ease-out' }}
-              className="flex items-center justify-center shrink-0 my-2 sm:my-1.5"
+              className="flex items-center justify-center shrink-0 my-1"
             >
             <div
               ref={solarSystemRef}
-              className={`relative flex items-center justify-center w-76 h-76 sm:w-[clamp(24rem,62vw,38rem)] sm:h-[clamp(17rem,50dvh,26rem)] shrink-0 transition ${
+              className={`relative flex items-center justify-center w-[21rem] h-[21rem] sm:w-[clamp(26rem,68vw,42rem)] sm:h-[clamp(20rem,58dvh,31rem)] shrink-0 transition ${
                 onboardingStep === 1 || onboardingStep === 2 || onboardingStep === 8
                   ? 'rounded-full ring-2 ring-cyan-300/80 shadow-[0_0_45px_rgba(34,211,238,0.35)]'
                   : proTourStep === 4
@@ -8307,37 +8346,6 @@ export default function OrbitBioPage({
                 <span>{ui.hyperspaceJump}</span>
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* PETIT MESSAGE DE BIENVENUE SUR LA MAQUETTE ORB.BIO (VISITEURS NON CONNECTÉS) */}
-      {pageSlug === 'home' && !authUser && !dismissedHomeWelcome && onboardingStep === null && !showAuthModal && (
-        <div className="fixed bottom-4 inset-x-0 z-30 flex justify-center px-3 pointer-events-none">
-          <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 max-w-md w-full sm:w-auto rounded-2xl bg-slate-950/90 backdrop-blur-xl border border-cyan-400/45 px-3.5 py-2.5 shadow-[0_0_28px_rgba(34,211,238,0.22)]">
-            <div className="min-w-0 flex-1">
-              <div className="text-xs font-extrabold text-white truncate">
-                ✦ Bienvenue sur ORB.bio
-              </div>
-              <p className="text-[11px] text-cyan-200/85 leading-snug">
-                Connecte-toi pour créer ton propre système solaire gratuitement.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowAuthModal(true)}
-              className="px-3 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-[11px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
-            >
-              Se connecter
-            </button>
-            <button
-              type="button"
-              onClick={() => setDismissedHomeWelcome(true)}
-              aria-label="Fermer le message de bienvenue"
-              className="text-slate-400 hover:text-white text-xs px-1 cursor-pointer shrink-0"
-            >
-              ✕
-            </button>
           </div>
         </div>
       )}
