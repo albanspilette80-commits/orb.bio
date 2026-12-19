@@ -456,6 +456,8 @@ export default function OrbitBioPage({
   const galaxyDragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
   const [storyCardBusy, setStoryCardBusy] = useState(false);
   const [storyCardMsg, setStoryCardMsg] = useState<string | null>(null);
+  const [importBioUrl, setImportBioUrl] = useState('');
+  const [importBioLoading, setImportBioLoading] = useState(false);
   const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<{
     prompt: () => Promise<void>;
     userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -5759,6 +5761,77 @@ export default function OrbitBioPage({
                     {preset.label}
                   </button>
                 ))}
+              </div>
+
+              {/* IMPORT LINKTREE / BEACONS / PAGE BIO */}
+              <div className="pt-2 border-t border-white/10 space-y-1.5">
+                <span className="block text-[11px] font-bold text-cyan-200">
+                  Importer depuis Linktree, Beacons, Bento…
+                </span>
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={importBioUrl}
+                    onChange={(e) => setImportBioUrl(e.target.value)}
+                    placeholder="linktr.ee/tonnom ou beacons.ai/..."
+                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-white focus:outline-none focus:border-cyan-400"
+                  />
+                  <button
+                    type="button"
+                    disabled={importBioLoading || !importBioUrl.trim()}
+                    onClick={async () => {
+                      if (importBioLoading || !importBioUrl.trim()) return;
+                      setImportBioLoading(true);
+                      try {
+                        const res = await fetch('/api/import-links', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ url: importBioUrl.trim() }),
+                        });
+                        const data = (await res.json()) as {
+                          links?: Array<{
+                            url: string;
+                            label: string;
+                            category: string;
+                            theme: PlanetTheme;
+                          }>;
+                          error?: string;
+                        };
+                        if (!res.ok || !data.links || data.links.length === 0) {
+                          triggerToast(data.error || 'Aucun lien trouvé sur cette page.');
+                          return;
+                        }
+                        const maxAllowed = hasProAccess ? data.links.length : Math.min(3, data.links.length);
+                        const importedPlanets: Planet[] = data.links.slice(0, maxAllowed).map((lnk, idx) => ({
+                          ...INITIAL_PLANETS[idx % INITIAL_PLANETS.length],
+                          id: `imp-${Date.now()}-${idx}`,
+                          label: lnk.label,
+                          category: lnk.category,
+                          subtitle: `Importé depuis ${importBioUrl.trim().replace(/^https?:\/\//i, '').slice(0, 28)}`,
+                          theme: lnk.theme,
+                          url: lnk.url,
+                          ctaText: `Ouvrir ${lnk.label}`,
+                          links: [{ id: `imp-l-${idx}`, label: lnk.label, url: lnk.url }],
+                          orbitPercent: Math.min(96, 46 + idx * 12),
+                          angle: Number(((idx / Math.max(1, maxAllowed)) * Math.PI * 2).toFixed(2)),
+                          speed: Number((0.0022 - idx * 0.00018).toFixed(4)),
+                          active: true,
+                          clicks: 0,
+                        }));
+                        setPlanets(importedPlanets);
+                        setImportBioUrl('');
+                        triggerToast(`${importedPlanets.length} planète(s) importée(s) en 1 clic !`);
+                      } catch {
+                        triggerToast('Erreur réseau lors de l’import.');
+                      } finally {
+                        setImportBioLoading(false);
+                      }
+                    }}
+                    className="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-100 font-bold text-[11px] whitespace-nowrap cursor-pointer transition disabled:opacity-50 shrink-0"
+                  >
+                    {importBioLoading ? '...' : 'Importer'}
+                  </button>
+                </div>
               </div>
             </div>
 
