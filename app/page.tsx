@@ -5876,10 +5876,25 @@ export default function OrbitBioPage({
                 <span className="text-xs font-bold tracking-wide text-white">Mot du jour (Capsule)</span>
                 <input
                   type="text"
-                  value={creator.dailyNote || ''}
-                  onChange={(e) => setCreator((prev) => ({ ...prev, dailyNote: e.target.value }))}
-                  maxLength={90}
-                  placeholder="Ex: En studio toute la nuit"
+                  value={
+                    creator.rotatingNotes && creator.rotatingNotes.length > 1
+                      ? creator.rotatingNotes.join(' | ')
+                      : creator.dailyNote || ''
+                  }
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    const parts = raw
+                      .split('|')
+                      .map((s) => s.trim())
+                      .filter(Boolean);
+                    setCreator((prev) => ({
+                      ...prev,
+                      dailyNote: parts.length > 1 ? parts[0] : raw,
+                      rotatingNotes: parts.length > 1 ? parts : undefined,
+                    }));
+                  }}
+                  maxLength={220}
+                  placeholder="Ex: En studio | Nouvel EP vendredi (sépare par | pour plusieurs)"
                   className="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400"
                 />
               </div>
