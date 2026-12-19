@@ -3761,7 +3761,7 @@ export default function OrbitBioPage({
               </button>
             )}
 
-            {authUser && !isPageOwner && userOwnedSlug && !isFromAbout && (
+            {authUser && !isPageOwner && userOwnedSlug && userOwnedSlug.toLowerCase() !== pageSlug.toLowerCase() && !isFromAbout && (
               <Link
                 href={userOwnedSlug === 'home' ? '/' : `/${userOwnedSlug}`}
                 prefetch={true}
