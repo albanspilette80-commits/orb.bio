@@ -1655,7 +1655,8 @@ export default function OrbitBioPage({
             );
             setShowAuthModal(false);
             setAuthPasswordConfirm('');
-            router.push(`/${finalSlug}`);
+            setIsPageReady(false);
+            router.replace(`/${finalSlug}?welcome=1`);
           } else {
             if (slugAutoDisambiguated) {
               triggerToast(
@@ -1783,8 +1784,14 @@ export default function OrbitBioPage({
         params.delete('pro_success');
         const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
         window.history.replaceState({}, '', nextUrl);
+      } else if (params.get('welcome') === '1') {
+        setOnboardingStep(0);
+        window.localStorage.removeItem('orb-show-onboarding');
+        params.delete('welcome');
+        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+        window.history.replaceState({}, '', nextUrl);
       }
-      if (window.localStorage.getItem('orb-show-onboarding') === '1') {
+      if (pageSlug !== 'home' && window.localStorage.getItem('orb-show-onboarding') === '1') {
         window.localStorage.removeItem('orb-show-onboarding');
         setOnboardingStep(0);
       }
