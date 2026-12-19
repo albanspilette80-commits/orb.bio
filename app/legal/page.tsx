@@ -1,9 +1,9 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Mentions légales, Confidentialité & CGU — ORB.bio',
-  description: 'Informations légales, protection des données (RGPD) et conditions générales d’utilisation de ORB.bio.',
+  title: 'Mentions légales, Confidentialité & CGU — ORB',
+  description: 'Informations légales, protection des données (RGPD) et conditions générales d’utilisation de ORB.',
 };
 
 export default function LegalPage() {
@@ -27,7 +27,7 @@ export default function LegalPage() {
             1. Éditeur &amp; Hébergement
           </h2>
           <p className="text-xs text-slate-200 leading-relaxed">
-            <strong>ORB.bio</strong> est une plateforme interactive de pages créateurs en orbite.
+            <strong>ORB</strong> est une plateforme interactive de pages créateurs en orbite.
             Contact : <span className="font-mono text-cyan-200">contact@orb.bio</span>.
             L’application est hébergée sur Vercel Inc. et les données sont stockées sur Supabase (région Europe — eu-west-3).
           </p>
@@ -38,7 +38,7 @@ export default function LegalPage() {
             2. Protection des données personnelles (RGPD)
           </h2>
           <p className="text-xs text-slate-200 leading-relaxed">
-            Les données collectées (adresse email lors de la création de compte, inscription à la liste de lancement d’un créateur, demandes de booking, médias uploadés et statistiques anonymisées de clics) sont utilisées uniquement pour fournir le service ORB.bio. Aucune donnée n’est vendue à des tiers.
+            Les données collectées (adresse email lors de la création de compte, inscription à la liste de lancement d’un créateur, demandes de booking, médias uploadés et statistiques anonymisées de clics) sont utilisées uniquement pour fournir le service ORB. Aucune donnée n’est vendue à des tiers.
           </p>
           <p className="text-xs text-slate-300 leading-relaxed">
             Conformément au RGPD, tu peux demander l’accès, la rectification ou la suppression définitive de ton compte et de tes données à tout moment en écrivant à{' '}
@@ -48,10 +48,10 @@ export default function LegalPage() {
 
         <section className="rounded-2xl bg-slate-900/75 border border-white/10 p-5 space-y-2">
           <h2 className="text-sm font-bold text-cyan-300 uppercase tracking-wider">
-            3. Conditions d’utilisation &amp; Abonnement ORB.bio PRO
+            3. Conditions d’utilisation &amp; Abonnement ORB PRO
           </h2>
           <p className="text-xs text-slate-200 leading-relaxed">
-            Chaque compte créateur bénéficie gratuitement d’une page ORB.bio (1 page max par compte). L’offre <strong>ORB.bio PRO</strong> (6 € / mois, sans engagement, avec période d’essai gratuite de 30 jours) débloque les outils avancés (planètes illimitées, 6 liens/planète, Boutique XXL, Analytics 7 jours, export CSV, EPK, Booking et médias). À l’expiration de l’essai ou d’un abonnement, toutes les données et statistiques restent conservées.
+            Chaque compte créateur bénéficie gratuitement d’une page ORB (1 page max par compte). L’offre <strong>ORB PRO</strong> (6 € / mois, sans engagement, avec période d’essai gratuite de 30 jours) débloque les outils avancés (planètes illimitées, 6 liens/planète, Boutique XXL, Analytics 7 jours, export CSV, EPK, Booking et médias). À l’expiration de l’essai ou d’un abonnement, toutes les données et statistiques restent conservées.
           </p>
         </section>
       </div>

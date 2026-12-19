@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -1198,7 +1198,7 @@ export default function OrbitBioPage({
 
     if (rawTarget) {
       if (channel === 'email') {
-        const subject = encodeURIComponent(`[ORB.bio] ${bookingType} — ${sender}`);
+        const subject = encodeURIComponent(`[ORB] ${bookingType} — ${sender}`);
         const body = encodeURIComponent(formattedBody);
         window.location.href = `mailto:${rawTarget}?subject=${subject}&body=${body}`;
         triggerToast(`Ouverture de l'e-mail vers ${rawTarget} !`);
@@ -1756,7 +1756,7 @@ export default function OrbitBioPage({
         setPagePlan('pro');
         setProModalMode('none');
         setProTourStep(0);
-        triggerToast('Bienvenue dans ORB.bio PRO ! Toutes les options sont débloquées.');
+        triggerToast('Bienvenue dans ORB PRO ! Toutes les options sont débloquées.');
         params.delete('pro_success');
         const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
         window.history.replaceState({}, '', nextUrl);
@@ -1904,7 +1904,7 @@ export default function OrbitBioPage({
         setTrialEndsAt(res.trial_ends_at ?? null);
         setProModalMode('none');
         setProTourStep(0);
-        triggerToast('Mois ORB.bio PRO gratuit activé pour 30 jours !');
+        triggerToast('Mois ORB PRO gratuit activé pour 30 jours !');
       } else {
         triggerToast('Impossible d’activer l’essai pour le moment.');
       }
@@ -1979,7 +1979,7 @@ export default function OrbitBioPage({
       setIsPwaInstalled(true);
       setDeferredInstallPrompt(null);
       setShowPwaGuide(false);
-      triggerToast('Appli ORB.bio installée ✓');
+      triggerToast('Appli ORB installée ✓');
     };
     const onDisplayModeChange = (ev: MediaQueryListEvent) => {
       if (ev.matches) setIsPwaInstalled(true);
@@ -2609,7 +2609,7 @@ export default function OrbitBioPage({
     const fullName = (creator.vcard?.fullName || creator.handle).trim();
     const email = (creator.vcard?.email || creator.epk?.bookingEmail || 'contact@orb.bio').trim();
     const phone = (creator.vcard?.phone || '').trim();
-    const org = (creator.vcard?.organization || 'ORB.bio').trim();
+    const org = (creator.vcard?.organization || 'ORB').trim();
     const city = (creator.vcard?.city || '').trim();
     const note = (creator.vcard?.note || creator.bio || '').replace(/\r?\n/g, ' ').trim();
     const rawUrl = (creator.profileUrl || `orb.bio/${pageSlug}`).trim();
@@ -2686,7 +2686,7 @@ export default function OrbitBioPage({
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: `${creator.handle} — ORB.bio`,
+          title: `${creator.handle} — ORB`,
           text: creator.bio,
           url: shareUrl,
         });
@@ -2716,7 +2716,7 @@ export default function OrbitBioPage({
   const handleAddPlanet = (e: React.FormEvent) => {
     e.preventDefault();
     if (!hasProAccess && planets.length >= 4) {
-      openProUpgrade('La version gratuite est limitée à 4 planètes. Passe à ORB.bio PRO pour des planètes illimitées.');
+      openProUpgrade('La version gratuite est limitée à 4 planètes. Passe à ORB PRO pour des planètes illimitées.');
       return;
     }
     const cleanLabel = newLabel.trim() || 'Nouveau Lien';
@@ -2737,7 +2737,7 @@ export default function OrbitBioPage({
       id: `custom-${Date.now()}`,
       label: cleanLabel,
       category: isShop ? 'Boutique / Merch' : 'Lien Créateur',
-      subtitle: 'Ajouté en direct depuis l’éditeur ORB.bio',
+      subtitle: 'Ajouté en direct depuis l’éditeur ORB',
       orbitPercent: nextOrbit,
       orbitShape: chosenShape,
       orbitTilt: chosenTilt,
@@ -2797,7 +2797,7 @@ export default function OrbitBioPage({
     const limit = hasProAccess ? MAX_PLANET_LINKS : 3;
     if (target && getPlanetLinks(target).length >= limit) {
       if (!hasProAccess) {
-        openProUpgrade('La version gratuite est limitée à 3 liens par planète. Passe à ORB.bio PRO pour aller jusqu’à 6 liens.');
+        openProUpgrade('La version gratuite est limitée à 3 liens par planète. Passe à ORB PRO pour aller jusqu’à 6 liens.');
       }
       return;
     }
@@ -3033,7 +3033,7 @@ export default function OrbitBioPage({
       ctx.font = '800 32px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#e0f2fe';
-      ctx.fillText('✦  ORB.BIO  ✦', W / 2, 160);
+      ctx.fillText('✦  ORB  ✦', W / 2, 160);
 
       // Solar system center
       const cx = W / 2;
@@ -3200,7 +3200,7 @@ export default function OrbitBioPage({
       if (canNativeShare) {
         try {
           await navigator.share({
-            title: `${creator.handle} · ORB.bio`,
+            title: `${creator.handle} · ORB`,
             text: `Explore mon système solaire sur ${urlText}`,
             files: [file],
           });
@@ -3429,7 +3429,7 @@ export default function OrbitBioPage({
         name: displayName,
         shortName: c.shortName || slug.slice(0, 3).toUpperCase(),
         handle: c.handle || `@${slug}`,
-        bio: c.bio || 'Créateur ORB.bio',
+        bio: c.bio || 'Créateur ORB',
         accent: c.accentColor || '#38bdf8',
         spaceColor,
         avatarUrl: c.avatarUrl,
@@ -3671,7 +3671,7 @@ export default function OrbitBioPage({
               </div>
             )}
             <span className="font-bold tracking-wider text-xs sm:text-base bg-clip-text text-transparent bg-linear-to-r from-white via-cyan-300 to-blue-400 shrink-0">
-              ORB.bio
+              ORB
             </span>
             <button
               type="button"
@@ -3929,7 +3929,7 @@ export default function OrbitBioPage({
                 {pageSlug === 'home' && !authUser && !dismissedHomeWelcome && onboardingStep === null && !showAuthModal && (
                   <div className="pointer-events-auto flex items-center gap-2 max-w-xs sm:max-w-md rounded-2xl bg-slate-950/88 backdrop-blur-xl border border-cyan-400/45 px-3 py-1.5 shadow-[0_0_24px_rgba(34,211,238,0.2)]">
                     <div className="min-w-0 flex-1">
-                      <span className="text-[11px] font-extrabold text-white">✦ Bienvenue sur ORB.bio</span>
+                      <span className="text-[11px] font-extrabold text-white">✦ Bienvenue sur ORB</span>
                       <span className="text-[10px] text-cyan-200/85 ml-1.5 hidden sm:inline">
                         Crée ton système solaire gratuitement.
                       </span>
@@ -4409,7 +4409,7 @@ export default function OrbitBioPage({
         )}
       </section>
 
-      {/* PIED DE PAGE : CHAT (GAUCHE) + INSCRIPTION ORB.bio (MASQUÉ EN MODE NFC ?focus=1) */}
+      {/* PIED DE PAGE : CHAT (GAUCHE) + INSCRIPTION ORB (MASQUÉ EN MODE NFC ?focus=1) */}
       {!isFocusMode && (
       <footer className="relative z-20 w-full px-3 sm:px-6 pb-3 pt-2">
         <div className="max-w-4xl mx-auto flex items-center justify-between sm:justify-center gap-2 relative">
@@ -4431,7 +4431,7 @@ export default function OrbitBioPage({
               href="/about"
               className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/35 text-[10px] sm:text-[11px] font-semibold text-cyan-200/90 hover:text-white transition shadow-md whitespace-nowrap"
             >
-              Propulsé par <strong className="text-white">ORB.bio</strong> →
+              Propulsé par <strong className="text-white">ORB</strong> →
             </Link>
           )}
 
@@ -5496,7 +5496,7 @@ export default function OrbitBioPage({
           className="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center p-6 text-center gap-5"
         >
           <div className="text-xs font-mono uppercase tracking-[0.25em] text-cyan-300">
-            PASSE VIP • ORB.bio
+            PASSE VIP • ORB
           </div>
           <div className="text-3xl sm:text-4xl font-black text-white tracking-tight">
             {creator.handle}
@@ -5585,7 +5585,7 @@ export default function OrbitBioPage({
                   type="button"
                   onClick={() =>
                     openProUpgrade(
-                      'Débloque toutes les options d’édition avancées avec ORB.bio PRO.'
+                      'Débloque toutes les options d’édition avancées avec ORB PRO.'
                     )
                   }
                   className="px-2.5 py-1.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-[10px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
@@ -7021,7 +7021,7 @@ export default function OrbitBioPage({
               ) : (
                 <button
                   type="button"
-                  onClick={() => openProUpgrade('Débloque les analytics complets avec ORB.bio PRO.')}
+                  onClick={() => openProUpgrade('Débloque les analytics complets avec ORB PRO.')}
                   className="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/45 text-[10px] font-bold text-cyan-200 hover:bg-cyan-500/30 cursor-pointer shrink-0"
                 >
                   Passer PRO
@@ -7253,7 +7253,7 @@ export default function OrbitBioPage({
                   const topPlanet = sortedAnalyticsPlanets[0];
                   return (
                     <div className="rounded-2xl bg-cyan-500/10 border border-cyan-400/30 p-3 space-y-2">
-                      <div className="text-xs font-bold text-cyan-200">Insight ORB.bio</div>
+                      <div className="text-xs font-bold text-cyan-200">Insight ORB</div>
                       <p className="text-[11px] text-slate-200 leading-relaxed">
                         {topPlanet && topPlanet.clicks > 0
                           ? `Ta planète la plus cliquée est « ${topPlanet.label} » (${topPlanet.clicks} clics). Active le Signal Pulsar sur ta priorité du moment pour booster son CTR.`
@@ -7280,10 +7280,10 @@ export default function OrbitBioPage({
                 </p>
                 <button
                   type="button"
-                  onClick={() => openProUpgrade('Débloque tes statistiques avancées et l’export CSV avec ORB.bio PRO.')}
+                  onClick={() => openProUpgrade('Débloque tes statistiques avancées et l’export CSV avec ORB PRO.')}
                   className="w-full py-2 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
                 >
-                  Passer à ORB.bio PRO — 6€/mois
+                  Passer à ORB PRO — 6€/mois
                 </button>
               </div>
             )}
@@ -8525,9 +8525,9 @@ export default function OrbitBioPage({
         const steps = [
           {
             pos: 'bottom',
-            badge: 'Bienvenue sur ORB.bio',
+            badge: 'Bienvenue sur ORB',
             title: `Bienvenue dans ton univers, ${creator.handle} !`,
-            body: "Ta page ORB.bio est prête. Au lieu d’une simple liste de liens, tu offres à tes visiteurs un véritable système solaire interactif à explorer.",
+            body: "Ta page ORB est prête. Au lieu d’une simple liste de liens, tu offres à tes visiteurs un véritable système solaire interactif à explorer.",
           },
           {
             pos: 'bottom',
@@ -8580,7 +8580,7 @@ export default function OrbitBioPage({
           {
             pos: 'bottom',
             badge: 'Étape 9 / 9 · Prêt au décollage',
-            title: 'Partage & installe l’appli ORB.bio !',
+            title: 'Partage & installe l’appli ORB !',
             body: `Copie orb.bio/${pageSlug} dans ta bio et exporte ta Carte Story depuis ton Étoile pour tous tes réseaux. Pour revenir sur ton compte en 1 clic sans passer par Insta, installe l’appli depuis ton Étoile (iPhone : Safari → Partager □↑ → Sur l’écran d’accueil ; Android : Chrome → ⋮ → Installer l’application).`,
           },
         ];
@@ -8683,12 +8683,12 @@ export default function OrbitBioPage({
                 <span className="inline-block px-2.5 py-0.5 rounded-full bg-linear-to-r from-amber-400/25 to-orange-500/25 border border-amber-400/50 text-[10px] font-mono uppercase tracking-wider text-amber-200 font-bold">
                   {proModalMode === 'trial-offer'
                     ? 'Cadeau de bienvenue · 30 jours offerts'
-                    : 'ORB.bio PRO · 6 € / mois'}
+                    : 'ORB PRO · 6 € / mois'}
                 </span>
                 <h2 className="text-lg font-extrabold text-white leading-tight">
                   {proModalMode === 'trial-offer'
-                    ? 'Essaie ORB.bio PRO gratuitement pendant 1 mois'
-                    : 'Passe à ORB.bio PRO'}
+                    ? 'Essaie ORB PRO gratuitement pendant 1 mois'
+                    : 'Passe à ORB PRO'}
                 </h2>
               </div>
               <button
@@ -8785,8 +8785,8 @@ export default function OrbitBioPage({
                   {proActionLoading
                     ? 'Redirection sécurisée Stripe...'
                     : proBillingCycle === 'yearly'
-                    ? 'Commencer ORB.bio PRO — 49 € / an'
-                    : 'Commencer ORB.bio PRO — 6 € / mois'}
+                    ? 'Commencer ORB PRO — 49 € / an'
+                    : 'Commencer ORB PRO — 6 € / mois'}
                 </button>
                 <p className="text-[10px] text-center text-slate-400">
                   0 % de commission · Sans engagement · Données &amp; stats toujours conservées.
@@ -8797,14 +8797,14 @@ export default function OrbitBioPage({
         </div>
       )}
 
-      {/* TUTORIEL DÉDIÉ AU PASSAGE EN ORB.BIO PRO (6 ÉTAPES CONCISES) */}
+      {/* TUTORIEL DÉDIÉ AU PASSAGE EN ORB PRO (6 ÉTAPES CONCISES) */}
       {proTourStep !== null && (() => {
         const proSteps = [
           {
             pos: 'bottom',
-            badge: 'ORB.bio PRO Activé',
-            title: 'Bienvenue dans ORB.bio PRO !',
-            body: 'Ton nom en haut est désormais encadré d’or et le badge « Propulsé par ORB.bio » a disparu. Voici tes nouvelles fonctionnalités débloquées.',
+            badge: 'ORB PRO Activé',
+            title: 'Bienvenue dans ORB PRO !',
+            body: 'Ton nom en haut est désormais encadré d’or et le badge « Propulsé par ORB » a disparu. Voici tes nouvelles fonctionnalités débloquées.',
           },
           {
             pos: 'bottom',

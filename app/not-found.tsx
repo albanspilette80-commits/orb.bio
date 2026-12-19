@@ -1,4 +1,4 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 
 export default function NotFound() {
   return (
@@ -15,14 +15,14 @@ export default function NotFound() {
         </div>
         <h1 className="text-2xl font-black text-white">Système solaire introuvable</h1>
         <p className="text-xs text-slate-300 leading-relaxed">
-          Ce lien ne correspond à aucun créateur en orbite sur ORB.bio, ou ce système solaire a été supprimé.
+          Ce lien ne correspond à aucun créateur en orbite sur ORB, ou ce système solaire a été supprimé.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
           <Link
             href="/"
             className="px-4 py-2.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-extrabold text-xs hover:brightness-110 transition"
           >
-            Retour vers ORB.bio
+            Retour vers ORB
           </Link>
           <Link
             href="/about"

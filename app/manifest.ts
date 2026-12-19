@@ -2,9 +2,9 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'ORB.bio — Ton univers créatif en orbite',
-    short_name: 'ORB.bio',
-    description: 'Ton système solaire de liens interactif — ORB.bio',
+    name: 'ORB — Ton univers créatif en orbite',
+    short_name: 'ORB',
+    description: 'Ton système solaire de liens interactif — ORB',
     start_url: '/me',
     display: 'standalone',
     background_color: '#020617',
@@ -12,15 +12,15 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: 'portrait-primary',
     icons: [
       {
-        src: '/orb-icon-v2.svg',
-        sizes: 'any',
-        type: 'image/svg+xml',
+        src: '/orb-icon.jpg',
+        sizes: '512x512',
+        type: 'image/jpeg',
         purpose: 'any',
       },
       {
-        src: '/orb-icon-v2.svg',
-        sizes: 'any',
-        type: 'image/svg+xml',
+        src: '/orb-icon.jpg',
+        sizes: '512x512',
+        type: 'image/jpeg',
         purpose: 'maskable',
       },
     ],

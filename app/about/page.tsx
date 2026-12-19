@@ -1,8 +1,8 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Découvrir ORB.bio — Ton système solaire interactif en lien de bio',
+  title: 'Découvrir ORB — Ton système solaire interactif en lien de bio',
   description:
     'Transforme tes liens, musiques, vidéos, dates et boutique en un système solaire vivant. Gratuit + 1 mois PRO offert, puis 6 €/mois.',
 };
@@ -44,7 +44,7 @@ export default function AboutPage() {
         {/* TOP NAV */}
         <header className="flex items-center justify-between gap-3">
           <Link href="/?from=about" className="font-black text-lg tracking-tight text-white">
-            ORB.bio
+            ORB
           </Link>
           <div className="flex items-center gap-2">
             <Link
@@ -81,7 +81,7 @@ export default function AboutPage() {
               href="/?signup=1"
               className="px-6 py-3 rounded-2xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm shadow-[0_4px_24px_rgba(249,115,22,0.4)] hover:brightness-110 transition"
             >
-              Créer mon ORB.bio gratuitement
+              Créer mon ORB gratuitement
             </Link>
             <Link
               href="/?from=about"
@@ -241,7 +241,7 @@ export default function AboutPage() {
           <div className="rounded-3xl bg-linear-to-br from-amber-500/15 via-slate-950/95 to-cyan-500/15 border border-amber-400/55 p-6 space-y-4 shadow-[0_0_40px_rgba(245,158,11,0.16)]">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="text-xs font-mono uppercase text-amber-300 font-bold">ORB.bio PRO</div>
+                <div className="text-xs font-mono uppercase text-amber-300 font-bold">ORB PRO</div>
                 <div className="text-3xl font-black text-white mt-1">
                   6 € <span className="text-xs font-normal text-slate-300">/ mois</span>
                 </div>
@@ -254,7 +254,7 @@ export default function AboutPage() {
               </span>
             </div>
             <ul className="space-y-2 text-xs text-slate-200">
-              <li>✓ Planètes illimitées, 6 liens/planète &amp; suppression du badge ORB.bio</li>
+              <li>✓ Planètes illimitées, 6 liens/planète &amp; suppression du badge ORB</li>
               <li>✓ Smart Links musicaux, Pre-save &amp; Galerie d’images swipeable</li>
               <li>✓ Boutique XXL, Booking, EPK, Contact .vcf &amp; Passe VIP QR</li>
               <li>✓ Capsules Météores 24h/48h, Code Secret Éclipse, MP3 &amp; GIFs</li>
@@ -274,7 +274,7 @@ export default function AboutPage() {
 
         {/* FOOTER */}
         <footer className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-          <span>© ORB.bio — Ton univers créatif en orbite</span>
+          <span>© ORB — Ton univers créatif en orbite</span>
           <Link href="/legal" className="hover:text-cyan-200 hover:underline">
             Mentions légales · Confidentialité (RGPD) · CGU
           </Link>

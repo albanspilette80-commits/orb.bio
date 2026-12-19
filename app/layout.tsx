@@ -13,17 +13,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ORB.bio",
-  description: "Ton univers créatif en orbite — ORB.bio",
+  title: "ORB",
+  description: "Ton univers créatif en orbite — ORB",
   icons: {
-    icon: "/orb-icon-v2.svg",
-    shortcut: "/orb-icon-v2.svg",
-    apple: "/orb-icon-v2.svg",
+    icon: "/orb-icon.jpg",
+    shortcut: "/orb-icon.jpg",
+    apple: "/orb-icon.jpg",
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "ORB.bio",
+    title: "ORB",
   },
 };
 
