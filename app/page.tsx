@@ -3564,7 +3564,7 @@ export default function OrbitBioPage({
               type="button"
               onClick={() => setShowCreatorModal(true)}
               title="Ouvrir la fiche de l’étoile"
-              className={`${pageSlug === 'home' ? 'hidden sm:inline-flex' : ''} px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold max-w-[115px] sm:max-w-[200px] truncate border transition cursor-pointer hover:brightness-110 active:scale-95 ${
+              className={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold max-w-[115px] sm:max-w-[200px] truncate border transition cursor-pointer hover:brightness-110 active:scale-95 ${
                 proTourStep === 0
                   ? 'bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold border-white ring-2 ring-amber-300 shadow-[0_0_24px_#f59e0b] scale-105'
                   : hasProAccess
