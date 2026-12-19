@@ -1429,6 +1429,7 @@ export default function OrbitBioPage({
 
   const isPageOwner = Boolean(
     authUser &&
+      pageSlug !== 'home' &&
       (pageOwnerId === authUser.id ||
         (pageOwnerId === null && (!userOwnedSlug || userOwnedSlug === pageSlug)))
   );
@@ -1440,6 +1441,7 @@ export default function OrbitBioPage({
 
   // 3. Sauvegarde automatique (Auto-Save 900ms) dès que le propriétaire connecté ou le Super-Admin modifie la page
   useEffect(() => {
+    if (pageSlug === 'home' && !isSuperAdmin) return;
     if (!authUser || (!isPageOwner && !isSuperAdmin) || !cloudLoadedRef.current) return;
     setSaveStatus('saving');
     window.clearTimeout(saveTimerRef.current);
@@ -1691,7 +1693,7 @@ export default function OrbitBioPage({
     }
   };
 
-  const canEdit = isPageOwner || isSuperAdmin;
+  const canEdit = isPageOwner || isSuperAdmin || pageSlug === 'home';
 
   const LIFETIME_PRO_SLUGS = new Set(['home', '2ken', 'el', 'loupbellem', 'yume']);
   const isLifetimePro = LIFETIME_PRO_SLUGS.has(pageSlug.toLowerCase());
