@@ -3754,14 +3754,11 @@ export default function OrbitBioPage({
             <span>3D</span>
           </button>
 
+          {authUser && (
           <button
             type="button"
             onClick={() => setShowConstellationModal(true)}
-            className={`${pageSlug === 'home' ? 'hidden sm:flex' : 'flex'} px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer items-center justify-center ${
-              showConstellationModal
-                ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
-                : 'bg-slate-950/80 text-cyan-200/80 border-cyan-500/25 hover:border-cyan-400'
-            }`}
+            className="flex px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer items-center justify-center bg-slate-950/80 text-cyan-200/80 border-cyan-500/25 hover:border-cyan-400"
             title="Explorer la constellation et chercher un créateur (Ctrl+K)"
             aria-label="Rechercher dans la constellation"
           >
@@ -3779,6 +3776,7 @@ export default function OrbitBioPage({
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
           </button>
+          )}
         </div>
       </header>
       )}
