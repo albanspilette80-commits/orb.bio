@@ -3366,9 +3366,12 @@ export default function OrbitBioPage({
           setStoryCardMsg('Carte Story partagée ✓');
         } catch (shareErr) {
           const errName = shareErr instanceof Error ? shareErr.name : '';
-          if (errName !== 'AbortError') {
+          // Si l'utilisateur ferme ou annule la feuille de partage, on ne force pas un téléchargement
+          if (errName === 'AbortError' || errName === 'NotAllowedError') {
+            setStoryCardMsg(null);
+          } else {
             downloadDataUrl(URL.createObjectURL(blob), true);
-            setStoryCardMsg('Carte Story téléchargée ✓');
+            setStoryCardMsg('Carte Story prête ✓');
           }
         }
       } else {
