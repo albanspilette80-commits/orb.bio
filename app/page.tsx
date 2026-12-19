@@ -1172,6 +1172,10 @@ export default function OrbitBioPage({
       message: msg,
       time,
     };
+    if (isFromAbout) {
+      triggerToast('Mode aperçu — formulaire Booking désactivé.');
+      return;
+    }
     postRemoteBooking(pageSlug, planet.label, sender, bookingType, msg).catch(() => {});
     setBookings((prev) => {
       const updated = [entry, ...prev].slice(0, 20);
