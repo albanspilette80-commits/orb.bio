@@ -3612,18 +3612,47 @@ export default function OrbitBioPage({
         .moon-ring-reverse { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px solid rgba(186,230,253,0.45); animation: spinOrbitReverse 9s linear infinite; pointer-events: none; }
         .vinyl-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px dashed rgba(251,191,36,0.85); animation: spinOrbit 10s linear infinite; pointer-events: none; }
         .aurora-halo { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px solid rgba(45,212,191,0.75); box-shadow: 0 0 10px rgba(99,102,241,0.65); animation: auroraPulse 3s ease-in-out infinite; pointer-events: none; }
+        @keyframes warpShockwave {
+          0% { transform: scale(0.22); opacity: 0.92; }
+          65% { opacity: 0.45; }
+          100% { transform: scale(2.6); opacity: 0; }
+        }
+        @keyframes warpRays {
+          0% { transform: scale(0.55) rotate(0deg); opacity: 0.78; }
+          100% { transform: scale(1.9) rotate(14deg); opacity: 0; }
+        }
         .featured-sonar { position: absolute; inset: 0; border-radius: 9999px; border: 2px solid rgba(0, 240, 255, 0.9); box-shadow: 0 0 14px rgba(0, 240, 255, 0.7); animation: acousticWave 1.8s ease-out infinite; pointer-events: none; }
       `}</style>
 
       <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0" />
       {isWarping && (
-        <div
-          className="fixed inset-0 pointer-events-none z-50 transition-opacity duration-300"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 50%, rgba(0, 240, 255, 0.35) 0%, rgba(0, 81, 255, 0.12) 45%, transparent 75%)',
-          }}
-        />
+        <div className="fixed inset-0 pointer-events-none z-50 flex items-center justify-center overflow-hidden">
+          {/* Rayons hyperespace radiaux */}
+          <div
+            style={{
+              background: `repeating-conic-gradient(from 0deg, ${accentColor}44 0deg 2deg, transparent 2deg 14deg)`,
+              animation: 'warpRays 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            }}
+            className="absolute w-[140vmax] h-[140vmax] rounded-full blur-[1px]"
+          />
+          {/* Onde de choc lumineuse en expansion */}
+          <div
+            style={{
+              borderColor: accentColor,
+              boxShadow: `0 0 45px ${accentColor}, inset 0 0 40px ${accentColor}88`,
+              animation: 'warpShockwave 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            }}
+            className="absolute w-56 h-56 rounded-full border-2"
+          />
+          {/* Flash stellaire central */}
+          <div
+            style={{
+              background: `radial-gradient(circle at 50% 50%, rgba(255,255,255,0.75) 0%, ${accentColor}55 24%, transparent 65%)`,
+              animation: 'warpShockwave 440ms ease-out forwards',
+            }}
+            className="absolute inset-0"
+          />
+        </div>
       )}
       {directAudioSrc && (
         <audio
