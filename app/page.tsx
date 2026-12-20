@@ -5431,26 +5431,7 @@ export default function OrbitBioPage({
                 </form>
               )}
             </div>
-            ) : (
-            <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3">
-              <div className="min-w-0">
-                <div className="text-[11px] font-bold text-cyan-100 truncate">
-                  Carte Story
-                </div>
-                <p className="text-[10px] text-slate-400 truncate">
-                  {storyCardMsg || 'Partage ton système solaire sur tous tes réseaux et applis.'}
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={storyCardBusy}
-                onClick={handleExportStoryCard}
-                className="px-3 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-indigo-500 text-slate-950 font-extrabold text-[11px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0 disabled:opacity-50"
-              >
-                {storyCardBusy ? 'Création...' : '✦ Carte Story'}
-              </button>
-            </div>
-            )}
+            ) : null}
 
             <div className="grid grid-cols-2 gap-2">
                 <input
@@ -7266,26 +7247,7 @@ export default function OrbitBioPage({
                 </form>
               )}
             </div>
-            ) : (
-            <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3">
-              <div className="min-w-0">
-                <div className="text-[11px] font-bold text-cyan-100 truncate">
-                  Carte Story
-                </div>
-                <p className="text-[10px] text-slate-400 truncate">
-                  {storyCardMsg || 'Partage ton système solaire sur tous tes réseaux et applis.'}
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={storyCardBusy}
-                onClick={handleExportStoryCard}
-                className="px-3 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-indigo-500 text-slate-950 font-extrabold text-[11px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0 disabled:opacity-50"
-              >
-                {storyCardBusy ? 'Création...' : '✦ Carte Story'}
-              </button>
-            </div>
-            )}
+            ) : null}
 
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3">
