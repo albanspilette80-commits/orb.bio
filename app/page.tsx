@@ -5654,7 +5654,7 @@ export default function OrbitBioPage({
                   },
                   {
                     id: 'video',
-                    label: 'Vidéo / Direct',
+                    label: 'Vidéo / Stream',
                     theme: 'cyber' as const,
                     bpm: 110,
                     note: 'En live cette semaine — rejoins le chat',
