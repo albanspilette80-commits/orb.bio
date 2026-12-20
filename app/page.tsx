@@ -288,9 +288,37 @@ export default function OrbitBioPage({
   initialCreator = CREATOR,
   initialPlanets = INITIAL_PLANETS,
 }: OrbitBioPageProps) {
-  const [creator, setCreator] = useState<CreatorProfile>(initialCreator);
+  const [creator, setCreator] = useState<CreatorProfile>(() => {
+    if (initialCreator) return initialCreator;
+    if (typeof window !== 'undefined') {
+      try {
+        const cached = window.sessionStorage.getItem(`orb-page-cache-${pageSlug}`);
+        if (cached) {
+          const parsed = JSON.parse(cached) as { creator?: CreatorProfile };
+          if (parsed.creator) return parsed.creator;
+        }
+      } catch {
+        // ignore
+      }
+    }
+    return CREATOR;
+  });
   const [avatarError, setAvatarError] = useState(false);
-  const [planets, setPlanets] = useState<Planet[]>(initialPlanets);
+  const [planets, setPlanets] = useState<Planet[]>(() => {
+    if (initialPlanets) return initialPlanets;
+    if (typeof window !== 'undefined') {
+      try {
+        const cached = window.sessionStorage.getItem(`orb-page-cache-${pageSlug}`);
+        if (cached) {
+          const parsed = JSON.parse(cached) as { planets?: Planet[] };
+          if (Array.isArray(parsed.planets) && parsed.planets.length > 0) return parsed.planets;
+        }
+      } catch {
+        // ignore
+      }
+    }
+    return INITIAL_PLANETS;
+  });
   const patchCreator = (patch: Partial<CreatorProfile>): void => setCreator((prev) => ({ ...prev, ...patch }));
   const patchPlanet = (idx: number, patch: Partial<Planet> | ((item: Planet) => Partial<Planet>)): void =>
     setPlanets((prev) => prev.map((item, i) => (i === idx ? { ...item, ...(typeof patch === 'function' ? patch(item) : patch) } : item)));
@@ -338,6 +366,11 @@ export default function OrbitBioPage({
   const [dismissedHomeWelcome, setDismissedHomeWelcome] = useState(false);
   const [isFromAbout, setIsFromAbout] = useState(false);
   useEffect(() => {
+    if (!userOwnedSlug) return;
+    router.prefetch(userOwnedSlug === 'home' ? '/' : `/${userOwnedSlug}`);
+  }, [userOwnedSlug, router]);
+
+  useEffect(() => {
     if (typeof window === 'undefined') return;
     if (
       new URLSearchParams(window.location.search).get('from') === 'about' ||
@@ -348,7 +381,17 @@ export default function OrbitBioPage({
       setIsFromAbout(false);
     }
   }, [pageSlug]);
-  const [isPageReady, setIsPageReady] = useState(() => Boolean(initialCreator));
+  const [isPageReady, setIsPageReady] = useState(() => {
+    if (initialCreator) return true;
+    if (typeof window !== 'undefined') {
+      try {
+        return Boolean(window.sessionStorage.getItem(`orb-page-cache-${pageSlug}`));
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  });
   const [missionEmail, setMissionEmail] = useState('');
   const [missionJoined, setMissionJoined] = useState(false);
   const [missionLoading, setMissionLoading] = useState(false);
@@ -1316,6 +1359,16 @@ export default function OrbitBioPage({
       }
       cloudLoadedRef.current = true;
       setIsPageReady(true);
+      try {
+        if (remote?.creator && Array.isArray(remote?.planets)) {
+          window.sessionStorage.setItem(
+            `orb-page-cache-${pageSlug}`,
+            JSON.stringify({ creator: remote.creator, planets: remote.planets })
+          );
+        }
+      } catch {
+        // Ignore storage errors
+      }
     })();
     return () => {
       cancelled = true;
