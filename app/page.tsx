@@ -5916,7 +5916,7 @@ export default function OrbitBioPage({
                       className="w-full px-2.5 py-1.5 flex items-center justify-between text-xs text-cyan-200 hover:bg-slate-900/70 transition cursor-pointer"
                     >
                       <span className="font-bold flex items-center gap-1.5 text-white">
-                        <span>URLs Images / GIFs</span>
+                        <span>Images / GIFs</span>
                         <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">
                           {rawAvatars.length}
                         </span>
@@ -5952,13 +5952,43 @@ export default function OrbitBioPage({
                             </button>
                           </div>
                         ))}
-                        <button
-                          type="button"
-                          onClick={() => updateAvatars([...rawAvatars, 'https://'])}
-                          className="w-full py-1 rounded-lg border border-dashed border-cyan-400/40 hover:border-cyan-300 hover:bg-cyan-500/10 text-cyan-300 text-[11px] font-semibold transition cursor-pointer"
-                        >
-                          + Ajouter une image / GIF
-                        </button>
+                        <div className="flex gap-1.5 pt-0.5">
+                          <label className="flex-1 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-100 text-[11px] font-bold text-center transition cursor-pointer">
+                            + Importer image / GIF
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp,image/gif,image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                e.target.value = '';
+                                if (!file) return;
+                                if (authUser) {
+                                  triggerToast('Envoi de l’image en cours…');
+                                  uploadOrbMedia(authUser.id, file, 'avatars').then((res) => {
+                                    if (res.url) {
+                                      updateAvatars([...rawAvatars, res.url]);
+                                      triggerToast('Image / GIF ajouté ✓');
+                                    } else {
+                                      triggerToast(res.error || 'Échec de l’envoi');
+                                    }
+                                  });
+                                } else {
+                                  const objUrl = URL.createObjectURL(file);
+                                  updateAvatars([...rawAvatars, objUrl]);
+                                  triggerToast('Image ajoutée (mode démo)');
+                                }
+                              }}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => updateAvatars([...rawAvatars, 'https://'])}
+                            className="px-2.5 py-1.5 rounded-lg border border-dashed border-cyan-400/40 hover:border-cyan-300 hover:bg-cyan-500/10 text-cyan-300 text-[10px] font-semibold transition cursor-pointer shrink-0"
+                          >
+                            + URL
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>
