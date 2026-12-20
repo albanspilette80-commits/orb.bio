@@ -72,7 +72,6 @@ import {
   getPlanetOrbitEmojis,
 } from './orbitData';
 
-
 interface OrbitBioPageProps {
   pageSlug?: string;
   initialCreator?: CreatorProfile;
@@ -535,6 +534,9 @@ export default function OrbitBioPage({
   const [creator, setCreator] = useState<CreatorProfile>(initialCreator);
   const [avatarError, setAvatarError] = useState(false);
   const [planets, setPlanets] = useState<Planet[]>(initialPlanets);
+  const patchCreator = (patch: Partial<CreatorProfile>): void => setCreator((prev) => ({ ...prev, ...patch }));
+  const patchPlanet = (idx: number, patch: Partial<Planet> | ((item: Planet) => Partial<Planet>)): void =>
+    setPlanets((prev) => prev.map((item, i) => (i === idx ? { ...item, ...(typeof patch === 'function' ? patch(item) : patch) } : item)));
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [pageOwnerId, setPageOwnerId] = useState<string | null>(null);
@@ -6615,19 +6617,13 @@ export default function OrbitBioPage({
                       value={p.label}
                       maxLength={18}
                       onChange={(e) =>
-                        setPlanets((prev) =>
-                          prev.map((item, i) => (i === idx ? { ...item, label: e.target.value } : item))
-                        )
+                        patchPlanet(idx, { label: e.target.value })
                       }
                       className="bg-transparent text-sm font-bold text-white focus:outline-none border-b border-transparent focus:border-cyan-400 w-full min-w-0"
                     />
                     <button
                       type="button"
-                      onClick={() =>
-                        setPlanets((prev) =>
-                          prev.map((item, i) => (i === idx ? { ...item, active: !item.active } : item))
-                        )
-                      }
+                      onClick={() => patchPlanet(idx, (item) => ({ active: !item.active }))}
                       className={`px-2 py-1 rounded-lg text-xs font-bold cursor-pointer shrink-0 ${
                         p.active
                           ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40'
@@ -6659,13 +6655,7 @@ export default function OrbitBioPage({
                         <button
                           type="button"
                           onClick={() =>
-                            setPlanets((prev) =>
-                              prev.map((item, i) =>
-                                i === idx
-                                  ? { ...item, active: true, isMeteor: false, releaseDate: undefined }
-                                  : item
-                              )
-                            )
+                            patchPlanet(idx, { active: true, isMeteor: false, releaseDate: undefined })
                           }
                           className="px-2 py-0.5 rounded-lg bg-amber-400/25 hover:bg-amber-400/40 border border-amber-300/60 text-[10px] font-extrabold text-amber-100 cursor-pointer transition shrink-0"
                         >
@@ -6681,17 +6671,8 @@ export default function OrbitBioPage({
                       options={THEME_ENTRIES.map(([key, val]) => ({ value: key, label: val.label }))}
                       onChange={(v) => {
                         const chosenTheme = v as PlanetTheme;
-                        setPlanets((prev) =>
-                          prev.map((item, i) =>
-                            i === idx
-                              ? {
-                                  ...item,
-                                  theme: chosenTheme,
-                                  badgeColor: THEME_STYLES[chosenTheme].badgeColor,
-                                }
-                              : item
-                          )
-                        );
+                        patchPlanet(idx, { theme: chosenTheme,
+                                  badgeColor: THEME_STYLES[chosenTheme].badgeColor, });
                       }}
                       className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100"
                     />
@@ -6714,13 +6695,7 @@ export default function OrbitBioPage({
                             : chosenShape === 'electron'
                             ? 32
                             : -22;
-                        setPlanets((prev) =>
-                          prev.map((item, i) =>
-                            i === idx
-                              ? { ...item, orbitShape: chosenShape, orbitTilt: nextTilt }
-                              : item
-                          )
-                        );
+                        patchPlanet(idx, { orbitShape: chosenShape, orbitTilt: nextTilt });
                       }}
                       className="w-28 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 shrink-0"
                     />
@@ -6736,9 +6711,7 @@ export default function OrbitBioPage({
                       }))}
                       onChange={(v) => {
                         const chosenIcon = v as PlanetIconType;
-                        setPlanets((prev) =>
-                          prev.map((item, i) => (i === idx ? { ...item, icon: chosenIcon } : item))
-                        );
+                        patchPlanet(idx, { icon: chosenIcon });
                       }}
                       className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100"
                     />
@@ -6916,11 +6889,7 @@ export default function OrbitBioPage({
                       type="text"
                       value={p.subtitle || ''}
                       onChange={(e) =>
-                        setPlanets((prev) =>
-                          prev.map((item, i) =>
-                            i === idx ? { ...item, subtitle: e.target.value } : item
-                          )
-                        )
+                        patchPlanet(idx, { subtitle: e.target.value })
                       }
                       placeholder="Courte description affichée en haut de la planète"
                       className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-100 focus:outline-none focus:border-cyan-400"
@@ -6935,11 +6904,7 @@ export default function OrbitBioPage({
                         type="checkbox"
                         checked={p.showPreview !== false}
                         onChange={(e) =>
-                          setPlanets((prev) =>
-                            prev.map((item, i) =>
-                              i === idx ? { ...item, showPreview: e.target.checked } : item
-                            )
-                          )
+                          patchPlanet(idx, { showPreview: e.target.checked })
                         }
                         className="accent-cyan-400"
                       />
@@ -6950,11 +6915,7 @@ export default function OrbitBioPage({
                           type="text"
                           value={p.previewTitle}
                           onChange={(e) =>
-                            setPlanets((prev) =>
-                              prev.map((item, i) =>
-                                i === idx ? { ...item, previewTitle: e.target.value } : item
-                              )
-                            )
+                            patchPlanet(idx, { previewTitle: e.target.value })
                           }
                           placeholder="Titre de l'aperçu"
                           className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-white focus:outline-none focus:border-cyan-400"
@@ -6963,11 +6924,7 @@ export default function OrbitBioPage({
                           type="text"
                           value={p.previewStats}
                           onChange={(e) =>
-                            setPlanets((prev) =>
-                              prev.map((item, i) =>
-                                i === idx ? { ...item, previewStats: e.target.value } : item
-                              )
-                            )
+                            patchPlanet(idx, { previewStats: e.target.value })
                           }
                           placeholder="Sous-texte / Infos"
                           className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
@@ -7099,13 +7056,7 @@ export default function OrbitBioPage({
                               )
                                 .toISOString()
                                 .slice(0, 16);
-                              setPlanets((prev) =>
-                                prev.map((item, i) =>
-                                  i === idx
-                                    ? { ...item, releaseDate: localIso, isMeteor: true }
-                                    : item
-                                )
-                              );
+                              patchPlanet(idx, { releaseDate: localIso, isMeteor: true });
                             }}
                             className="px-1.5 py-0.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[10px] font-bold text-amber-200 cursor-pointer transition"
                             title={`Activer une Capsule Météore de ${hrs}h`}
@@ -7122,13 +7073,7 @@ export default function OrbitBioPage({
                       type="datetime-local"
                       value={p.releaseDate ? p.releaseDate.slice(0, 16) : ''}
                       onChange={(e) =>
-                        setPlanets((prev) =>
-                          prev.map((item, i) =>
-                            i === idx
-                              ? { ...item, releaseDate: e.target.value || undefined }
-                              : item
-                          )
-                        )
+                        patchPlanet(idx, { releaseDate: e.target.value || undefined })
                       }
                       aria-label={`Date de drop pour ${p.label}`}
                       title="Compte à rebours Drop (optionnel)"
@@ -7140,11 +7085,7 @@ export default function OrbitBioPage({
                         type="checkbox"
                         checked={Boolean(p.isMeteor)}
                         onChange={(e) =>
-                          setPlanets((prev) =>
-                            prev.map((item, i) =>
-                              i === idx ? { ...item, isMeteor: e.target.checked } : item
-                            )
-                          )
+                          patchPlanet(idx, { isMeteor: e.target.checked })
                         }
                         className="accent-amber-400"
                       />
@@ -7162,11 +7103,7 @@ export default function OrbitBioPage({
                       type="url"
                       value={p.preSaveUrl || ''}
                       onChange={(e) =>
-                        setPlanets((prev) =>
-                          prev.map((item, i) =>
-                            i === idx ? { ...item, preSaveUrl: e.target.value || undefined } : item
-                          )
-                        )
+                        patchPlanet(idx, { preSaveUrl: e.target.value || undefined })
                       }
                       placeholder="https://... (lien Pre-save Spotify / Apple)"
                       className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-emerald-500/25 text-[11px] text-emerald-100 focus:outline-none focus:border-emerald-400"
@@ -7194,19 +7131,9 @@ export default function OrbitBioPage({
                                   triggerToast('Upload photo vers la galerie...');
                                   uploadOrbMedia(authUser.id, f, 'avatars').then((res) => {
                                     if (res.url) {
-                                      setPlanets((prev) =>
-                                        prev.map((item, i) =>
-                                          i === idx
-                                            ? {
-                                                ...item,
-                                                galleryImages: [
-                                                  ...(item.galleryImages || []),
-                                                  res.url!,
-                                                ].slice(0, 5),
-                                              }
-                                            : item
-                                        )
-                                      );
+                                      patchPlanet(idx, (item) => ({
+                                        galleryImages: [...(item.galleryImages || []), res.url!].slice(0, 5),
+                                      }));
                                       triggerToast('Photo ajoutée à la galerie !');
                                     }
                                   });
@@ -7217,13 +7144,7 @@ export default function OrbitBioPage({
                           <button
                             type="button"
                             onClick={() =>
-                              setPlanets((prev) =>
-                                prev.map((item, i) =>
-                                  i === idx
-                                    ? { ...item, galleryImages: [...(item.galleryImages || []), ''] }
-                                    : item
-                                )
-                              )
+                              patchPlanet(idx, (item) => ({ galleryImages: [...(item.galleryImages || []), ''] }))
                             }
                             className="text-[10px] font-bold text-cyan-300 hover:underline cursor-pointer"
                           >
@@ -7257,18 +7178,9 @@ export default function OrbitBioPage({
                         <button
                           type="button"
                           onClick={() =>
-                            setPlanets((prev) =>
-                              prev.map((item, i) =>
-                                i === idx
-                                  ? {
-                                      ...item,
-                                      galleryImages: (item.galleryImages || []).filter(
-                                        (_, j) => j !== gIdx
-                                      ),
-                                    }
-                                  : item
-                              )
-                            )
+                            patchPlanet(idx, (item) => ({
+                              galleryImages: (item.galleryImages || []).filter((_, j) => j !== gIdx),
+                            }))
                           }
                           className="px-1.5 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer"
                         >
@@ -7289,11 +7201,7 @@ export default function OrbitBioPage({
                       type="url"
                       value={p.embedUrl || ''}
                       onChange={(e) =>
-                        setPlanets((prev) =>
-                          prev.map((item, i) =>
-                            i === idx ? { ...item, embedUrl: e.target.value || undefined } : item
-                          )
-                        )
+                        patchPlanet(idx, { embedUrl: e.target.value || undefined })
                       }
                       placeholder="https://open.spotify.com/... ou SoundCloud"
                       aria-label={`Embed audio pour ${p.label}`}
@@ -7331,11 +7239,7 @@ export default function OrbitBioPage({
                         type="checkbox"
                         checked={Boolean(p.isBooking)}
                         onChange={(e) =>
-                          setPlanets((prev) =>
-                            prev.map((item, i) =>
-                              i === idx ? { ...item, isBooking: e.target.checked } : item
-                            )
-                          )
+                          patchPlanet(idx, { isBooking: e.target.checked })
                         }
                         className="accent-cyan-400"
                       />
@@ -7357,11 +7261,7 @@ export default function OrbitBioPage({
                         type="text"
                         value={p.secretCode || ''}
                         onChange={(e) =>
-                          setPlanets((prev) =>
-                            prev.map((item, i) =>
-                              i === idx ? { ...item, secretCode: e.target.value || undefined } : item
-                            )
-                          )
+                          patchPlanet(idx, { secretCode: e.target.value || undefined })
                         }
                         placeholder="🔒 Code secret"
                         className="w-1/2 px-2 py-1 rounded-lg bg-slate-900 border border-purple-400/30 text-[11px] text-purple-200 focus:outline-none focus:border-purple-300"
@@ -7370,11 +7270,7 @@ export default function OrbitBioPage({
                         type="text"
                         value={p.secretHint || ''}
                         onChange={(e) =>
-                          setPlanets((prev) =>
-                            prev.map((item, i) =>
-                              i === idx ? { ...item, secretHint: e.target.value || undefined } : item
-                            )
-                          )
+                          patchPlanet(idx, { secretHint: e.target.value || undefined })
                         }
                         placeholder="Indice (ex: Story IG)"
                         className="w-1/2 px-2 py-1 rounded-lg bg-slate-900 border border-purple-400/25 text-[11px] text-purple-100/90 focus:outline-none focus:border-purple-300"
