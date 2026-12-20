@@ -6116,38 +6116,15 @@ export default function OrbitBioPage({
               </div>
 
               <div className="pt-1.5 border-t border-white/10 space-y-1.5">
-                <span className="text-xs font-bold tracking-wide text-white">Personnalisation de l’univers</span>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <CosmicSelect
-                    label="Style typographique"
-                    value={creator.fontStyle || 'futuristic'}
-                    options={FONT_STYLE_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
-                    onChange={(v) =>
-                      setCreator((prev) => ({ ...prev, fontStyle: v as FontStyle }))
-                    }
-                    className="px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-white"
-                  />
-                  <CosmicSelect
-                    label="Forme de l'étoile"
-                    value={creator.starShape || 'circle'}
-                    options={STAR_SHAPE_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
-                    onChange={(v) =>
-                      setCreator((prev) => ({ ...prev, starShape: v as StarShape }))
-                    }
-                    className="px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-white"
-                  />
-                </div>
+                <span className="text-xs font-bold tracking-wide text-white">Forme de l’étoile</span>
                 <CosmicSelect
-                  label="Tonalité sonore"
-                  value={creator.soundTone || 'crystalline'}
-                  options={SOUND_TONE_OPTIONS.map((opt) => ({
-                    value: opt.value,
-                    label: `Son : ${opt.label}`,
-                  }))}
+                  label="Forme de l’étoile"
+                  value={creator.starShape || 'circle'}
+                  options={STAR_SHAPE_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
                   onChange={(v) =>
-                    setCreator((prev) => ({ ...prev, soundTone: v as SoundTone }))
+                    setCreator((prev) => ({ ...prev, starShape: v as StarShape }))
                   }
-                  className="w-full px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-cyan-100"
+                  className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
                 />
                 <div className="flex items-center justify-between pt-0.5">
                   <span className="text-xs font-semibold text-slate-200">Couleur d’accent</span>
