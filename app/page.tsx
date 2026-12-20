@@ -4019,7 +4019,7 @@ export default function OrbitBioPage({
                 {activePlanets.map((planet) => {
                   const rx = (planet.orbitPercent / 100) * 200;
                   const ry = rx * ORBIT_VERTICAL_RATIO[planet.orbitShape];
-                  const baseHex = planet.badgeColor || '#38bdf8';
+                  const baseHex = '#e2e8f0';
                   const dashPattern =
                     planet.orbitShape === 'electron'
                       ? '8 4 2 4'
