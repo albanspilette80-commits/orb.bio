@@ -107,6 +107,28 @@ export function resolveMediaEmbed(rawUrl?: string): { kind: 'audio' | 'iframe'; 
   return { kind: 'iframe', src: full, height: 152 };
 }
 
+export function harmonizeOrbits(planets: Planet[]): Planet[] {
+  const n = planets.length;
+  if (n === 0) return planets;
+  const electronTilts = [0, 60, 120, 30, 90, 150];
+  const ovalTilts = [-20, 20, -34, 34, -12, 12];
+  let eIdx = 0;
+  let oIdx = 0;
+  return planets.map((p, idx) => {
+    const orbitPercent =
+      n === 1 ? 66 : Math.round(44 + (idx / Math.max(1, n - 1)) * 52);
+    let orbitTilt = 0;
+    if (p.orbitShape === 'electron') {
+      orbitTilt = electronTilts[eIdx % electronTilts.length];
+      eIdx += 1;
+    } else if (p.orbitShape === 'oval') {
+      orbitTilt = ovalTilts[oIdx % ovalTilts.length];
+      oIdx += 1;
+    }
+    return { ...p, orbitPercent, orbitTilt };
+  });
+}
+
 export function formatCountdown(releaseDate: string, nowMs: number): { label: string; isLive: boolean } | null {
   if (!nowMs) return null;
   const target = Date.parse(releaseDate);

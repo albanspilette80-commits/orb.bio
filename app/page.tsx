@@ -13,6 +13,7 @@ import {
   getDomainFromUrl,
   resolveMediaEmbed,
   formatCountdown,
+  harmonizeOrbits,
 } from './lib/mediaEmbed';
 import { useRouter } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
@@ -2740,7 +2741,7 @@ export default function OrbitBioPage({
       previewStats: 'Créé à l’instant • Prêt à partager',
       badgeColor: THEME_STYLES[newTheme].badgeColor,
     };
-    setPlanets((prev) => [...prev, created]);
+    setPlanets((prev) => harmonizeOrbits([...prev, created]));
     setNewLabel('');
     triggerToast(`Planète "${cleanLabel}" mise en orbite !`);
   };
@@ -4023,27 +4024,42 @@ export default function OrbitBioPage({
                 {activePlanets.map((planet) => {
                   const rx = (planet.orbitPercent / 100) * 200;
                   const ry = rx * ORBIT_VERTICAL_RATIO[planet.orbitShape];
-                  const strokeColor =
+                  const baseHex = planet.badgeColor || '#38bdf8';
+                  const dashPattern =
                     planet.orbitShape === 'electron'
-                      ? 'rgba(167, 139, 250, 0.34)'
+                      ? '8 4 2 4'
                       : planet.orbitShape === 'oval'
-                      ? 'rgba(52, 211, 153, 0.30)'
-                      : 'rgba(56, 189, 248, 0.26)';
+                      ? '6 4'
+                      : '4 5';
 
                   return (
-                    <ellipse
-                      key={`ring-${planet.id}`}
-                      cx="200"
-                      cy="200"
-                      rx={rx}
-                      ry={ry}
-                      transform={`rotate(${planet.orbitTilt} 200 200)`}
-                      fill="none"
-                      stroke={strokeColor}
-                      strokeWidth="1.25"
-                      vectorEffect="non-scaling-stroke"
-                      strokeDasharray={planet.orbitShape === 'circle' ? '4 5' : '6 4'}
-                    />
+                    <g key={`ring-${planet.id}`} transform={`rotate(${planet.orbitTilt} 200 200)`}>
+                      {/* Halo lumineux discret de l'orbite */}
+                      <ellipse
+                        cx="200"
+                        cy="200"
+                        rx={rx}
+                        ry={ry}
+                        fill="none"
+                        stroke={baseHex}
+                        strokeOpacity="0.13"
+                        strokeWidth="4"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                      {/* Tracé principal haute précision */}
+                      <ellipse
+                        cx="200"
+                        cy="200"
+                        rx={rx}
+                        ry={ry}
+                        fill="none"
+                        stroke={baseHex}
+                        strokeOpacity={planet.orbitShape === 'electron' ? '0.46' : '0.34'}
+                        strokeWidth="1.25"
+                        vectorEffect="non-scaling-stroke"
+                        strokeDasharray={dashPattern}
+                      />
+                    </g>
                   );
                 })}
               </svg>
@@ -6465,7 +6481,13 @@ export default function OrbitBioPage({
                             : chosenShape === 'electron'
                             ? 32
                             : -22;
-                        patchPlanet(idx, { orbitShape: chosenShape, orbitTilt: nextTilt });
+                        setPlanets((prev) =>
+                          harmonizeOrbits(
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, orbitShape: chosenShape, orbitTilt: nextTilt } : item
+                            )
+                          )
+                        );
                       }}
                       className="w-28 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 shrink-0"
                     />
