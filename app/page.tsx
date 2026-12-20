@@ -2316,6 +2316,9 @@ export default function OrbitBioPage({
     if (target && e) {
       spawnBurst(e.clientX, e.clientY, target.badgeColor, 12);
     }
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(6); } catch { /* ignore */ }
+    }
     const fromAboutNow =
       isFromAbout ||
       (typeof window !== 'undefined' &&
