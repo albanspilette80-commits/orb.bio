@@ -2497,7 +2497,7 @@ export default function OrbitBioPage({
     audioBlobUrlRef.current = objUrl;
     const cleanName = file.name.replace(/\.[^/.]+$/, '');
     if (authUser) {
-      triggerToast('Upload audio vers le cloud...');
+      triggerToast('Upload audio vers le cloud…');
       uploadOrbMedia(authUser.id, file, 'audio').then((res) => {
         if (res.url) {
           setCreator((prev) => ({
@@ -2505,7 +2505,10 @@ export default function OrbitBioPage({
             audioPreviewUrl: `${cleanName} | ${res.url}`,
             audioTitle: cleanName,
           }));
-          triggerToast('Audio sauvegardé dans le cloud !');
+          try { window.sessionStorage.removeItem(`orb-page-cache-${pageSlug}`); } catch { /* ignore */ }
+          triggerToast('Audio sauvegardé dans le cloud ✓');
+        } else {
+          triggerToast(res.error || 'Échec de sauvegarde audio (réessaie).');
         }
       });
     }
@@ -2910,12 +2913,15 @@ export default function OrbitBioPage({
     setAvatarError(false);
     setCreator((prev) => ({ ...prev, avatarUrl: objUrl }));
     if (authUser) {
-      triggerToast('Upload image vers le cloud...');
+      triggerToast('Upload image vers le cloud…');
       uploadOrbMedia(authUser.id, file, 'avatars').then((res) => {
         if (res.url) {
           setAvatarError(false);
           setCreator((prev) => ({ ...prev, avatarUrl: res.url }));
-          triggerToast('Avatar sauvegardé dans le cloud !');
+          try { window.sessionStorage.removeItem(`orb-page-cache-${pageSlug}`); } catch { /* ignore */ }
+          triggerToast('Avatar sauvegardé dans le cloud ✓');
+        } else {
+          triggerToast(res.error || 'Échec de sauvegarde image (réessaie).');
         }
       });
     }
