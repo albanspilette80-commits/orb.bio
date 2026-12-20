@@ -3887,7 +3887,7 @@ export default function OrbitBioPage({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className={`flex items-center gap-1.5 sm:gap-2 shrink-0 transition-opacity duration-150 ${authChecked ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <button
               type="button"
               onClick={() => setIsListView((v) => !v)}
