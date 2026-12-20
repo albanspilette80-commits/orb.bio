@@ -536,6 +536,7 @@ export default function OrbitBioPage({
   const [avatarError, setAvatarError] = useState(false);
   const [planets, setPlanets] = useState<Planet[]>(initialPlanets);
   const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [pageOwnerId, setPageOwnerId] = useState<string | null>(null);
   const [userOwnedSlug, setUserOwnedSlug] = useState<string | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -1448,8 +1449,15 @@ export default function OrbitBioPage({
   // 1. Suivre la session Supabase Auth (connexion créateur)
   useEffect(() => {
     if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) {
+        setAuthUser(data.session.user);
+      }
+      setAuthChecked(true);
+    });
     supabase.auth.getUser().then(({ data }) => {
       setAuthUser(data.user ?? null);
+      setAuthChecked(true);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       setAuthUser(session?.user ?? null);
@@ -3971,7 +3979,7 @@ export default function OrbitBioPage({
               </Link>
             )}
 
-            {!authUser && (
+            {authChecked && !authUser && (
               <button
                 type="button"
                 onClick={() => setShowAuthModal(true)}
@@ -4112,7 +4120,7 @@ export default function OrbitBioPage({
                   </div>
                 ) : null}
 
-                {pageSlug === 'home' && !authUser && !dismissedHomeWelcome && onboardingStep === null && !showAuthModal && (
+                {pageSlug === 'home' && authChecked && !authUser && !dismissedHomeWelcome && onboardingStep === null && !showAuthModal && (
                   <div className="pointer-events-auto flex items-center gap-2 max-w-xs sm:max-w-md rounded-2xl bg-slate-950/88 backdrop-blur-xl border border-cyan-400/45 px-3 py-1.5 shadow-[0_0_24px_rgba(34,211,238,0.2)]">
                     <div className="min-w-0 flex-1">
                       <span className="text-[11px] font-extrabold text-white">✦ Bienvenue sur ORB</span>

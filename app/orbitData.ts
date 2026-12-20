@@ -343,7 +343,7 @@ export function getPlanetLinks(planet: Planet): PlanetLink[] {
 
 export const CREATOR: CreatorProfile = {
   shortName: 'ORB',
-  handle: '@orb.bio',
+  handle: 'ORB',
   bio: 'Ton univers créatif en orbite — musique, visuels & boutique',
   profileUrl: 'orb.bio',
   audioTitle: 'The Helix Garden',
