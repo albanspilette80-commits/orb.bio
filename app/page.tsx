@@ -3823,8 +3823,8 @@ export default function OrbitBioPage({
       {/* BARRE SUPÉRIEURE (MASQUÉE EN MODE NFC ?focus=1) */}
       {!isFocusMode && (
       <header className="relative z-30 w-full px-3 sm:px-6 pt-3">
-        <div className="max-w-4xl mx-auto rounded-2xl bg-slate-950/85 backdrop-blur-md border border-cyan-400/25 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3 shadow-lg">
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <div className="max-w-4xl mx-auto rounded-2xl bg-slate-950/85 backdrop-blur-md border border-cyan-400/25 px-2.5 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-1.5 sm:gap-3 shadow-lg overflow-hidden">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 flex-1 min-w-0 overflow-hidden">
             {/* MARQUE ORB (SYMBOLE HAUTE DÉFINITION + NOM) */}
             <Link
               href={pageSlug === 'home' ? '/about' : '/'}
@@ -3839,7 +3839,11 @@ export default function OrbitBioPage({
                   className="w-full h-full object-cover scale-125 brightness-110 contrast-110 group-hover:scale-135 transition duration-200"
                 />
               </span>
-              <span className="font-black tracking-[0.14em] text-xs sm:text-sm bg-clip-text text-transparent bg-linear-to-r from-white via-cyan-200 to-blue-400">
+              <span
+                className={`${
+                  pageSlug !== 'home' ? 'hidden sm:inline' : 'inline'
+                } font-black tracking-[0.14em] text-xs sm:text-sm bg-clip-text text-transparent bg-linear-to-r from-white via-cyan-200 to-blue-400`}
+              >
                 ORB
               </span>
             </Link>
@@ -3851,7 +3855,7 @@ export default function OrbitBioPage({
               type="button"
               onClick={() => setShowCreatorModal(true)}
               title="Ouvrir la fiche de l’étoile"
-              className={`inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold max-w-[130px] sm:max-w-[210px] border transition cursor-pointer hover:brightness-110 active:scale-95 ${
+              className={`inline-flex items-center gap-1.5 pl-1 pr-2 sm:pr-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold min-w-0 max-w-full sm:max-w-[210px] border transition cursor-pointer hover:brightness-110 active:scale-95 ${
                 proTourStep === 0
                   ? 'bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold border-white ring-2 ring-amber-300 shadow-[0_0_24px_#f59e0b] scale-105'
                   : hasProAccess
