@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -1656,16 +1656,21 @@ export default function OrbitBioPage({
     }
     const res = await deleteMyOrbAccount();
     if (res.ok) {
+      setShowCreatorModal(false);
+      setDrawerMode('none');
+      setIsWarping(true);
+      setIsPageReady(false);
       try {
+        window.sessionStorage.removeItem(`orb-page-cache-${pageSlug}`);
         window.localStorage.setItem('orb-show-onboarding', '1');
       } catch {
         // Ignore storage errors
       }
       if (supabase) await supabase.auth.signOut();
-      setShowCreatorModal(false);
-      setDrawerMode('none');
-      triggerToast('Compte supprimé définitivement.');
-      router.replace('/');
+      triggerToast('Ton compte a bien été supprimé. Retour sur ORB…');
+      window.setTimeout(() => {
+        window.location.replace('/');
+      }, 380);
     } else {
       triggerToast(res.error || 'Impossible de supprimer le compte.');
     }
