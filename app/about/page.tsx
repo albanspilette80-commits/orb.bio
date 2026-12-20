@@ -278,7 +278,7 @@ export default function AboutPage() {
               <li>✓ Smart Links musicaux, Pre-save &amp; Galerie d’images swipeable</li>
               <li>✓ Boutique XXL, Booking, EPK, Contact .vcf &amp; Carte QR</li>
               <li>✓ Capsules Météores 24h/48h, Code Secret Éclipse, MP3 &amp; GIFs</li>
-              <li>✓ Analytics complets (7j, heures de pointe, CTR, export CSV)</li>
+              <li>✓ Stats complètes (7j, heures de pointe, CTR, export CSV)</li>
             </ul>
             <Link
               href="/?signup=1"

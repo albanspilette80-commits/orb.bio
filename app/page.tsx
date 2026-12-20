@@ -4742,7 +4742,7 @@ export default function OrbitBioPage({
                 onClick={(e) => handleWarpToUrl(e, selectedPlanet.preSaveUrl!)}
                 className="flex items-center justify-between gap-2 w-full py-2.5 px-4 rounded-2xl bg-linear-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-xs shadow-[0_0_20px_rgba(52,211,153,0.4)] hover:brightness-110 transition"
               >
-                <span>Pre-save / Pré-enregistrer la sortie</span>
+                <span>Pré-enregistrer la sortie</span>
                 <span>↗</span>
               </a>
             )}
@@ -4999,7 +4999,7 @@ export default function OrbitBioPage({
             <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-cyan-200">Rejoindre la mission</span>
-                <span className="text-[10px] text-slate-400">Alertes drops &amp; dates</span>
+                <span className="text-[10px] text-slate-400">Alertes sorties &amp; dates</span>
               </div>
               {missionJoined ? (
                 <div className="text-xs font-semibold text-emerald-300">
@@ -5418,7 +5418,7 @@ export default function OrbitBioPage({
             <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-cyan-200">Rejoindre la mission</span>
-                <span className="text-[10px] text-slate-400">Alertes drops &amp; dates</span>
+                <span className="text-[10px] text-slate-400">Alertes sorties &amp; dates</span>
               </div>
               {missionJoined ? (
                 <div className="text-xs font-semibold text-emerald-300">
@@ -5550,7 +5550,7 @@ export default function OrbitBioPage({
                     ? 'Sauvegarde...'
                     : saveStatus === 'error'
                     ? 'Erreur'
-                    : 'Auto-save'}
+                    : 'Sauvegardé'}
                 </span>
               ) : (
                 <button
@@ -5649,7 +5649,7 @@ export default function OrbitBioPage({
                   },
                   {
                     id: 'video',
-                    label: 'Vidéo / Stream',
+                    label: 'Vidéo / Direct',
                     theme: 'cyber' as const,
                     bpm: 110,
                     note: 'En live cette semaine — rejoins le chat',
@@ -5661,13 +5661,13 @@ export default function OrbitBioPage({
                   },
                   {
                     id: 'shop',
-                    label: 'Marque / Shop',
+                    label: 'Marque / Boutique',
                     theme: 'supernova' as const,
                     bpm: 92,
                     note: 'Nouvelle collection en édition limitée',
                     planets: [
                       { ...INITIAL_PLANETS[3], id: 'preset-shop', label: 'Boutique', category: 'Boutique', theme: 'amber' as const, orbitPercent: 52, angle: 0.6, speed: 0.002, active: true, clicks: 0 },
-                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Lookbook IG', category: 'Réseaux', theme: 'crimson' as const, orbitPercent: 72, angle: 2.6, speed: 0.0016, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Galerie IG', category: 'Réseaux', theme: 'crimson' as const, orbitPercent: 72, angle: 2.6, speed: 0.0016, active: true, clicks: 0 },
                       { ...INITIAL_PLANETS[0], id: 'preset-ct', label: 'Contact / Pro', category: 'Business', theme: 'cyber' as const, orbitPercent: 90, angle: 4.7, speed: 0.0013, active: true, clicks: 0 },
                     ],
                   },
@@ -6838,8 +6838,8 @@ export default function OrbitBioPage({
                       onChange={(e) =>
                         patchPlanet(idx, { releaseDate: e.target.value || undefined })
                       }
-                      aria-label={`Date de drop pour ${p.label}`}
-                      title="Compte à rebours Drop (optionnel)"
+                      aria-label={`Date de sortie pour ${p.label}`}
+                      title="Compte à rebours de sortie (optionnel)"
                       className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-amber-400/30 text-[11px] text-amber-200 focus:outline-none focus:border-amber-300"
                     />
                     <label className="flex items-center justify-between text-[11px] font-semibold text-amber-200/95 cursor-pointer pt-0.5">
@@ -6857,10 +6857,10 @@ export default function OrbitBioPage({
 
                   <div className="rounded-xl bg-slate-950/75 border border-emerald-400/30 p-2 space-y-1.5">
                     <span className="block text-xs font-bold tracking-wide text-white">
-                      Pre-save musical
+                      Pré-enregistrement musical
                     </span>
                     <p className="text-[10px] text-slate-400 leading-snug">
-                      Ajoute un bouton Pre-save lumineux en haut de cette planète.
+                      Ajoute un bouton Pré-enregistrement lumineux en haut de cette planète.
                     </p>
                     <input
                       type="url"
@@ -7106,7 +7106,7 @@ export default function OrbitBioPage({
               ) : (
                 <button
                   type="button"
-                  onClick={() => openProUpgrade('Débloque les analytics complets avec ORB PRO.')}
+                  onClick={() => openProUpgrade('Débloque les stats complètes avec ORB PRO.')}
                   className="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/45 text-[10px] font-bold text-cyan-200 hover:bg-cyan-500/30 cursor-pointer shrink-0"
                 >
                   Passer PRO
@@ -7127,7 +7127,7 @@ export default function OrbitBioPage({
                 type="button"
                 onClick={() =>
                   openProUpgrade(
-                    `Plus que ${trialDaysLeft} jour${trialDaysLeft > 1 ? 's' : ''} d’essai PRO — garde tes planètes illimitées et tes analytics dès 4,08 €/mois.`
+                    `Plus que ${trialDaysLeft} jour${trialDaysLeft > 1 ? 's' : ''} d’essai PRO — garde tes planètes illimitées et tes stats dès 4,08 €/mois.`
                   )
                 }
                 className="w-full text-left rounded-2xl bg-linear-to-r from-amber-500/20 via-slate-900/95 to-orange-500/20 border border-amber-400/55 px-3 py-2 text-[11px] text-amber-100 hover:brightness-110 transition cursor-pointer"
@@ -7193,7 +7193,7 @@ export default function OrbitBioPage({
             <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-cyan-200">Rejoindre la mission</span>
-                <span className="text-[10px] text-slate-400">Alertes drops &amp; dates</span>
+                <span className="text-[10px] text-slate-400">Alertes sorties &amp; dates</span>
               </div>
               {missionJoined ? (
                 <div className="text-xs font-semibold text-emerald-300">
@@ -8841,7 +8841,7 @@ export default function OrbitBioPage({
             pos: 'bottom',
             badge: 'PRO 1 / 5 · Éditeur Illimité',
             title: 'Planètes illimitées, 6 liens & Galerie',
-            body: 'Dans « Éditer », crée autant de planètes que tu veux, ajoute jusqu’à 6 liens (avec badges Spotify/Apple/Deezer), un bouton Pre-save et une Galerie swipeable 5 photos.',
+            body: 'Dans « Éditer », crée autant de planètes que tu veux, ajoute jusqu’à 6 liens (avec badges Spotify/Apple/Deezer), un bouton Pré-enregistrement et une Galerie swipeable 5 photos.',
           },
           {
             pos: 'top',
@@ -8863,7 +8863,7 @@ export default function OrbitBioPage({
           },
           {
             pos: 'bottom',
-            badge: 'PRO 5 / 5 · Analytics Complets',
+            badge: 'PRO 5 / 5 · Stats complètes',
             title: 'Stats 7j, Heures de pointe & Export CSV',
             body: 'Ouvre « Stats » pour voir ta tendance hebdomadaire, les créneaux horaires où ton audience clique le plus, tes inscrits Équipage et exporter tes rapports en .CSV.',
           },
