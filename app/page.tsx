@@ -4953,6 +4953,11 @@ export default function OrbitBioPage({
                     <span className="font-mono text-white">⋮</span> en haut à droite →{' '}
                     <em>« Installer l’application »</em>.
                   </p>
+                  <p>
+                    <strong className="text-sky-300">PC (Chrome / Edge) :</strong> clique sur l’icône{' '}
+                    <span className="font-mono text-white">⊕ / ⬇</span> à droite de la barre d’adresse →{' '}
+                    <strong>Installer</strong>.
+                  </p>
                 </div>
               )}
             </div>
