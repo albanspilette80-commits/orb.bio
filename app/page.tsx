@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -8773,7 +8773,7 @@ export default function OrbitBioPage({
               <div className="rounded-2xl bg-slate-900/85 border border-amber-400/30 p-3 space-y-1">
                 <div className="text-xs font-extrabold text-amber-200">Monétisation &amp; Outils Pro</div>
                 <p className="text-[11px] text-slate-200 leading-relaxed">
-                  Boutique XXL, formulaire Booking relié (Email/IG/WhatsApp), EPK éditable, Contact .vcf, Passe VIP QR, Dates &amp; Compte à rebours.
+                  Boutique XXL, formulaire Booking relié (Email/IG/WhatsApp), EPK éditable, Contact .vcf, Carte QR, Dates &amp; Compte à rebours.
                 </p>
               </div>
               <div className="rounded-2xl bg-slate-900/85 border border-cyan-400/30 p-3 space-y-1">
@@ -8887,8 +8887,8 @@ export default function OrbitBioPage({
           {
             pos: 'bottom',
             badge: 'PRO 4 / 5 · Ton Étoile Pro',
-            title: 'EPK Presse, Contact .vcf & Passe VIP QR',
-            body: 'Clique sur ton Étoile pour éditer ton dossier presse (EPK), personnaliser ta fiche Contact .vcf et afficher ton Passe VIP QR en concert ou événement.',
+            title: 'EPK Presse, Contact .vcf & Carte QR',
+            body: 'Clique sur ton Étoile pour éditer ton dossier presse (EPK), personnaliser ta fiche Contact .vcf et afficher ton Carte QR en concert ou événement.',
           },
           {
             pos: 'bottom',

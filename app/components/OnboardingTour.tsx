@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 export function OnboardingTour({
   step,
@@ -65,8 +65,8 @@ export function OnboardingTour({
     {
       pos: 'bottom',
       badge: 'Étape 8 / 9 · Outils Pro',
-      title: 'Contact .vcf, EPK & Passe VIP QR',
-      body: 'Dans ton Étoile, tes contacts pro peuvent enregistrer ta fiche .vcf en 1 clic, consulter ton dossier presse (EPK) ou scanner ton Passe VIP QR en concert.',
+      title: 'Contact .vcf, EPK & Carte QR',
+      body: 'Dans ton Étoile, tes contacts pro peuvent enregistrer ta fiche .vcf en 1 clic, consulter ton dossier presse (EPK) ou scanner ton Carte QR en concert.',
     },
     {
       pos: 'bottom',

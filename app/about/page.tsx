@@ -1,4 +1,4 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -162,7 +162,7 @@ export default function AboutPage() {
               </li>
               <li>
                 <span className="text-amber-300 mr-1.5">✦</span>
-                <strong className="text-white">Contact .vcf &amp; Passe VIP QR</strong> : carte de visite 1-clic et mode événement NFC (`?focus=1`).
+                <strong className="text-white">Contact .vcf &amp; Carte QR</strong> : carte de visite 1-clic et mode événement NFC (`?focus=1`).
               </li>
               <li>
                 <span className="text-amber-300 mr-1.5">✦</span>
@@ -276,7 +276,7 @@ export default function AboutPage() {
             <ul className="space-y-2 text-xs text-slate-200">
               <li>✓ Planètes illimitées, 6 liens/planète &amp; suppression du badge ORB</li>
               <li>✓ Smart Links musicaux, Pre-save &amp; Galerie d’images swipeable</li>
-              <li>✓ Boutique XXL, Booking, EPK, Contact .vcf &amp; Passe VIP QR</li>
+              <li>✓ Boutique XXL, Booking, EPK, Contact .vcf &amp; Carte QR</li>
               <li>✓ Capsules Météores 24h/48h, Code Secret Éclipse, MP3 &amp; GIFs</li>
               <li>✓ Analytics complets (7j, heures de pointe, CTR, export CSV)</li>
             </ul>

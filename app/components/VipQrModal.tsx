@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 export function VipQrModal({
   handle,
@@ -15,7 +15,7 @@ export function VipQrModal({
       className="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center p-6 text-center gap-5"
     >
       <div className="text-xs font-mono uppercase tracking-[0.25em] text-cyan-300">
-        PASSE VIP • ORB
+        CARTE QR • ORB
       </div>
       <div className="text-3xl sm:text-4xl font-black text-white tracking-tight">
         {handle}
@@ -29,7 +29,7 @@ export function VipQrModal({
           src={`https://api.qrserver.com/v1/create-qr-code/?size=260x260&color=020617&bgcolor=ffffff&margin=4&data=${encodeURIComponent(
             `https://${profileUrl}`
           )}`}
-          alt={`Passe VIP QR ${profileUrl}`}
+          alt={`Carte QR ${profileUrl}`}
           width={240}
           height={240}
           className="rounded-xl block"
@@ -43,7 +43,7 @@ export function VipQrModal({
         onClick={onClose}
         className="mt-2 px-6 py-2.5 rounded-full bg-slate-900 border border-cyan-400/50 text-cyan-200 text-xs font-bold cursor-pointer hover:bg-slate-800 transition"
       >
-        Fermer le Passe VIP
+        Fermer la Carte QR
       </button>
     </div>
   );
