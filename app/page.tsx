@@ -893,13 +893,8 @@ export default function OrbitBioPage({
       const ch = solarSizeRef.current.h;
       const mult = speedMultiplierRef.current;
 
-      // Atterrissage / Zoom Orbital (0 -> 1 en 900ms)
-      const currentTs = nowTs ?? performance.now();
-      if (introStartRef.current === null) {
-        introStartRef.current = currentTs;
-      }
-      const rawIntro = Math.min(1, (currentTs - introStartRef.current) / 900);
-      const introEase = 1 - Math.pow(1 - rawIntro, 3);
+      // Positionnement orbital immédiat (sans saut d'entrée depuis le centre)
+      const introEase = 1;
 
       const svgCoords: Array<{ id: string; x: number; y: number; color: string }> = [];
 
