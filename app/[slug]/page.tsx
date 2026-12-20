@@ -29,11 +29,11 @@ export async function generateMetadata({
   const creator = entry?.creator ?? (await getCachedRemoteOrbPage(normalizedSlug))?.creator;
 
   if (!creator) {
-    return { title: 'ORB.bio — Univers créatif en orbite' };
+    return { title: 'ORB — Univers créatif en orbite' };
   }
 
-  const title = `${creator.handle} — ORB.bio`;
-  const description = creator.bio || `Découvre le système solaire interactif de ${creator.handle} sur ORB.bio.`;
+  const title = `${creator.handle} — ORB`;
+  const description = creator.bio || `Découvre le système solaire interactif de ${creator.handle} sur ORB.`;
   const avatar =
     creator.avatarUrl && /^https?:\/\//i.test(creator.avatarUrl.split(/\r?\n/)[0] || '')
       ? creator.avatarUrl.split(/\r?\n/)[0].trim()
@@ -76,7 +76,7 @@ async function CreatorOrbitContent({
     );
   }
 
-  const remote = await getCachedRemoteOrbPage(normalizedSlug);
+  const remote = await loadOrbPage(normalizedSlug);
   if (!remote) {
     notFound();
   }
