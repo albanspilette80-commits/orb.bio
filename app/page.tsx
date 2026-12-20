@@ -4094,6 +4094,20 @@ export default function OrbitBioPage({
                         vectorEffect="non-scaling-stroke"
                         strokeDasharray={dashPattern}
                       />
+                      {/* Arc lumineux stellaire subtil */}
+                      <ellipse
+                        cx="200"
+                        cy="200"
+                        rx={rx}
+                        ry={ry}
+                        fill="none"
+                        stroke="#ffffff"
+                        strokeOpacity="0.48"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        vectorEffect="non-scaling-stroke"
+                        strokeDasharray="22 340"
+                      />
                     </g>
                   );
                 })}
@@ -4151,10 +4165,47 @@ export default function OrbitBioPage({
                                 'radial-gradient(circle at 35% 35%, #27272a 0%, #09090b 75%, #000000 100%)',
                               boxShadow: '0 0 18px rgba(168, 85, 247, 0.75), inset 0 0 8px rgba(255,255,255,0.18)',
                             }
-                          : { background: style.sphereBg, boxShadow: style.glow }
+                          : {
+                              background: style.sphereBg,
+                              boxShadow: `${style.glow}, inset -6px -7px 12px rgba(2,6,23,0.62), inset 3px 3px 6px rgba(255,255,255,0.42)`,
+                            }
                       }
                       className="relative w-full h-full rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-115 group-active:scale-95"
                     >
+                      {/* Reflet spéculaire 3D + texture cosmique subtile */}
+                      {!isLocked && (
+                        <>
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              background:
+                                planet.theme === 'amber' || planet.theme === 'royal'
+                                  ? 'repeating-linear-gradient(-18deg, rgba(255,255,255,0.12) 0px 3px, transparent 3px 7px)'
+                                  : 'radial-gradient(circle at 28% 24%, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.14) 28%, transparent 56%)',
+                            }}
+                            className="pointer-events-none absolute inset-0 rounded-full"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/25"
+                          />
+                        </>
+                      )}
+                      {/* Anneau de Saturne incliné 3D sur les planètes Boutique / Mises en avant / Ambre */}
+                      {!isLocked && (isBoutiquePlanet(planet) || planet.isFeatured || planet.theme === 'amber') && (
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            transform: 'rotate(-22deg) scaleY(0.32)',
+                            borderColor: planet.theme === 'amber' ? 'rgba(253, 224, 71, 0.78)' : 'rgba(103, 232, 249, 0.75)',
+                            boxShadow:
+                              planet.theme === 'amber'
+                                ? '0 0 10px rgba(251, 191, 36, 0.55)'
+                                : '0 0 10px rgba(34, 211, 238, 0.55)',
+                          }}
+                          className="pointer-events-none absolute -inset-3.5 rounded-full border-[2.5px]"
+                        />
+                      )}
                       {planet.isFeatured && (
                         <>
                           <span className="featured-sonar w-full h-full" />

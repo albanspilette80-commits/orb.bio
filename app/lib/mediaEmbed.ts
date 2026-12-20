@@ -22,7 +22,7 @@ export function computeOrbitOffset(
   const x = (rotX / 400) * containerWidth;
   const y = (rotY / 400) * containerHeight;
   const depthFactor = planet.orbitShape === 'circle' ? 0 : Math.sin(angle);
-  const scale = 1 + depthFactor * 0.09;
+  const scale = 1 + depthFactor * 0.15;
   const zIndex = depthFactor >= 0 ? 25 : 15;
   return { x, y, scale, zIndex };
 }
