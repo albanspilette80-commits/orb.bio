@@ -1,19 +1,87 @@
 ﻿'use client';
 
+import type { SupportedLang } from '../lib/i18n';
+
 export function OnboardingTour({
   step,
   creatorHandle,
   pageSlug,
+  lang = 'fr',
   onChangeStep,
   onComplete,
 }: {
   step: number;
   creatorHandle: string;
   pageSlug: string;
+  lang?: SupportedLang;
   onChangeStep: (next: number) => void;
   onComplete: () => void;
 }) {
-  const steps = [
+  const isEn = lang !== 'fr';
+  const steps = isEn
+    ? [
+        {
+          pos: 'bottom',
+          badge: 'Welcome to ORB',
+          title: `Welcome to your universe, ${creatorHandle}!`,
+          body: 'Your ORB page is ready. Instead of a plain list of links, you give your visitors a living interactive solar system to explore.',
+        },
+        {
+          pos: 'bottom',
+          badge: 'Step 1 / 9 · Your Star',
+          title: 'The Central Star: your identity',
+          body: 'Your star pulses to your BPM. Clicking it reveals your bio, avatar (or GIF) and lets visitors send you energy (⚡).',
+        },
+        {
+          pos: 'bottom',
+          badge: 'Step 2 / 9 · Your Planets',
+          title: 'Each planet = one universe',
+          body: 'Music, Instagram, YouTube, Shop or Portfolio: each orbiting planet holds up to 6 links, a live preview and a unique luminous theme.',
+        },
+        {
+          pos: 'bottom',
+          badge: 'Step 3 / 9 · Editor',
+          title: '« Edit » button (top right)',
+          body: 'Your cockpit! Customize your space ambiance, avatar, BPM tempo, audio track and planets. Every change auto-saves.',
+        },
+        {
+          pos: 'bottom',
+          badge: 'Step 4 / 9 · Stats',
+          title: '« Stats » button (top right)',
+          body: 'Track views, clicks per planet, engagement rate (CTR), 7-day chart, bookings and export your stats to CSV.',
+        },
+        {
+          pos: 'bottom',
+          badge: 'Step 5 / 9 · Controls',
+          title: 'Controls bar (Pause · Sound · 3D)',
+          body: 'Top center: pause orbits, toggle interactive spatial sound or 3D gyroscope hologram mode on mobile.',
+        },
+        {
+          pos: 'bottom',
+          badge: 'Step 6 / 9 · Discovery',
+          title: 'Search & Constellations',
+          body: 'Click the magnifying glass (or Ctrl+K) to discover creators by domain and explore your Galaxy.',
+        },
+        {
+          pos: 'top',
+          badge: 'Step 7 / 9 · List & Chat',
+          title: 'List View & Visitor Chat',
+          body: '« List » gives a fast overview of your planets. Bottom left, Chat lets visitors leave a message in your universe.',
+        },
+        {
+          pos: 'bottom',
+          badge: 'Step 8 / 9 · Pro Tools',
+          title: 'Contact .vcf, Press Kit & QR Card',
+          body: 'Inside your Star, pro contacts can save your .vcf card in 1 click, read your Press Kit (EPK) or scan your full-screen QR Card.',
+        },
+        {
+          pos: 'bottom',
+          badge: 'Step 9 / 9 · Ready for liftoff',
+          title: 'Share & install the ORB app!',
+          body: `Copy orb.bio/${pageSlug} into your bio and export your Story Card from your Star. Install the ORB app shortcut from your Star to jump straight back to your system in 1 tap.`,
+        },
+      ]
+    : [
     {
       pos: 'bottom',
       badge: 'Bienvenue sur ORB',
@@ -94,7 +162,7 @@ export function OnboardingTour({
             onClick={onComplete}
             className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
           >
-            Passer ✕
+            {isEn ? 'Skip ✕' : 'Passer ✕'}
           </button>
         </div>
         <div className="space-y-1">
@@ -123,7 +191,7 @@ export function OnboardingTour({
                 onClick={() => onChangeStep(Math.max(0, step - 1))}
                 className="px-3 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-xs font-semibold text-slate-200 hover:border-cyan-400/50 cursor-pointer transition"
               >
-                Précédent
+                {isEn ? 'Back' : 'Précédent'}
               </button>
             )}
             <button
@@ -131,7 +199,17 @@ export function OnboardingTour({
               onClick={() => (isLast ? onComplete() : onChangeStep(step + 1))}
               className="px-4 py-1.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
             >
-              {step === 0 ? 'Commencer la visite' : isLast ? "C'est parti !" : 'Suivant →'}
+              {step === 0
+                ? isEn
+                  ? 'Start tour'
+                  : 'Commencer la visite'
+                : isLast
+                ? isEn
+                  ? "Let's go!"
+                  : "C'est parti !"
+                : isEn
+                ? 'Next →'
+                : 'Suivant →'}
             </button>
           </div>
         </div>

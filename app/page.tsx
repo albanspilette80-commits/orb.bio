@@ -8680,6 +8680,7 @@ export default function OrbitBioPage({
           step={onboardingStep}
           creatorHandle={creator.handle}
           pageSlug={pageSlug}
+          lang={uiLang}
           onChangeStep={setOnboardingStep}
           onComplete={() => {
             try {
