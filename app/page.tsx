@@ -629,7 +629,8 @@ export default function OrbitBioPage({
   useEffect(() => {
     warpRef.current = 1;
     setIsWarping(true);
-    const timer = window.setTimeout(() => setIsWarping(false), 480);
+    introStartRef.current = performance.now();
+    const timer = window.setTimeout(() => setIsWarping(false), 540);
     return () => window.clearTimeout(timer);
   }, [pageSlug]);
 
@@ -893,8 +894,16 @@ export default function OrbitBioPage({
       const ch = solarSizeRef.current.h;
       const mult = speedMultiplierRef.current;
 
-      // Positionnement orbital immédiat (sans saut d'entrée depuis le centre)
-      const introEase = 1;
+      // Déploiement fluide des planètes depuis derrière l'étoile lors d'un Warp
+      const nowForWarp = nowTs ?? performance.now();
+      let introEase = 1;
+      let behindStar = false;
+      if (introStartRef.current !== null) {
+        const rawT = Math.min(1, (nowForWarp - introStartRef.current) / 680);
+        introEase = 1 - Math.pow(1 - rawT, 3);
+        behindStar = rawT < 0.28;
+        if (rawT >= 1) introStartRef.current = null;
+      }
 
       const svgCoords: Array<{ id: string; x: number; y: number; color: string }> = [];
 
@@ -910,8 +919,9 @@ export default function OrbitBioPage({
           const { x, y, scale, zIndex } = computeOrbitOffset(p, angle, cw, ch);
           const dx = x * introEase;
           const dy = y * introEase;
-          el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) translate(-50%, -50%) scale(${(scale * (0.4 + 0.6 * introEase)).toFixed(3)})`;
-          el.style.zIndex = String(zIndex);
+          const launchScale = introEase < 1 ? scale * (0.18 + 0.82 * introEase) : scale;
+          el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) translate(-50%, -50%) scale(${launchScale.toFixed(3)})`;
+          el.style.zIndex = behindStar ? '5' : String(zIndex);
 
           const svgX = 200 + (dx / cw) * 400;
           const svgY = 200 + (dy / ch) * 400;
@@ -3636,25 +3646,33 @@ export default function OrbitBioPage({
           {/* Rayons hyperespace radiaux */}
           <div
             style={{
-              background: `repeating-conic-gradient(from 0deg, ${accentColor}44 0deg 2deg, transparent 2deg 14deg)`,
-              animation: 'warpRays 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
+              background: `repeating-conic-gradient(from 0deg, ${accentColor}55 0deg 1.8deg, transparent 1.8deg 11deg)`,
+              animation: 'warpRays 540ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
             }}
-            className="absolute w-[140vmax] h-[140vmax] rounded-full blur-[1px]"
+            className="absolute w-[150vmax] h-[150vmax] rounded-full blur-[1px]"
           />
-          {/* Onde de choc lumineuse en expansion */}
+          {/* Double onde de choc lumineuse en expansion */}
           <div
             style={{
               borderColor: accentColor,
-              boxShadow: `0 0 45px ${accentColor}, inset 0 0 40px ${accentColor}88`,
-              animation: 'warpShockwave 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
+              boxShadow: `0 0 55px ${accentColor}, inset 0 0 45px ${accentColor}99`,
+              animation: 'warpShockwave 540ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
             }}
             className="absolute w-56 h-56 rounded-full border-2"
+          />
+          <div
+            style={{
+              borderColor: '#ffffff',
+              boxShadow: `0 0 32px #ffffff, 0 0 60px ${accentColor}`,
+              animation: 'warpShockwave 440ms cubic-bezier(0.16, 1, 0.3, 1) 70ms forwards',
+            }}
+            className="absolute w-40 h-40 rounded-full border opacity-80"
           />
           {/* Flash stellaire central */}
           <div
             style={{
-              background: `radial-gradient(circle at 50% 50%, rgba(255,255,255,0.75) 0%, ${accentColor}55 24%, transparent 65%)`,
-              animation: 'warpShockwave 440ms ease-out forwards',
+              background: `radial-gradient(circle at 50% 50%, rgba(255,255,255,0.85) 0%, ${accentColor}66 22%, transparent 64%)`,
+              animation: 'warpShockwave 480ms ease-out forwards',
             }}
             className="absolute inset-0"
           />
