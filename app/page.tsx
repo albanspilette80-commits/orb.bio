@@ -983,7 +983,7 @@ export default function OrbitBioPage({
       resizeObs?.disconnect();
       cancelAnimationFrame(frameId);
     };
-  }, [isPaused, isListView, selectedPlanetId, showCreatorModal, planets]);
+  }, [isPaused, isListView, selectedPlanetId, showCreatorModal, planets, isPageReady]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
