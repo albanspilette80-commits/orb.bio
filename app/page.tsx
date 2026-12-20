@@ -4328,19 +4328,6 @@ export default function OrbitBioPage({
                 </div>
 
                 <span className={`absolute top-full left-1/2 -translate-x-1/2 mt-1.5 px-2 py-0.5 rounded-full bg-slate-950/90 border ${spaceStyle.starBorder} text-[10px] sm:text-xs font-bold text-white whitespace-nowrap shadow-md max-w-[150px] sm:max-w-[200px] flex items-center gap-1.5 pointer-events-none`}>
-                  {(() => {
-                    const st = CREATOR_STATUS_OPTIONS.find(
-                      (opt) => opt.value === (creator.status || 'none')
-                    );
-                    if (!st || st.value === 'none') return null;
-                    return (
-                      <span
-                        className="w-1.5 h-1.5 rounded-full shrink-0 animate-pulse"
-                        style={{ backgroundColor: st.dotColor }}
-                        title={st.label}
-                      />
-                    );
-                  })()}
                   <span className="truncate">{creator.handle}</span>
                 </span>
               </button>
@@ -5983,22 +5970,6 @@ export default function OrbitBioPage({
                     setCreator((prev) => ({
                       ...prev,
                       spaceTheme: v as SpaceTheme,
-                    }))
-                  }
-                  className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
-                />
-              </div>
-
-              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
-                <span className="text-xs font-bold tracking-wide text-white">Statut Live (Étoile)</span>
-                <CosmicSelect
-                  label="Statut Live (Étoile)"
-                  value={creator.status || 'none'}
-                  options={CREATOR_STATUS_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
-                  onChange={(v) =>
-                    setCreator((prev) => ({
-                      ...prev,
-                      status: v as CreatorStatus,
                     }))
                   }
                   className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
