@@ -591,9 +591,7 @@ export default function OrbitBioPage({
       setIsFromAbout(false);
     }
   }, [pageSlug]);
-  const [isPageReady, setIsPageReady] = useState(
-    () => pageSlug === 'home' || Boolean(initialCreator) || Boolean(CREATORS_DB[pageSlug])
-  );
+  const [isPageReady, setIsPageReady] = useState(() => Boolean(initialCreator));
   const [missionEmail, setMissionEmail] = useState('');
   const [missionJoined, setMissionJoined] = useState(false);
   const [missionLoading, setMissionLoading] = useState(false);
