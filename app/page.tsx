@@ -4526,7 +4526,7 @@ export default function OrbitBioPage({
             {canEdit ? (
               <div className="space-y-1">
                 <label className="text-[10px] font-semibold uppercase tracking-wider text-cyan-300/75">
-                  Description de la planète (éditable)
+                  Description de la planète
                 </label>
                 <input
                   type="text"
