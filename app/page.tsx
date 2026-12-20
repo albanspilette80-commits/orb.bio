@@ -4995,15 +4995,15 @@ export default function OrbitBioPage({
               </div>
             )}
 
-            {!isPageOwner ? (
+            {!(isPageOwner || (authUser && userOwnedSlug?.toLowerCase() === pageSlug.toLowerCase())) ? (
             <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-cyan-200">Rejoindre la mission</span>
-                <span className="text-[10px] text-slate-400">Alertes sorties &amp; dates</span>
+                <span className="text-[11px] font-bold text-cyan-200">Alertes Orbitales</span>
+                <span className="text-[10px] text-slate-400">Sorties &amp; dates par e-mail</span>
               </div>
               {missionJoined ? (
                 <div className="text-xs font-semibold text-emerald-300">
-                  ✓ Tu fais partie de l’équipage de {creator.handle} !
+                  ✓ Tu es inscrit aux alertes de {creator.handle} !
                 </div>
               ) : (
                 <form onSubmit={handleJoinMission} className="flex gap-1.5">
@@ -5020,7 +5020,7 @@ export default function OrbitBioPage({
                     disabled={missionLoading}
                     className="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-100 font-bold text-xs cursor-pointer transition shrink-0 disabled:opacity-50"
                   >
-                    {missionLoading ? '...' : 'Rejoindre'}
+                    {missionLoading ? '...' : 'S’inscrire'}
                   </button>
                 </form>
               )}
@@ -5414,15 +5414,15 @@ export default function OrbitBioPage({
                 placeholder="Nom complet ou nom de scène"
                 className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/30 text-xs text-white focus:outline-none focus:border-emerald-400"
               />
-              {!isPageOwner ? (
+              {!(isPageOwner || (authUser && userOwnedSlug?.toLowerCase() === pageSlug.toLowerCase())) ? (
             <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-cyan-200">Rejoindre la mission</span>
-                <span className="text-[10px] text-slate-400">Alertes sorties &amp; dates</span>
+                <span className="text-[11px] font-bold text-cyan-200">Alertes Orbitales</span>
+                <span className="text-[10px] text-slate-400">Sorties &amp; dates par e-mail</span>
               </div>
               {missionJoined ? (
                 <div className="text-xs font-semibold text-emerald-300">
-                  ✓ Tu fais partie de l’équipage de {creator.handle} !
+                  ✓ Tu es inscrit aux alertes de {creator.handle} !
                 </div>
               ) : (
                 <form onSubmit={handleJoinMission} className="flex gap-1.5">
@@ -5439,7 +5439,7 @@ export default function OrbitBioPage({
                     disabled={missionLoading}
                     className="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-100 font-bold text-xs cursor-pointer transition shrink-0 disabled:opacity-50"
                   >
-                    {missionLoading ? '...' : 'Rejoindre'}
+                    {missionLoading ? '...' : 'S’inscrire'}
                   </button>
                 </form>
               )}
@@ -7189,15 +7189,15 @@ export default function OrbitBioPage({
             </div>
 
             {/* 4 KPI CARDS */}
-            {!isPageOwner ? (
+            {!(isPageOwner || (authUser && userOwnedSlug?.toLowerCase() === pageSlug.toLowerCase())) ? (
             <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-cyan-200">Rejoindre la mission</span>
-                <span className="text-[10px] text-slate-400">Alertes sorties &amp; dates</span>
+                <span className="text-[11px] font-bold text-cyan-200">Alertes Orbitales</span>
+                <span className="text-[10px] text-slate-400">Sorties &amp; dates par e-mail</span>
               </div>
               {missionJoined ? (
                 <div className="text-xs font-semibold text-emerald-300">
-                  ✓ Tu fais partie de l’équipage de {creator.handle} !
+                  ✓ Tu es inscrit aux alertes de {creator.handle} !
                 </div>
               ) : (
                 <form onSubmit={handleJoinMission} className="flex gap-1.5">
@@ -7214,7 +7214,7 @@ export default function OrbitBioPage({
                     disabled={missionLoading}
                     className="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-100 font-bold text-xs cursor-pointer transition shrink-0 disabled:opacity-50"
                   >
-                    {missionLoading ? '...' : 'Rejoindre'}
+                    {missionLoading ? '...' : 'S’inscrire'}
                   </button>
                 </form>
               )}
