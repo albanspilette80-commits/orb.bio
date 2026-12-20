@@ -1524,6 +1524,8 @@ export default function OrbitBioPage({
             const newCreator: CreatorProfile = {
               ...CREATOR,
               ...draftVisuals,
+              audioTitle: '',
+              audioPreviewUrl: '',
               shortName: cleanInitials,
               handle: cleanName.startsWith('@')
                 ? cleanName

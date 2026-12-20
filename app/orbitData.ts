@@ -346,9 +346,9 @@ export const CREATOR: CreatorProfile = {
   handle: 'ORB',
   bio: 'Ton univers créatif en orbite — musique, visuels & boutique',
   profileUrl: 'orb.bio',
-  audioTitle: 'The Helix Garden',
-  audioPreviewUrl: 'https://drive.google.com/file/d/1WP4r9vYTGnfNAvH-0O5llnO6o2mzP0Ea/view?usp=drivesdk',
-  dailyNote: 'Nouvel EP en préparation — reste en orbite ✨',
+  audioTitle: '',
+  audioPreviewUrl: '',
+  dailyNote: '',
 };
 
 export const INITIAL_PLANETS: Planet[] = [
