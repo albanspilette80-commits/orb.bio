@@ -1522,8 +1522,8 @@ export default function OrbitBioPage({
     }
   };
 
-  const canEdit = pageSlug === 'home' || ((isPageOwner || isSuperAdmin) && !isFromAbout);
-  const canViewStats = canEdit || isFromAbout;
+  const canEdit = !isFanPreview && (pageSlug === 'home' || ((isPageOwner || isSuperAdmin) && !isFromAbout));
+  const canViewStats = !isFanPreview && (canEdit || isFromAbout);
 
   const LIFETIME_PRO_SLUGS = new Set(['home', '2ken', 'el', 'loupbellem', 'yume']);
   const isLifetimePro = LIFETIME_PRO_SLUGS.has(pageSlug.toLowerCase());
