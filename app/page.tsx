@@ -2907,6 +2907,7 @@ export default function OrbitBioPage({
     };
   }, []);
 
+  const avatarUploadSeqRef = useRef(0);
   const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -2920,6 +2921,7 @@ export default function OrbitBioPage({
       triggerToast('Image/GIF trop lourd (max 8 Mo)');
       return;
     }
+    const uploadSeq = ++avatarUploadSeqRef.current;
     if (avatarBlobUrlRef.current) {
       URL.revokeObjectURL(avatarBlobUrlRef.current);
     }
@@ -2930,6 +2932,7 @@ export default function OrbitBioPage({
     if (authUser) {
       triggerToast('Upload image vers le cloud…');
       uploadOrbMedia(authUser.id, file, 'avatars').then((res) => {
+        if (uploadSeq !== avatarUploadSeqRef.current) return;
         if (res.url) {
           setAvatarError(false);
           setCreator((prev) => ({ ...prev, avatarUrl: res.url }));
@@ -2973,6 +2976,10 @@ export default function OrbitBioPage({
 
   const normalizedAvatarUrl =
     avatarUrlList.length > 0 ? avatarUrlList[avatarIdx % avatarUrlList.length] : '';
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [normalizedAvatarUrl]);
 
   const hasValidAvatar = Boolean(normalizedAvatarUrl && !avatarError);
   const spaceStyle = SPACE_THEMES[creator.spaceTheme || 'cyber'];
@@ -4553,8 +4560,10 @@ export default function OrbitBioPage({
                       <>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                          key={normalizedAvatarUrl}
                           src={normalizedAvatarUrl}
                           alt={creator.handle}
+                          decoding="async"
                           onError={() => setAvatarError(true)}
                           className="w-full h-full object-cover"
                         />
@@ -5796,7 +5805,7 @@ export default function OrbitBioPage({
 
       {/* TIROIR ÉDITEUR COMPLET (CRÉATEUR CONNECTÉ OU ?admin=1) */}
       {canEdit && drawerMode === 'editor' && (
-        <aside className="orb-editor-drawer fixed top-16 right-3 left-3 sm:left-auto sm:w-[420px] bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
+        <aside className="orb-editor-drawer fixed top-16 right-3 left-3 sm:left-auto sm:w-[440px] bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-cyan-500/25">
             <div className="flex items-center gap-2 min-w-0">
               <h2 className="font-bold text-sm text-white truncate">{ui.editorTitle}</h2>
