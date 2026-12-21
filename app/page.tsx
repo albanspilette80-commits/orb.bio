@@ -2585,7 +2585,7 @@ export default function OrbitBioPage({
       url: 'https://orb.bio',
       ctaText: 'Ouvrir le lien',
       links: [{ id: `link-${Date.now()}`, label: 'Ouvrir le lien', url: 'https://orb.bio' }],
-      clicks: 1,
+      clicks: 0,
       active: true,
       previewTitle: `${cleanLabel} — Destination active`,
       previewStats: 'Créé à l’instant • Prêt à partager',
@@ -2597,7 +2597,7 @@ export default function OrbitBioPage({
   };
 
   const handleDeletePlanet = (planetId: string, planetLabel: string) => {
-    setPlanets((prev) => prev.filter((item) => item.id !== planetId));
+    setPlanets((prev) => harmonizeOrbits(prev.filter((item) => item.id !== planetId)));
     if (selectedPlanetId === planetId) {
       setSelectedPlanetId(null);
     }
