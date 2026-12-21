@@ -502,10 +502,11 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                             <span
                               aria-hidden="true"
                               style={{
-                                boxShadow: 'inset 2px 0 3px 0 #ffffff, -1.5px 0 8px rgba(249,115,22,0.98), 0 0 4px rgba(254,240,138,0.9)',
-                                animationDuration: '12s',
+                                boxShadow:
+                                  'inset 2.5px 0 3px 0 #ffffff, -2px 0 10px rgba(249,115,22,1), -1px 0 4px #ffffff',
+                                animationDuration: '10s',
                               }}
-                              className="absolute -inset-[2px] rounded-full border border-amber-100/95 animate-spin pointer-events-none"
+                              className="absolute inset-0 rounded-full border-[1.5px] border-white/95 animate-spin pointer-events-none"
                             />
                           )}
 
