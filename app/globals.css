@@ -46,7 +46,7 @@ label.cursor-pointer {
 }
 
 @media (hover: hover) {
-  button:not(:disabled):hover,
+  button:not(:disabled):not(.planet-orb-btn):hover,
   a:hover,
   [role="button"]:hover,
   label.cursor-pointer:hover {
@@ -55,7 +55,7 @@ label.cursor-pointer {
   }
 }
 
-button:not(:disabled):active,
+button:not(:disabled):not(.planet-orb-btn):active,
 a:active,
 [role="button"]:active,
 label.cursor-pointer:active {

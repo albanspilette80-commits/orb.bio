@@ -402,6 +402,7 @@ export default function OrbitBioPage({
   const remoteCreatorsLoadedRef = useRef(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isListView, setIsListView] = useState(false);
+  const [isFanPreview, setIsFanPreview] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'none' | 'editor' | 'analytics'>('none');
   const [selectedPlanetId, setSelectedPlanetId] = useState<string | null>(null);
   const [showCreatorModal, setShowCreatorModal] = useState(false);
@@ -2975,6 +2976,18 @@ export default function OrbitBioPage({
     setAvatarError(false);
   }, [normalizedAvatarUrl]);
 
+  // Ouverture directe d'une planète via lien partagé (?planet=<id>)
+  const deepLinkHandledRef = useRef(false);
+  useEffect(() => {
+    if (!isPageReady || deepLinkHandledRef.current || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const targetPlanetId = params.get('planet');
+    if (targetPlanetId && planets.some((p) => p.id === targetPlanetId && p.active)) {
+      deepLinkHandledRef.current = true;
+      setSelectedPlanetId(targetPlanetId);
+    }
+  }, [isPageReady, planets]);
+
   const hasValidAvatar = Boolean(normalizedAvatarUrl && !avatarError);
   const spaceStyle = SPACE_THEMES[creator.spaceTheme || 'cyber'];
   const accentColor = creator.accentColor || spaceStyle.starAccent;
@@ -4178,7 +4191,7 @@ export default function OrbitBioPage({
                       top: '50%',
                       willChange: 'transform',
                     }}
-                    className="absolute w-9 h-9 sm:w-10 sm:h-10 z-20 group cursor-pointer focus:outline-none touch-manipulation opacity-100"
+                    className="planet-orb-btn absolute w-9 h-9 sm:w-10 sm:h-10 z-20 group cursor-pointer focus:outline-none touch-manipulation opacity-100"
                   >
                     <div
                       style={
@@ -4753,13 +4766,43 @@ export default function OrbitBioPage({
                   <h2 className="font-bold text-lg text-white">{selectedPlanet.label}</h2>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedPlanetId(null)}
-                className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
-              >
-                ✕
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (typeof window === 'undefined') return;
+                    const shareUrl = `${window.location.origin}${window.location.pathname}?planet=${encodeURIComponent(selectedPlanet.id)}`;
+                    try {
+                      if (navigator.share) {
+                        await navigator.share({
+                          title: `${creator.handle} — ${selectedPlanet.label}`,
+                          url: shareUrl,
+                        });
+                        return;
+                      }
+                    } catch {
+                      /* utilisateur a annulé le partage natif */
+                    }
+                    try {
+                      await navigator.clipboard.writeText(shareUrl);
+                      triggerToast(`Lien direct vers « ${selectedPlanet.label} » copié !`);
+                    } catch {
+                      triggerToast(shareUrl);
+                    }
+                  }}
+                  title="Partager un lien direct vers cette planète"
+                  className="px-2.5 py-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-semibold cursor-pointer"
+                >
+                  Partager
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlanetId(null)}
+                  className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
             {selectedPlanet.secretCode && !unlockedIds[selectedPlanet.id] ? (
               <div className="rounded-2xl bg-purple-950/35 border border-purple-400/45 p-4 space-y-3 text-center">
@@ -5795,45 +5838,87 @@ export default function OrbitBioPage({
         />
       )}
 
+      {/* BANDEAU FLOTTANT POUR QUITTER L'APERÇU VISITEUR */}
+      {isFanPreview && (
+        <button
+          type="button"
+          onClick={() => setIsFanPreview(false)}
+          className="fixed top-3 right-3 z-50 px-3 py-1.5 rounded-full bg-cyan-400 text-slate-950 font-extrabold text-xs shadow-[0_0_20px_rgba(34,211,238,0.6)] cursor-pointer"
+        >
+          Quitter l’aperçu visiteur
+        </button>
+      )}
+
       {/* TIROIR ÉDITEUR COMPLET (CRÉATEUR CONNECTÉ OU ?admin=1) */}
-      {canEdit && drawerMode === 'editor' && (
+      {canEdit && !isFanPreview && drawerMode === 'editor' && (
         <aside className="orb-editor-drawer fixed top-16 right-3 left-3 sm:left-auto sm:w-[440px] bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-md border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-cyan-500/25">
-            <div className="flex items-center gap-2 min-w-0">
-              <h2 className="font-bold text-sm text-white truncate">{ui.editorTitle}</h2>
-              {authUser ? (
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono shrink-0 ${
-                    saveStatus === 'saving'
-                      ? 'bg-amber-500/20 text-amber-200'
+          <div className="space-y-2 pb-2.5 border-b border-cyan-500/25">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <h2 className="font-bold text-sm text-white truncate">{ui.editorTitle}</h2>
+                {authUser ? (
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono shrink-0 ${
+                      saveStatus === 'saving'
+                        ? 'bg-amber-500/20 text-amber-200'
+                        : saveStatus === 'error'
+                        ? 'bg-rose-500/20 text-rose-200'
+                        : 'bg-emerald-500/20 text-emerald-200'
+                    }`}
+                  >
+                    {saveStatus === 'saving'
+                      ? 'Sauvegarde...'
                       : saveStatus === 'error'
-                      ? 'bg-rose-500/20 text-rose-200'
-                      : 'bg-emerald-500/20 text-emerald-200'
-                  }`}
-                >
-                  {saveStatus === 'saving'
-                    ? 'Sauvegarde...'
-                    : saveStatus === 'error'
-                    ? 'Erreur'
-                    : 'Sauvegardé'}
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowAuthModal(true)}
-                  className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 text-[10px] font-semibold cursor-pointer shrink-0 hover:bg-cyan-500/30"
-                >
-                  Connecter pour sauver
-                </button>
-              )}
+                      ? 'Erreur'
+                      : 'Sauvegardé'}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthModal(true)}
+                    className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 text-[10px] font-semibold cursor-pointer shrink-0 hover:bg-cyan-500/30"
+                  >
+                    Connecter pour sauver
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setDrawerMode('none')}
+                className="px-2 py-1 rounded-lg bg-white/5 text-cyan-200 text-xs cursor-pointer shrink-0"
+              >
+                ✕
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setDrawerMode('none')}
-              className="px-2 py-1 rounded-lg bg-white/5 text-cyan-200 text-xs cursor-pointer shrink-0"
-            >
-              ✕
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={async () => {
+                  if (typeof window === 'undefined') return;
+                  const myUrl = `${window.location.origin}${pageSlug === 'home' ? '/' : `/${pageSlug}`}`;
+                  try {
+                    await navigator.clipboard.writeText(myUrl);
+                    triggerToast('Lien ORB copié ! Colle-le dans ta bio.');
+                  } catch {
+                    triggerToast(myUrl);
+                  }
+                }}
+                className="flex-1 py-1 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-100 text-[11px] font-bold cursor-pointer truncate"
+              >
+                Copier mon lien ORB
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerMode('none');
+                  setIsFanPreview(true);
+                  triggerToast('Aperçu visiteur activé');
+                }}
+                className="py-1 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 text-[11px] font-semibold cursor-pointer shrink-0"
+              >
+                Aperçu fan
+              </button>
+            </div>
           </div>
           <div className="flex-1 overflow-y-auto py-3 space-y-4 pr-1">
             {pageSlug === 'home' && !authUser && (
@@ -6483,7 +6568,7 @@ export default function OrbitBioPage({
                   )}
                 </div>
                 <label className="w-full py-1.5 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-semibold text-center transition cursor-pointer block">
-                  Importer un fichier audio (MP3 / WAV)
+                  Importer audio (MP3 / M4A / WAV recommandés)
                   <input
                     type="file"
                     accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/*"
@@ -6650,6 +6735,42 @@ export default function OrbitBioPage({
                       }
                       className="bg-transparent text-sm font-bold text-white focus:outline-none border-b border-transparent focus:border-cyan-400 w-full min-w-0"
                     />
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() =>
+                          setPlanets((prev) => {
+                            if (idx <= 0) return prev;
+                            const next = [...prev];
+                            [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                            return harmonizeOrbits(next);
+                          })
+                        }
+                        title="Monter cette planète"
+                        aria-label={`Monter ${p.label}`}
+                        className="px-1.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 disabled:opacity-25 text-slate-200 text-[10px] font-bold cursor-pointer"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === planets.length - 1}
+                        onClick={() =>
+                          setPlanets((prev) => {
+                            if (idx >= prev.length - 1) return prev;
+                            const next = [...prev];
+                            [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+                            return harmonizeOrbits(next);
+                          })
+                        }
+                        title="Descendre cette planète"
+                        aria-label={`Descendre ${p.label}`}
+                        className="px-1.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 disabled:opacity-25 text-slate-200 text-[10px] font-bold cursor-pointer"
+                      >
+                        ↓
+                      </button>
+                    </div>
                     <button
                       type="button"
                       onClick={() => patchPlanet(idx, (item) => ({ active: !item.active }))}
