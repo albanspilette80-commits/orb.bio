@@ -145,3 +145,107 @@ a:focus-visible {
 .orb-editor-drawer textarea {
   font-size: 14.5px;
 }
+
+/* Animations statiques du système solaire (extraites de page.tsx pour 0 coût React) */
+@keyframes starPulse {
+  0%, 100% { box-shadow: 0 0 26px #00f0ff, 0 0 52px #0051ff, inset 0 0 14px #ffffff; transform: scale(1); }
+  50% { box-shadow: 0 0 38px #00f0ff, 0 0 74px #0051ff, inset 0 0 18px #ffffff; transform: scale(1.03); }
+}
+@keyframes acousticWave {
+  0% { transform: scale(0.95); opacity: 0.85; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+@keyframes spinOrbit {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes spinOrbitReverse {
+  from { transform: translate(-50%, -50%) rotate(360deg); }
+  to { transform: translate(-50%, -50%) rotate(0deg); }
+}
+@keyframes auroraPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
+  50% { transform: translate(-50%, -50%) scale(1.16); opacity: 1; }
+}
+@keyframes nebulaBreath {
+  0%, 100% { transform: scale(0.96); opacity: 0.72; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+@keyframes bpmPulse {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.045); }
+}
+@keyframes editorStarGlow {
+  0%, 100% { box-shadow: 0 0 14px var(--star-glow-soft), inset 0 0 18px var(--star-glow-inner); }
+  30% { box-shadow: 0 0 28px var(--star-glow-strong), inset 0 0 28px var(--star-glow-soft); }
+}
+@keyframes holoShimmer {
+  0%, 75% { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
+  85% { opacity: 0.45; }
+  100% { transform: translateX(240%) skewX(-20deg); opacity: 0; }
+}
+@keyframes capsuleBreath {
+  0%, 100% { transform: scale(1); opacity: 1; filter: blur(0px); }
+  50% { transform: scale(0.965); opacity: 0.72; filter: blur(0.8px); }
+}
+@keyframes audioMarquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes eqBounce {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+@keyframes meteorShockwave {
+  0% { transform: scale(0.95); opacity: 0.92; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+@keyframes meteorCorona {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes galaxySpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes galaxySpinRev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes proAnnualBreath {
+  0%, 100% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.35), inset 0 0 8px rgba(251, 191, 36, 0.14); }
+  50% { box-shadow: 0 0 22px rgba(249, 115, 22, 0.72), inset 0 0 14px rgba(251, 191, 36, 0.28); }
+}
+@keyframes warpShockwave {
+  0% { transform: scale(0.22); opacity: 0.92; }
+  65% { opacity: 0.45; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+@keyframes warpRays {
+  0% { transform: scale(0.55) rotate(0deg); opacity: 0.78; }
+  100% { transform: scale(1.9) rotate(14deg); opacity: 0; }
+}
+.pro-annual-breath { animation: proAnnualBreath 2.4s ease-in-out infinite; }
+.meteor-shockwave { animation: meteorShockwave 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.meteor-corona { animation: meteorCorona 3.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .nebula-breath, .bpm-star, .star-core, .meteor-shockwave, .meteor-corona, .holo-shimmer, .capsule-breath {
+    animation: none !important;
+  }
+}
+.capsule-breath { animation: capsuleBreath 6s ease-in-out infinite; }
+.audio-marquee { display: inline-flex; white-space: nowrap; animation: audioMarquee 10s linear infinite; }
+.eq-bar { animation: eqBounce 0.75s ease-in-out infinite; transform-origin: bottom; }
+.holo-shimmer { animation: holoShimmer 6s ease-in-out infinite; }
+.bpm-star { animation-name: bpmPulse; animation-timing-function: ease-out; animation-iteration-count: infinite; }
+.editor-star-glow { animation-name: editorStarGlow; animation-timing-function: ease-out; animation-iteration-count: infinite; }
+.nebula-breath { animation: nebulaBreath 7s ease-in-out infinite; }
+.star-core { animation: starPulse 4s ease-in-out infinite; }
+.wave-ring { position: absolute; inset: 0; border-radius: 9999px; border: 1.5px solid #10b981; animation: acousticWave 2.4s ease-out infinite; pointer-events: none; }
+.moon-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px dashed rgba(255,255,255,0.28); animation: spinOrbit 7s linear infinite; pointer-events: none; }
+.emoji-orbit { position: absolute; top: 50%; left: 50%; border-radius: 9999px; animation: spinOrbit 7s linear infinite; pointer-events: none; }
+.moon-ring-fast { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px dotted rgba(254,202,202,0.45); animation: spinOrbit 5.5s linear infinite; pointer-events: none; }
+.moon-ring-reverse { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1px solid rgba(186,230,253,0.45); animation: spinOrbitReverse 9s linear infinite; pointer-events: none; }
+.vinyl-ring { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px dashed rgba(251,191,36,0.85); animation: spinOrbit 10s linear infinite; pointer-events: none; }
+.aurora-halo { position: absolute; top: 50%; left: 50%; border-radius: 9999px; border: 1.5px solid rgba(45,212,191,0.75); box-shadow: 0 0 10px rgba(99,102,241,0.65); animation: auroraPulse 3s ease-in-out infinite; pointer-events: none; }
+.featured-sonar { position: absolute; inset: 0; border-radius: 9999px; border: 2px solid rgba(0, 240, 255, 0.9); box-shadow: 0 0 14px rgba(0, 240, 255, 0.7); animation: acousticWave 1.8s ease-out infinite; pointer-events: none; }

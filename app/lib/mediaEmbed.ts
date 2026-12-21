@@ -1,4 +1,4 @@
-import type { OrbitShape, Planet } from '../orbitData';
+import { getPlanetLinks, type OrbitShape, type Planet } from '../orbitData';
 
 export const ORBIT_VERTICAL_RATIO: Record<OrbitShape, number> = {
   circle: 1,
@@ -145,6 +145,36 @@ export function harmonizeOrbits(planets: Planet[]): Planet[] {
     }
     return { ...p, orbitPercent, orbitTilt };
   });
+}
+
+export function detectMusicPlatform(url: string): { name: string; color: string } | null {
+  const u = (url || '').toLowerCase();
+  if (u.includes('spotify.com')) return { name: 'Spotify', color: '#1db954' };
+  if (u.includes('music.apple.com')) return { name: 'Apple Music', color: '#fc3c44' };
+  if (u.includes('deezer.com')) return { name: 'Deezer', color: '#a238ff' };
+  if (u.includes('soundcloud.com')) return { name: 'SoundCloud', color: '#ff5500' };
+  if (u.includes('music.youtube.com')) return { name: 'YT Music', color: '#ff0000' };
+  if (u.includes('tidal.com')) return { name: 'Tidal', color: '#38bdf8' };
+  if (u.includes('bandcamp.com')) return { name: 'Bandcamp', color: '#629aa9' };
+  return null;
+}
+
+export function isBoutiquePlanet(planet: Planet): boolean {
+  if (planet.id === 'merch') return true;
+  const linksText = getPlanetLinks(planet)
+    .map((l) => `${l.label} ${l.url}`)
+    .join(' ');
+  const corpus = `${planet.category || ''} ${planet.label || ''} ${planet.subtitle || ''} ${
+    planet.previewTitle || ''
+  } ${planet.url || ''} ${linksText}`;
+  return (
+    /\b(boutique|merch|merchandising|shop|store|e-shop|eshop|billetterie|billet|billets|tickets?|vente|ventes|vendre|acheter|achat|achats|commander|commande|panier|checkout|prix|tarifs?)\b/i.test(
+      corpus
+    ) ||
+    /shopify\.com|etsy\.com|gumroad\.com|vinted\.|depop\.com|bigcartel\.com|ko-fi\.com|buymeacoffee\.com|stripe\.com|paypal\.me|eventbrite\.|shotgun\.live|dice\.fm|ticketmaster\./i.test(
+      corpus
+    )
+  );
 }
 
 export function formatCountdown(releaseDate: string, nowMs: number): { label: string; isLive: boolean } | null {
