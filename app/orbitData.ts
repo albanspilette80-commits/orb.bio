@@ -309,6 +309,7 @@ export interface Planet {
   angle: number;
   speed: number;
   theme: PlanetTheme;
+  planetEffect?: 'auto' | StarShape;
   icon?: PlanetIconType;
   orbitEmoji?: string;
   orbitEmojis?: string[];
@@ -470,9 +471,9 @@ export const THEME_STYLES: Record<
     badgeColor: '#34d399',
   },
   eclipse: {
-    sphereBg: 'radial-gradient(circle at 46% 46%, #050507 0%, #09090b 58%, #f97316 88%, #ffedd5 100%)',
-    glow: '0 0 24px rgba(251, 146, 60, 0.92), 0 0 8px rgba(255, 237, 213, 0.9), inset 0 0 10px rgba(0, 0, 0, 0.9)',
-    borderClass: 'border-orange-400/75',
+    sphereBg: 'radial-gradient(circle at 48% 48%, #000000 0%, #000000 56%, #ea580c 82%, #fef08a 95%, #ffffff 100%)',
+    glow: '0 0 26px rgba(249, 115, 22, 0.98), 0 0 10px rgba(255, 255, 255, 0.95), inset 0 0 12px #000000',
+    borderClass: 'border-amber-200/90',
     label: 'Éclipse',
     badgeColor: '#fb923c',
   },

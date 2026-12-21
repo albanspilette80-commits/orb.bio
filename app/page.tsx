@@ -3990,70 +3990,143 @@ export default function OrbitBioPage({
                           />
                         </>
                       )}
-                      {planet.theme === 'emerald' && (
+                      {/* Effet personnalisé choisi pour la planète (mêmes effets que l'Étoile) */}
+                      {!isLocked && planet.planetEffect === 'pulsar' && (
                         <>
-                          <span className="wave-ring w-full h-full" />
-                          <span className="wave-ring w-full h-full" style={{ animationDelay: '1.2s' }} />
+                          <span aria-hidden="true" style={{ borderColor: `${style.badgeColor}aa` }} className="star-pulsar-ring absolute inset-0 rounded-full border-2 pointer-events-none" />
+                          <span aria-hidden="true" style={{ borderColor: `${style.badgeColor}66` }} className="star-pulsar-ring-delayed absolute inset-0 rounded-full border pointer-events-none" />
                         </>
                       )}
-
-                      {planet.theme === 'royal' && (
-                        <span
-                          style={{ width: '158%', height: '158%', borderColor: 'rgba(216, 180, 254, 0.5)' }}
-                          className="moon-ring"
-                        >
-                          <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-fuchsia-200 shadow-[0_0_8px_#e879f9]" />
-                        </span>
-                      )}
-
-                      {planet.theme === 'cyber' && (
-                        <span
-                          style={{ width: '150%', height: '150%', borderColor: 'rgba(56, 189, 248, 0.45)' }}
-                          className="moon-ring-reverse"
-                        >
-                          <span className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-sky-200 shadow-[0_0_8px_#38bdf8]" />
-                        </span>
-                      )}
-
-                      {planet.theme === 'vinyl' && (
-                        <span style={{ width: '140%', height: '140%' }} className="vinyl-ring" />
-                      )}
-
-                      {planet.theme === 'eclipse' && (
-                        <span
-                          style={{
-                            boxShadow: 'inset 3px 0 6px -1px #fff7ed, -2px 0 12px rgba(251,146,60,0.85)',
-                            animationDuration: '12s',
-                          }}
-                          className="absolute -inset-1 rounded-full border border-orange-300/70 animate-spin pointer-events-none"
-                        />
-                      )}
-
-                      {planet.theme === 'crimson' && (
-                        <span style={{ width: '162%', height: '162%' }} className="moon-ring-fast">
-                          <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-rose-100 shadow-[0_0_6px_#fb7185]" />
-                          <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-rose-400 shadow-[0_0_6px_#f43f5e]" />
-                        </span>
-                      )}
-
-                      {planet.theme === 'prism' && (
+                      {!isLocked && planet.planetEffect === 'supernova' && (
                         <>
-                          <span
-                            style={{
-                              transform: 'rotate(32deg) scaleY(0.36)',
-                              borderColor: 'rgba(224, 242, 254, 0.85)',
-                              boxShadow: '0 0 10px rgba(196, 181, 253, 0.65)',
-                            }}
-                            className="absolute -inset-3 rounded-full border-[1.5px] pointer-events-none"
-                          />
-                          <span
-                            style={{
-                              transform: 'rotate(-32deg) scaleY(0.36)',
-                              borderColor: 'rgba(244, 114, 182, 0.78)',
-                              boxShadow: '0 0 10px rgba(244, 114, 182, 0.5)',
-                            }}
-                            className="absolute -inset-3 rounded-full border-[1.5px] pointer-events-none"
-                          />
+                          <span aria-hidden="true" style={{ background: `linear-gradient(90deg, transparent, ${style.badgeColor}, #ffffff, ${style.badgeColor}, transparent)` }} className="star-flare-beam absolute w-[210%] h-[1.5px] rounded-full pointer-events-none" />
+                          <span aria-hidden="true" style={{ background: `linear-gradient(180deg, transparent, ${style.badgeColor}, #ffffff, ${style.badgeColor}, transparent)` }} className="star-flare-beam absolute h-[210%] w-[1.5px] rounded-full pointer-events-none" />
+                        </>
+                      )}
+                      {!isLocked && planet.planetEffect === 'saturn' && (
+                        <span aria-hidden="true" style={{ transform: 'rotate(-22deg) scaleY(0.32)', borderColor: `${style.badgeColor}cc`, boxShadow: `0 0 12px ${style.badgeColor}77` }} className="absolute -inset-4 rounded-full border-2 pointer-events-none" />
+                      )}
+                      {!isLocked && planet.planetEffect === 'gyroscope' && (
+                        <>
+                          <span aria-hidden="true" style={{ transform: 'rotate(32deg) scaleY(0.36)', borderColor: `${style.badgeColor}cc`, boxShadow: `0 0 10px ${style.badgeColor}66` }} className="absolute -inset-3.5 rounded-full border-[1.5px] pointer-events-none" />
+                          <span aria-hidden="true" style={{ transform: 'rotate(-32deg) scaleY(0.36)', borderColor: 'rgba(255,255,255,0.8)', boxShadow: `0 0 8px ${style.badgeColor}55` }} className="absolute -inset-3.5 rounded-full border-[1.5px] pointer-events-none" />
+                        </>
+                      )}
+                      {!isLocked && planet.planetEffect === 'portal' && (
+                        <span aria-hidden="true" style={{ background: `conic-gradient(from 0deg, transparent, ${style.badgeColor}cc, #ffffff, transparent)` }} className="star-vortex-ring absolute -inset-2.5 rounded-full blur-[2px] opacity-85 pointer-events-none" />
+                      )}
+                      {!isLocked && planet.planetEffect === 'blackhole' && (
+                        <span aria-hidden="true" style={{ background: `conic-gradient(from 0deg, transparent, ${style.badgeColor}cc, #ffffff, transparent)` }} className="star-accretion-spin absolute -inset-2 rounded-full blur-[1.5px] opacity-90 pointer-events-none" />
+                      )}
+                      {!isLocked && planet.planetEffect === 'double-ring' && (
+                        <>
+                          <span aria-hidden="true" style={{ transform: 'rotate(-20deg) scaleY(0.34)', borderColor: `${style.badgeColor}cc` }} className="absolute -inset-3 rounded-full border-[1.5px] pointer-events-none" />
+                          <span aria-hidden="true" style={{ transform: 'rotate(-20deg) scaleY(0.34)', borderColor: 'rgba(255,255,255,0.65)' }} className="absolute -inset-4.5 rounded-full border pointer-events-none" />
+                        </>
+                      )}
+                      {!isLocked && planet.planetEffect === 'eclipse' && (
+                        <span aria-hidden="true" style={{ boxShadow: `inset 3px 0 6px -1px #ffffff, -2px 0 12px ${style.badgeColor}`, animationDuration: '10s' }} className="absolute -inset-1 rounded-full border border-white/60 animate-spin pointer-events-none" />
+                      )}
+
+                      {/* Effets signature par thème (arrangements 3D lisses inspirés de Prisme, 0 pointillé) */}
+                      {(!planet.planetEffect || planet.planetEffect === 'auto') && (
+                        <>
+                          {planet.theme === 'emerald' && (
+                            <>
+                              <span className="wave-ring w-full h-full" />
+                              <span className="wave-ring w-full h-full" style={{ animationDelay: '1.2s' }} />
+                            </>
+                          )}
+
+                          {planet.theme === 'royal' && (
+                            <>
+                              <span
+                                aria-hidden="true"
+                                style={{
+                                  transform: 'rotate(-24deg) scaleY(0.34)',
+                                  borderColor: 'rgba(232, 121, 249, 0.82)',
+                                  boxShadow: '0 0 12px rgba(192, 132, 252, 0.65)',
+                                }}
+                                className="absolute -inset-3 rounded-full border-[1.5px] pointer-events-none"
+                              />
+                              <span
+                                aria-hidden="true"
+                                style={{
+                                  transform: 'rotate(-24deg) scaleY(0.34)',
+                                  borderColor: 'rgba(245, 208, 254, 0.5)',
+                                }}
+                                className="absolute -inset-4.5 rounded-full border pointer-events-none"
+                              />
+                            </>
+                          )}
+
+                          {planet.theme === 'cyber' && (
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                transform: 'rotate(22deg) scaleY(0.34)',
+                                borderColor: 'rgba(56, 189, 248, 0.85)',
+                                boxShadow: '0 0 10px rgba(56, 189, 248, 0.6)',
+                              }}
+                              className="absolute -inset-3 rounded-full border-[1.5px] pointer-events-none"
+                            />
+                          )}
+
+                          {planet.theme === 'vinyl' && (
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                transform: 'rotate(-18deg) scaleY(0.32)',
+                                borderColor: 'rgba(251, 191, 36, 0.88)',
+                                boxShadow: '0 0 12px rgba(245, 158, 11, 0.65)',
+                              }}
+                              className="absolute -inset-3 rounded-full border-2 pointer-events-none"
+                            />
+                          )}
+
+                          {planet.theme === 'eclipse' && (
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                boxShadow: 'inset 4px 0 8px -1px #ffffff, -3px 0 16px rgba(249,115,22,0.95), 0 0 10px rgba(254,240,138,0.75)',
+                                animationDuration: '11s',
+                              }}
+                              className="absolute -inset-1 rounded-full border-[1.5px] border-amber-200/90 animate-spin pointer-events-none"
+                            />
+                          )}
+
+                          {planet.theme === 'crimson' && (
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                transform: 'rotate(-26deg) scaleY(0.34)',
+                                borderColor: 'rgba(251, 113, 133, 0.85)',
+                                boxShadow: '0 0 12px rgba(244, 63, 94, 0.65)',
+                              }}
+                              className="absolute -inset-3 rounded-full border-[1.5px] pointer-events-none"
+                            />
+                          )}
+
+                          {planet.theme === 'prism' && (
+                            <>
+                              <span
+                                style={{
+                                  transform: 'rotate(32deg) scaleY(0.36)',
+                                  borderColor: 'rgba(224, 242, 254, 0.85)',
+                                  boxShadow: '0 0 10px rgba(196, 181, 253, 0.65)',
+                                }}
+                                className="absolute -inset-3 rounded-full border-[1.5px] pointer-events-none"
+                              />
+                              <span
+                                style={{
+                                  transform: 'rotate(-32deg) scaleY(0.36)',
+                                  borderColor: 'rgba(244, 114, 182, 0.78)',
+                                  boxShadow: '0 0 10px rgba(244, 114, 182, 0.5)',
+                                }}
+                                className="absolute -inset-3 rounded-full border-[1.5px] pointer-events-none"
+                              />
+                            </>
+                          )}
                         </>
                       )}
 
