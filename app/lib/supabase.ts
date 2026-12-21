@@ -670,11 +670,13 @@ export async function deleteMyOrbAccount(): Promise<{ ok: boolean; error?: strin
   if (!supabase) return { ok: false, error: 'Supabase non configuré' };
   try {
     const { data, error } = await supabase.rpc('delete_my_orb_account');
-    if (error || !data || typeof data !== 'object') {
-      return { ok: false, error: error?.message || 'Erreur suppression' };
+    if (error) {
+      return { ok: false, error: error.message || 'Erreur suppression' };
     }
-    const res = data as { ok?: boolean; error?: string };
-    return { ok: Boolean(res.ok), error: res.error };
+    if (data && typeof data === 'object' && 'ok' in data && (data as { ok?: boolean }).ok === false) {
+      return { ok: false, error: (data as { error?: string }).error || 'Erreur suppression' };
+    }
+    return { ok: true };
   } catch {
     return { ok: false, error: 'Erreur réseau' };
   }

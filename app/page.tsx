@@ -579,6 +579,10 @@ export default function OrbitBioPage({
     let nextShootAt = performance.now() + 5000 + Math.random() * 5000;
 
     const renderStars = () => {
+      if (typeof document !== 'undefined' && document.hidden) {
+        animId = requestAnimationFrame(renderStars);
+        return;
+      }
       if (!document.hidden) {
         ctx.clearRect(0, 0, width, height);
         const now = performance.now();
@@ -1496,15 +1500,23 @@ export default function OrbitBioPage({
       setIsPageReady(false);
       try {
         window.sessionStorage.removeItem(`orb-page-cache-${pageSlug}`);
+        window.localStorage.removeItem('orb-draft-page');
+        window.localStorage.removeItem('orb-following-slugs');
         window.localStorage.setItem('orb-show-onboarding', '1');
       } catch {
         // Ignore storage errors
       }
-      if (supabase) await supabase.auth.signOut();
+      if (supabase) {
+        try {
+          await supabase.auth.signOut({ scope: 'local' });
+        } catch {
+          // Session déjà invalidée côté serveur après suppression
+        }
+      }
       triggerToast('Ton compte a bien été supprimé. Retour sur ORB…');
       window.setTimeout(() => {
         window.location.replace('/');
-      }, 380);
+      }, 360);
     } else {
       triggerToast(res.error || 'Impossible de supprimer le compte.');
     }
