@@ -72,7 +72,6 @@ export function CreatorModals({ ctx }: { ctx: Record<string, unknown> }) {
     setBotHoneypot,
     triggerToast,
     isPageOwner,
-    isFanPreview,
     handleSignOut,
     handleDowngradeToFree,
     handleDeleteAccount,
