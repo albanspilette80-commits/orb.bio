@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { CosmicSelect } from './CosmicSelect';
 import { PlanetIcon } from './PlanetIcon';
 import { OnboardingTour } from './OnboardingTour';
+import { VipQrModal } from './VipQrModal';
 import {
   THEME_STYLES,
   SPACE_THEMES,
@@ -21,8 +22,13 @@ import {
   getPlanetOrbitEmojis,
 } from '../orbitData';
 import {
+  getSafeOrbitGeometry,
   ensureSafeUrl,
+  getDomainFromUrl,
+  resolveMediaEmbed,
+  formatCountdown,
   harmonizeOrbits,
+  detectMusicPlatform,
   isBoutiquePlanet,
 } from '../lib/mediaEmbed';
 import { uploadOrbMedia } from '../lib/supabase';
@@ -1098,17 +1104,6 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                         patchPlanet(idx, { theme: chosenTheme,
                                   badgeColor: THEME_STYLES[chosenTheme].badgeColor, });
                       }}
-                      className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100"
-                    />
-
-                    <CosmicSelect
-                      label={`Effet de ${p.label}`}
-                      value={p.planetEffect || 'auto'}
-                      options={[
-                        { value: 'auto', label: 'Effet: Auto' },
-                        ...STAR_SHAPE_OPTIONS.filter((o) => o.value !== 'circle' && o.value !== 'diamond'),
-                      ]}
-                      onChange={(v) => patchPlanet(idx, { planetEffect: v })}
                       className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100"
                     />
 
