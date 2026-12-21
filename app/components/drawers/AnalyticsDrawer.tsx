@@ -3,36 +3,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { CosmicSelect } from '../ui/CosmicSelect';
-import { PlanetIcon } from '../solar/PlanetIcon';
-import { OnboardingTour } from '../onboarding/OnboardingTour';
-import { VipQrModal } from '../modals/VipQrModal';
-import {
-  THEME_STYLES,
-  SPACE_THEMES,
-  STAR_SHAPE_OPTIONS,
-  ACCENT_COLOR_PRESETS,
-  MAX_PLANET_LINKS,
-  MAX_ORBIT_EMOJIS,
-  PLANET_ICON_OPTIONS,
-  ORBIT_EMOJI_OPTIONS,
-  INITIAL_PLANETS,
-  CREATORS_DB,
-  getPlanetLinks,
-  getPlanetOrbitEmojis,
-} from '../../orbitData';
-import {
-  getSafeOrbitGeometry,
-  ensureSafeUrl,
-  getDomainFromUrl,
-  resolveMediaEmbed,
-  formatCountdown,
-  harmonizeOrbits,
-  detectMusicPlatform,
-  isBoutiquePlanet,
-} from '../../lib/mediaEmbed';
-import { uploadOrbMedia } from '../../lib/supabase';
-
+import { THEME_STYLES } from '../../orbitData';
 export function AnalyticsDrawer({ ctx }: { ctx: Record<string, unknown> }) {
   const {
     pageSlug,
