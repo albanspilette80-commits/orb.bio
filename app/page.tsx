@@ -1624,7 +1624,7 @@ export default function OrbitBioPage({
     });
   }, [authUser, isPageOwner, pageSlug]);
 
-  // Proposition automatique du mois PRO gratuit après 20 minutes (1200s) d'utilisation depuis la connexion
+  // Proposition automatique du mois PRO gratuit après 30 minutes (1800s) d'utilisation depuis la connexion
   useEffect(() => {
     if (!authUser || !isPageOwner || hasProAccess || pagePlan !== 'free') return;
     const secKey = `orb-site-seconds-${pageSlug}`;
@@ -1635,7 +1635,7 @@ export default function OrbitBioPage({
         const prevSec = parseInt(window.localStorage.getItem(secKey) || '0', 10) || 0;
         const nextSec = prevSec + 15;
         window.localStorage.setItem(secKey, String(nextSec));
-        if (nextSec >= 1200) {
+        if (nextSec >= 1800) {
           window.localStorage.setItem(`orb-trial-offered-${pageSlug}`, '1');
           setProModalMode('trial-offer');
         }
