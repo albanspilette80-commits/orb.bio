@@ -4413,7 +4413,7 @@ export default function OrbitBioPage({
                 );
               })}
 
-              {/* ÉTOILE CENTRALE (RENDU 3D + FORMES & EFFETS STELLAIRES + PILULE NOM HORIZONTALE) */}
+              {/* ÉTOILE CENTRALE (RENDU 3D + 12 FORMES & EFFETS STELLAIRES + PILULE NOM HORIZONTALE) */}
               <button
                 type="button"
                 onClick={() => {
@@ -4421,15 +4421,15 @@ export default function OrbitBioPage({
                   setShowCreatorModal(true);
                 }}
                 aria-label={`Profil de ${creator.handle}`}
-                className="relative z-30 w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center cursor-pointer group focus:outline-none"
+                className="relative z-30 w-[70px] h-[70px] sm:w-[88px] sm:h-[88px] flex items-center justify-center cursor-pointer group focus:outline-none"
               >
                 {/* HALO CORONAL AMBIANT (COMMUN À TOUTES LES FORMES) */}
                 <span
                   aria-hidden="true"
                   style={{
-                    background: `radial-gradient(circle, ${accentColor}55 0%, ${accentColor}18 45%, transparent 72%)`,
+                    background: `radial-gradient(circle, ${accentColor}66 0%, ${accentColor}1f 46%, transparent 74%)`,
                   }}
-                  className="absolute -inset-5 rounded-full blur-md opacity-75 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 pointer-events-none"
+                  className="absolute -inset-6 rounded-full blur-md opacity-80 group-hover:opacity-100 group-hover:scale-115 transition-all duration-500 pointer-events-none"
                 />
 
                 {/* EFFET PULSAR : DOUBLE ONDE CONCENTRIQUE */}
@@ -4456,14 +4456,14 @@ export default function OrbitBioPage({
                       style={{
                         background: `linear-gradient(90deg, transparent, ${accentColor}, #ffffff, ${accentColor}, transparent)`,
                       }}
-                      className="star-flare-beam absolute w-[205%] h-[2px] rounded-full blur-[0.5px] pointer-events-none"
+                      className="star-flare-beam absolute w-[215%] h-[2px] rounded-full blur-[0.5px] pointer-events-none"
                     />
                     <span
                       aria-hidden="true"
                       style={{
                         background: `linear-gradient(180deg, transparent, ${accentColor}, #ffffff, ${accentColor}, transparent)`,
                       }}
-                      className="star-flare-beam absolute h-[205%] w-[2px] rounded-full blur-[0.5px] pointer-events-none"
+                      className="star-flare-beam absolute h-[215%] w-[2px] rounded-full blur-[0.5px] pointer-events-none"
                     />
                   </>
                 )}
@@ -4473,10 +4473,10 @@ export default function OrbitBioPage({
                   <span
                     aria-hidden="true"
                     style={{
-                      boxShadow: `inset 5px 0 10px -2px #ffffff, -4px 0 18px ${accentColor}, 0 0 24px ${accentColor}66`,
+                      boxShadow: `inset 6px 0 11px -2px #ffffff, -5px 0 20px ${accentColor}, 0 0 26px ${accentColor}66`,
                       animationDuration: '14s',
                     }}
-                    className="absolute -inset-2 rounded-full border border-white/25 animate-spin pointer-events-none"
+                    className="absolute -inset-2 rounded-full border border-white/30 animate-spin pointer-events-none"
                   />
                 )}
 
@@ -4485,18 +4485,74 @@ export default function OrbitBioPage({
                   <span
                     aria-hidden="true"
                     style={{
-                      borderColor: `${accentColor}aa`,
-                      boxShadow: `0 0 14px ${accentColor}66, inset 0 0 8px ${accentColor}44`,
+                      borderColor: `${accentColor}bb`,
+                      boxShadow: `0 0 16px ${accentColor}77, inset 0 0 8px ${accentColor}44`,
                       transform: 'rotate(-20deg) scaleY(0.32)',
                     }}
                     className="absolute -inset-6 rounded-full border-2 pointer-events-none z-20"
                   />
                 )}
 
+                {/* EFFET TROU NOIR : DISQUE D'ACCRÉTION LUMINEUX EN ROTATION */}
+                {creator.starShape === 'blackhole' && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        background: `conic-gradient(from 0deg, transparent 0%, ${accentColor}cc 22%, #ffffff 32%, ${accentColor}88 48%, transparent 65%, ${accentColor}aa 88%, transparent 100%)`,
+                      }}
+                      className="star-accretion-spin absolute -inset-3 rounded-full blur-[2px] opacity-90 pointer-events-none"
+                    />
+                    <span
+                      aria-hidden="true"
+                      style={{ boxShadow: `0 0 18px ${accentColor}, inset 0 0 10px #ffffff` }}
+                      className="absolute -inset-1 rounded-full border border-white/70 pointer-events-none z-20"
+                    />
+                  </>
+                )}
+
+                {/* EFFET GYROSCOPE 3D : DOUBLE ANNEAU CROISÉ EN PERSPECTIVE */}
+                {creator.starShape === 'gyroscope' && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        borderColor: `${accentColor}aa`,
+                        boxShadow: `0 0 12px ${accentColor}55`,
+                        transform: 'rotate(35deg) scaleY(0.42)',
+                      }}
+                      className="absolute -inset-5 rounded-full border-[1.5px] pointer-events-none z-20"
+                    />
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        borderColor: 'rgba(255,255,255,0.75)',
+                        boxShadow: `0 0 10px ${accentColor}66`,
+                        transform: 'rotate(-35deg) scaleY(0.42)',
+                      }}
+                      className="absolute -inset-5 rounded-full border-[1.5px] pointer-events-none z-20"
+                    />
+                  </>
+                )}
+
+                {/* EFFET PORTAIL VORTEX : HALO CONIQUE TOURBILLONNANT */}
+                {creator.starShape === 'portal' && (
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      background: `conic-gradient(from 0deg, ${accentColor}00, ${accentColor}cc, #ffffff, ${accentColor}00, ${accentColor}99, ${accentColor}00)`,
+                    }}
+                    className="star-vortex-ring absolute -inset-3.5 rounded-full blur-[3px] opacity-85 pointer-events-none"
+                  />
+                )}
+
                 {/* CORPS PRINCIPAL DE L'ÉTOILE (BPM + FORME GÉOMÉTRIQUE + ÉCLAIRAGE 3D) */}
                 <div
                   style={{
-                    background: spaceStyle.starBg,
+                    background:
+                      creator.starShape === 'blackhole'
+                        ? 'radial-gradient(circle, #020617 55%, #0f172a 85%, #ffffff 100%)'
+                        : spaceStyle.starBg,
                     boxShadow: starFlash
                       ? `0 0 42px #fde047, 0 0 75px ${accentColor}, inset 0 0 18px #ffffff`
                       : spaceStyle.starGlow,
@@ -4504,31 +4560,42 @@ export default function OrbitBioPage({
                     clipPath:
                       creator.starShape === 'hexagon'
                         ? 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)'
-                        : undefined,
+                        : creator.starShape === 'nova-star'
+                          ? 'polygon(50% 0%, 62% 28%, 92% 16%, 74% 44%, 100% 58%, 70% 66%, 80% 96%, 50% 78%, 20% 96%, 30% 66%, 0% 58%, 26% 44%, 8% 16%, 38% 28%)'
+                          : undefined,
                   }}
                   className={`bpm-star relative z-10 w-full h-full ${
                     creator.starShape === 'diamond'
                       ? 'rounded-2xl rotate-45 scale-[0.88]'
-                      : creator.starShape === 'hexagon'
+                      : creator.starShape === 'hexagon' || creator.starShape === 'nova-star'
                         ? 'rounded-none'
                         : 'rounded-full'
-                  } flex items-center justify-center group-hover:scale-105 transition-transform duration-300`}
+                  } ring-1 ring-white/30 flex items-center justify-center group-hover:scale-105 transition-transform duration-300`}
                 >
-                  {/* COURONNE SOLAIRE POINTILLÉE (HORS HEXAGONE/ÉCLIPSE) */}
-                  {creator.starShape !== 'hexagon' && creator.starShape !== 'eclipse' && (
-                    <span
-                      style={{ borderColor: `${accentColor}66` }}
-                      className={`absolute -inset-2 ${
-                        creator.starShape === 'diamond' ? 'rounded-2xl' : 'rounded-full'
-                      } border border-dashed animate-spin pointer-events-none`}
-                    />
-                  )}
+                  {/* COURONNE SOLAIRE POINTILLÉE + MICRO-ÉTOILE COMPAGNE */}
+                  {creator.starShape !== 'hexagon' &&
+                    creator.starShape !== 'eclipse' &&
+                    creator.starShape !== 'nova-star' &&
+                    creator.starShape !== 'blackhole' && (
+                      <span
+                        style={{ borderColor: `${accentColor}70` }}
+                        className={`absolute -inset-2 ${
+                          creator.starShape === 'diamond' ? 'rounded-2xl' : 'rounded-full'
+                        } border border-dashed animate-spin pointer-events-none`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          style={{ backgroundColor: '#ffffff', boxShadow: `0 0 6px ${accentColor}` }}
+                          className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full"
+                        />
+                      </span>
+                    )}
                   {creator.starShape === 'double-ring' && (
                     <span
                       style={{
-                        width: '136%',
-                        height: '136%',
-                        borderColor: `${accentColor}77`,
+                        width: '138%',
+                        height: '138%',
+                        borderColor: `${accentColor}88`,
                       }}
                       className="moon-ring-reverse pointer-events-none"
                     />
@@ -4543,12 +4610,14 @@ export default function OrbitBioPage({
                       clipPath:
                         creator.starShape === 'hexagon'
                           ? 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)'
-                          : undefined,
+                          : creator.starShape === 'nova-star'
+                            ? 'polygon(50% 0%, 62% 28%, 92% 16%, 74% 44%, 100% 58%, 70% 66%, 80% 96%, 50% 78%, 20% 96%, 30% 66%, 0% 58%, 26% 44%, 8% 16%, 38% 28%)'
+                            : undefined,
                     }}
                     className={`relative ${
                       creator.starShape === 'diamond'
                         ? 'rounded-xl -rotate-45'
-                        : creator.starShape === 'hexagon'
+                        : creator.starShape === 'hexagon' || creator.starShape === 'nova-star'
                           ? 'rounded-none'
                           : 'rounded-full'
                     } bg-slate-950 border flex items-center justify-center overflow-hidden`}
@@ -4566,7 +4635,7 @@ export default function OrbitBioPage({
                           className="absolute inset-0 pointer-events-none"
                           style={{
                             background:
-                              'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.22) 0%, transparent 55%)',
+                              'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.24) 0%, transparent 55%)',
                             boxShadow: `inset 0 0 12px ${spaceStyle.starAccent}66`,
                           }}
                         />
@@ -4577,7 +4646,7 @@ export default function OrbitBioPage({
                           aria-hidden="true"
                           style={{
                             background:
-                              'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.2) 0%, transparent 60%)',
+                              'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.22) 0%, transparent 60%)',
                           }}
                           className="absolute inset-0 pointer-events-none"
                         />
@@ -4590,7 +4659,7 @@ export default function OrbitBioPage({
                 </div>
 
                 {/* PILULE NOM DU CRÉATEUR (TOUJOURS BIEN DROITE ET CENTRÉE) */}
-                <span className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-0.5 rounded-full bg-slate-950/92 backdrop-blur-md border ${spaceStyle.starBorder} text-[10px] sm:text-xs font-bold text-white whitespace-nowrap shadow-[0_4px_14px_rgba(0,0,0,0.6)] max-w-[150px] sm:max-w-[200px] flex items-center gap-1.5 pointer-events-none`}>
+                <span className={`absolute top-full left-1/2 -translate-x-1/2 mt-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/92 backdrop-blur-md border ${spaceStyle.starBorder} group-hover:border-white/60 text-[10px] sm:text-xs font-bold text-white whitespace-nowrap shadow-[0_4px_16px_rgba(0,0,0,0.65)] max-w-[160px] sm:max-w-[210px] flex items-center gap-1.5 transition-colors pointer-events-none`}>
                   <span className="truncate">{creator.handle}</span>
                 </span>
               </button>

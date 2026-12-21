@@ -102,3 +102,20 @@ a:focus-visible {
 .orbit-dash-flow {
   animation: orbit-dash-stream 24s linear infinite;
 }
+
+@keyframes star-vortex-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.star-vortex-ring {
+  animation: star-vortex-spin 8s linear infinite;
+}
+
+.star-accretion-spin {
+  animation: star-vortex-spin 5.5s linear infinite;
+}

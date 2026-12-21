@@ -219,7 +219,11 @@ export type StarShape =
   | 'pulsar'
   | 'eclipse'
   | 'supernova'
-  | 'saturn';
+  | 'saturn'
+  | 'blackhole'
+  | 'nova-star'
+  | 'gyroscope'
+  | 'portal';
 export type SoundTone = 'crystalline' | 'deep' | 'warm';
 
 export const FONT_STYLE_OPTIONS: { value: FontStyle; label: string; className: string }[] = [
@@ -237,6 +241,10 @@ export const STAR_SHAPE_OPTIONS: { value: StarShape; label: string }[] = [
   { value: 'eclipse', label: 'Éclipse Solaire' },
   { value: 'supernova', label: 'Supernova (Rayons)' },
   { value: 'saturn', label: 'Anneau Saturne' },
+  { value: 'blackhole', label: 'Trou Noir' },
+  { value: 'nova-star', label: 'Étoile 8 Branches' },
+  { value: 'gyroscope', label: 'Gyroscope 3D' },
+  { value: 'portal', label: 'Portail Vortex' },
 ];
 
 export const SOUND_TONE_OPTIONS: { value: SoundTone; label: string }[] = [
