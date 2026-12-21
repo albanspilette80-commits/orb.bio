@@ -3,10 +3,10 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { CosmicSelect } from './CosmicSelect';
-import { PlanetIcon } from './PlanetIcon';
-import { OnboardingTour } from './OnboardingTour';
-import { VipQrModal } from './VipQrModal';
+import { CosmicSelect } from '../ui/CosmicSelect';
+import { PlanetIcon } from '../solar/PlanetIcon';
+import { OnboardingTour } from '../onboarding/OnboardingTour';
+import { VipQrModal } from '../modals/VipQrModal';
 import {
   THEME_STYLES,
   SPACE_THEMES,
@@ -20,7 +20,7 @@ import {
   CREATORS_DB,
   getPlanetLinks,
   getPlanetOrbitEmojis,
-} from '../orbitData';
+} from '../../orbitData';
 import {
   getSafeOrbitGeometry,
   ensureSafeUrl,
@@ -30,8 +30,8 @@ import {
   harmonizeOrbits,
   detectMusicPlatform,
   isBoutiquePlanet,
-} from '../lib/mediaEmbed';
-import { uploadOrbMedia } from '../lib/supabase';
+} from '../../lib/mediaEmbed';
+import { uploadOrbMedia } from '../../lib/supabase';
 
 export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
   const {

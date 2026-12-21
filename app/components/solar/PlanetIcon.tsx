@@ -1,6 +1,6 @@
 'use client';
 
-import type { PlanetIconType, PlanetTheme } from '../orbitData';
+import type { PlanetIconType, PlanetTheme } from '../../orbitData';
 
 export function PlanetIcon({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIconType }) {
   if (icon && icon !== 'auto') {

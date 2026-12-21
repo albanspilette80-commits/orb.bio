@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import type { SupportedLang } from '../lib/i18n';
+import type { SupportedLang } from '../../lib/i18n';
 
 export function OnboardingTour({
   step,

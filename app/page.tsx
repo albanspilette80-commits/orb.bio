@@ -3,17 +3,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { detectBrowserLang, getUiStrings, type SupportedLang } from './lib/i18n';
-import { CosmicSelect } from './components/CosmicSelect';
-import { VipQrModal } from './components/VipQrModal';
-import { OnboardingTour } from './components/OnboardingTour';
-import { PlanetIcon } from './components/PlanetIcon';
-import { SolarCanvasView } from './components/SolarCanvasView';
-import { PlanetModal } from './components/PlanetModal';
-import { CreatorModals } from './components/CreatorModals';
-import { EditorDrawer } from './components/EditorDrawer';
-import { AnalyticsDrawer } from './components/AnalyticsDrawer';
-import { AuthAndExplorerModals } from './components/AuthAndExplorerModals';
-import { ProTourOverlay } from './components/ProTourOverlay';
+import { CosmicSelect } from './components/ui/CosmicSelect';
+import { VipQrModal } from './components/modals/VipQrModal';
+import { OnboardingTour } from './components/onboarding/OnboardingTour';
+import { PlanetIcon } from './components/solar/PlanetIcon';
+import { SolarCanvasView } from './components/solar/SolarCanvasView';
+import { PlanetModal } from './components/solar/PlanetModal';
+import { CreatorModals } from './components/modals/CreatorModals';
+import { EditorDrawer } from './components/drawers/EditorDrawer';
+import { AnalyticsDrawer } from './components/drawers/AnalyticsDrawer';
+import { AuthAndExplorerModals } from './components/modals/AuthAndExplorerModals';
+import { ProTourOverlay } from './components/onboarding/ProTourOverlay';
 import {
   getSafeOrbitGeometry,
   computeOrbitOffset,
