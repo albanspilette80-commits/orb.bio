@@ -3928,8 +3928,29 @@ export default function OrbitBioPage({
                           className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/25"
                         />
                       )}
-                      {/* Anneau de Saturne incliné 3D sur les planètes Boutique / Mises en avant / Ambre */}
-                      {!isLocked && (isBoutiquePlanet(planet) || planet.isFeatured || planet.theme === 'amber') && (
+                      {/* Double anneau Saturne bleuté sur les planètes avec signal pulsar */}
+                      {!isLocked && planet.isFeatured ? (
+                        <>
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              transform: 'rotate(-22deg) scaleY(0.32)',
+                              borderColor: 'rgba(56, 189, 248, 0.9)',
+                              boxShadow: '0 0 12px rgba(56, 189, 248, 0.7), inset 0 0 6px rgba(186, 230, 253, 0.5)',
+                            }}
+                            className="pointer-events-none absolute -inset-3 rounded-full border-[2.5px]"
+                          />
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              transform: 'rotate(-22deg) scaleY(0.32)',
+                              borderColor: 'rgba(125, 211, 252, 0.65)',
+                              boxShadow: '0 0 14px rgba(14, 165, 233, 0.5)',
+                            }}
+                            className="pointer-events-none absolute -inset-5 rounded-full border-[1.5px]"
+                          />
+                        </>
+                      ) : !isLocked && (isBoutiquePlanet(planet) || planet.theme === 'amber') ? (
                         <span
                           aria-hidden="true"
                           style={{
@@ -3942,7 +3963,7 @@ export default function OrbitBioPage({
                           }}
                           className="pointer-events-none absolute -inset-3.5 rounded-full border-[2.5px]"
                         />
-                      )}
+                      ) : null}
                       {planet.isFeatured && (
                         <>
                           <span className="featured-sonar w-full h-full" />
