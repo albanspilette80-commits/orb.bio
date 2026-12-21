@@ -4607,7 +4607,7 @@ export default function OrbitBioPage({
                       type="button"
                       onClick={() => handleOpenPlanet(planet.id)}
                       style={{ borderColor: accentColor }}
-                      className={`${boutiqueWidth} relative overflow-hidden text-sm sm:text-xs lg:text-sm font-extrabold px-4 sm:px-5 py-2.5 sm:py-2 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid ring-1 ring-white/15 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
+                      className={`${boutiqueWidth} relative overflow-hidden text-base sm:text-base lg:text-lg tracking-wide font-extrabold px-4 sm:px-5 py-2.5 sm:py-2.5 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid ring-1 ring-white/15 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
                     >
                       <span
                         className="holo-shimmer absolute inset-y-0 w-16 bg-linear-to-r from-transparent via-white/35 to-transparent pointer-events-none"
