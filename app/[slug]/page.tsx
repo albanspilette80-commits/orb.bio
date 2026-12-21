@@ -7,9 +7,7 @@ import { CREATORS_DB } from '../orbitData';
 import { loadOrbPage } from '../lib/supabase';
 
 export function generateStaticParams() {
-  return Object.keys(CREATORS_DB).map((slug) => ({
-    slug,
-  }));
+  return [{ slug: 'home' }];
 }
 
 async function getCachedRemoteOrbPage(normalizedSlug: string) {
