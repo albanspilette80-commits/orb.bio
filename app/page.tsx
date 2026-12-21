@@ -7,7 +7,7 @@ import { CosmicSelect } from './components/CosmicSelect';
 import { VipQrModal } from './components/VipQrModal';
 import { OnboardingTour } from './components/OnboardingTour';
 import {
-  ORBIT_VERTICAL_RATIO,
+  getSafeOrbitGeometry,
   computeOrbitOffset,
   ensureSafeUrl,
   getDomainFromUrl,
@@ -4093,9 +4093,8 @@ export default function OrbitBioPage({
                   style={{ opacity: 0, transition: 'opacity 180ms ease' }}
                 />
                 {activePlanets.map((planet) => {
-                  const rx = (planet.orbitPercent / 100) * 200;
-                  const ry = rx * ORBIT_VERTICAL_RATIO[planet.orbitShape];
-                  const cx = 200 + (planet.orbitShape === 'comet' ? rx * 0.32 : 0);
+                  const { rx, ry, cometShift } = getSafeOrbitGeometry(planet);
+                  const cx = 200 + cometShift;
                   const isHoveredOrbit = hoveredPlanetId === planet.id;
                   const isDimmedOrbit = Boolean(hoveredPlanetId && !isHoveredOrbit);
 
