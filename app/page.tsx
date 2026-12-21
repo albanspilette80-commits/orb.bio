@@ -7,10 +7,6 @@ import { CosmicSelect } from './components/CosmicSelect';
 import { VipQrModal } from './components/VipQrModal';
 import { OnboardingTour } from './components/OnboardingTour';
 import { PlanetIcon } from './components/PlanetIcon';
-import { EditorDrawer } from './components/EditorDrawer';
-import { AnalyticsDrawer } from './components/AnalyticsDrawer';
-import { AuthAndExplorerModals } from './components/AuthAndExplorerModals';
-import { ProTourOverlay } from './components/ProTourOverlay';
 import {
   getSafeOrbitGeometry,
   computeOrbitOffset,
@@ -3360,10 +3356,6 @@ export default function OrbitBioPage({
     router.push(`/${pick.slug}`);
   };
 
-  const sharedDrawerCtx = {
-    pageSlug, THEME_ENTRIES, SPACE_THEME_ENTRIES, creator, setCreator, setAvatarError, planets, setPlanets, patchPlanet, authUser, setShowAuthModal, setAuthMode, saveStatus, importBioUrl, setImportBioUrl, importBioLoading, setImportBioLoading, isFanPreview, setIsFanPreview, drawerMode, setDrawerMode, speedMultiplier, setSpeedMultiplier, ui, newLabel, setNewLabel, newTheme, setNewTheme, newOrbitChoice, setNewOrbitChoice, expandedLinksId, setExpandedLinksId, expandedDatesId, setExpandedDatesId, isAvatarListOpen, setIsAvatarListOpen, isAudioListOpen, setIsAudioListOpen, setIsPlayingAudio, setIsAudioOpen, setAvatarIdx, setTrackIdx, nowMs, audioBlobUrlRef, setChatMessages, triggerToast, canEdit, hasProAccess, openProUpgrade, handleAudioFileChange, handleAddPlanet, handleDeletePlanet, handleUpdatePlanetLink, handleAddPlanetLink, handleRemovePlanetLink, handleAddTourDate, handleUpdateTourDate, handleRemoveTourDate, handleAvatarFileChange, normalizedAvatarUrl, hasValidAvatar, accentColor, bpmSeconds, isFromAbout, userOwnedSlug, followedSlugs, followerCount, followersList, missionEmail, setMissionEmail, missionJoined, missionLoading, missionSubscribers, pagePlan, pageViews, detailedAnalytics, clickHistory7d, isAdmin, isFocusMode, isPlayingAudio, isAudioOpen, trackIdx, bookings, energyCount, isChatOpen, setIsChatOpen, chatAuthor, setChatAuthor, chatInput, setChatInput, chatMessages, chatEndRef, sendChatText, handleSendChat, handleDeleteChatMessage, handleClearChat, isPageOwner, canViewStats, isLifetimePro, trialDaysLeft, handleToggleFollowSlugTarget, handleJoinMission, handleExportMissionCsv, handleDeleteBooking, handleExportStatsCsv, audioTrackList, normalizedAudioUrl, activeAudioMedia, activeTrackTitle, handleToggleAudio, totalClicks, sortedAnalyticsPlanets, clicksLast7dTotal, showAuthModal, authEmail, setAuthEmail, authPassword, setAuthPassword, authPasswordConfirm, setAuthPasswordConfirm, authAccountName, setAuthAccountName, authInitials, setAuthInitials, authMode, emailJustConfirmed, authLoading, onboardingStep, setOnboardingStep, showConstellationModal, setShowConstellationModal, constellationQuery, setConstellationQuery, constellationDomain, setConstellationDomain, constellationTab, setConstellationTab, galaxyZoom, setGalaxyZoom, galaxyPan, setGalaxyPan, galaxyDragRef, constellationSubdomain, setConstellationSubdomain, proModalMode, setProModalMode, proModalReason, proBillingCycle, setProBillingCycle, proActionLoading, uiLang, handleAuthSubmit, handleSignOut, handleStartProCheckout, handleActivateTrial, SUBDOMAINS_BY_DOMAIN, constellationEntries, handleRandomCreator,
-  };
-
   return (
     <main
       onPointerDown={handleCanvasPointerDown}
@@ -4006,46 +3998,61 @@ export default function OrbitBioPage({
                       )}
 
                       {planet.theme === 'royal' && (
-                        <span style={{ width: '154%', height: '154%' }} className="moon-ring">
-                          <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-amber-200 shadow-sm" />
+                        <span
+                          style={{ width: '158%', height: '158%', borderColor: 'rgba(216, 180, 254, 0.5)' }}
+                          className="moon-ring"
+                        >
+                          <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-fuchsia-200 shadow-[0_0_8px_#e879f9]" />
                         </span>
                       )}
 
                       {planet.theme === 'cyber' && (
-                        <>
-                          <span className="absolute -inset-1.5 rounded-full border border-cyan-300/75 animate-pulse pointer-events-none" />
-                          <span className="absolute -inset-2.5 rounded-full border border-dotted border-cyan-400/35 pointer-events-none" />
-                        </>
+                        <span
+                          style={{ width: '150%', height: '150%', borderColor: 'rgba(56, 189, 248, 0.45)' }}
+                          className="moon-ring-reverse"
+                        >
+                          <span className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-sky-200 shadow-[0_0_8px_#38bdf8]" />
+                        </span>
                       )}
 
                       {planet.theme === 'vinyl' && (
-                        <span style={{ width: '138%', height: '138%' }} className="vinyl-ring" />
-                      )}
-
-                      {planet.theme === 'amber' && (
-                        <span className="absolute -inset-1.5 rounded-full border-2 border-dashed border-amber-300/70 animate-spin pointer-events-none" />
+                        <span style={{ width: '140%', height: '140%' }} className="vinyl-ring" />
                       )}
 
                       {planet.theme === 'eclipse' && (
-                        <span className="absolute -inset-1 rounded-full border-2 border-orange-400/85 shadow-[0_0_12px_rgba(251,146,60,0.8)] pointer-events-none" />
+                        <span
+                          style={{
+                            boxShadow: 'inset 3px 0 6px -1px #fff7ed, -2px 0 12px rgba(251,146,60,0.85)',
+                            animationDuration: '12s',
+                          }}
+                          className="absolute -inset-1 rounded-full border border-orange-300/70 animate-spin pointer-events-none"
+                        />
                       )}
 
                       {planet.theme === 'crimson' && (
                         <span style={{ width: '162%', height: '162%' }} className="moon-ring-fast">
-                          <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-red-200 shadow-sm" />
-                          <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm" />
+                          <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-rose-100 shadow-[0_0_6px_#fb7185]" />
+                          <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-rose-400 shadow-[0_0_6px_#f43f5e]" />
                         </span>
                       )}
 
                       {planet.theme === 'prism' && (
                         <>
                           <span
-                            style={{ width: '164%', height: '46%' }}
-                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-indigo-200/80 rotate-35 pointer-events-none"
+                            style={{
+                              transform: 'rotate(32deg) scaleY(0.36)',
+                              borderColor: 'rgba(224, 242, 254, 0.85)',
+                              boxShadow: '0 0 10px rgba(196, 181, 253, 0.65)',
+                            }}
+                            className="absolute -inset-3 rounded-full border-[1.5px] pointer-events-none"
                           />
                           <span
-                            style={{ width: '164%', height: '46%' }}
-                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-pink-200/75 -rotate-35 pointer-events-none"
+                            style={{
+                              transform: 'rotate(-32deg) scaleY(0.36)',
+                              borderColor: 'rgba(244, 114, 182, 0.78)',
+                              boxShadow: '0 0 10px rgba(244, 114, 182, 0.5)',
+                            }}
+                            className="absolute -inset-3 rounded-full border-[1.5px] pointer-events-none"
                           />
                         </>
                       )}
@@ -5591,10 +5598,3518 @@ export default function OrbitBioPage({
         </button>
       )}
 
-      <EditorDrawer ctx={sharedDrawerCtx} />
-      <AnalyticsDrawer ctx={sharedDrawerCtx} />
-      <AuthAndExplorerModals ctx={sharedDrawerCtx} />
-      <ProTourOverlay proTourStep={proTourStep} setProTourStep={setProTourStep} />
+      {/* TIROIR ÉDITEUR COMPLET (CRÉATEUR CONNECTÉ OU ?admin=1) */}
+      {canEdit && !isFanPreview && drawerMode === 'editor' && (
+        <aside className="orb-editor-drawer fixed top-16 right-3 left-3 sm:left-auto sm:w-[440px] bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-md border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
+          <div className="space-y-2 pb-2.5 border-b border-cyan-500/25">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <h2 className="font-bold text-sm text-white truncate">{ui.editorTitle}</h2>
+                {authUser ? (
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono shrink-0 ${
+                      saveStatus === 'saving'
+                        ? 'bg-amber-500/20 text-amber-200'
+                        : saveStatus === 'error'
+                        ? 'bg-rose-500/20 text-rose-200'
+                        : 'bg-emerald-500/20 text-emerald-200'
+                    }`}
+                  >
+                    {saveStatus === 'saving'
+                      ? 'Sauvegarde...'
+                      : saveStatus === 'error'
+                      ? 'Erreur'
+                      : 'Sauvegardé'}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthModal(true)}
+                    className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 text-[10px] font-semibold cursor-pointer shrink-0 hover:bg-cyan-500/30"
+                  >
+                    Connecter pour sauver
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setDrawerMode('none')}
+                className="px-2 py-1 rounded-lg bg-white/5 text-cyan-200 text-xs cursor-pointer shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={async () => {
+                  if (typeof window === 'undefined') return;
+                  const myUrl = `${window.location.origin}${pageSlug === 'home' ? '/' : `/${pageSlug}`}`;
+                  try {
+                    await navigator.clipboard.writeText(myUrl);
+                    triggerToast('Lien ORB copié ! Colle-le dans ta bio.');
+                  } catch {
+                    triggerToast(myUrl);
+                  }
+                }}
+                className="flex-1 py-1 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-100 text-[11px] font-bold cursor-pointer truncate"
+              >
+                Copier mon lien ORB
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerMode('none');
+                  setIsFanPreview(true);
+                  triggerToast('Aperçu visiteur activé');
+                }}
+                className="py-1 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 text-[11px] font-semibold cursor-pointer shrink-0"
+              >
+                Aperçu fan
+              </button>
+            </div>
+          </div>
+          <div className="flex-1 overflow-y-auto py-3 space-y-4 pr-1">
+            {pageSlug === 'home' && !authUser && (
+              <div className="rounded-2xl bg-linear-to-r from-cyan-500/20 via-slate-900/95 to-blue-500/20 border border-cyan-400/50 px-3 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_0_18px_rgba(34,211,238,0.18)]">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-extrabold text-cyan-100 truncate">
+                    Mode démo en direct
+                  </div>
+                  <p className="text-[10px] text-slate-300 leading-snug">
+                    Crée ton compte gratuit pour sauvegarder ton univers.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      window.sessionStorage.setItem(
+                        'orb-demo-draft',
+                        JSON.stringify({
+                          planets,
+                          visuals: {
+                            spaceTheme: creator.spaceTheme,
+                            bpm: creator.bpm,
+                            fontStyle: creator.fontStyle,
+                            starShape: creator.starShape,
+                            dailyNote: creator.dailyNote,
+                            rotatingNotes: creator.rotatingNotes,
+                          },
+                        })
+                      );
+                    } catch {
+                      // Ignore storage errors
+                    }
+                    setAuthMode('signup');
+                    setShowAuthModal(true);
+                  }}
+                  className="px-2.5 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-[10px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
+                >
+                  ✦ Garder (gratuit)
+                </button>
+              </div>
+            )}
+
+            {/* BANDEAU COMPACT ABONNEMENT PRO (EN MODE GRATUIT UNIQUEMENT) */}
+            {!hasProAccess && (
+              <div className="rounded-2xl bg-linear-to-r from-amber-500/15 via-slate-900/95 to-cyan-500/15 border border-amber-400/45 px-3 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_0_16px_rgba(245,158,11,0.14)]">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-extrabold text-amber-200 truncate">
+                    {ui.freeEditorBannerTitle}
+                  </div>
+                  <p className="text-[10px] text-slate-300 leading-snug line-clamp-2">
+                    {ui.freeEditorBannerDesc}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openProUpgrade(
+                      'Débloque toutes les options d’édition avancées avec ORB PRO.'
+                    )
+                  }
+                  className="px-2.5 py-1.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-[10px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
+                >
+                  {ui.upgradePro}
+                </button>
+              </div>
+            )}
+
+            {/* 4 MODÈLES PRÊTS À L'EMPLOI EN 1 CLIC */}
+            <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold tracking-wide text-white">
+                  Modèles prêts à l’emploi
+                </span>
+                <span className="text-[10px] text-cyan-300/80 font-mono">1 clic</span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {([
+                  {
+                    id: 'music',
+                    label: 'Musicien / DJ',
+                    theme: 'nebula' as const,
+                    bpm: 118,
+                    note: 'Nouveau single disponible partout ✨',
+                    planets: [
+                      { ...INITIAL_PLANETS[0], id: 'preset-sp', label: 'Spotify', category: 'Musique', theme: 'emerald' as const, orbitPercent: 48, angle: 0.4, speed: 0.0022, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[1], id: 'preset-yt', label: 'Clips & Live', category: 'Vidéo', theme: 'crimson' as const, orbitPercent: 68, angle: 2.1, speed: 0.0018, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Instagram', category: 'Réseaux', theme: 'royal' as const, orbitPercent: 84, angle: 3.9, speed: 0.0015, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[3], id: 'preset-bk', label: 'Booking / Dates', category: 'Scène', theme: 'amber' as const, orbitPercent: 96, angle: 5.2, speed: 0.0012, active: true, clicks: 0 },
+                    ],
+                  },
+                  {
+                    id: 'artist',
+                    label: 'Artiste / Visuel',
+                    theme: 'emerald' as const,
+                    bpm: 84,
+                    note: 'Commandes & prints signés ouverts',
+                    planets: [
+                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Instagram', category: 'Art', theme: 'prism' as const, orbitPercent: 50, angle: 0.5, speed: 0.002, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[3], id: 'preset-shop', label: 'Boutique Prints', category: 'Boutique', theme: 'amber' as const, orbitPercent: 70, angle: 2.3, speed: 0.0016, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[1], id: 'preset-pf', label: 'Portfolio', category: 'Art', theme: 'cyber' as const, orbitPercent: 88, angle: 4.2, speed: 0.0013, active: true, clicks: 0 },
+                    ],
+                  },
+                  {
+                    id: 'video',
+                    label: 'Vidéo / Stream',
+                    theme: 'cyber' as const,
+                    bpm: 110,
+                    note: 'En live cette semaine — rejoins le chat',
+                    planets: [
+                      { ...INITIAL_PLANETS[1], id: 'preset-yt', label: 'YouTube', category: 'Vidéo', theme: 'crimson' as const, orbitPercent: 50, angle: 0.3, speed: 0.0022, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[2], id: 'preset-tw', label: 'Twitch / TikTok', category: 'Vidéo', theme: 'royal' as const, orbitPercent: 72, angle: 2.4, speed: 0.0017, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[3], id: 'preset-dc', label: 'Discord / Collab', category: 'Communauté', theme: 'eclipse' as const, orbitPercent: 90, angle: 4.5, speed: 0.0014, active: true, clicks: 0 },
+                    ],
+                  },
+                  {
+                    id: 'shop',
+                    label: 'Marque / Boutique',
+                    theme: 'supernova' as const,
+                    bpm: 92,
+                    note: 'Nouvelle collection en édition limitée',
+                    planets: [
+                      { ...INITIAL_PLANETS[3], id: 'preset-shop', label: 'Boutique', category: 'Boutique', theme: 'amber' as const, orbitPercent: 52, angle: 0.6, speed: 0.002, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[2], id: 'preset-ig', label: 'Galerie IG', category: 'Réseaux', theme: 'crimson' as const, orbitPercent: 72, angle: 2.6, speed: 0.0016, active: true, clicks: 0 },
+                      { ...INITIAL_PLANETS[0], id: 'preset-ct', label: 'Contact / Pro', category: 'Business', theme: 'cyber' as const, orbitPercent: 90, angle: 4.7, speed: 0.0013, active: true, clicks: 0 },
+                    ],
+                  },
+                ] satisfies Array<{ id: string; label: string; theme: SpaceTheme; bpm: number; note: string; planets: Planet[] }>).map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => {
+                      if (
+                        typeof window !== 'undefined' &&
+                        !window.confirm(`Appliquer le modèle « ${preset.label} » ? Tes planètes actuelles seront remplacées par ce modèle prêt à l’emploi.`)
+                      ) {
+                        return;
+                      }
+                      setPlanets(preset.planets);
+                      setCreator((prev) => ({
+                        ...prev,
+                        spaceTheme: preset.theme,
+                        bpm: preset.bpm,
+                        dailyNote: preset.note,
+                        rotatingNotes: undefined,
+                      }));
+                      triggerToast(`Modèle ${preset.label} appliqué !`);
+                    }}
+                    className="px-2.5 py-2 rounded-xl bg-slate-950/85 hover:bg-cyan-500/15 border border-cyan-500/25 hover:border-cyan-400/55 text-[11px] font-bold text-cyan-100 text-left transition cursor-pointer truncate"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* IMPORT LINKTREE / BEACONS / PAGE BIO */}
+              <div className="pt-2 border-t border-white/10 space-y-1.5">
+                <span className="block text-[11px] font-bold text-cyan-200">
+                  Importer depuis Linktree, Beacons, Bento…
+                </span>
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={importBioUrl}
+                    onChange={(e) => setImportBioUrl(e.target.value)}
+                    placeholder="linktr.ee/tonnom ou beacons.ai/..."
+                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-white focus:outline-none focus:border-cyan-400"
+                  />
+                  <button
+                    type="button"
+                    disabled={importBioLoading || !importBioUrl.trim()}
+                    onClick={async () => {
+                      if (importBioLoading || !importBioUrl.trim()) return;
+                      setImportBioLoading(true);
+                      try {
+                        const res = await fetch('/api/import-links', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ url: importBioUrl.trim() }),
+                        });
+                        const data = (await res.json()) as {
+                          links?: Array<{
+                            url: string;
+                            label: string;
+                            category: string;
+                            theme: PlanetTheme;
+                          }>;
+                          error?: string;
+                        };
+                        if (!res.ok || !data.links || data.links.length === 0) {
+                          triggerToast(data.error || 'Aucun lien trouvé sur cette page.');
+                          return;
+                        }
+                        const maxAllowed = hasProAccess ? data.links.length : Math.min(3, data.links.length);
+                        const batchStamp = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+                        const importedPlanets: Planet[] = harmonizeOrbits(
+                          data.links.slice(0, maxAllowed).map((lnk, idx) => ({
+                            ...INITIAL_PLANETS[idx % INITIAL_PLANETS.length],
+                            id: `imp-${batchStamp}-${idx}`,
+                            label: lnk.label,
+                            category: lnk.category,
+                            subtitle: `Importé depuis ${importBioUrl.trim().replace(/^https?:\/\//i, '').slice(0, 28)}`,
+                            theme: lnk.theme,
+                            url: lnk.url,
+                            ctaText: `Ouvrir ${lnk.label}`,
+                            links: [{ id: `imp-l-${batchStamp}-${idx}`, label: lnk.label, url: lnk.url }],
+                            angle: Number(((idx / Math.max(1, maxAllowed)) * Math.PI * 2).toFixed(2)),
+                            speed: Number((0.0022 - idx * 0.00018).toFixed(4)),
+                            active: true,
+                            clicks: 0,
+                          }))
+                        );
+                        setPlanets(importedPlanets);
+                        setImportBioUrl('');
+                        triggerToast(`${importedPlanets.length} planète(s) importée(s) en 1 clic !`);
+                      } catch {
+                        triggerToast('Erreur réseau lors de l’import.');
+                      } finally {
+                        setImportBioLoading(false);
+                      }
+                    }}
+                    className="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-100 font-bold text-[11px] whitespace-nowrap cursor-pointer transition disabled:opacity-50 shrink-0"
+                  >
+                    {importBioLoading ? '...' : 'Importer'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* AVATAR & UNIVERS DE L'ÉTOILE (EFFET RAYONNANT AU RYTHME DU BPM) */}
+            <div
+              style={
+                {
+                  borderColor: `${accentColor}88`,
+                  background: `linear-gradient(145deg, ${accentColor}26 0%, rgba(15, 23, 42, 0.92) 55%, ${accentColor}14 100%)`,
+                  animationDuration: `${bpmSeconds}s`,
+                  '--star-glow-soft': `${accentColor}44`,
+                  '--star-glow-strong': `${accentColor}90`,
+                  '--star-glow-inner': `${accentColor}22`,
+                } as React.CSSProperties
+              }
+              className="editor-star-glow rounded-2xl border p-3.5 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-extrabold tracking-wide text-white">
+                  ÉTOILE
+                </span>
+                {creator.avatarUrl && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAvatarError(false);
+                      setCreator((prev) => ({ ...prev, avatarUrl: '' }));
+                      triggerToast('Avatar réinitialisé');
+                    }}
+                    className="text-[11px] text-rose-300 hover:underline cursor-pointer"
+                  >
+                    Réinitialiser
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-full p-0.5 bg-linear-to-br from-cyan-300 to-blue-600 shrink-0">
+                  <div className="w-full h-full rounded-full bg-slate-950 flex items-center justify-center overflow-hidden text-[10px] font-black text-cyan-200">
+                    {hasValidAvatar ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={normalizedAvatarUrl}
+                        alt={creator.handle}
+                        onError={() => setAvatarError(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      creator.shortName
+                    )}
+                  </div>
+                </div>
+                <label className="flex-1 py-1.5 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-semibold text-center transition cursor-pointer">
+                  Importer image / GIF
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif,image/*"
+                    onChange={handleAvatarFileChange}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div className="col-span-2 space-y-1">
+                  <span className="text-[11px] font-bold text-slate-200">Nom du compte</span>
+                  <input
+                    type="text"
+                    value={creator.handle}
+                    maxLength={32}
+                    onChange={(e) =>
+                      setCreator((prev) => ({ ...prev, handle: e.target.value }))
+                    }
+                    placeholder="@monpseudo"
+                    className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[11px] font-bold text-slate-200">Initiales</span>
+                  <input
+                    type="text"
+                    value={creator.shortName}
+                    maxLength={4}
+                    onChange={(e) =>
+                      setCreator((prev) => ({
+                        ...prev,
+                        shortName: e.target.value.toUpperCase().slice(0, 4),
+                      }))
+                    }
+                    placeholder="ORB"
+                    title="Initiales dans l'étoile (4 caractères max)"
+                    className="w-full px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-center font-mono font-bold uppercase text-cyan-200 focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+              </div>
+
+              {/* ACCORDÉON MULTI-IMAGES / GIFS (COMME LES LIENS DES PLANÈTES) */}
+              {(() => {
+                const rawAvatars =
+                  creator.avatarUrl?.startsWith('data:') || creator.avatarUrl?.startsWith('blob:')
+                    ? []
+                    : (creator.avatarUrl || '')
+                        .split(/\r?\n/)
+                        .map((s) => s.trim())
+                        .filter(Boolean);
+                const updateAvatars = (nextList: string[]) => {
+                  setAvatarError(false);
+                  setAvatarIdx(0);
+                  setCreator((prev) => ({ ...prev, avatarUrl: nextList.join('\n') }));
+                };
+                return (
+                  <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setIsAvatarListOpen((o) => !o)}
+                      className="w-full px-2.5 py-1.5 flex items-center justify-between text-xs text-cyan-200 hover:bg-slate-900/70 transition cursor-pointer"
+                    >
+                      <span className="font-bold flex items-center gap-1.5 text-white">
+                        <span>Images / GIFs</span>
+                        <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">
+                          {rawAvatars.length}
+                        </span>
+                      </span>
+                      <span className="text-cyan-400/80 text-[10px]">
+                        {isAvatarListOpen ? '▲' : '▼'}
+                      </span>
+                    </button>
+                    {isAvatarListOpen && (
+                      <div className="px-2 pb-2 pt-1 space-y-1.5 border-t border-cyan-500/15">
+                        {rawAvatars.map((u, idx) => (
+                          <div key={`av-row-${idx}`} className="flex items-center gap-1">
+                            <span className="text-[10px] font-mono text-cyan-400/70 px-1 shrink-0">
+                              #{idx + 1}
+                            </span>
+                            <input
+                              type="url"
+                              value={u}
+                              onChange={(e) => {
+                                const next = [...rawAvatars];
+                                next[idx] = e.target.value;
+                                updateAvatars(next);
+                              }}
+                              placeholder="https://..."
+                              className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-100 focus:outline-none focus:border-cyan-400"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => updateAvatars(rawAvatars.filter((_, j) => j !== idx))}
+                              className="px-1.5 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer shrink-0"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ))}
+                        <div className="flex gap-1.5 pt-0.5">
+                          <label className="flex-1 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-100 text-[11px] font-bold text-center transition cursor-pointer">
+                            + Importer image / GIF
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp,image/gif,image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                e.target.value = '';
+                                if (!file) return;
+                                if (authUser) {
+                                  triggerToast('Envoi de l’image en cours…');
+                                  uploadOrbMedia(authUser.id, file, 'avatars').then((res) => {
+                                    if (res.url) {
+                                      updateAvatars([...rawAvatars, res.url]);
+                                      triggerToast('Image / GIF ajouté ✓');
+                                    } else {
+                                      triggerToast(res.error || 'Échec de l’envoi');
+                                    }
+                                  });
+                                } else {
+                                  const objUrl = URL.createObjectURL(file);
+                                  updateAvatars([...rawAvatars, objUrl]);
+                                  triggerToast('Image ajoutée (mode démo)');
+                                }
+                              }}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => updateAvatars([...rawAvatars, 'https://'])}
+                            className="px-2.5 py-1.5 rounded-lg border border-dashed border-cyan-400/40 hover:border-cyan-300 hover:bg-cyan-500/10 text-cyan-300 text-[10px] font-semibold transition cursor-pointer shrink-0"
+                          >
+                            + URL
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
+                <span className="text-xs font-bold tracking-wide text-white">Ambiance spatiale</span>
+                <CosmicSelect
+                  label="Ambiance spatiale"
+                  value={creator.spaceTheme || 'cyber'}
+                  options={SPACE_THEME_ENTRIES.map(([key, val]) => ({ value: key, label: val.label }))}
+                  onChange={(v) =>
+                    setCreator((prev) => ({
+                      ...prev,
+                      spaceTheme: v as SpaceTheme,
+                    }))
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
+                />
+              </div>
+
+              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
+                <span className="text-xs font-bold tracking-wide text-white">Forme de l’étoile</span>
+                <CosmicSelect
+                  label="Forme de l’étoile"
+                  value={creator.starShape || 'circle'}
+                  options={STAR_SHAPE_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
+                  onChange={(v) =>
+                    setCreator((prev) => ({ ...prev, starShape: v as StarShape }))
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
+                />
+                <div className="flex items-center justify-between pt-0.5">
+                  <span className="text-xs font-semibold text-slate-200">Couleur d’accent</span>
+                  <div className="flex items-center gap-1.5">
+                    {ACCENT_COLOR_PRESETS.map((col) => (
+                      <button
+                        key={col}
+                        type="button"
+                        onClick={() => setCreator((prev) => ({ ...prev, accentColor: col }))}
+                        style={{ backgroundColor: col }}
+                        aria-label={`Couleur ${col}`}
+                        className={`w-4 h-4 rounded-full cursor-pointer transition ${
+                          accentColor === col ? 'ring-2 ring-white scale-110' : 'opacity-75 hover:opacity-100'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
+                <span className="text-xs font-bold tracking-wide text-white">Réception Booking / Contact</span>
+                <div className="flex gap-1.5">
+                  <select
+                    value={creator.bookingChannel || 'email'}
+                    onChange={(e) =>
+                      setCreator((prev) => ({
+                        ...prev,
+                        bookingChannel: e.target.value as BookingChannel,
+                      }))
+                    }
+                    aria-label="Canal de réception Booking"
+                    className="w-28 px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-white shrink-0"
+                  >
+                    <option value="email">Email</option>
+                    <option value="instagram">DM Insta</option>
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="url">Autre lien</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={creator.bookingTarget ?? creator.epk?.bookingEmail ?? ''}
+                    onChange={(e) =>
+                      setCreator((prev) => ({ ...prev, bookingTarget: e.target.value }))
+                    }
+                    placeholder={
+                      (creator.bookingChannel || 'email') === 'email'
+                        ? 'ton@email.com'
+                        : creator.bookingChannel === 'instagram'
+                        ? '@ton_insta'
+                        : creator.bookingChannel === 'whatsapp'
+                        ? '+32470123456'
+                        : 'https://t.me/...'
+                    }
+                    className="flex-1 min-w-0 px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-cyan-100 focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-1.5 border-t border-white/10 space-y-1">
+                <div className="flex justify-between text-xs">
+                  <span className="font-bold tracking-wide text-white">Tempo de l’étoile (BPM)</span>
+                  <span className="font-mono text-cyan-300">{creator.bpm || 90} BPM</span>
+                </div>
+                <input
+                  type="range"
+                  min="60"
+                  max="160"
+                  step="2"
+                  value={creator.bpm || 90}
+                  onChange={(e) =>
+                    setCreator((prev) => ({ ...prev, bpm: parseInt(e.target.value, 10) }))
+                  }
+                  className="w-full accent-cyan-400 cursor-pointer"
+                />
+              </div>
+
+              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
+                <span className="text-xs font-bold tracking-wide text-white">Message d’accueil du Chat</span>
+                <input
+                  type="text"
+                  value={creator.chatWelcome ?? 'Bienvenue dans mon univers ! Laisse un message ici ✨'}
+                  onChange={(e) => {
+                    const nextWelcome = e.target.value;
+                    setCreator((prev) => ({ ...prev, chatWelcome: nextWelcome }));
+                    setChatMessages((prev) => {
+                      const updated = prev.map((m) =>
+                        m.id === 'welcome-1'
+                          ? { ...m, text: nextWelcome || 'Bienvenue !' }
+                          : m
+                      );
+                      try {
+                        window.localStorage.setItem(`orbit-chat-${creator.handle}`, JSON.stringify(updated));
+                      } catch {
+                        // Ignore storage errors
+                      }
+                      return updated;
+                    });
+                  }}
+                  maxLength={140}
+                  placeholder="Message de bienvenue dans le chat..."
+                  className="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+
+              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
+                {(() => {
+                  const MAX_DAILY_NOTES = 5;
+                  const currentNotes =
+                    creator.rotatingNotes && creator.rotatingNotes.length > 0
+                      ? creator.rotatingNotes
+                      : creator.dailyNote
+                      ? [creator.dailyNote]
+                      : [''];
+                  const updateNotes = (nextList: string[]) => {
+                    const cleaned = nextList.map((s) => s.trim()).filter(Boolean);
+                    setCreator((prev) => ({
+                      ...prev,
+                      dailyNote: nextList.length === 1 ? nextList[0] : cleaned[0] || '',
+                      rotatingNotes: nextList.length > 1 ? nextList : undefined,
+                    }));
+                  };
+                  return (
+                    <>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold tracking-wide text-white">
+                          Mot du jour (Capsule)
+                        </span>
+                        <span className="text-[10px] font-mono text-cyan-300/80">
+                          {currentNotes.filter((n) => n.trim()).length}/{MAX_DAILY_NOTES}
+                        </span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {currentNotes.map((noteVal, nIdx) => (
+                          <div key={`daily-note-${nIdx}`} className="flex items-center gap-1">
+                            <input
+                              type="text"
+                              value={noteVal}
+                              onChange={(e) => {
+                                const next = [...currentNotes];
+                                next[nIdx] = e.target.value;
+                                updateNotes(next);
+                              }}
+                              maxLength={90}
+                              placeholder={`Message ${nIdx + 1} (ex: En studio toute la nuit)`}
+                              className="flex-1 min-w-0 px-2.5 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400"
+                            />
+                            {currentNotes.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = currentNotes.filter((_, i) => i !== nIdx);
+                                  updateNotes(next);
+                                }}
+                                aria-label={`Supprimer le message ${nIdx + 1}`}
+                                className="px-1.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer shrink-0"
+                              >
+                                ✕
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                        {currentNotes.length < MAX_DAILY_NOTES && (
+                          <button
+                            type="button"
+                            onClick={() => updateNotes([...currentNotes, ''])}
+                            className="w-full py-1 rounded-lg border border-dashed border-cyan-400/40 hover:border-cyan-300 hover:bg-cyan-500/10 text-cyan-300 text-[11px] font-semibold transition cursor-pointer"
+                          >
+                            + Ajouter un message ({currentNotes.length}/{MAX_DAILY_NOTES})
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+
+              <div className="pt-1.5 border-t border-white/10 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold tracking-wide text-white">Extrait audio (MP3)</span>
+                  {creator.audioPreviewUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsPlayingAudio(false);
+                        setIsAudioOpen(false);
+                        if (audioBlobUrlRef.current) {
+                          URL.revokeObjectURL(audioBlobUrlRef.current);
+                          audioBlobUrlRef.current = null;
+                        }
+                        setCreator((prev) => ({ ...prev, audioPreviewUrl: '', audioTitle: '' }));
+                        triggerToast('Extrait audio supprimé');
+                      }}
+                      className="text-[10px] text-rose-300 hover:underline cursor-pointer"
+                    >
+                      Retirer
+                    </button>
+                  )}
+                </div>
+                <label className="w-full py-1.5 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-semibold text-center transition cursor-pointer block">
+                  Importer audio (MP3 / M4A / WAV recommandés)
+                  <input
+                    type="file"
+                    accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/*"
+                    onChange={handleAudioFileChange}
+                    className="hidden"
+                  />
+                </label>
+                {/* ACCORDÉON MULTI-PISTES MP3 (COMME LES LIENS DES PLANÈTES) */}
+                {(() => {
+                  const rawTracks = creator.audioPreviewUrl?.startsWith('blob:')
+                    ? []
+                    : (creator.audioPreviewUrl || '')
+                        .split(/\r?\n/)
+                        .map((line) => line.trim())
+                        .filter(Boolean)
+                        .map((line, i) => {
+                          const pipeIdx = line.indexOf('|');
+                          if (pipeIdx > 0) {
+                            return {
+                              title: line.slice(0, pipeIdx).trim(),
+                              url: line.slice(pipeIdx + 1).trim(),
+                            };
+                          }
+                          return {
+                            title: i === 0 && creator.audioTitle ? creator.audioTitle : `Piste ${i + 1}`,
+                            url: line,
+                          };
+                        });
+                  const saveTracks = (nextTracks: Array<{ title: string; url: string }>) => {
+                    setIsPlayingAudio(false);
+                    setTrackIdx(0);
+                    const serialized = nextTracks
+                      .map((t) => `${t.title.trim() || 'Extrait'} | ${t.url.trim()}`)
+                      .join('\n');
+                    setCreator((prev) => ({
+                      ...prev,
+                      audioPreviewUrl: serialized,
+                      audioTitle: nextTracks[0]?.title || prev.audioTitle,
+                    }));
+                  };
+                  return (
+                    <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => setIsAudioListOpen((o) => !o)}
+                        className="w-full px-2.5 py-1.5 flex items-center justify-between text-xs text-cyan-200 hover:bg-slate-900/70 transition cursor-pointer"
+                      >
+                        <span className="font-bold flex items-center gap-1.5 text-white">
+                          <span>Pistes MP3</span>
+                          <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">
+                            {rawTracks.length}
+                          </span>
+                        </span>
+                        <span className="text-cyan-400/80 text-[10px]">
+                          {isAudioListOpen ? '▲' : '▼'}
+                        </span>
+                      </button>
+                      {isAudioListOpen && (
+                        <div className="px-2 pb-2 pt-1 space-y-2 border-t border-cyan-500/15">
+                          {rawTracks.map((tr, idx) => (
+                            <div
+                              key={`tr-row-${idx}`}
+                              className="rounded-lg bg-slate-900/80 border border-cyan-500/15 p-1.5 space-y-1"
+                            >
+                              <div className="flex items-center gap-1">
+                                <span className="text-[10px] font-mono text-cyan-400/70 px-1 shrink-0">
+                                  #{idx + 1}
+                                </span>
+                                <input
+                                  type="text"
+                                  value={tr.title}
+                                  onChange={(e) => {
+                                    const next = [...rawTracks];
+                                    next[idx] = { ...tr, title: e.target.value };
+                                    saveTracks(next);
+                                  }}
+                                  placeholder="Titre du morceau"
+                                  className="flex-1 min-w-0 px-1.5 py-0.5 rounded bg-slate-950 border border-cyan-500/20 text-xs text-white focus:outline-none focus:border-cyan-400"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => saveTracks(rawTracks.filter((_, j) => j !== idx))}
+                                  className="px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer shrink-0"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                              <input
+                                type="url"
+                                value={tr.url}
+                                onChange={(e) => {
+                                  const next = [...rawTracks];
+                                  next[idx] = { ...tr, url: e.target.value };
+                                  saveTracks(next);
+                                }}
+                                placeholder="https://.../*.mp3 (ou lien Drive/Dropbox)"
+                                className="w-full px-1.5 py-0.5 rounded bg-slate-950 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
+                              />
+                            </div>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              saveTracks([
+                                ...rawTracks,
+                                { title: `Piste ${rawTracks.length + 1}`, url: 'https://' },
+                              ])
+                            }
+                            className="w-full py-1 rounded-lg border border-dashed border-cyan-400/40 hover:border-cyan-300 hover:bg-cyan-500/10 text-cyan-300 text-[11px] font-semibold transition cursor-pointer"
+                          >
+                            + Ajouter une piste MP3
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-slate-900/70 border border-cyan-500/25 p-3">
+              <div className="flex justify-between text-xs mb-1.5">
+                <span className="font-bold tracking-wide text-white">Vitesse des orbites</span>
+                <span className="font-mono text-cyan-300">{speedMultiplier.toFixed(1)}x</span>
+              </div>
+              <input
+                type="range"
+                min="0.2"
+                max="2.5"
+                step="0.1"
+                value={speedMultiplier}
+                onChange={(e) => setSpeedMultiplier(parseFloat(e.target.value))}
+                className="w-full accent-cyan-400 cursor-pointer"
+              />
+            </div>
+
+            {/* ORDRE DES PLANÈTES (VUE COMPACTE POUR RÉORGANISER EN 1 CLIC) */}
+            {planets.length > 1 && (
+              <div className="rounded-2xl bg-slate-900/70 border border-cyan-500/25 p-3 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold tracking-wide text-white">Ordre des planètes</span>
+                  <span className="text-[10px] text-cyan-200/70">Vue liste &amp; orbites</span>
+                </div>
+                <div className="space-y-1">
+                  {planets.map((p, idx) => (
+                    <div
+                      key={`order-${p.id}`}
+                      className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-white/10"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[10px] font-mono text-cyan-300/80 w-4 shrink-0">#{idx + 1}</span>
+                        <span
+                          style={{ background: THEME_STYLES[p.theme].sphereBg }}
+                          className="w-3.5 h-3.5 rounded-full shrink-0"
+                        />
+                        <span className="text-xs font-semibold text-white truncate">{p.label}</span>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() =>
+                            setPlanets((prev) => {
+                              const curIdx = prev.findIndex((item) => item.id === p.id);
+                              if (curIdx <= 0) return prev;
+                              const next = [...prev];
+                              [next[curIdx - 1], next[curIdx]] = [next[curIdx], next[curIdx - 1]];
+                              return harmonizeOrbits(next);
+                            })
+                          }
+                          aria-label={`Monter ${p.label}`}
+                          className="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-cyan-500/30 disabled:opacity-25 text-white text-xs font-bold cursor-pointer"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === planets.length - 1}
+                          onClick={() =>
+                            setPlanets((prev) => {
+                              const curIdx = prev.findIndex((item) => item.id === p.id);
+                              if (curIdx < 0 || curIdx >= prev.length - 1) return prev;
+                              const next = [...prev];
+                              [next[curIdx], next[curIdx + 1]] = [next[curIdx + 1], next[curIdx]];
+                              return harmonizeOrbits(next);
+                            })
+                          }
+                          aria-label={`Descendre ${p.label}`}
+                          className="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-cyan-500/30 disabled:opacity-25 text-white text-xs font-bold cursor-pointer"
+                        >
+                          ↓
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-3">
+              {planets.map((p, idx) => {
+                const pColor = THEME_STYLES[p.theme].badgeColor;
+                return (
+                <div
+                  key={p.id}
+                  style={{
+                    borderColor: `${pColor}75`,
+                    background: `linear-gradient(145deg, ${pColor}24 0%, rgba(15, 23, 42, 0.92) 58%, ${pColor}12 100%)`,
+                    boxShadow: `0 0 18px ${pColor}28, inset 0 0 16px ${pColor}14`,
+                  }}
+                  className="rounded-2xl border p-3 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      style={{
+                        background: THEME_STYLES[p.theme].sphereBg,
+                        boxShadow: THEME_STYLES[p.theme].glow,
+                      }}
+                      className="w-5 h-5 rounded-full shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={p.label}
+                      maxLength={18}
+                      onChange={(e) =>
+                        patchPlanet(idx, { label: e.target.value })
+                      }
+                      className="bg-transparent text-sm font-bold text-white focus:outline-none border-b border-transparent focus:border-cyan-400 w-full min-w-0"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => patchPlanet(idx, (item) => ({ active: !item.active }))}
+                      className={`px-2 py-1 rounded-lg text-xs font-bold cursor-pointer shrink-0 ${
+                        p.active
+                          ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40'
+                          : 'bg-slate-800 text-slate-400'
+                      }`}
+                    >
+                      {p.active ? 'ON' : 'OFF'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePlanet(p.id, p.label)}
+                      title={`Supprimer ${p.label}`}
+                      aria-label={`Supprimer ${p.label}`}
+                      className="px-2 py-1 rounded-lg text-xs font-bold bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-400/40 transition cursor-pointer shrink-0"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  {p.isMeteor &&
+                    p.releaseDate &&
+                    nowMs > 0 &&
+                    !Number.isNaN(new Date(p.releaseDate).getTime()) &&
+                    nowMs >= new Date(p.releaseDate).getTime() && (
+                      <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-200">
+                        <span className="text-[11px] font-bold tracking-wide">
+                          ☄️ Météore expiré · masquée en orbite
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            patchPlanet(idx, { active: true, isMeteor: false, releaseDate: undefined })
+                          }
+                          className="px-2 py-0.5 rounded-lg bg-amber-400/25 hover:bg-amber-400/40 border border-amber-300/60 text-[10px] font-extrabold text-amber-100 cursor-pointer transition shrink-0"
+                        >
+                          Réafficher
+                        </button>
+                      </div>
+                    )}
+
+                  <div className="flex gap-1.5">
+                    <CosmicSelect
+                      label={`Thème de ${p.label}`}
+                      value={p.theme}
+                      options={THEME_ENTRIES.map(([key, val]) => ({ value: key, label: val.label }))}
+                      onChange={(v) => {
+                        const chosenTheme = v as PlanetTheme;
+                        patchPlanet(idx, { theme: chosenTheme,
+                                  badgeColor: THEME_STYLES[chosenTheme].badgeColor, });
+                      }}
+                      className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100"
+                    />
+
+                    <CosmicSelect
+                      label={`Orbite de ${p.label}`}
+                      value={p.orbitShape}
+                      options={[
+                        { value: 'circle', label: 'Ronde' },
+                        { value: 'oval', label: 'Ovale' },
+                        { value: 'electron', label: 'Électron' },
+                        { value: 'comet', label: 'Comète' },
+                      ]}
+                      onChange={(v) => {
+                        const chosenShape = v as OrbitShape;
+                        const nextTilt =
+                          chosenShape === 'circle'
+                            ? 0
+                            : p.orbitTilt !== 0
+                            ? p.orbitTilt
+                            : chosenShape === 'electron'
+                            ? 32
+                            : -22;
+                        setPlanets((prev) =>
+                          harmonizeOrbits(
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, orbitShape: chosenShape, orbitTilt: nextTilt } : item
+                            )
+                          )
+                        );
+                      }}
+                      className="w-28 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 shrink-0"
+                    />
+                  </div>
+
+                  <div className="flex gap-1.5">
+                    <CosmicSelect
+                      label={`Icône de ${p.label}`}
+                      value={p.icon || 'auto'}
+                      options={PLANET_ICON_OPTIONS.map((opt) => ({
+                        value: opt.value,
+                        label: opt.label,
+                      }))}
+                      onChange={(v) => {
+                        const chosenIcon = v as PlanetIconType;
+                        patchPlanet(idx, { icon: chosenIcon });
+                      }}
+                      className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100"
+                    />
+
+                    {(() => {
+                      const currentEmojis = getPlanetOrbitEmojis(p);
+                      return (
+                        <select
+                          value=""
+                          disabled={currentEmojis.length >= MAX_ORBIT_EMOJIS}
+                          onChange={(e) => {
+                            const chosenEmoji = e.target.value;
+                            if (!chosenEmoji) return;
+                            setPlanets((prev) =>
+                              prev.map((item, i) => {
+                                if (i !== idx) return item;
+                                const list = getPlanetOrbitEmojis(item);
+                                if (list.length >= MAX_ORBIT_EMOJIS) return item;
+                                return {
+                                  ...item,
+                                  orbitEmoji: undefined,
+                                  orbitEmojis: [...list, chosenEmoji],
+                                };
+                              })
+                            );
+                          }}
+                          aria-label={`Ajouter un objet en orbite de ${p.label}`}
+                          className="w-32 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 shrink-0 disabled:opacity-50"
+                        >
+                          <option value="">
+                            {currentEmojis.length >= MAX_ORBIT_EMOJIS
+                              ? `Max (${MAX_ORBIT_EMOJIS}/${MAX_ORBIT_EMOJIS})`
+                              : `+ Objet (${currentEmojis.length}/${MAX_ORBIT_EMOJIS})`}
+                          </option>
+                          {ORBIT_EMOJI_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      );
+                    })()}
+                  </div>
+
+                  {(() => {
+                    const currentEmojis = getPlanetOrbitEmojis(p);
+                    if (currentEmojis.length === 0) return null;
+                    return (
+                      <div className="flex flex-wrap items-center gap-1">
+                        {currentEmojis.map((em, eIdx) => (
+                          <button
+                            key={`${p.id}-chip-${eIdx}`}
+                            type="button"
+                            onClick={() =>
+                              setPlanets((prev) =>
+                                prev.map((item, i) => {
+                                  if (i !== idx) return item;
+                                  const nextList = getPlanetOrbitEmojis(item).filter(
+                                    (_, j) => j !== eIdx
+                                  );
+                                  return {
+                                    ...item,
+                                    orbitEmoji: undefined,
+                                    orbitEmojis: nextList,
+                                  };
+                                })
+                              )
+                            }
+                            title="Cliquer pour retirer"
+                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-950 border border-cyan-500/30 hover:border-rose-400/60 text-[11px] text-cyan-100 cursor-pointer transition"
+                          >
+                            <span>{em}</span>
+                            <span className="text-[9px] text-rose-300/80">✕</span>
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  })()}
+
+                  {(() => {
+                    const planetLinks = getPlanetLinks(p);
+                    const isLinksOpen = expandedLinksId === p.id;
+                    return (
+                      <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedLinksId((cur) => (cur === p.id ? null : p.id))
+                          }
+                          className="w-full px-2.5 py-1.5 flex items-center justify-between text-xs text-cyan-200 hover:bg-slate-900/70 transition cursor-pointer"
+                        >
+                          <span className="font-medium flex items-center gap-1.5">
+                            <span>Liens</span>
+                            <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">
+                              {planetLinks.length}/{MAX_PLANET_LINKS}
+                            </span>
+                          </span>
+                          <span className="text-cyan-400/80 text-[10px]">
+                            {isLinksOpen ? '▲' : '▼'}
+                          </span>
+                        </button>
+
+                        {isLinksOpen && (
+                          <div className="px-2 pb-2 pt-1 space-y-2 border-t border-cyan-500/15">
+                            {planetLinks.map((lnk, lIdx) => (
+                              <div
+                                key={lnk.id}
+                                className="rounded-lg bg-slate-900/80 border border-cyan-500/15 p-1.5 space-y-1"
+                              >
+                                <div className="flex items-center gap-1">
+                                  <span className="text-[10px] font-mono text-cyan-400/70 px-1 shrink-0">
+                                    #{lIdx + 1}
+                                  </span>
+                                  <input
+                                    type="text"
+                                    value={lnk.label}
+                                    maxLength={28}
+                                    onChange={(e) =>
+                                      handleUpdatePlanetLink(p.id, lnk.id, 'label', e.target.value)
+                                    }
+                                    placeholder="Titre du bouton"
+                                    aria-label={`Titre du lien ${lIdx + 1} de ${p.label}`}
+                                    className="flex-1 min-w-0 px-1.5 py-0.5 rounded bg-slate-950/90 border border-cyan-500/20 text-xs text-white focus:outline-none focus:border-cyan-400"
+                                  />
+                                  {planetLinks.length > 1 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemovePlanetLink(p.id, lnk.id)}
+                                      title="Supprimer ce lien"
+                                      aria-label={`Supprimer le lien ${lIdx + 1}`}
+                                      className="px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer shrink-0"
+                                    >
+                                      ✕
+                                    </button>
+                                  )}
+                                </div>
+                                <input
+                                  type="url"
+                                  value={lnk.url}
+                                  onChange={(e) =>
+                                    handleUpdatePlanetLink(p.id, lnk.id, 'url', e.target.value)
+                                  }
+                                  placeholder="https://..."
+                                  aria-label={`URL du lien ${lIdx + 1} de ${p.label}`}
+                                  className="w-full px-1.5 py-0.5 rounded bg-slate-950/90 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
+                                />
+                              </div>
+                            ))}
+
+                            {planetLinks.length < MAX_PLANET_LINKS ? (
+                              <button
+                                type="button"
+                                onClick={() => handleAddPlanetLink(p.id)}
+                                className="w-full py-1 rounded-lg border border-dashed border-cyan-400/40 hover:border-cyan-300 hover:bg-cyan-500/10 text-cyan-300 text-[11px] font-semibold transition cursor-pointer"
+                              >
+                                + Ajouter un lien ({planetLinks.length}/{MAX_PLANET_LINKS})
+                              </button>
+                            ) : (
+                              <div className="text-center text-[10px] text-cyan-300/60 py-0.5">
+                                Maximum de {MAX_PLANET_LINKS} liens atteint
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+
+                  {/* DESCRIPTION DE LA PLANÈTE (AU-DESSUS DE L'APERÇU EN DIRECT) */}
+                  <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 p-2 space-y-1">
+                    <span className="block text-xs font-bold tracking-wide text-white">
+                      Description
+                    </span>
+                    <input
+                      type="text"
+                      value={p.subtitle || ''}
+                      onChange={(e) =>
+                        patchPlanet(idx, { subtitle: e.target.value })
+                      }
+                      placeholder="Courte description affichée en haut de la planète"
+                      className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-100 focus:outline-none focus:border-cyan-400"
+                    />
+                  </div>
+
+                  {/* ÉDITEUR APERÇU EN DIRECT (ON/OFF + TEXTES) */}
+                  <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 p-2 space-y-1.5">
+                    <label className="flex items-center justify-between text-xs text-white cursor-pointer">
+                      <span className="font-bold">Aperçu en direct</span>
+                      <input
+                        type="checkbox"
+                        checked={p.showPreview !== false}
+                        onChange={(e) =>
+                          patchPlanet(idx, { showPreview: e.target.checked })
+                        }
+                        className="accent-cyan-400"
+                      />
+                    </label>
+                    {p.showPreview !== false && (
+                      <div className="space-y-1">
+                        <input
+                          type="text"
+                          value={p.previewTitle}
+                          onChange={(e) =>
+                            patchPlanet(idx, { previewTitle: e.target.value })
+                          }
+                          placeholder="Titre de l'aperçu"
+                          className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-white focus:outline-none focus:border-cyan-400"
+                        />
+                        <input
+                          type="text"
+                          value={p.previewStats}
+                          onChange={(e) =>
+                            patchPlanet(idx, { previewStats: e.target.value })
+                          }
+                          placeholder="Sous-texte / Infos"
+                          className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* ÉDITEUR PROCHAINES DATES (AJOUT / MODIF / COMPLET / SUPPR) */}
+                  {(() => {
+                    const dates = p.tourDates || [];
+                    const isDatesOpen = expandedDatesId === p.id;
+                    return (
+                      <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedDatesId((cur) => (cur === p.id ? null : p.id))
+                          }
+                          className="w-full px-2.5 py-1.5 flex items-center justify-between text-xs text-cyan-200 hover:bg-slate-900/70 transition cursor-pointer"
+                        >
+                          <span className="font-bold flex items-center gap-1.5 text-white">
+                            <span>Dates</span>
+                            <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">
+                              {dates.length}
+                            </span>
+                          </span>
+                          <span className="text-cyan-400/80 text-[10px]">
+                            {isDatesOpen ? '▲' : '▼'}
+                          </span>
+                        </button>
+
+                        {isDatesOpen && (
+                          <div className="px-2 pb-2 pt-1 space-y-2 border-t border-cyan-500/15">
+                            {dates.map((td) => (
+                              <div
+                                key={td.id}
+                                className="rounded-lg bg-slate-900/80 border border-cyan-500/15 p-1.5 space-y-1"
+                              >
+                                <div className="flex gap-1">
+                                  <input
+                                    type="text"
+                                    value={td.date}
+                                    onChange={(e) =>
+                                      handleUpdateTourDate(p.id, td.id, { date: e.target.value })
+                                    }
+                                    placeholder="Date (ex: 14 Fév)"
+                                    className="w-20 px-1.5 py-0.5 rounded bg-slate-950 border border-cyan-500/20 text-[11px] text-cyan-200 focus:outline-none"
+                                  />
+                                  <input
+                                    type="text"
+                                    value={td.city}
+                                    onChange={(e) =>
+                                      handleUpdateTourDate(p.id, td.id, { city: e.target.value })
+                                    }
+                                    placeholder="Ville"
+                                    className="flex-1 min-w-0 px-1.5 py-0.5 rounded bg-slate-950 border border-cyan-500/20 text-[11px] text-white focus:outline-none"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveTourDate(p.id, td.id)}
+                                    title="Supprimer cette date"
+                                    className="px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer shrink-0"
+                                  >
+                                    ✕
+                                  </button>
+                                </div>
+                                <input
+                                  type="text"
+                                  value={td.venue}
+                                  onChange={(e) =>
+                                    handleUpdateTourDate(p.id, td.id, { venue: e.target.value })
+                                  }
+                                  placeholder="Salle / Lieu"
+                                  className="w-full px-1.5 py-0.5 rounded bg-slate-950 border border-cyan-500/20 text-[11px] text-slate-200 focus:outline-none"
+                                />
+                                <div className="flex items-center gap-1.5">
+                                  <input
+                                    type="url"
+                                    value={td.ticketUrl || ''}
+                                    onChange={(e) =>
+                                      handleUpdateTourDate(p.id, td.id, { ticketUrl: e.target.value })
+                                    }
+                                    placeholder="Lien billets (https://...)"
+                                    className="flex-1 min-w-0 px-1.5 py-0.5 rounded bg-slate-950 border border-cyan-500/20 text-[10px] text-cyan-200/90 focus:outline-none"
+                                  />
+                                  <label className="flex items-center gap-1 text-[10px] text-rose-300 shrink-0 cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      checked={Boolean(td.soldOut)}
+                                      onChange={(e) =>
+                                        handleUpdateTourDate(p.id, td.id, { soldOut: e.target.checked })
+                                      }
+                                      className="accent-rose-400"
+                                    />
+                                    <span>Complet</span>
+                                  </label>
+                                </div>
+                              </div>
+                            ))}
+
+                            <button
+                              type="button"
+                              onClick={() => handleAddTourDate(p.id)}
+                              className="w-full py-1 rounded-lg border border-dashed border-cyan-400/40 hover:border-cyan-300 hover:bg-cyan-500/10 text-cyan-300 text-[11px] font-semibold transition cursor-pointer"
+                            >
+                              + Ajouter une date
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+
+                  <div className="rounded-xl bg-slate-950/75 border border-amber-400/35 p-2 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold tracking-wide text-white">
+                        Compte à rebours / Météore
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {[24, 48].map((hrs) => (
+                          <button
+                            key={hrs}
+                            type="button"
+                            onClick={() => {
+                              const target = new Date(Date.now() + hrs * 3600 * 1000);
+                              const localIso = new Date(
+                                target.getTime() - target.getTimezoneOffset() * 60000
+                              )
+                                .toISOString()
+                                .slice(0, 16);
+                              patchPlanet(idx, { releaseDate: localIso, isMeteor: true });
+                            }}
+                            className="px-1.5 py-0.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[10px] font-bold text-amber-200 cursor-pointer transition"
+                            title={`Activer une Capsule Météore de ${hrs}h`}
+                          >
+                            {hrs}h
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Affiche un décompte. En mode Météore, la planète s’efface automatiquement à la fin.
+                    </p>
+                    <input
+                      type="datetime-local"
+                      value={p.releaseDate ? p.releaseDate.slice(0, 16) : ''}
+                      onChange={(e) =>
+                        patchPlanet(idx, { releaseDate: e.target.value || undefined })
+                      }
+                      aria-label={`Date de sortie pour ${p.label}`}
+                      title="Compte à rebours de sortie (optionnel)"
+                      className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-amber-400/30 text-[11px] text-amber-200 focus:outline-none focus:border-amber-300"
+                    />
+                    <label className="flex items-center justify-between text-[11px] font-semibold text-amber-200/95 cursor-pointer pt-0.5">
+                      <span>Mode Météore (éphémère)</span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(p.isMeteor)}
+                        onChange={(e) =>
+                          patchPlanet(idx, { isMeteor: e.target.checked })
+                        }
+                        className="accent-amber-400"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="rounded-xl bg-slate-950/75 border border-emerald-400/30 p-2 space-y-1.5">
+                    <span className="block text-xs font-bold tracking-wide text-white">
+                      Pré-enregistrement musical
+                    </span>
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Ajoute un bouton Pré-enregistrement lumineux en haut de cette planète.
+                    </p>
+                    <input
+                      type="url"
+                      value={p.preSaveUrl || ''}
+                      onChange={(e) =>
+                        patchPlanet(idx, { preSaveUrl: e.target.value || undefined })
+                      }
+                      placeholder="https://... (lien Pre-save Spotify / Apple)"
+                      className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-emerald-500/25 text-[11px] text-emerald-100 focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+
+                  <div className="rounded-xl bg-slate-950/75 border border-cyan-500/25 p-2 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold tracking-wide text-white">
+                        Galerie swipeable ({(p.galleryImages || []).length}/5)
+                      </span>
+                      {(p.galleryImages || []).length < 5 && (
+                        <div className="flex items-center gap-2">
+                          {authUser && (
+                            <label className="text-[10px] font-bold text-emerald-300 hover:underline cursor-pointer">
+                              + Importer
+                              <input
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp,image/gif"
+                                className="hidden"
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0];
+                                  e.target.value = '';
+                                  if (!f || !authUser) return;
+                                  triggerToast('Upload photo vers la galerie...');
+                                  uploadOrbMedia(authUser.id, f, 'avatars').then((res) => {
+                                    if (res.url) {
+                                      patchPlanet(idx, (item) => ({
+                                        galleryImages: [...(item.galleryImages || []), res.url!].slice(0, 5),
+                                      }));
+                                      triggerToast('Photo ajoutée à la galerie !');
+                                    }
+                                  });
+                                }}
+                              />
+                            </label>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              patchPlanet(idx, (item) => ({ galleryImages: [...(item.galleryImages || []), ''] }))
+                            }
+                            className="text-[10px] font-bold text-cyan-300 hover:underline cursor-pointer"
+                          >
+                            + URL
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Carrousel photo glissable directement dans la planète (œuvres, merch, clips).
+                    </p>
+                    {(p.galleryImages || []).map((gUrl, gIdx) => (
+                      <div key={`g-edit-${p.id}-${gIdx}`} className="flex items-center gap-1">
+                        <input
+                          type="url"
+                          value={gUrl}
+                          onChange={(e) => {
+                            const nextUrl = e.target.value;
+                            setPlanets((prev) =>
+                              prev.map((item, i) => {
+                                if (i !== idx) return item;
+                                const list = [...(item.galleryImages || [])];
+                                list[gIdx] = nextUrl;
+                                return { ...item, galleryImages: list };
+                              })
+                            );
+                          }}
+                          placeholder="https://... (URL image)"
+                          className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-100 focus:outline-none focus:border-cyan-400"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            patchPlanet(idx, (item) => ({
+                              galleryImages: (item.galleryImages || []).filter((_, j) => j !== gIdx),
+                            }))
+                          }
+                          className="px-1.5 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="rounded-xl bg-slate-950/75 border border-cyan-500/25 p-2 space-y-1.5">
+                    <span className="block text-xs font-bold tracking-wide text-white">
+                      Lecteur intégré (Embed)
+                    </span>
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Colle un lien Spotify ou SoundCloud pour l’écouter directement dans la planète.
+                    </p>
+                    <input
+                      type="url"
+                      value={p.embedUrl || ''}
+                      onChange={(e) =>
+                        patchPlanet(idx, { embedUrl: e.target.value || undefined })
+                      }
+                      placeholder="https://open.spotify.com/... ou SoundCloud"
+                      aria-label={`Embed audio pour ${p.label}`}
+                      className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
+                    />
+                  </div>
+
+                  <div className="rounded-xl bg-slate-950/75 border border-cyan-400/35 p-2 space-y-1">
+                    <label className="flex items-center justify-between text-xs font-bold text-white cursor-pointer">
+                      <span>Mettre en avant (Signal Pulsar)</span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(p.isFeatured)}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setPlanets((prev) =>
+                            prev.map((item, i) => ({
+                              ...item,
+                              isFeatured: i === idx ? checked : false,
+                            }))
+                          );
+                        }}
+                        className="accent-cyan-400"
+                      />
+                    </label>
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Ajoute un halo radar lumineux autour de cette planète prioritaire.
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-slate-950/75 border border-cyan-500/25 p-2 space-y-1">
+                    <label className="flex items-center justify-between text-xs font-bold text-white cursor-pointer">
+                      <span>Formulaire Booking / Contact</span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(p.isBooking)}
+                        onChange={(e) =>
+                          patchPlanet(idx, { isBooking: e.target.checked })
+                        }
+                        className="accent-cyan-400"
+                      />
+                    </label>
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Permet aux visiteurs de t’envoyer une demande pro reliée à ton canal Booking.
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-slate-950/75 border border-purple-400/35 p-2 space-y-1.5">
+                    <span className="block text-xs font-bold tracking-wide text-white">
+                      🔒 Code secret (Éclipse)
+                    </span>
+                    <p className="text-[10px] text-slate-400 leading-snug">
+                      Verrouille cette planète par un mot de passe pour du contenu exclusif.
+                    </p>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={p.secretCode || ''}
+                        onChange={(e) =>
+                          patchPlanet(idx, { secretCode: e.target.value || undefined })
+                        }
+                        placeholder="🔒 Code secret"
+                        className="w-1/2 px-2 py-1 rounded-lg bg-slate-900 border border-purple-400/30 text-[11px] text-purple-200 focus:outline-none focus:border-purple-300"
+                      />
+                      <input
+                        type="text"
+                        value={p.secretHint || ''}
+                        onChange={(e) =>
+                          patchPlanet(idx, { secretHint: e.target.value || undefined })
+                        }
+                        placeholder="Indice (ex: Story IG)"
+                        className="w-1/2 px-2 py-1 rounded-lg bg-slate-900 border border-purple-400/25 text-[11px] text-purple-100/90 focus:outline-none focus:border-purple-300"
+                      />
+                    </div>
+                  </div>
+                </div>
+                );
+              })}
+            </div>
+
+            <form
+              onSubmit={handleAddPlanet}
+              className="rounded-2xl bg-slate-900/80 border border-cyan-400/30 p-3 space-y-2"
+            >
+              <div className="text-xs font-bold tracking-wide text-white">Ajouter une planète</div>
+              <input
+                type="text"
+                value={newLabel}
+                onChange={(e) => setNewLabel(e.target.value)}
+                placeholder="Nom (ex: Discord, Boutique)"
+                maxLength={18}
+                className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+              />
+              <div className="flex gap-1.5">
+                <select
+                  value={newTheme}
+                  onChange={(e) => setNewTheme(e.target.value as PlanetTheme)}
+                  className="flex-1 min-w-0 px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
+                >
+                  {THEME_ENTRIES.map(([key, val]) => (
+                    <option key={key} value={key}>
+                      {val.label}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={newOrbitChoice}
+                  onChange={(e) => setNewOrbitChoice(e.target.value as 'auto' | OrbitShape)}
+                  aria-label="Forme d'orbite"
+                  className="w-28 px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-cyan-200 shrink-0"
+                >
+                  <option value="auto">Orbite Auto</option>
+                  <option value="circle">Ronde</option>
+                  <option value="oval">Ovale</option>
+                  <option value="electron">Électron</option>
+                  <option value="comet">Comète</option>
+                </select>
+              </div>
+              <button
+                type="submit"
+                className="w-full py-1.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs cursor-pointer"
+              >
+                Créer la planète
+              </button>
+            </form>
+          </div>
+        </aside>
+      )}
+
+      {/* TIROIR STATISTIQUES AVANCÉES (CRÉATEUR CONNECTÉ OU APERÇU /ABOUT) */}
+      {canViewStats && !isFanPreview && drawerMode === 'analytics' && (
+        <aside className="orb-editor-drawer fixed top-16 right-3 left-3 sm:left-auto sm:w-[440px] bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-md border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-cyan-500/25">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="font-bold text-sm text-white truncate">Statistiques &amp; Analytics</h2>
+              {hasProAccess ? (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-[10px] font-bold text-amber-200 shrink-0">
+                  {pagePlan === 'trial' ? `PRO (${trialDaysLeft}j)` : 'PRO'}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openProUpgrade('Débloque les stats complètes avec ORB PRO.')}
+                  className="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/45 text-[10px] font-bold text-cyan-200 hover:bg-cyan-500/30 cursor-pointer shrink-0"
+                >
+                  Passer PRO
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setDrawerMode('none')}
+              className="px-2 py-1 rounded-lg bg-white/5 text-cyan-200 text-xs cursor-pointer shrink-0"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto py-3 space-y-3 pr-0.5">
+            {pagePlan === 'trial' && trialDaysLeft > 0 && trialDaysLeft <= 3 && !isFromAbout && (
+              <button
+                type="button"
+                onClick={() =>
+                  openProUpgrade(
+                    `Plus que ${trialDaysLeft} jour${trialDaysLeft > 1 ? 's' : ''} d’essai PRO — garde tes planètes illimitées et tes stats dès 4,08 €/mois.`
+                  )
+                }
+                className="w-full text-left rounded-2xl bg-linear-to-r from-amber-500/20 via-slate-900/95 to-orange-500/20 border border-amber-400/55 px-3 py-2 text-[11px] text-amber-100 hover:brightness-110 transition cursor-pointer"
+              >
+                <span className="font-extrabold text-amber-200">
+                  ⏳ Plus que {trialDaysLeft} jour{trialDaysLeft > 1 ? 's' : ''} d’essai PRO
+                </span>{' '}
+                — garde tes outils dès <strong className="text-white">4,08 €/mois</strong> →
+              </button>
+            )}
+            {/* BILAN HEBDOMADAIRE MOTIVANT */}
+            <div className="rounded-2xl bg-linear-to-r from-cyan-500/12 via-slate-900/95 to-indigo-500/12 border border-cyan-400/35 p-3 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-bold">
+                  ✦ Bilan de la semaine
+                </span>
+                {detailedAnalytics && detailedAnalytics.trendPct !== null && (
+                  <span
+                    className={`text-[10px] font-mono font-bold ${
+                      detailedAnalytics.trendPct >= 0 ? 'text-emerald-300' : 'text-amber-300'
+                    }`}
+                  >
+                    {detailedAnalytics.trendPct >= 0 ? `+${detailedAnalytics.trendPct}%` : `${detailedAnalytics.trendPct}%`}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-200 leading-snug">
+                {(() => {
+                  const topP = [...planets].sort((a, b) => b.clicks - a.clicks)[0];
+                  const clicks7 = detailedAnalytics?.curr7Total ?? totalClicks;
+                  return (
+                    <>
+                      <strong className="text-white">{pageViews}</strong> visite{pageViews > 1 ? 's' : ''} et{' '}
+                      <strong className="text-cyan-200">{clicks7}</strong> clic{clicks7 > 1 ? 's' : ''} sur 7 jours
+                      {topP && topP.clicks > 0 ? (
+                        <>
+                          {' '}· planète star : <strong className="text-white">{topP.label}</strong>
+                        </>
+                      ) : null}
+                      {missionSubscribers.length > 0 ? (
+                        <>
+                          {' '}· <strong className="text-emerald-300">{missionSubscribers.length}</strong> fan{missionSubscribers.length > 1 ? 's' : ''} en Équipage
+                        </>
+                      ) : null}
+                      .
+                    </>
+                  );
+                })()}
+              </p>
+              {!isLifetimePro && !isFromAbout && pagePlan !== 'pro' && pageViews >= 50 && (
+                <button
+                  type="button"
+                  onClick={() => openProUpgrade('Passe en Annuel (-32 %, soit 4,08 €/mois) pour sécuriser ton univers toute l’année.')}
+                  className="text-[10px] font-bold text-amber-300 hover:text-amber-200 hover:underline cursor-pointer"
+                >
+                  ✦ Passe en annuel à 4,08 €/mois (-32 %) →
+                </button>
+              )}
+            </div>
+
+            {/* 4 KPI CARDS */}
+            {!(isPageOwner || (authUser && userOwnedSlug?.toLowerCase() === pageSlug.toLowerCase())) ? (
+            <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-cyan-200">Alertes Orbitales</span>
+                <span className="text-[10px] text-slate-400">Sorties &amp; dates par e-mail</span>
+              </div>
+              {missionJoined ? (
+                <div className="text-xs font-semibold text-emerald-300">
+                  ✓ Tu es inscrit aux alertes de {creator.handle} !
+                </div>
+              ) : (
+                <form onSubmit={handleJoinMission} className="flex gap-1.5">
+                  <input
+                    type="email"
+                    required
+                    value={missionEmail}
+                    onChange={(e) => setMissionEmail(e.target.value)}
+                    placeholder="ton@email.com"
+                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                  <button
+                    type="submit"
+                    disabled={missionLoading}
+                    className="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-100 font-bold text-xs cursor-pointer transition shrink-0 disabled:opacity-50"
+                  >
+                    {missionLoading ? '...' : 'S’inscrire'}
+                  </button>
+                </form>
+              )}
+            </div>
+            ) : null}
+
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3">
+                <div className="text-[11px] text-cyan-300/75 font-semibold">Vues de la page</div>
+                <div className="font-extrabold text-xl text-white mt-0.5">{pageViews}</div>
+              </div>
+              <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3">
+                <div className="text-[11px] text-cyan-300/75 font-semibold">Clics Planètes</div>
+                <div className="font-extrabold text-xl text-cyan-300 mt-0.5">{totalClicks}</div>
+              </div>
+              <div className="rounded-2xl bg-slate-900/85 border border-emerald-500/25 p-3">
+                <div className="text-[11px] text-emerald-300/80 font-semibold">Taux de clic (CTR)</div>
+                <div className="font-extrabold text-xl text-emerald-300 mt-0.5">
+                  {pageViews > 0 ? `${Math.min(999, Math.round((totalClicks / pageViews) * 100))}%` : '—'}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-slate-900/85 border border-amber-500/25 p-3">
+                <div className="text-[11px] text-amber-300/80 font-semibold">Énergie reçue</div>
+                <div className="font-extrabold text-xl text-amber-300 mt-0.5">⚡ {energyCount}</div>
+              </div>
+              <div className="rounded-2xl bg-slate-900/85 border border-purple-500/25 p-3">
+                <div className="text-[11px] text-purple-300/80 font-semibold">Tendance 7j</div>
+                <div
+                  className={`font-extrabold text-lg mt-0.5 ${
+                    (detailedAnalytics?.trendPct ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300'
+                  }`}
+                >
+                  {detailedAnalytics?.trendPct !== null && detailedAnalytics?.trendPct !== undefined
+                    ? `${detailedAnalytics.trendPct >= 0 ? '+' : ''}${detailedAnalytics.trendPct}%`
+                    : '—'}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3">
+                <div className="text-[11px] text-cyan-300/80 font-semibold">Moyenne / jour</div>
+                <div className="font-extrabold text-lg text-white mt-0.5">
+                  {detailedAnalytics ? `${detailedAnalytics.avgPerDay}` : '0'}
+                </div>
+              </div>
+            </div>
+
+            {hasProAccess ? (
+              <>
+                {/* GRAPHIQUE 7 DERNIERS JOURS */}
+                <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-white">Activité (7 derniers jours)</span>
+                    <span className="text-[10px] font-mono text-cyan-300">
+                      {clicksLast7dTotal} clics
+                    </span>
+                  </div>
+                  {(() => {
+                    const maxVal = Math.max(1, ...clickHistory7d.map((d) => d.count));
+                    return (
+                      <div className="flex items-end justify-between gap-1.5 h-24 pt-2">
+                        {clickHistory7d.map((d) => {
+                          const hPct = Math.max(8, Math.round((d.count / maxVal) * 100));
+                          return (
+                            <div
+                              key={d.dayKey}
+                              className="flex-1 flex flex-col items-center justify-end gap-1 h-full"
+                              title={`${d.label} : ${d.count} clic(s)`}
+                            >
+                              <span className="text-[9px] font-mono text-cyan-200/80">
+                                {d.count > 0 ? d.count : ''}
+                              </span>
+                              <div className="w-full flex-1 flex items-end">
+                                <div
+                                  style={{ height: `${hPct}%` }}
+                                  className={`w-full rounded-t-md transition-all ${
+                                    d.count > 0
+                                      ? 'bg-linear-to-t from-blue-600 to-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.35)]'
+                                      : 'bg-slate-800/80'
+                                  }`}
+                                />
+                              </div>
+                              <span className="text-[9px] text-slate-400 font-semibold">
+                                {d.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+                  {detailedAnalytics?.bestDayLabel && (
+                    <div className="text-[10px] text-cyan-200/80 pt-1 border-t border-white/10">
+                      Meilleur jour : <strong className="text-white">{detailedAnalytics.bestDayLabel}</strong>
+                    </div>
+                  )}
+                </div>
+
+                {/* CRÉNEAUX HORAIRES DE POINTE */}
+                {detailedAnalytics && (
+                  <div className="rounded-2xl bg-slate-900/85 border border-purple-500/25 p-3 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-white">Heures de pointe (7j)</span>
+                      <span className="text-[10px] text-purple-300">Quand poster</span>
+                    </div>
+                    {(() => {
+                      const maxSlot = Math.max(1, ...detailedAnalytics.timeSlots.map((s) => s.count));
+                      return detailedAnalytics.timeSlots.map((slot) => {
+                        const wPct = Math.round((slot.count / maxSlot) * 100);
+                        return (
+                          <div key={slot.id} className="space-y-0.5">
+                            <div className="flex justify-between text-[11px]">
+                              <span className="text-slate-300">{slot.label}</span>
+                              <span className="font-mono text-purple-200">{slot.count}</span>
+                            </div>
+                            <div className="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+                              <div
+                                style={{ width: `${wPct}%` }}
+                                className="h-full rounded-full bg-linear-to-r from-purple-500 to-cyan-400"
+                              />
+                            </div>
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
+                )}
+
+                {/* CLASSEMENT DES PLANÈTES */}
+                <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-white">Performance par planète</span>
+                    <span className="text-[10px] text-slate-400">{planets.length} planètes</span>
+                  </div>
+                  {sortedAnalyticsPlanets.map((p, rank) => {
+                      const pct = totalClicks > 0 ? Math.round((p.clicks / totalClicks) * 100) : 0;
+                      const pColor = THEME_STYLES[p.theme].badgeColor;
+                      return (
+                        <div key={`stat-${p.id}`} className="space-y-1">
+                          <div className="flex justify-between items-center text-xs">
+                            <span className="text-white font-semibold flex items-center gap-1.5 truncate">
+                              <span
+                                className="w-2.5 h-2.5 rounded-full shrink-0"
+                                style={{ backgroundColor: pColor }}
+                              />
+                              <span className="truncate">{p.label}</span>
+                              {rank === 0 && p.clicks > 0 && (
+                                <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[9px] font-bold shrink-0">
+                                  TOP
+                                </span>
+                              )}
+                            </span>
+                            <span className="font-mono text-cyan-200 shrink-0">
+                              {p.clicks} ({pct}%)
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+                            <div
+                              style={{ width: `${pct}%`, backgroundColor: pColor }}
+                              className="h-full rounded-full transition-all"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+
+                {/* INSIGHT AUTOMATIQUE + EXPORT CSV */}
+                {(() => {
+                  const topPlanet = sortedAnalyticsPlanets[0];
+                  return (
+                    <div className="rounded-2xl bg-cyan-500/10 border border-cyan-400/30 p-3 space-y-2">
+                      <div className="text-xs font-bold text-cyan-200">Insight ORB</div>
+                      <p className="text-[11px] text-slate-200 leading-relaxed">
+                        {topPlanet && topPlanet.clicks > 0
+                          ? `Ta planète la plus cliquée est « ${topPlanet.label} » (${topPlanet.clicks} clics). Active le Signal Pulsar sur ta priorité du moment pour booster son CTR.`
+                          : 'Partage ton lien orb.bio dans ta bio Instagram/TikTok pour commencer à enregistrer tes premiers clics et courbes sur 7 jours.'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleExportStatsCsv}
+                        className="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/40 text-cyan-200 text-xs font-bold cursor-pointer transition"
+                      >
+                        Exporter le rapport (.CSV)
+                      </button>
+                    </div>
+                  );
+                })()}
+              </>
+            ) : (
+              <div className="rounded-2xl bg-linear-to-br from-amber-500/15 via-slate-900/95 to-cyan-500/15 border border-amber-400/45 p-4 space-y-2.5 text-center">
+                <div className="text-xs font-extrabold text-amber-200 uppercase tracking-wider">
+                  Analytics PRO verrouillés
+                </div>
+                <p className="text-xs text-slate-200 leading-relaxed">
+                  Débloque le graphique d’activité sur 7 jours, le classement détaillé par planète, les insights et l’export CSV. Tes statistiques restent enregistrées.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => openProUpgrade('Débloque tes statistiques avancées et l’export CSV avec ORB PRO.')}
+                  className="w-full py-2 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
+                >
+                  Passer à ORB PRO — 6€/mois
+                </button>
+              </div>
+            )}
+            <div className="rounded-2xl bg-slate-900/80 border border-emerald-400/30 p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-white">✦ En orbite autour de toi</span>
+                <span className="font-mono font-bold text-emerald-300">{followerCount}</span>
+              </div>
+              {followersList.length === 0 ? (
+                <p className="text-[11px] text-slate-400">
+                  Aucun créateur connecté ne gravite encore autour de ton système.
+                </p>
+              ) : (
+                <div className="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
+                  {followersList.map((f) => {
+                    const isMutual = Boolean(f.slug && followedSlugs.includes(f.slug.toLowerCase()));
+                    return (
+                      <div
+                        key={f.followerId}
+                        className="flex items-center justify-between gap-2 rounded-xl bg-slate-950/85 border border-emerald-500/20 px-2.5 py-1.5 text-[11px]"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-[10px] font-black text-emerald-200 shrink-0 overflow-hidden">
+                            {f.avatarUrl ? (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img src={f.avatarUrl} alt={f.handle} className="w-full h-full object-cover" />
+                            ) : (
+                              f.handle.slice(0, 2).toUpperCase()
+                            )}
+                          </span>
+                          {f.slug ? (
+                            <Link
+                              href={`/${f.slug}`}
+                              prefetch={true}
+                              onClick={() => setDrawerMode('none')}
+                              className="font-bold text-cyan-200 hover:text-white truncate transition"
+                            >
+                              {f.handle}
+                            </Link>
+                          ) : (
+                            <span className="font-semibold text-slate-300 truncate">{f.handle}</span>
+                          )}
+                        </div>
+                        {f.slug && f.slug.toLowerCase() !== pageSlug.toLowerCase() && (
+                          <button
+                            type="button"
+                            onClick={() => handleToggleFollowSlugTarget(f.slug!)}
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition shrink-0 ${
+                              isMutual
+                                ? 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/30'
+                                : 'bg-cyan-500/20 border border-cyan-400/45 text-cyan-200 hover:bg-cyan-500/35'
+                            }`}
+                          >
+                            {isMutual ? '✦ ✓ Mutuel' : '+ Graviter en retour'}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-white">Équipage (Liste de lancement)</span>
+                <span className="font-mono text-emerald-300">{missionSubscribers.length}</span>
+              </div>
+              {missionSubscribers.length === 0 ? (
+                <p className="text-[11px] text-slate-400">
+                  Aucun inscrit via « Rejoindre la mission » pour le moment.
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleExportMissionCsv}
+                  className="w-full py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer transition"
+                >
+                  Exporter l’équipage (.CSV)
+                </button>
+              )}
+            </div>
+
+            <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-white">Demandes Booking / Collab</span>
+                <span className="font-mono text-cyan-300">{bookings.length}</span>
+              </div>
+              {bookings.length === 0 ? (
+                <p className="text-[11px] text-slate-400">
+                  Aucune demande reçue pour le moment.
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {bookings.map((bk) => (
+                    <div
+                      key={bk.id}
+                      className="rounded-xl bg-slate-950/85 border border-cyan-500/20 p-2 text-[11px] space-y-0.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-cyan-200 truncate">{bk.sender}</span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <span className="text-[10px] text-amber-300">{bk.type}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                                navigator.clipboard.writeText(bk.sender).catch(() => {});
+                              }
+                              triggerToast('Contact copié !');
+                            }}
+                            title="Copier les coordonnées"
+                            className="px-1.5 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-200 text-[10px] cursor-pointer transition"
+                          >
+                            Copier
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteBooking(bk.id)}
+                            title="Supprimer cette demande"
+                            aria-label="Supprimer cette demande"
+                            className="px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] cursor-pointer transition"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </div>
+                      <p className="text-slate-200 leading-snug">{bk.message}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </aside>
+      )}
+
+      {/* CANAL DE DISCUSSION DÉPLIÉ (PREND L'ESPACE NÉCESSAIRE UNE FOIS OUVERT) */}
+      {isChatOpen && (
+        <div className="fixed bottom-3 left-3 z-50 w-[calc(100vw-1.5rem)] max-w-xs rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/40 shadow-2xl flex flex-col overflow-hidden">
+            <div className="px-3 py-2 bg-slate-900/80 border-b border-cyan-500/20 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+                <span className="text-xs font-bold text-white truncate">
+                  Canal • {creator.handle}
+                </span>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                {isAdmin && chatMessages.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={handleClearChat}
+                    title="Vider le chat"
+                    className="px-2 py-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-semibold cursor-pointer"
+                  >
+                    Vider
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsChatOpen(false)}
+                  title="Replier le chat"
+                  aria-label="Replier le chat"
+                  className="px-2 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
+                >
+                  —
+                </button>
+              </div>
+            </div>
+
+            <div className="max-h-52 overflow-y-auto px-3 py-2.5 space-y-2 text-xs">
+              {chatMessages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`rounded-xl px-2.5 py-1.5 ${
+                    msg.isCreator
+                      ? 'bg-cyan-500/15 border border-cyan-400/30 text-cyan-50'
+                      : 'bg-slate-900/90 border border-slate-700/60 text-slate-100'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-0.5">
+                    <span
+                      className={`font-bold text-[11px] truncate ${
+                        msg.isCreator ? 'text-cyan-300' : 'text-slate-300'
+                      }`}
+                    >
+                      {msg.author}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[10px] text-slate-400">{msg.time}</span>
+                      {isAdmin && msg.id !== 'welcome-1' && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteChatMessage(msg.id)}
+                          title="Supprimer ce message"
+                          className="text-[10px] text-rose-300/80 hover:text-rose-200 cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <p className="leading-snug break-words">{msg.text}</p>
+                </div>
+              ))}
+              <div ref={chatEndRef} />
+            </div>
+
+            {isFromAbout ? (
+              <div className="p-2.5 border-t border-cyan-500/20 bg-slate-900/60 text-center text-[11px] text-cyan-200/80">
+                Mode aperçu vitrine — lecture seule.
+              </div>
+            ) : (
+            <form
+              onSubmit={handleSendChat}
+              className="p-2 border-t border-cyan-500/20 bg-slate-900/60 space-y-1.5"
+            >
+              <div className="flex flex-wrap gap-1">
+                {['🔥 Incroyable !', '📅 Prochaine date ?', '🤝 Collab ?'].map((quick) => (
+                  <button
+                    key={quick}
+                    type="button"
+                    onClick={() => sendChatText(quick)}
+                    className="px-2 py-0.5 rounded-full bg-slate-950/90 hover:bg-cyan-950 border border-cyan-500/25 hover:border-cyan-400/60 text-[10px] text-cyan-200 transition cursor-pointer"
+                  >
+                    {quick}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="text"
+                value={chatAuthor}
+                onChange={(e) => setChatAuthor(e.target.value)}
+                maxLength={20}
+                placeholder={isAdmin ? `Pseudo (${creator.handle})` : 'Ton pseudo (optionnel)'}
+                aria-label="Ton pseudo"
+                className="w-full px-2.5 py-1 rounded-lg bg-slate-950 border border-cyan-500/20 text-[11px] text-cyan-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+              />
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  maxLength={180}
+                  placeholder="Écrire un message..."
+                  aria-label="Message"
+                  className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs cursor-pointer shrink-0 hover:brightness-110 transition"
+                >
+                  ➤
+                </button>
+              </div>
+            </form>
+            )}
+        </div>
+      )}
+
+      {/* PILULE LECTEUR AUDIO COMPACTE, DÉPLIABLE & PULSANTE AU BPM (AU-DESSUS DU CHAT) */}
+      {!isFocusMode && normalizedAudioUrl && !isChatOpen && (
+        <div className="fixed bottom-12 left-3 z-40">
+          {!isAudioOpen ? (
+            <button
+              type="button"
+              onClick={() => setIsAudioOpen(true)}
+              style={{
+                borderColor: `${accentColor}70`,
+                boxShadow: isPlayingAudio ? `0 0 16px ${accentColor}45` : `0 0 12px ${accentColor}22`,
+                animationDuration: `${bpmSeconds}s`,
+              }}
+              className="bpm-star flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border text-xs font-semibold text-cyan-100 transition cursor-pointer"
+              aria-label="Ouvrir le lecteur audio"
+            >
+              <span
+                style={{ backgroundColor: accentColor }}
+                className="w-2 h-2 rounded-full shrink-0"
+              />
+              <span>{isPlayingAudio ? 'En lecture' : 'Audio'}</span>
+              <span className="text-[10px]" style={{ color: accentColor }}>
+                {isPlayingAudio ? '⏸' : '▶'}
+              </span>
+            </button>
+          ) : (
+            <div
+              style={{
+                borderColor: `${accentColor}70`,
+                boxShadow: isPlayingAudio ? `0 0 20px ${accentColor}38` : '0 8px 24px rgba(0,0,0,0.6)',
+              }}
+              className="w-72 sm:w-80 rounded-2xl bg-slate-950/95 backdrop-blur-xl border p-2.5 space-y-2"
+            >
+              <div className="flex items-center gap-2">
+              {activeAudioMedia?.kind !== 'iframe' && (
+              <button
+                type="button"
+                onClick={handleToggleAudio}
+                style={{ backgroundColor: accentColor, animationDuration: `${bpmSeconds}s` }}
+                className="bpm-star w-7 h-7 rounded-full text-slate-950 font-black text-xs flex items-center justify-center shrink-0 cursor-pointer hover:brightness-110 transition"
+                aria-label={isPlayingAudio ? 'Mettre en pause' : 'Lire l’extrait'}
+              >
+                {isPlayingAudio ? '⏸' : '▶'}
+              </button>
+              )}
+
+              <div className="flex-1 min-w-0 overflow-hidden">
+                <div className={isPlayingAudio ? 'audio-marquee' : 'inline-flex whitespace-nowrap'}>
+                  <span className="text-[11px] font-bold text-white pr-8">
+                    {activeTrackTitle}
+                  </span>
+                  {isPlayingAudio && (
+                    <span className="text-[11px] font-bold text-white pr-8" aria-hidden="true">
+                      {activeTrackTitle}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {audioTrackList.length > 1 && (
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTrackIdx((prev) => (prev - 1 + audioTrackList.length) % audioTrackList.length)
+                    }
+                    aria-label="Piste précédente"
+                    className="px-1 py-0.5 rounded bg-white/5 hover:bg-white/15 text-cyan-200 text-[10px] cursor-pointer"
+                  >
+                    ⏮
+                  </button>
+                  <span className="text-[9px] font-mono text-cyan-300">
+                    {(trackIdx % audioTrackList.length) + 1}/{audioTrackList.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setTrackIdx((prev) => (prev + 1) % audioTrackList.length)}
+                    aria-label="Piste suivante"
+                    className="px-1 py-0.5 rounded bg-white/5 hover:bg-white/15 text-cyan-200 text-[10px] cursor-pointer"
+                  >
+                    ⏭
+                  </button>
+                </div>
+              )}
+
+              <div className="flex items-end gap-0.5 h-3 shrink-0" aria-hidden="true">
+                <span
+                  style={{ backgroundColor: accentColor, animationDelay: '0s' }}
+                  className={`w-0.5 h-full rounded-full ${isPlayingAudio ? 'eq-bar' : 'opacity-40 h-1.5'}`}
+                />
+                <span
+                  style={{ backgroundColor: accentColor, animationDelay: '0.2s' }}
+                  className={`w-0.5 h-full rounded-full ${isPlayingAudio ? 'eq-bar' : 'opacity-40 h-2.5'}`}
+                />
+                <span
+                  style={{ backgroundColor: accentColor, animationDelay: '0.4s' }}
+                  className={`w-0.5 h-full rounded-full ${isPlayingAudio ? 'eq-bar' : 'opacity-40 h-1.5'}`}
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsAudioOpen(false)}
+                title="Replier le lecteur"
+                aria-label="Replier le lecteur"
+                className="px-1.5 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-200 text-[10px] cursor-pointer shrink-0"
+              >
+                —
+              </button>
+              </div>
+              {activeAudioMedia?.kind === 'iframe' && (
+                <div className="rounded-xl overflow-hidden border border-cyan-500/25 bg-slate-900">
+                  <iframe
+                    src={activeAudioMedia.src}
+                    width="100%"
+                    height={Math.min(152, activeAudioMedia.height)}
+                    loading="lazy"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    className="border-0 block"
+                    title={activeTrackTitle}
+                  />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* MODALE CONNEXION / COMPTE CRÉATEUR (SUPABASE AUTH) */}
+      {showAuthModal && (
+        <div
+          onClick={() => setShowAuthModal(false)}
+          className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-3xl bg-slate-950/95 border border-cyan-400/45 p-5 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold text-base text-white">
+                {authMode === 'reset'
+                  ? 'Nouveau mot de passe'
+                  : authMode === 'verify-email'
+                  ? 'Confirme ton adresse email'
+                  : authUser
+                  ? 'Mon Compte Créateur'
+                  : authMode === 'login'
+                  ? 'Connexion Créateur'
+                  : authMode === 'forgot'
+                  ? 'Mot de passe oublié'
+                  : 'Créer un Compte'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowAuthModal(false)}
+                className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {authMode === 'verify-email' ? (
+              <div className="space-y-3.5 text-center">
+                <div className="rounded-2xl bg-cyan-500/10 border border-cyan-400/35 p-4 space-y-2">
+                  <div className="text-sm font-extrabold text-cyan-200">
+                    Email de confirmation envoyé !
+                  </div>
+                  <p className="text-xs text-slate-200 leading-relaxed">
+                    Ouvre ta boîte mail (<span className="font-mono text-cyan-300">{authEmail}</span>) et clique sur le lien de confirmation Supabase (pense à vérifier tes spams).
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    Une fois confirmé, tu seras ramené ici automatiquement pour te connecter à ton système solaire.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAuthMode('login')}
+                  className="w-full py-2.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
+                >
+                  J’ai confirmé mon email → Me connecter
+                </button>
+              </div>
+            ) : authUser && authMode !== 'reset' ? (
+              <div className="space-y-3">
+                <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/35 p-3 text-xs space-y-1">
+                  <div className="text-emerald-300 font-bold">✓ Connecté (1 page max / compte)</div>
+                  <div className="text-slate-200 truncate">{authUser.email}</div>
+                  <div className="text-[11px] text-cyan-200/75">
+                    {isPageOwner ? (
+                      <>
+                        Page synchronisée : <span className="font-mono text-cyan-300">/{pageSlug}</span>
+                      </>
+                    ) : userOwnedSlug ? (
+                      <>
+                        Ta page :{' '}
+                        <Link
+                          href={userOwnedSlug === 'home' ? '/' : `/${userOwnedSlug}`}
+                          onClick={() => setShowAuthModal(false)}
+                          className="font-mono text-cyan-300 underline"
+                        >
+                          /{userOwnedSlug} →
+                        </Link>
+                      </>
+                    ) : (
+                      'Cette page appartient déjà à un autre créateur.'
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 font-bold text-xs cursor-pointer transition"
+                >
+                  Se déconnecter
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleAuthSubmit} className="space-y-3">
+                {emailJustConfirmed && authMode === 'login' && (
+                  <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/45 px-3 py-2 text-xs text-emerald-200 font-semibold">
+                    ✓ Email confirmé ! Connecte-toi pour entrer dans ton système solaire.
+                  </div>
+                )}
+                <p className="text-xs text-cyan-100/80 leading-relaxed">
+                  {authMode === 'forgot'
+                    ? 'Entre ton email pour recevoir un lien de réinitialisation de mot de passe.'
+                    : authMode === 'reset'
+                    ? 'Choisis ton nouveau mot de passe (6 caractères minimum).'
+                    : 'Connecte-toi pour sauvegarder automatiquement tes planètes, liens et statistiques de clics sur Supabase.'}
+                </p>
+                {authMode === 'signup' && (
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-3 gap-2">
+                      <input
+                        type="text"
+                        required
+                        minLength={2}
+                        maxLength={32}
+                        value={authAccountName}
+                        onChange={(e) => setAuthAccountName(e.target.value)}
+                        placeholder="Nom du compte"
+                        className="col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                      />
+                      <input
+                        type="text"
+                        required
+                        minLength={1}
+                        maxLength={4}
+                        value={authInitials}
+                        onChange={(e) => setAuthInitials(e.target.value.toUpperCase().slice(0, 4))}
+                        placeholder="Init. (4)"
+                        title="Initiales affichées au centre de l'étoile (1 à 4 caractères max)"
+                        className="px-2.5 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-center font-mono font-bold uppercase text-cyan-200 focus:outline-none focus:border-cyan-400"
+                      />
+                    </div>
+                    {authAccountName.trim().length >= 2 && (
+                      <div className="text-[10px] font-mono text-cyan-300/80 px-1 truncate">
+                        Ta page : orb.bio/
+                        {authAccountName
+                          .trim()
+                          .toLowerCase()
+                          .normalize('NFD')
+                          .replace(/[\u0300-\u036f]/g, '')
+                          .replace(/[^a-z0-9]+/g, '-')
+                          .replace(/^-+|-+$/g, '')
+                          .slice(0, 32)}
+                      </div>
+                    )}
+                  </div>
+                )}
+                {authMode !== 'reset' && (
+                  <input
+                    type="email"
+                    required
+                    value={authEmail}
+                    onChange={(e) => setAuthEmail(e.target.value)}
+                    placeholder="ton@email.com"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                )}
+                {authMode !== 'forgot' && (
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    placeholder={
+                      authMode === 'reset'
+                        ? 'Nouveau mot de passe (6+ caractères)'
+                        : 'Mot de passe (6+ caractères)'
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                )}
+                {authMode === 'signup' && (
+                  <div className="space-y-1">
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={authPasswordConfirm}
+                      onChange={(e) => setAuthPasswordConfirm(e.target.value)}
+                      placeholder="Confirmer le mot de passe"
+                      className={`w-full px-3 py-2 rounded-xl bg-slate-900 border text-xs text-white focus:outline-none ${
+                        authPasswordConfirm && authPassword !== authPasswordConfirm
+                          ? 'border-rose-400 focus:border-rose-400'
+                          : 'border-cyan-500/30 focus:border-cyan-400'
+                      }`}
+                    />
+                    {authPasswordConfirm && authPassword !== authPasswordConfirm && (
+                      <p className="text-[11px] text-rose-300 px-1">
+                        Les mots de passe ne correspondent pas.
+                      </p>
+                    )}
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  disabled={authLoading}
+                  className="w-full py-2.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs cursor-pointer hover:brightness-110 transition disabled:opacity-50"
+                >
+                  {authLoading
+                    ? 'Chargement...'
+                    : authMode === 'login'
+                    ? 'Se connecter'
+                    : authMode === 'forgot'
+                    ? 'Envoyer le lien'
+                    : authMode === 'reset'
+                    ? 'Enregistrer le mot de passe'
+                    : 'Créer mon compte'}
+                </button>
+                {authMode === 'login' && (
+                  <button
+                    type="button"
+                    onClick={() => setAuthMode('forgot')}
+                    className="w-full text-center text-[11px] text-slate-300 hover:text-cyan-200 hover:underline cursor-pointer"
+                  >
+                    Mot de passe oublié ?
+                  </button>
+                )}
+                {authMode === 'signup' && (
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-3 gap-2">
+                      <input
+                        type="text"
+                        required
+                        minLength={2}
+                        maxLength={32}
+                        value={authAccountName}
+                        onChange={(e) => setAuthAccountName(e.target.value)}
+                        placeholder="Nom du compte"
+                        className="col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
+                      />
+                      <input
+                        type="text"
+                        required
+                        minLength={1}
+                        maxLength={4}
+                        value={authInitials}
+                        onChange={(e) => setAuthInitials(e.target.value.toUpperCase().slice(0, 4))}
+                        placeholder="Init. (4)"
+                        title="Initiales affichées au centre de l'étoile (1 à 4 caractères max)"
+                        className="px-2.5 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-center font-mono font-bold uppercase text-cyan-200 focus:outline-none focus:border-cyan-400"
+                      />
+                    </div>
+                    {authAccountName.trim().length >= 2 && (
+                      <div className="text-[10px] font-mono text-cyan-300/80 px-1 truncate">
+                        Ta page : orb.bio/
+                        {authAccountName
+                          .trim()
+                          .toLowerCase()
+                          .normalize('NFD')
+                          .replace(/[\u0300-\u036f]/g, '')
+                          .replace(/[^a-z0-9]+/g, '-')
+                          .replace(/^-+|-+$/g, '')
+                          .slice(0, 32)}
+                      </div>
+                    )}
+                  </div>
+                )}
+                {authMode !== 'reset' && (
+                  <button
+                    type="button"
+                    onClick={() => setAuthMode((m) => (m === 'login' ? 'signup' : 'login'))}
+                    className="w-full text-center text-[11px] text-cyan-300 hover:underline cursor-pointer"
+                  >
+                    {authMode === 'login'
+                      ? 'Pas encore de compte ? Créer un compte'
+                      : 'Retour à la connexion'}
+                  </button>
+                )}
+                <div className="pt-1 text-center">
+                  <Link
+                    href="/legal"
+                    onClick={() => setShowAuthModal(false)}
+                    className="text-[10px] text-slate-400 hover:text-cyan-200 hover:underline"
+                  >
+                    Mentions légales · Confidentialité (RGPD) · CGU
+                  </Link>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* MODALE EXPLORER / CONSTELLATIONS */}
+      {showConstellationModal && (
+        <div
+          onClick={() => setShowConstellationModal(false)}
+          className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl bg-slate-950/95 border border-cyan-400/40 p-5 space-y-3.5 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-cyan-300 text-sm">✦</span>
+                <h2 className="font-bold text-sm sm:text-base text-white">
+                  {ui.constellations}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowConstellationModal(false)}
+                className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
+                aria-label="Fermer la recherche"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* ONGLETS ÉPURÉS : EXPLORER / GALAXIE / JOURNAL DE BORD */}
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-white/10">
+              {(
+                [
+                  { id: 'explore', label: 'Explorer' },
+                  { id: 'galaxy', label: 'Galaxie' },
+                  { id: 'logbook', label: 'Journal' },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setConstellationTab(t.id)}
+                  className={`py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    constellationTab === t.id
+                      ? 'bg-cyan-500/25 text-cyan-100 border border-cyan-400/50'
+                      : 'text-slate-400 hover:text-white border border-transparent'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {constellationTab === 'galaxy' ? (
+              /* CARTE DE LA GALAXIE SPIRALE CENTRÉE (EFFETS WOW + ÉTOILES CRÉATEURS EN ORBITE) */
+              <div className="space-y-2.5">
+                {(() => {
+                  const orbitCreators = constellationEntries.filter((e) =>
+                    followedSlugs.includes(e.slug.toLowerCase())
+                  );
+                  if (orbitCreators.length === 0) {
+                    return (
+                      <div className="py-10 text-center space-y-2">
+                        <p className="text-xs text-slate-300 font-semibold">
+                          Ta Galaxie est encore vide.
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          Clique sur « + Graviter » sur d’autres systèmes solaires pour voir leurs étoiles orbiter dans ta galaxie.
+                        </p>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div
+                      onWheel={(e) => {
+                        e.preventDefault();
+                        const delta = e.deltaY < 0 ? 0.16 : -0.16;
+                        setGalaxyZoom((z) => Math.max(0.65, Math.min(2.4, Number((z + delta).toFixed(2)))));
+                      }}
+                      onPointerDown={(e) => {
+                        if ((e.target as HTMLElement).closest('a,button')) return;
+                        galaxyDragRef.current = {
+                          startX: e.clientX,
+                          startY: e.clientY,
+                          origX: galaxyPan.x,
+                          origY: galaxyPan.y,
+                        };
+                      }}
+                      onPointerMove={(e) => {
+                        if (!galaxyDragRef.current) return;
+                        const dx = e.clientX - galaxyDragRef.current.startX;
+                        const dy = e.clientY - galaxyDragRef.current.startY;
+                        setGalaxyPan({
+                          x: Math.max(-160, Math.min(160, galaxyDragRef.current.origX + dx)),
+                          y: Math.max(-140, Math.min(140, galaxyDragRef.current.origY + dy)),
+                        });
+                      }}
+                      onPointerUp={() => {
+                        galaxyDragRef.current = null;
+                      }}
+                      onPointerLeave={() => {
+                        galaxyDragRef.current = null;
+                      }}
+                      style={{
+                        background:
+                          'radial-gradient(circle at 50% 50%, rgba(56,189,248,0.28) 0%, rgba(139,92,246,0.22) 32%, rgba(236,72,153,0.10) 54%, rgba(2,6,23,0.99) 82%)',
+                      }}
+                      className="relative w-full h-80 rounded-3xl border border-cyan-400/45 overflow-hidden shadow-[0_0_35px_rgba(34,211,238,0.2),inset_0_0_55px_rgba(99,102,241,0.25)] flex items-center justify-center cursor-grab active:cursor-grabbing select-none touch-none"
+                    >
+                      {/* CONTROLES ZOOM & RECENTRER */}
+                      <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1 rounded-full bg-slate-950/85 border border-cyan-400/35 px-1.5 py-1 backdrop-blur-md">
+                        <button
+                          type="button"
+                          onClick={() => setGalaxyZoom((z) => Math.max(0.65, Number((z - 0.25).toFixed(2))))}
+                          className="w-5 h-5 rounded-full hover:bg-white/10 text-cyan-200 text-xs font-bold cursor-pointer"
+                          title="Dézoomer"
+                        >
+                          −
+                        </button>
+                        <span className="text-[9px] font-mono text-cyan-100/90 px-1">
+                          {Math.round(galaxyZoom * 100)}%
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setGalaxyZoom((z) => Math.min(2.4, Number((z + 0.25).toFixed(2))))}
+                          className="w-5 h-5 rounded-full hover:bg-white/10 text-cyan-200 text-xs font-bold cursor-pointer"
+                          title="Zoomer"
+                        >
+                          +
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGalaxyZoom(1);
+                            setGalaxyPan({ x: 0, y: 0 });
+                          }}
+                          className="w-5 h-5 rounded-full hover:bg-white/10 text-cyan-300 text-[10px] font-bold cursor-pointer"
+                          title="Recentrer la galaxie"
+                        >
+                          ⌖
+                        </button>
+                      </div>
+
+                      <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-20 text-[9px] text-slate-400/80 font-mono">
+                        {orbitCreators.length} étoile{orbitCreators.length > 1 ? 's' : ''} · glisser / zoomer
+                      </span>
+
+                      {/* CALQUE ZOOMABLE & DÉPLAÇABLE */}
+                      <div
+                        style={{
+                          transform: `translate(${galaxyPan.x}px, ${galaxyPan.y}px) scale(${galaxyZoom})`,
+                          transition: galaxyDragRef.current ? 'none' : 'transform 160ms ease-out',
+                        }}
+                        className="relative w-full h-full flex items-center justify-center"
+                      >
+                        {/* NÉBULEUSE RESPIRANTE CENTRÉE */}
+                        <div
+                          style={{
+                            background:
+                              'conic-gradient(from 0deg, rgba(56,189,248,0.25), rgba(168,85,247,0.22), rgba(244,114,182,0.16), rgba(56,189,248,0.25))',
+                            animation: 'galaxySpin 36s linear infinite',
+                          }}
+                          className="pointer-events-none absolute w-72 h-72 rounded-full opacity-55 blur-2xl"
+                        />
+
+                        {/* DISQUE SPIRAL SVG + LIGNES DE CONSTELLATIONS */}
+                        <svg
+                          viewBox="0 0 240 240"
+                          className="pointer-events-none absolute inset-0 w-full h-full"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <radialGradient id="galCoreWow" cx="50%" cy="50%" r="50%">
+                              <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+                              <stop offset="22%" stopColor="#67e8f9" stopOpacity="0.85" />
+                              <stop offset="52%" stopColor="#818cf8" stopOpacity="0.35" />
+                              <stop offset="100%" stopColor="#020617" stopOpacity="0" />
+                            </radialGradient>
+                            <linearGradient id="armCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.9" />
+                              <stop offset="55%" stopColor="#818cf8" stopOpacity="0.45" />
+                              <stop offset="100%" stopColor="#f472b6" stopOpacity="0" />
+                            </linearGradient>
+                            <linearGradient id="armViolet" x1="100%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stopColor="#e879f9" stopOpacity="0.85" />
+                              <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.4" />
+                              <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+                            </linearGradient>
+                          </defs>
+
+                          {/* Halo central */}
+                          <circle cx="120" cy="120" r="46" fill="url(#galCoreWow)" />
+
+                          {/* 4 bras spiraux en rotation centrée sur (120, 120) */}
+                          <g
+                            style={{
+                              transformBox: 'fill-box',
+                              transformOrigin: 'center',
+                              animation: 'galaxySpin 42s linear infinite',
+                            }}
+                          >
+                            <path d="M120 120 C 145 102, 178 112, 194 144 C 204 166, 190 198, 158 212" fill="none" stroke="url(#armCyan)" strokeWidth="2.4" strokeLinecap="round" />
+                            <path d="M120 120 C 95 138, 62 128, 46 96 C 36 74, 50 42, 82 28" fill="none" stroke="url(#armCyan)" strokeWidth="2.4" strokeLinecap="round" />
+                            <path d="M120 120 C 138 145, 128 178, 96 194 C 74 204, 42 190, 28 158" fill="none" stroke="url(#armViolet)" strokeWidth="2" strokeLinecap="round" />
+                            <path d="M120 120 C 102 95, 112 62, 144 46 C 166 36, 198 50, 212 82" fill="none" stroke="url(#armViolet)" strokeWidth="2" strokeLinecap="round" />
+                            <circle cx="120" cy="120" r="46" fill="none" stroke="rgba(103,232,249,0.28)" strokeWidth="0.9" strokeDasharray="3 5" />
+                            <circle cx="120" cy="120" r="78" fill="none" stroke="rgba(167,139,250,0.26)" strokeWidth="0.9" strokeDasharray="4 6" />
+                            <circle cx="120" cy="120" r="106" fill="none" stroke="rgba(244,114,182,0.2)" strokeWidth="0.8" strokeDasharray="2 7" />
+                          </g>
+
+                          {/* Champ d'étoiles scintillantes */}
+                          {[
+                            [24, 30, 1.3, '#e0f2fe'],
+                            [210, 38, 1.5, '#f5d0fe'],
+                            [36, 204, 1.2, '#bae6fd'],
+                            [206, 196, 1.4, '#fde68a'],
+                            [172, 48, 1.1, '#ffffff'],
+                            [56, 68, 1.1, '#c4b5fd'],
+                            [182, 174, 1.3, '#67e8f9'],
+                            [84, 212, 1.0, '#ffffff'],
+                            [142, 24, 1.2, '#f9a8d4'],
+                            [26, 124, 1.1, '#ffffff'],
+                            [216, 118, 1.2, '#67e8f9'],
+                            [94, 42, 0.9, '#fde68a'],
+                            [158, 206, 1.0, '#c4b5fd'],
+                          ].map(([cx, cy, r, fill], sIdx) => (
+                            <circle key={`gal-bg-star-${sIdx}`} cx={Number(cx)} cy={Number(cy)} r={Number(r)} fill={String(fill)} opacity="0.85" />
+                          ))}
+                        </svg>
+
+                        {/* SINGULARITÉ / NOYAU GALACTIQUE CENTRAL */}
+                        <div className="pointer-events-none relative flex items-center justify-center">
+                          <span style={{ animation: 'galaxySpin 8s linear infinite' }} className="absolute w-11 h-11 rounded-full border border-dashed border-cyan-300/70" />
+                          <span className="w-6 h-6 rounded-full bg-white shadow-[0_0_24px_#ffffff,0_0_46px_#22d3ee,0_0_72px_#818cf8]" />
+                        </div>
+
+                        {/* ÉTOILES CRÉATEURS EN MOUVEMENT ORBITAL CENTRÉ */}
+                        {orbitCreators.map((p, idx) => {
+                          const ringRadius = orbitCreators.length === 1 ? 66 : 54 + (idx % 3) * 32;
+                          const durationSec = 18 + (idx % 4) * 7;
+                          const startDelay = -(idx * (durationSec / Math.max(1, orbitCreators.length)));
+                          return (
+                            <div
+                              key={`gal-orbit-${p.slug}`}
+                              style={{
+                                width: `${ringRadius * 2}px`,
+                                height: `${ringRadius * 2}px`,
+                                animation: `galaxySpin ${durationSec}s linear infinite`,
+                                animationDelay: `${startDelay.toFixed(2)}s`,
+                              }}
+                              className="pointer-events-none absolute flex items-start justify-center"
+                            >
+                              <div
+                                style={{
+                                  animation: `galaxySpinRev ${durationSec}s linear infinite`,
+                                  animationDelay: `${startDelay.toFixed(2)}s`,
+                                }}
+                                className="pointer-events-auto -mt-4"
+                              >
+                                <Link
+                                  href={`/${p.slug}`}
+                                  prefetch={true}
+                                  onClick={() => setShowConstellationModal(false)}
+                                  className="flex flex-col items-center gap-1 group"
+                                >
+                                  <span
+                                    style={{
+                                      background: `radial-gradient(circle at 35% 35%, #ffffff 0%, ${p.spaceColor} 58%, #0f172a 100%)`,
+                                      boxShadow: `0 0 18px ${p.spaceColor}, 0 0 34px ${p.spaceColor}90`,
+                                    }}
+                                    className="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-black text-slate-950 border-2 border-white/85 group-hover:scale-125 transition overflow-hidden"
+                                  >
+                                    {p.avatarUrl ? (
+                                      /* eslint-disable-next-line @next/next/no-img-element */
+                                      <img src={p.avatarUrl} alt={p.name} className="w-full h-full object-cover" />
+                                    ) : (
+                                      p.shortName
+                                    )}
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-full bg-slate-950/90 border border-cyan-300/35 text-[9px] font-extrabold text-white whitespace-nowrap shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
+                                    {p.name}
+                                  </span>
+                                </Link>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            ) : constellationTab === 'logbook' ? (
+              /* JOURNAL DE BORD (ACTUALITÉS DES CRÉATEURS EN ORBITE) */
+              <div className="max-h-72 overflow-y-auto pr-1 space-y-2">
+                {(() => {
+                  const orbitCreators = constellationEntries.filter((e) =>
+                    followedSlugs.includes(e.slug.toLowerCase())
+                  );
+                  if (orbitCreators.length === 0) {
+                    return (
+                      <div className="py-10 text-center space-y-2">
+                        <p className="text-xs text-slate-300 font-semibold">
+                          Aucun signal dans ton Journal de Bord.
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          Gravite autour de créateurs pour suivre leurs actualités ici.
+                        </p>
+                      </div>
+                    );
+                  }
+                  return orbitCreators.map((entry) => (
+                    <Link
+                      key={`log-${entry.slug}`}
+                      href={`/${entry.slug}`}
+                      prefetch={true}
+                      onClick={() => setShowConstellationModal(false)}
+                      style={{
+                        borderColor: `${entry.spaceColor}60`,
+                        background: `linear-gradient(145deg, ${entry.spaceColor}1c 0%, rgba(15, 23, 42, 0.92) 60%)`,
+                      }}
+                      className="block rounded-2xl border p-3 space-y-1 hover:brightness-110 transition"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white truncate">{entry.name}</span>
+                        <span className="text-[10px] font-mono text-emerald-300 shrink-0">
+                          ✦ En orbite
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-300 line-clamp-2">{entry.bio}</p>
+                    </Link>
+                  ));
+                })()}
+              </div>
+            ) : (
+              <>
+            {/* BARRE DE RECHERCHE DIRECTE (LOUPE SVG ÉPURÉE) */}
+            <div className="relative">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-cyan-300/80 pointer-events-none"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                autoFocus
+                value={constellationQuery}
+                onChange={(e) => setConstellationQuery(e.target.value)}
+                placeholder={ui.searchPlaceholder}
+                className="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-cyan-400"
+              />
+              {constellationQuery && (
+                <button
+                  type="button"
+                  onClick={() => setConstellationQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                  aria-label="Effacer la recherche"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* FILTRES PAR DOMAINE & SOUS-DOMAINES (AVEC RÉTRACTATION + BOUTON RETOUR) */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              {constellationDomain !== 'all' &&
+              constellationDomain !== 'following' &&
+              constellationDomain !== 'constellation' ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConstellationDomain('all');
+                      setConstellationSubdomain(null);
+                    }}
+                    className="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border border-cyan-400/60 bg-cyan-500/20 text-cyan-100 hover:bg-cyan-500/30 transition cursor-pointer flex items-center gap-1"
+                    title="Revenir à tous les domaines"
+                  >
+                    <span>←</span>
+                    <span>Retour</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConstellationSubdomain(null)}
+                    className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                      constellationSubdomain === null
+                        ? 'bg-white/15 text-white border-white/40'
+                        : 'bg-slate-900/80 text-slate-300 border-white/10 hover:border-cyan-400/50'
+                    }`}
+                  >
+                    {constellationDomain === 'music'
+                      ? '🎵 Tout'
+                      : constellationDomain === 'stage'
+                      ? '🎭 Tout'
+                      : constellationDomain === 'visual'
+                      ? '🎨 Tout'
+                      : constellationDomain === 'video'
+                      ? '🎬 Tout'
+                      : constellationDomain === 'business'
+                      ? '💼 Tout'
+                      : '🛍️ Tout'}
+                  </button>
+                  {SUBDOMAINS_BY_DOMAIN[constellationDomain].map((sub) => {
+                    const active = constellationSubdomain === sub.id;
+                    return (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        onClick={() =>
+                          setConstellationSubdomain((cur) => (cur === sub.id ? null : sub.id))
+                        }
+                        className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                          active
+                            ? 'bg-cyan-500/25 text-cyan-100 border-cyan-400'
+                            : 'bg-slate-900/80 text-slate-300 border-white/10 hover:border-cyan-400/50'
+                        }`}
+                      >
+                        {sub.label}
+                      </button>
+                    );
+                  })}
+                </>
+              ) : (
+                [
+                  { id: 'all', label: 'Tous' },
+                  { id: 'following', label: `✦ En orbite (${followedSlugs.length})` },
+                  ...(creator.satellites && creator.satellites.length > 0
+                    ? [{ id: 'constellation', label: '✦ Constellation' }]
+                    : []),
+                  { id: 'music', label: '🎵 Musique' },
+                  { id: 'stage', label: '🎭 Scène & Art' },
+                  { id: 'visual', label: '🎨 Visuel & Street' },
+                  { id: 'video', label: '🎬 Vidéo & Stream' },
+                  { id: 'business', label: '💼 Business & Tech' },
+                  { id: 'shop', label: '🛍️ Mode & Boutique' },
+                ].map((tab) => {
+                  const active = constellationDomain === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setConstellationDomain(
+                          tab.id as
+                            | 'all'
+                            | 'following'
+                            | 'constellation'
+                            | 'music'
+                            | 'stage'
+                            | 'visual'
+                            | 'video'
+                            | 'business'
+                            | 'shop'
+                        );
+                        setConstellationSubdomain(null);
+                      }}
+                      className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                        active
+                          ? tab.id === 'following'
+                            ? 'bg-emerald-500/25 text-emerald-100 border-emerald-400'
+                            : 'bg-cyan-500/25 text-cyan-100 border-cyan-400'
+                          : tab.id === 'following'
+                          ? 'bg-emerald-500/10 text-emerald-200 border-emerald-400/40 hover:border-emerald-300'
+                          : 'bg-slate-900/80 text-slate-300 border-white/10 hover:border-cyan-400/50'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            {/* LISTE DÉFILABLE DES CRÉATEURS (ENCADRÉS AUX COULEURS DE LEUR AMBIANCE SPATIALE) */}
+            <div className="max-h-72 overflow-y-auto pr-1 space-y-2.5">
+              {constellationEntries.length === 0 ? (
+                <div className="py-8 text-center text-xs text-slate-400">
+                  Aucun créateur ne correspond à cette recherche.
+                </div>
+              ) : (
+                constellationEntries.map((entry) => (
+                  <Link
+                    key={entry.slug}
+                    href={`/${entry.slug}`}
+                    prefetch={true}
+                    onClick={() => setShowConstellationModal(false)}
+                    style={{
+                      borderColor: `${entry.spaceColor}75`,
+                      background: `linear-gradient(145deg, ${entry.spaceColor}24 0%, rgba(15, 23, 42, 0.92) 58%, ${entry.spaceColor}12 100%)`,
+                      boxShadow: `0 0 16px ${entry.spaceColor}28, inset 0 0 14px ${entry.spaceColor}14`,
+                    }}
+                    className="flex items-center gap-3 p-2.5 rounded-2xl border hover:brightness-110 transition group"
+                  >
+                    {entry.avatarUrl ? (
+                      <img
+                        src={entry.avatarUrl}
+                        alt={entry.name}
+                        className="w-9 h-9 rounded-full object-cover border border-white/20 shrink-0"
+                      />
+                    ) : (
+                      <span
+                        className="w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-black text-slate-950 shrink-0"
+                        style={{ backgroundColor: entry.accent }}
+                      >
+                        {entry.shortName}
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-bold text-xs text-white truncate">{entry.name}</span>
+                        <span className="text-[10px] font-mono text-cyan-300/80 truncate">
+                          {entry.handle}
+                        </span>
+                        {followedSlugs.includes(entry.slug.toLowerCase()) && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[9px] font-bold text-emerald-200 shrink-0">
+                            ✦ En orbite
+                          </span>
+                        )}
+                        {entry.isSatellite && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[9px] font-semibold text-cyan-200 shrink-0">
+                            ✦ Lié
+                          </span>
+                        )}
+                        {entry.isCurrent && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[9px] font-semibold text-emerald-200 shrink-0">
+                            Actuel
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-400 truncate mt-0.5">{entry.bio}</p>
+                      {entry.domains.length > 0 && (
+                        <div className="flex items-center gap-1 mt-1">
+                          {entry.domains.map((dom) => (
+                            <span
+                              key={dom}
+                              className="px-1.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[9px] text-slate-300"
+                            >
+                              {dom === 'music'
+                                ? '🎵 Musique'
+                                : dom === 'stage'
+                                ? '🎭 Scène & Art'
+                                : dom === 'visual'
+                                ? '🎨 Visuel'
+                                : dom === 'video'
+                                ? '🎬 Vidéo'
+                                : dom === 'business'
+                                ? '💼 Business'
+                                : '🛍️ Boutique'}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                     </div>
+                    <span className="text-cyan-300/70 group-hover:text-cyan-200 text-xs shrink-0 transition">
+                      ↗
+                    </span>
+                  </Link>
+                ))
+              )}
+            </div>
+              </>
+            )}
+
+            {/* PIED DE MODALE : COMPTEUR + SAUT HYPERESPACE */}
+            <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+              <span className="text-slate-400">
+                {constellationEntries.length}{' '}
+                {constellationEntries.length > 1 ? 'créateurs' : 'créateur'}
+              </span>
+              <button
+                type="button"
+                onClick={handleRandomCreator}
+                className="px-3.5 py-1.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs border border-amber-300/60 shadow-[0_4px_14px_rgba(249,115,22,0.45),inset_0_1px_0_rgba(255,255,255,0.45)] hover:brightness-110 active:scale-95 cursor-pointer transition flex items-center justify-center"
+              >
+                <span>{ui.hyperspaceJump}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TUTORIEL DE BIENVENUE INTERACTIF EN 10 ÉTAPES (POSITIONNEMENT INTELLIGENT) */}
+      {onboardingStep !== null && (
+        <OnboardingTour
+          step={onboardingStep}
+          creatorHandle={creator.handle}
+          pageSlug={pageSlug}
+          lang={uiLang}
+          onChangeStep={setOnboardingStep}
+          onComplete={() => {
+            try {
+              if (authUser) {
+                window.localStorage.setItem(`orb-onboarding-completed-${authUser.id}`, '1');
+              }
+              window.localStorage.removeItem('orb-show-onboarding');
+            } catch {
+              // Ignore storage errors
+            }
+            setOnboardingStep(null);
+          }}
+        />
+      )}
+
+      {/* AFFICHE 1 : OFFRE 1 MOIS PRO GRATUIT (2ÈME CONNEXION) & AFFICHE 2 : ABONNEMENT PRO 6€/MOIS */}
+      {proModalMode !== 'none' && (
+        <div
+          onClick={() => {
+            if (proModalMode === 'trial-offer') dismissProBanner(pageSlug, 'offer');
+            else dismissProBanner(pageSlug, 'expired');
+            setProModalMode('none');
+          }}
+          className="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background:
+                'radial-gradient(circle at 50% 0%, rgba(245,158,11,0.18) 0%, rgba(2,6,23,0.98) 52%)',
+            }}
+            className="w-full max-w-md rounded-3xl border border-amber-400/55 p-5 space-y-4 shadow-[0_0_55px_rgba(245,158,11,0.26)] max-h-[90dvh] overflow-y-auto overscroll-contain"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="space-y-1">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-linear-to-r from-amber-400/25 to-orange-500/25 border border-amber-400/50 text-[10px] font-mono uppercase tracking-wider text-amber-200 font-bold">
+                  {proModalMode === 'trial-offer'
+                    ? 'Cadeau de bienvenue · 30 jours offerts'
+                    : 'ORB PRO · 6 € / mois'}
+                </span>
+                <h2 className="text-lg font-extrabold text-white leading-tight">
+                  {proModalMode === 'trial-offer'
+                    ? 'Essaie ORB PRO gratuitement pendant 1 mois'
+                    : 'Passe à ORB PRO'}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (proModalMode === 'trial-offer') dismissProBanner(pageSlug, 'offer');
+                  else dismissProBanner(pageSlug, 'expired');
+                  setProModalMode('none');
+                }}
+                className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+
+            {proModalReason && proModalMode === 'upgrade' && (
+              <div className="rounded-2xl bg-cyan-500/10 border border-cyan-400/35 px-3 py-2 text-xs text-cyan-100 leading-relaxed">
+                {proModalReason}
+              </div>
+            )}
+
+            <div className="space-y-2.5">
+              <div className="rounded-2xl bg-slate-900/85 border border-amber-400/30 p-3 space-y-1">
+                <div className="text-xs font-extrabold text-amber-200">Monétisation &amp; Outils Pro</div>
+                <p className="text-[11px] text-slate-200 leading-relaxed">
+                  Boutique XXL, formulaire Booking relié (Email/IG/WhatsApp), EPK éditable, Contact .vcf, Carte QR, Dates &amp; Compte à rebours.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-slate-900/85 border border-cyan-400/30 p-3 space-y-1">
+                <div className="text-xs font-extrabold text-cyan-200">Stats &amp; Croissance</div>
+                <p className="text-[11px] text-slate-200 leading-relaxed">
+                  Graphique d’activité 7 jours, taux de clic (CTR), classement par planète, export CSV et Signal Pulsar.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-slate-900/85 border border-purple-400/30 p-3 space-y-1">
+                <div className="text-xs font-extrabold text-purple-200">Univers Illimité</div>
+                <p className="text-[11px] text-slate-200 leading-relaxed">
+                  Planètes illimitées, 6 liens/planète, Lecteur MP3 &amp; Embed, Code Secret Éclipse, GIFs, toutes les ambiances &amp; BPM.
+                </p>
+              </div>
+            </div>
+
+            {proModalMode === 'trial-offer' ? (
+              <div className="space-y-2 pt-1">
+                <button
+                  type="button"
+                  disabled={proActionLoading}
+                  onClick={handleActivateTrial}
+                  className="w-full py-2.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs shadow-[0_4px_16px_rgba(249,115,22,0.4)] hover:brightness-110 active:scale-95 transition cursor-pointer disabled:opacity-50"
+                >
+                  {proActionLoading ? 'Activation...' : 'Activer mon mois PRO gratuit (30 jours)'}
+                </button>
+                <p className="text-[11px] text-center text-emerald-300/90 font-semibold">
+                  ✓ Aucune carte de paiement requise pour la version gratuite ni pour l’essai de 30 jours. Fin automatique sans perte de données.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2.5 pt-1">
+                <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-900/90 border border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setProBillingCycle('monthly')}
+                    className={`py-2 px-2 rounded-xl text-xs font-bold cursor-pointer transition flex flex-col items-center justify-center ${
+                      proBillingCycle === 'monthly'
+                        ? 'bg-cyan-500/20 text-white border border-cyan-400/60 shadow-[0_0_12px_rgba(34,211,238,0.25)]'
+                        : 'text-slate-300 hover:text-white border border-transparent'
+                    }`}
+                  >
+                    <span>Mensuel</span>
+                    <span className="text-[11px] font-mono text-cyan-200">6 € / mois</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setProBillingCycle('yearly')}
+                    className={`pro-annual-breath relative py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer transition flex flex-col items-center justify-center border ${
+                      proBillingCycle === 'yearly'
+                        ? 'bg-linear-to-r from-amber-400/25 to-orange-500/25 text-amber-100 border-amber-300'
+                        : 'bg-amber-500/10 text-amber-200 border-amber-400/55 hover:border-amber-300'
+                    }`}
+                  >
+                    <span className="absolute -top-2 right-2 px-1.5 py-0.2 rounded-full bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 text-[8px] font-black uppercase">
+                      -32 %
+                    </span>
+                    <span>Annuel</span>
+                    <span className="text-[11px] font-mono text-amber-200">49 € / an</span>
+                    <span className="text-[9px] text-emerald-300/90 font-semibold">soit 4,08 € / mois</span>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  disabled={proActionLoading}
+                  onClick={handleStartProCheckout}
+                  className="w-full py-2.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs text-center shadow-[0_4px_18px_rgba(249,115,22,0.45),inset_0_1px_0_rgba(255,255,255,0.45)] hover:brightness-110 active:scale-95 transition cursor-pointer disabled:opacity-50"
+                >
+                  {proActionLoading
+                    ? 'Redirection sécurisée Stripe...'
+                    : proBillingCycle === 'yearly'
+                    ? 'Commencer ORB PRO — 49 € / an'
+                    : 'Commencer ORB PRO — 6 € / mois'}
+                </button>
+                <p className="text-[10px] text-center text-slate-400">
+                  0 % de commission · Sans engagement · Données &amp; stats toujours conservées.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TUTORIEL DÉDIÉ AU PASSAGE EN ORB PRO (6 ÉTAPES CONCISES) */}
+      {proTourStep !== null && (() => {
+        const proSteps = [
+          {
+            pos: 'bottom',
+            badge: 'ORB PRO Activé',
+            title: 'Bienvenue dans ORB PRO !',
+            body: 'Ton nom en haut est désormais encadré d’or et le badge « Propulsé par ORB » a disparu. Voici tes nouvelles fonctionnalités débloquées.',
+          },
+          {
+            pos: 'bottom',
+            badge: 'PRO 1 / 5 · Éditeur Illimité',
+            title: 'Planètes illimitées, 6 liens & Galerie',
+            body: 'Dans « Éditer », crée autant de planètes que tu veux, ajoute jusqu’à 6 liens (avec badges Spotify/Apple/Deezer), un bouton Pré-enregistrement et une Galerie swipeable 5 photos.',
+          },
+          {
+            pos: 'top',
+            badge: 'PRO 2 / 5 · Monétisation',
+            title: 'Boutique XXL & Booking relié',
+            body: 'Toute planète liée à la vente, merch ou billetterie active automatiquement ton grand bouton Boutique XXL en bas. Relie aussi ton formulaire Booking à ton email, IG ou WhatsApp.',
+          },
+          {
+            pos: 'bottom',
+            badge: 'PRO 3 / 5 · Urgence & Exclusivité',
+            title: 'Capsules Météores, Pulsar & Éclipse',
+            body: 'Lance des Capsules Météores 24h/48h qui s’effacent à la fin du décompte, mets une planète en avant avec Signal Pulsar ou verrouille du contenu exclusif avec Code Secret Éclipse.',
+          },
+          {
+            pos: 'bottom',
+            badge: 'PRO 4 / 5 · Ton Étoile Pro',
+            title: 'EPK Presse, Contact .vcf & Carte QR',
+            body: 'Clique sur ton Étoile pour éditer ton dossier presse (EPK), personnaliser ta fiche Contact .vcf et afficher ton Carte QR en concert ou événement.',
+          },
+          {
+            pos: 'bottom',
+            badge: 'PRO 5 / 5 · Stats complètes',
+            title: 'Stats 7j, Heures de pointe & Export CSV',
+            body: 'Ouvre « Stats » pour voir ta tendance hebdomadaire, les créneaux horaires où ton audience clique le plus, tes inscrits Équipage et exporter tes rapports en .CSV.',
+          },
+        ];
+        const cur = proSteps[proTourStep] || proSteps[0];
+        const isLast = proTourStep === proSteps.length - 1;
+        return (
+          <div
+            className={`fixed inset-x-0 z-50 flex justify-center px-4 pointer-events-none transition-all ${
+              cur.pos === 'top' ? 'top-24' : 'bottom-5'
+            }`}
+          >
+            <div className="pointer-events-auto w-full max-w-md rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-amber-400/65 p-4 sm:p-5 shadow-[0_0_45px_rgba(245,158,11,0.3)] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-mono uppercase tracking-wider text-amber-200 font-bold">
+                  {cur.badge}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setProTourStep(null)}
+                  className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                >
+                  Fermer ✕
+                </button>
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-sm sm:text-base font-extrabold text-white">{cur.title}</h3>
+                <p className="text-xs text-slate-200/90 leading-relaxed">{cur.body}</p>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <div className="flex items-center gap-1">
+                  {proSteps.map((_, idx) => (
+                    <span
+                      key={`pro-dot-${idx}`}
+                      className={`h-1.5 rounded-full transition-all ${
+                        idx === proTourStep
+                          ? 'w-4 bg-amber-300'
+                          : idx < proTourStep
+                          ? 'w-1.5 bg-amber-500/70'
+                          : 'w-1.5 bg-slate-700'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  {proTourStep > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setProTourStep((s) => (s && s > 0 ? s - 1 : 0))}
+                      className="px-3 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-xs font-semibold text-slate-200 hover:border-amber-400/50 cursor-pointer transition"
+                    >
+                      Précédent
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isLast) setProTourStep(null);
+                      else setProTourStep((s) => (s === null ? 0 : s + 1));
+                    }}
+                    className="px-4 py-1.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
+                  >
+                    {proTourStep === 0
+                      ? 'Découvrir mes outils PRO'
+                      : isLast
+                      ? 'C’est parti !'
+                      : 'Suivant →'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {toast && (
         <div className="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 border border-cyan-400/50 text-xs font-medium text-white shadow-lg">
