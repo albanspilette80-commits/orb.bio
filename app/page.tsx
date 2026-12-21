@@ -4631,7 +4631,7 @@ export default function OrbitBioPage({
           <div
             onClick={(e) => e.stopPropagation()}
             style={{ transform: 'none' }}
-            className="relative z-20 self-center w-full max-w-md mx-auto my-auto max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-3xl bg-slate-950/92 backdrop-blur-md border border-cyan-400/35 p-5 space-y-4 shadow-2xl"
+            className="orb-editor-drawer relative z-20 self-center w-full max-w-md mx-auto my-auto max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-3xl bg-slate-950/92 backdrop-blur-md border border-cyan-400/35 p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-center gap-3 pb-3 border-b border-cyan-500/20">
               <div className="w-12 h-12 rounded-full bg-linear-to-br from-cyan-300 to-blue-600 p-0.5 shrink-0 shadow-[0_0_12px_rgba(0,240,255,0.35)]">
