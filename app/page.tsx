@@ -5797,7 +5797,7 @@ export default function OrbitBioPage({
 
       {/* TIROIR ÉDITEUR COMPLET (CRÉATEUR CONNECTÉ OU ?admin=1) */}
       {canEdit && drawerMode === 'editor' && (
-        <aside className="orb-editor-drawer fixed top-16 right-3 left-3 sm:left-auto sm:w-[440px] bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
+        <aside className="orb-editor-drawer fixed top-16 right-3 left-3 sm:left-auto sm:w-[440px] bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-md border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-cyan-500/25">
             <div className="flex items-center gap-2 min-w-0">
               <h2 className="font-bold text-sm text-white truncate">{ui.editorTitle}</h2>
@@ -6460,39 +6460,37 @@ export default function OrbitBioPage({
                 })()}
               </div>
 
-              <div className="pt-1.5 border-t border-white/10 space-y-1.5">
+              <div className="pt-1.5 border-t border-white/10 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold tracking-wide text-white">Extrait audio (MP3)</span>
-                  <div className="flex items-center gap-1.5">
-                    {creator.audioPreviewUrl && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsPlayingAudio(false);
-                          setIsAudioOpen(false);
-                          if (audioBlobUrlRef.current) {
-                            URL.revokeObjectURL(audioBlobUrlRef.current);
-                            audioBlobUrlRef.current = null;
-                          }
-                          setCreator((prev) => ({ ...prev, audioPreviewUrl: '', audioTitle: '' }));
-                          triggerToast('Extrait audio supprimé');
-                        }}
-                        className="text-[10px] text-rose-300 hover:underline cursor-pointer"
-                      >
-                        Retirer
-                      </button>
-                    )}
-                    <label className="px-2 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[10px] font-semibold cursor-pointer">
-                      Importer MP3
-                      <input
-                        type="file"
-                        accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/*"
-                        onChange={handleAudioFileChange}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
+                  {creator.audioPreviewUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsPlayingAudio(false);
+                        setIsAudioOpen(false);
+                        if (audioBlobUrlRef.current) {
+                          URL.revokeObjectURL(audioBlobUrlRef.current);
+                          audioBlobUrlRef.current = null;
+                        }
+                        setCreator((prev) => ({ ...prev, audioPreviewUrl: '', audioTitle: '' }));
+                        triggerToast('Extrait audio supprimé');
+                      }}
+                      className="text-[10px] text-rose-300 hover:underline cursor-pointer"
+                    >
+                      Retirer
+                    </button>
+                  )}
                 </div>
+                <label className="w-full py-1.5 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-semibold text-center transition cursor-pointer block">
+                  Importer un fichier audio (MP3 / WAV)
+                  <input
+                    type="file"
+                    accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/*"
+                    onChange={handleAudioFileChange}
+                    className="hidden"
+                  />
+                </label>
                 {/* ACCORDÉON MULTI-PISTES MP3 (COMME LES LIENS DES PLANÈTES) */}
                 {(() => {
                   const rawTracks = creator.audioPreviewUrl?.startsWith('blob:')
@@ -7371,7 +7369,7 @@ export default function OrbitBioPage({
 
       {/* TIROIR STATISTIQUES AVANCÉES (CRÉATEUR CONNECTÉ OU APERÇU /ABOUT) */}
       {canViewStats && drawerMode === 'analytics' && (
-        <aside className="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
+        <aside className="orb-editor-drawer fixed top-16 right-3 left-3 sm:left-auto sm:w-[440px] bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-md border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-cyan-500/25">
             <div className="flex items-center gap-2 min-w-0">
               <h2 className="font-bold text-sm text-white truncate">Statistiques &amp; Analytics</h2>
