@@ -12,15 +12,33 @@ const BLOCKED_HOST_PATTERNS = [
 ];
 
 const IGNORE_URL_PATTERNS = [
-  /linktr\.ee\/(s\/|register|login|terms|privacy|help|blog|discover|marketplace)/i,
-  /beacons\.ai\/(i\/|signup|login|terms|privacy|pricing)/i,
-  /onetrust\.com|cookiebot\.com|google-analytics\.com|googletagmanager\.com/i,
+  /linktr\.ee\/(s\/|register|login|terms|privacy|help|blog|discover|marketplace|admin|about)/i,
+  /beacons\.ai\/(i\/|signup|login|terms|privacy|pricing|about)/i,
+  /bento\.me\/(login|signup|terms|privacy)/i,
+  /onetrust\.com|cookiebot\.com|google-analytics\.com|googletagmanager\.com|sentry\.io|cloudflare\.com|w3\.org|schema\.org/i,
+  /\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?|json|xml)(\?|$)/i,
   /mailto:|tel:|javascript:/i,
 ];
 
 function classifyLink(url: string, rawLabel: string) {
   const u = url.toLowerCase();
-  const label = rawLabel.trim().slice(0, 22) || new URL(url).hostname.replace(/^www\./, '');
+  let hostLabel = 'Lien';
+  try {
+    hostLabel = new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    hostLabel = 'Lien';
+  }
+  const cleanLabel = rawLabel
+    .replace(/\\u[\da-fA-F]{4}/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 22);
+  const label = cleanLabel || hostLabel;
+
   if (/spotify|apple\.com\/.*music|deezer|soundcloud|tidal|bandcamp/.test(u)) {
     return { label: label || 'Musique', category: 'Musique', theme: 'emerald' as const };
   }
@@ -62,13 +80,15 @@ export async function POST(req: NextRequest) {
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 6500);
+    const timer = setTimeout(() => controller.abort(), 9000);
     const res = await fetch(parsed.toString(), {
       signal: controller.signal,
+      cache: 'no-store',
       headers: {
         'User-Agent':
-          'Mozilla/5.0 (compatible; ORBImporter/1.0; +https://orb-bio.vercel.app)',
-        Accept: 'text/html,application/xhtml+xml',
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8',
       },
       redirect: 'follow',
     });
@@ -81,8 +101,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const html = (await res.text()).slice(0, 450_000);
-    const anchorRegex = /<a\b[^>]*href=["'](https?:\/\/[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+    const html = (await res.text()).slice(0, 650_000);
     const seen = new Set<string>();
     const results: Array<{
       url: string;
@@ -91,29 +110,48 @@ export async function POST(req: NextRequest) {
       theme: 'emerald' | 'crimson' | 'royal' | 'amber' | 'cyber';
     }> = [];
 
+    const pushCandidate = (rawHref: string, rawLabel: string) => {
+      if (results.length >= 8) return;
+      let href = rawHref.replace(/\\\//g, '/').trim();
+      if (!href || href.startsWith('#')) return;
+      if (href.startsWith('/')) {
+        href = `${parsed.origin}${href}`;
+      }
+      if (!/^https?:\/\//i.test(href)) return;
+      if (IGNORE_URL_PATTERNS.some((re) => re.test(href))) return;
+      let hUrl: URL;
+      try {
+        hUrl = new URL(href);
+        if (hUrl.hostname === parsed.hostname && hUrl.pathname.length <= 2) return;
+      } catch {
+        return;
+      }
+      const normKey = `${hUrl.hostname}${hUrl.pathname}`.replace(/\/$/, '').toLowerCase();
+      if (seen.has(normKey)) return;
+      seen.add(normKey);
+      const info = classifyLink(href, rawLabel);
+      results.push({ url: href, ...info });
+    };
+
+    // 1. Extraction JSON embarqué (Linktree __NEXT_DATA__, Beacons, Bento, Solo.to, Bio.link...)
+    const jsonPairRegex =
+      /"(?:title|label|name)"\s*:\s*"([^"]{1,80})"[^}]{0,260}?"(?:url|href|link)"\s*:\s*"(https?:\\?\/\\?\/[^"]+)"/gi;
+    let jMatch: RegExpExecArray | null;
+    while ((jMatch = jsonPairRegex.exec(html)) !== null && results.length < 8) {
+      pushCandidate(jMatch[2], jMatch[1]);
+    }
+
+    const jsonPairRevRegex =
+      /"(?:url|href|link)"\s*:\s*"(https?:\\?\/\\?\/[^"]+)"[^}]{0,260}?"(?:title|label|name)"\s*:\s*"([^"]{1,80})"/gi;
+    while ((jMatch = jsonPairRevRegex.exec(html)) !== null && results.length < 8) {
+      pushCandidate(jMatch[1], jMatch[2]);
+    }
+
+    // 2. Extraction HTML classique (<a href="...">)
+    const anchorRegex = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
     let match: RegExpExecArray | null;
     while ((match = anchorRegex.exec(html)) !== null && results.length < 8) {
-      const href = match[1].trim();
-      if (seen.has(href)) continue;
-      if (IGNORE_URL_PATTERNS.some((re) => re.test(href))) continue;
-      try {
-        const hUrl = new URL(href);
-        if (hUrl.hostname === parsed.hostname && hUrl.pathname.length <= 2) continue;
-      } catch {
-        continue;
-      }
-      const textOnly = match[2]
-        .replace(/<[^>]+>/g, ' ')
-        .replace(/&amp;/g, '&')
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")
-        .replace(/\s+/g, ' ')
-        .trim();
-      if (!textOnly && results.length >= 4) continue;
-
-      seen.add(href);
-      const info = classifyLink(href, textOnly);
-      results.push({ url: href, ...info });
+      pushCandidate(match[1], match[2]);
     }
 
     if (results.length === 0) {

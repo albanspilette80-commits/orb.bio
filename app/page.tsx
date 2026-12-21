@@ -4627,10 +4627,10 @@ export default function OrbitBioPage({
             )}
           </>
         ) : (
-          /* VUE LISTE MOBILE */
+          /* VUE LISTE MOBILE & PC (CENTRÉE, DROITE ET SCROLLABLE) */
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-3xl bg-slate-950/85 backdrop-blur-md border border-cyan-400/30 p-5 space-y-4"
+            className="w-full max-w-md mx-auto my-auto max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-3xl bg-slate-950/90 backdrop-blur-md border border-cyan-400/30 p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-center gap-3 pb-3 border-b border-cyan-500/20">
               <div className="w-12 h-12 rounded-full bg-linear-to-br from-cyan-300 to-blue-600 p-0.5 shrink-0 shadow-[0_0_12px_rgba(0,240,255,0.35)]">
@@ -6027,22 +6027,24 @@ export default function OrbitBioPage({
                           return;
                         }
                         const maxAllowed = hasProAccess ? data.links.length : Math.min(3, data.links.length);
-                        const importedPlanets: Planet[] = data.links.slice(0, maxAllowed).map((lnk, idx) => ({
-                          ...INITIAL_PLANETS[idx % INITIAL_PLANETS.length],
-                          id: `imp-${Date.now()}-${idx}`,
-                          label: lnk.label,
-                          category: lnk.category,
-                          subtitle: `Importé depuis ${importBioUrl.trim().replace(/^https?:\/\//i, '').slice(0, 28)}`,
-                          theme: lnk.theme,
-                          url: lnk.url,
-                          ctaText: `Ouvrir ${lnk.label}`,
-                          links: [{ id: `imp-l-${idx}`, label: lnk.label, url: lnk.url }],
-                          orbitPercent: Math.min(96, 46 + idx * 12),
-                          angle: Number(((idx / Math.max(1, maxAllowed)) * Math.PI * 2).toFixed(2)),
-                          speed: Number((0.0022 - idx * 0.00018).toFixed(4)),
-                          active: true,
-                          clicks: 0,
-                        }));
+                        const batchStamp = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+                        const importedPlanets: Planet[] = harmonizeOrbits(
+                          data.links.slice(0, maxAllowed).map((lnk, idx) => ({
+                            ...INITIAL_PLANETS[idx % INITIAL_PLANETS.length],
+                            id: `imp-${batchStamp}-${idx}`,
+                            label: lnk.label,
+                            category: lnk.category,
+                            subtitle: `Importé depuis ${importBioUrl.trim().replace(/^https?:\/\//i, '').slice(0, 28)}`,
+                            theme: lnk.theme,
+                            url: lnk.url,
+                            ctaText: `Ouvrir ${lnk.label}`,
+                            links: [{ id: `imp-l-${batchStamp}-${idx}`, label: lnk.label, url: lnk.url }],
+                            angle: Number(((idx / Math.max(1, maxAllowed)) * Math.PI * 2).toFixed(2)),
+                            speed: Number((0.0022 - idx * 0.00018).toFixed(4)),
+                            active: true,
+                            clicks: 0,
+                          }))
+                        );
                         setPlanets(importedPlanets);
                         setImportBioUrl('');
                         triggerToast(`${importedPlanets.length} planète(s) importée(s) en 1 clic !`);
