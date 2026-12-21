@@ -487,11 +487,14 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                             <span
                               aria-hidden="true"
                               style={{
-                                transform: 'rotate(-18deg) scaleY(0.32)',
-                                borderColor: 'rgba(251, 191, 36, 0.88)',
-                                boxShadow: '0 0 12px rgba(245, 158, 11, 0.65)',
+                                borderTopColor: '#fbbf24',
+                                borderBottomColor: '#f97316',
+                                borderLeftColor: 'rgba(251, 191, 36, 0.2)',
+                                borderRightColor: 'rgba(249, 115, 22, 0.2)',
+                                boxShadow: '0 0 12px rgba(249, 115, 22, 0.55)',
+                                animationDuration: '6.5s',
                               }}
-                              className="absolute -inset-3 rounded-full border-2 pointer-events-none"
+                              className="absolute -inset-2 rounded-full border-2 animate-spin pointer-events-none"
                             />
                           )}
 
