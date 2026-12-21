@@ -419,17 +419,17 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                 <span className="text-sm font-extrabold tracking-wide text-white">
                   ÉTOILE
                 </span>
-                {creator.avatarUrl && (
+                {Boolean(creator.avatarUrl?.trim()) && (
                   <button
                     type="button"
                     onClick={() => {
                       setAvatarError(false);
                       setCreator((prev) => ({ ...prev, avatarUrl: '' }));
-                      triggerToast('Avatar réinitialisé');
+                      triggerToast('Image de l’étoile retirée');
                     }}
                     className="text-[11px] text-rose-300 hover:underline cursor-pointer"
                   >
-                    Réinitialiser
+                    Retirer l’image
                   </button>
                 )}
               </div>
