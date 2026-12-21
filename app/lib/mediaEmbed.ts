@@ -4,6 +4,7 @@ export const ORBIT_VERTICAL_RATIO: Record<OrbitShape, number> = {
   circle: 1,
   oval: 0.62,
   electron: 0.38,
+  comet: 0.54,
 };
 
 export function computeOrbitOffset(
@@ -14,7 +15,8 @@ export function computeOrbitOffset(
 ) {
   const rx = (planet.orbitPercent / 100) * 200;
   const ry = rx * ORBIT_VERTICAL_RATIO[planet.orbitShape];
-  const localX = Math.cos(angle) * rx;
+  const cometShift = planet.orbitShape === 'comet' ? rx * 0.32 : 0;
+  const localX = Math.cos(angle) * rx + cometShift;
   const localY = Math.sin(angle) * ry;
   const tiltRad = (planet.orbitTilt * Math.PI) / 180;
   const rotX = localX * Math.cos(tiltRad) - localY * Math.sin(tiltRad);
@@ -112,8 +114,10 @@ export function harmonizeOrbits(planets: Planet[]): Planet[] {
   if (n === 0) return planets;
   const electronTilts = [0, 60, 120, 30, 90, 150];
   const ovalTilts = [-20, 20, -34, 34, -12, 12];
+  const cometTilts = [-24, 24, -40, 40];
   let eIdx = 0;
   let oIdx = 0;
+  let cIdx = 0;
   return planets.map((p, idx) => {
     const orbitPercent =
       n === 1 ? 66 : Math.round(44 + (idx / Math.max(1, n - 1)) * 52);
@@ -124,6 +128,9 @@ export function harmonizeOrbits(planets: Planet[]): Planet[] {
     } else if (p.orbitShape === 'oval') {
       orbitTilt = ovalTilts[oIdx % ovalTilts.length];
       oIdx += 1;
+    } else if (p.orbitShape === 'comet') {
+      orbitTilt = cometTilts[cIdx % cometTilts.length];
+      cIdx += 1;
     }
     return { ...p, orbitPercent, orbitTilt };
   });

@@ -8,7 +8,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -22,7 +22,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -52,4 +52,53 @@ button:focus-visible,
 a:focus-visible {
   outline: 2px solid rgba(34, 211, 238, 0.75);
   outline-offset: 2px;
+}
+
+/* Effets visuels avancés de l'Étoile centrale (GPU pur) */
+@keyframes star-pulsar-wave {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes star-flare-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
+.star-pulsar-ring {
+  animation: star-pulsar-wave 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.star-pulsar-ring-delayed {
+  animation: star-pulsar-wave 2.6s cubic-bezier(0.16, 1, 0.3, 1) 1.3s infinite;
+}
+
+.star-flare-beam {
+  animation: star-flare-twinkle 3.2s ease-in-out infinite;
+}
+
+/* Flux d'énergie subtil qui glisse sur les pointillés des orbites */
+@keyframes orbit-dash-stream {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+.orbit-dash-flow {
+  animation: orbit-dash-stream 24s linear infinite;
 }

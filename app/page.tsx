@@ -477,6 +477,7 @@ export default function OrbitBioPage({
   const slowMoActiveRef = useRef<boolean>(false);
   const slowMoFactorRef = useRef<number>(1);
   const hoveredPlanetIdRef = useRef<string | null>(null);
+  const [hoveredPlanetId, setHoveredPlanetId] = useState<string | null>(null);
   const gravityLineRef = useRef<SVGLineElement | null>(null);
   const particlesRef = useRef<
     Array<{ x: number; y: number; vx: number; vy: number; color: string; alpha: number; r: number }>
@@ -894,14 +895,16 @@ export default function OrbitBioPage({
       const ch = solarSizeRef.current.h;
       const mult = speedMultiplierRef.current;
 
-      // Déploiement fluide des planètes depuis derrière l'étoile lors d'un Warp
+      // Déploiement ultra-fluide des planètes depuis derrière l'étoile lors d'un Warp
       const nowForWarp = nowTs ?? performance.now();
       let introEase = 1;
+      let introOpacity = 1;
       let behindStar = false;
       if (introStartRef.current !== null) {
-        const rawT = Math.min(1, (nowForWarp - introStartRef.current) / 680);
-        introEase = 1 - Math.pow(1 - rawT, 3);
-        behindStar = rawT < 0.28;
+        const rawT = Math.min(1, (nowForWarp - introStartRef.current) / 860);
+        introEase = 1 - Math.pow(1 - rawT, 4);
+        introOpacity = Math.min(1, rawT * 2.4);
+        behindStar = rawT < 0.24;
         if (rawT >= 1) introStartRef.current = null;
       }
 
@@ -911,7 +914,8 @@ export default function OrbitBioPage({
         if (!p.active) continue;
         let angle = anglesRef.current[p.id] ?? p.angle;
         if (advance) {
-          angle = (angle + p.speed * mult * dtFactor) % (Math.PI * 2);
+          const keplerFactor = p.orbitShape === 'comet' ? 1 - 0.45 * Math.cos(angle) : 1;
+          angle = (angle + p.speed * mult * dtFactor * keplerFactor) % (Math.PI * 2);
           anglesRef.current[p.id] = angle;
         }
         const el = planetRefs.current[p.id];
@@ -919,8 +923,9 @@ export default function OrbitBioPage({
           const { x, y, scale, zIndex } = computeOrbitOffset(p, angle, cw, ch);
           const dx = x * introEase;
           const dy = y * introEase;
-          const launchScale = introEase < 1 ? scale * (0.18 + 0.82 * introEase) : scale;
+          const launchScale = introEase < 1 ? scale * (0.22 + 0.78 * introEase) : scale;
           el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) translate(-50%, -50%) scale(${launchScale.toFixed(3)})`;
+          el.style.opacity = introOpacity < 1 ? introOpacity.toFixed(3) : '';
           el.style.zIndex = behindStar ? '5' : String(zIndex);
 
           const svgX = 200 + (dx / cw) * 400;
@@ -4063,6 +4068,19 @@ export default function OrbitBioPage({
                 className="absolute inset-0 w-full h-full pointer-events-none overflow-visible"
                 aria-hidden="true"
               >
+                <defs>
+                  {/* #1 Dégradé 3D avant/arrière : haut discret (0.14), bas lumineux (0.55) */}
+                  <linearGradient id="orbit-depth-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#e2e8f0" stopOpacity="0.14" />
+                    <stop offset="50%" stopColor="#e2e8f0" stopOpacity="0.34" />
+                    <stop offset="100%" stopColor="#f8fafc" stopOpacity="0.58" />
+                  </linearGradient>
+                  <linearGradient id="orbit-depth-grad-active" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.4" />
+                    <stop offset="50%" stopColor="#e0f2fe" stopOpacity="0.72" />
+                    <stop offset="100%" stopColor="#ffffff" stopOpacity="0.95" />
+                  </linearGradient>
+                </defs>
                 <line
                   ref={gravityLineRef}
                   x1="200"
@@ -4077,55 +4095,90 @@ export default function OrbitBioPage({
                 {activePlanets.map((planet) => {
                   const rx = (planet.orbitPercent / 100) * 200;
                   const ry = rx * ORBIT_VERTICAL_RATIO[planet.orbitShape];
-                  const baseHex = '#e2e8f0';
+                  const cometShift = planet.orbitShape === 'comet' ? rx * 0.32 : 0;
+                  const cx = 200 + cometShift;
+                  const isHoveredOrbit = hoveredPlanetId === planet.id;
+                  const isDimmedOrbit = Boolean(hoveredPlanetId && !isHoveredOrbit);
                   const dashPattern =
                     planet.orbitShape === 'electron'
                       ? '8 4 2 4'
+                      : planet.orbitShape === 'comet'
+                      ? '10 5 3 5'
                       : planet.orbitShape === 'oval'
                       ? '6 4'
                       : '4 5';
+                  const showAstrolabeNodes =
+                    planet.orbitShape === 'oval' ||
+                    planet.orbitShape === 'electron' ||
+                    planet.orbitShape === 'comet';
 
                   return (
-                    <g key={`ring-${planet.id}`} transform={`rotate(${planet.orbitTilt} 200 200)`}>
-                      {/* Halo lumineux discret de l'orbite */}
+                    <g
+                      key={`ring-${planet.id}`}
+                      transform={`rotate(${planet.orbitTilt} 200 200)`}
+                      style={{
+                        opacity: isDimmedOrbit ? 0.38 : 1,
+                        transition: 'opacity 220ms ease',
+                      }}
+                    >
+                      {/* Halo lumineux discret de l'orbite (s'illumine au survol #4) */}
                       <ellipse
-                        cx="200"
+                        cx={cx}
                         cy="200"
                         rx={rx}
                         ry={ry}
                         fill="none"
-                        stroke={baseHex}
-                        strokeOpacity="0.13"
-                        strokeWidth="4"
+                        stroke={isHoveredOrbit ? '#e0f2fe' : '#e2e8f0'}
+                        strokeOpacity={isHoveredOrbit ? '0.32' : '0.11'}
+                        strokeWidth={isHoveredOrbit ? '6' : '3.5'}
                         vectorEffect="non-scaling-stroke"
                       />
-                      {/* Tracé principal haute précision */}
+                      {/* Tracé principal 3D (#1) + flux d'énergie continu (#2) */}
                       <ellipse
-                        cx="200"
+                        cx={cx}
                         cy="200"
                         rx={rx}
                         ry={ry}
                         fill="none"
-                        stroke={baseHex}
-                        strokeOpacity={planet.orbitShape === 'electron' ? '0.46' : '0.34'}
-                        strokeWidth="1.25"
+                        stroke={isHoveredOrbit ? 'url(#orbit-depth-grad-active)' : 'url(#orbit-depth-grad)'}
+                        strokeWidth={isHoveredOrbit ? '1.8' : '1.25'}
                         vectorEffect="non-scaling-stroke"
                         strokeDasharray={dashPattern}
+                        className="orbit-dash-flow"
                       />
                       {/* Arc lumineux stellaire subtil */}
                       <ellipse
-                        cx="200"
+                        cx={cx}
                         cy="200"
                         rx={rx}
                         ry={ry}
                         fill="none"
                         stroke="#ffffff"
-                        strokeOpacity="0.48"
-                        strokeWidth="1.6"
+                        strokeOpacity={isHoveredOrbit ? '0.78' : '0.45'}
+                        strokeWidth={isHoveredOrbit ? '2' : '1.5'}
                         strokeLinecap="round"
                         vectorEffect="non-scaling-stroke"
                         strokeDasharray="22 340"
                       />
+                      {/* #3 Nœuds d'astrolabe (périhélie / aphélie) */}
+                      {showAstrolabeNodes && (
+                        <>
+                          <circle
+                            cx={cx - rx}
+                            cy="200"
+                            r={isHoveredOrbit ? '2.2' : '1.6'}
+                            fill="#f8fafc"
+                            fillOpacity={isHoveredOrbit ? '0.95' : '0.68'}
+                          />
+                          <circle
+                            cx={cx + rx}
+                            cy="200"
+                            r={isHoveredOrbit ? '2.2' : '1.6'}
+                            fill="#f8fafc"
+                            fillOpacity={isHoveredOrbit ? '0.95' : '0.68'}
+                          />
+                        </>
+                      )}
                     </g>
                   );
                 })}
@@ -4148,21 +4201,25 @@ export default function OrbitBioPage({
                     onPointerEnter={() => {
                       slowMoActiveRef.current = true;
                       hoveredPlanetIdRef.current = planet.id;
+                      setHoveredPlanetId(planet.id);
                       setHoveredHud(hudText);
                     }}
                     onPointerLeave={() => {
                       slowMoActiveRef.current = false;
                       hoveredPlanetIdRef.current = null;
+                      setHoveredPlanetId(null);
                       setHoveredHud(null);
                     }}
                     onTouchStart={() => {
                       slowMoActiveRef.current = true;
                       hoveredPlanetIdRef.current = planet.id;
+                      setHoveredPlanetId(planet.id);
                       setHoveredHud(hudText);
                     }}
                     onTouchEnd={() => {
                       slowMoActiveRef.current = false;
                       hoveredPlanetIdRef.current = null;
+                      setHoveredPlanetId(null);
                       setHoveredHud(null);
                     }}
                     aria-label={isLocked ? 'Planète secrète' : planet.label}
@@ -4190,24 +4247,12 @@ export default function OrbitBioPage({
                       }
                       className="relative w-full h-full rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-115 group-active:scale-95"
                     >
-                      {/* Reflet spéculaire 3D + texture cosmique subtile */}
+                      {/* Contour atmosphérique Fresnel 3D épuré */}
                       {!isLocked && (
-                        <>
-                          <span
-                            aria-hidden="true"
-                            style={{
-                              background:
-                                planet.theme === 'amber' || planet.theme === 'royal'
-                                  ? 'repeating-linear-gradient(-18deg, rgba(255,255,255,0.12) 0px 3px, transparent 3px 7px)'
-                                  : 'radial-gradient(circle at 28% 24%, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.14) 28%, transparent 56%)',
-                            }}
-                            className="pointer-events-none absolute inset-0 rounded-full"
-                          />
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/25"
-                          />
-                        </>
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/25"
+                        />
                       )}
                       {/* Anneau de Saturne incliné 3D sur les planètes Boutique / Mises en avant / Ambre */}
                       {!isLocked && (isBoutiquePlanet(planet) || planet.isFeatured || planet.theme === 'amber') && (
@@ -4368,7 +4413,7 @@ export default function OrbitBioPage({
                 );
               })}
 
-              {/* ÉTOILE CENTRALE (100% ÉPURÉE + PILULE NOM EN DESSOUS) */}
+              {/* ÉTOILE CENTRALE (RENDU 3D + FORMES & EFFETS STELLAIRES + PILULE NOM HORIZONTALE) */}
               <button
                 type="button"
                 onClick={() => {
@@ -4376,62 +4421,176 @@ export default function OrbitBioPage({
                   setShowCreatorModal(true);
                 }}
                 aria-label={`Profil de ${creator.handle}`}
-                style={{
-                  background: spaceStyle.starBg,
-                  boxShadow: starFlash
-                    ? `0 0 42px #fde047, 0 0 75px ${accentColor}, inset 0 0 18px #ffffff`
-                    : spaceStyle.starGlow,
-                  animationDuration: `${bpmSeconds}s`,
-                }}
-                className={`bpm-star relative z-30 w-16 h-16 sm:w-20 sm:h-20 ${
-                  creator.starShape === 'diamond' ? 'rounded-2xl rotate-45' : 'rounded-full'
-                } flex items-center justify-center cursor-pointer group focus:outline-none hover:scale-105 transition-shadow duration-500`}
+                className="relative z-30 w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center cursor-pointer group focus:outline-none"
               >
-                {/* COURONNE SOLAIRE DOUBLE ARC EN ROTATION INVERSE */}
+                {/* HALO CORONAL AMBIANT (COMMUN À TOUTES LES FORMES) */}
                 <span
-                  style={{ borderColor: `${accentColor}66` }}
-                  className="absolute -inset-2 rounded-full border border-dashed animate-spin pointer-events-none"
+                  aria-hidden="true"
+                  style={{
+                    background: `radial-gradient(circle, ${accentColor}55 0%, ${accentColor}18 45%, transparent 72%)`,
+                  }}
+                  className="absolute -inset-5 rounded-full blur-md opacity-75 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 pointer-events-none"
                 />
-                {creator.starShape === 'double-ring' && (
+
+                {/* EFFET PULSAR : DOUBLE ONDE CONCENTRIQUE */}
+                {creator.starShape === 'pulsar' && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      style={{ borderColor: `${accentColor}99` }}
+                      className="star-pulsar-ring absolute inset-0 rounded-full border-2 pointer-events-none"
+                    />
+                    <span
+                      aria-hidden="true"
+                      style={{ borderColor: `${accentColor}66` }}
+                      className="star-pulsar-ring-delayed absolute inset-0 rounded-full border pointer-events-none"
+                    />
+                  </>
+                )}
+
+                {/* EFFET SUPERNOVA : CROIX DE RAYONS LUMINEUX */}
+                {creator.starShape === 'supernova' && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        background: `linear-gradient(90deg, transparent, ${accentColor}, #ffffff, ${accentColor}, transparent)`,
+                      }}
+                      className="star-flare-beam absolute w-[205%] h-[2px] rounded-full blur-[0.5px] pointer-events-none"
+                    />
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        background: `linear-gradient(180deg, transparent, ${accentColor}, #ffffff, ${accentColor}, transparent)`,
+                      }}
+                      className="star-flare-beam absolute h-[205%] w-[2px] rounded-full blur-[0.5px] pointer-events-none"
+                    />
+                  </>
+                )}
+
+                {/* EFFET ÉCLIPSE SOLAIRE : CROISSANT LUMINEUX EN ROTATION LENTE */}
+                {creator.starShape === 'eclipse' && (
                   <span
+                    aria-hidden="true"
                     style={{
-                      width: '132%',
-                      height: '132%',
-                      borderColor: `${accentColor}55`,
+                      boxShadow: `inset 5px 0 10px -2px #ffffff, -4px 0 18px ${accentColor}, 0 0 24px ${accentColor}66`,
+                      animationDuration: '14s',
                     }}
-                    className="moon-ring-reverse pointer-events-none"
+                    className="absolute -inset-2 rounded-full border border-white/25 animate-spin pointer-events-none"
                   />
                 )}
+
+                {/* EFFET ANNEAU SATURNE : ANNEAU 3D INCLINÉ */}
+                {creator.starShape === 'saturn' && (
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      borderColor: `${accentColor}aa`,
+                      boxShadow: `0 0 14px ${accentColor}66, inset 0 0 8px ${accentColor}44`,
+                      transform: 'rotate(-20deg) scaleY(0.32)',
+                    }}
+                    className="absolute -inset-6 rounded-full border-2 pointer-events-none z-20"
+                  />
+                )}
+
+                {/* CORPS PRINCIPAL DE L'ÉTOILE (BPM + FORME GÉOMÉTRIQUE + ÉCLAIRAGE 3D) */}
                 <div
-                  style={{ width: '86%', height: '86%', borderColor: accentColor }}
-                  className={`relative ${
-                    creator.starShape === 'diamond' ? 'rounded-xl -rotate-45' : 'rounded-full'
-                  } bg-slate-950 border flex items-center justify-center overflow-hidden`}
+                  style={{
+                    background: spaceStyle.starBg,
+                    boxShadow: starFlash
+                      ? `0 0 42px #fde047, 0 0 75px ${accentColor}, inset 0 0 18px #ffffff`
+                      : spaceStyle.starGlow,
+                    animationDuration: `${bpmSeconds}s`,
+                    clipPath:
+                      creator.starShape === 'hexagon'
+                        ? 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)'
+                        : undefined,
+                  }}
+                  className={`bpm-star relative z-10 w-full h-full ${
+                    creator.starShape === 'diamond'
+                      ? 'rounded-2xl rotate-45 scale-[0.88]'
+                      : creator.starShape === 'hexagon'
+                        ? 'rounded-none'
+                        : 'rounded-full'
+                  } flex items-center justify-center group-hover:scale-105 transition-transform duration-300`}
                 >
-                  {hasValidAvatar ? (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={normalizedAvatarUrl}
-                        alt={creator.handle}
-                        onError={() => setAvatarError(true)}
-                        className="w-full h-full object-cover rounded-full"
-                      />
-                      <span
-                        className="absolute inset-0 rounded-full pointer-events-none"
-                        style={{
-                          boxShadow: `inset 0 0 10px ${spaceStyle.starAccent}55`,
-                        }}
-                      />
-                    </>
-                  ) : (
-                    <span className={`text-xs sm:text-sm leading-none font-black tracking-wider ${spaceStyle.starText}`}>
-                      {creator.shortName}
-                    </span>
+                  {/* COURONNE SOLAIRE POINTILLÉE (HORS HEXAGONE/ÉCLIPSE) */}
+                  {creator.starShape !== 'hexagon' && creator.starShape !== 'eclipse' && (
+                    <span
+                      style={{ borderColor: `${accentColor}66` }}
+                      className={`absolute -inset-2 ${
+                        creator.starShape === 'diamond' ? 'rounded-2xl' : 'rounded-full'
+                      } border border-dashed animate-spin pointer-events-none`}
+                    />
                   )}
+                  {creator.starShape === 'double-ring' && (
+                    <span
+                      style={{
+                        width: '136%',
+                        height: '136%',
+                        borderColor: `${accentColor}77`,
+                      }}
+                      className="moon-ring-reverse pointer-events-none"
+                    />
+                  )}
+
+                  {/* CŒUR DE L'ÉTOILE (AVATAR / INITIALES + REFLET 3D FRESNEL) */}
+                  <div
+                    style={{
+                      width: '86%',
+                      height: '86%',
+                      borderColor: accentColor,
+                      clipPath:
+                        creator.starShape === 'hexagon'
+                          ? 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)'
+                          : undefined,
+                    }}
+                    className={`relative ${
+                      creator.starShape === 'diamond'
+                        ? 'rounded-xl -rotate-45'
+                        : creator.starShape === 'hexagon'
+                          ? 'rounded-none'
+                          : 'rounded-full'
+                    } bg-slate-950 border flex items-center justify-center overflow-hidden`}
+                  >
+                    {hasValidAvatar ? (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={normalizedAvatarUrl}
+                          alt={creator.handle}
+                          onError={() => setAvatarError(true)}
+                          className="w-full h-full object-cover"
+                        />
+                        <span
+                          className="absolute inset-0 pointer-events-none"
+                          style={{
+                            background:
+                              'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.22) 0%, transparent 55%)',
+                            boxShadow: `inset 0 0 12px ${spaceStyle.starAccent}66`,
+                          }}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            background:
+                              'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.2) 0%, transparent 60%)',
+                          }}
+                          className="absolute inset-0 pointer-events-none"
+                        />
+                        <span className={`relative z-10 text-xs sm:text-sm leading-none font-black tracking-wider ${spaceStyle.starText}`}>
+                          {creator.shortName}
+                        </span>
+                      </>
+                    )}
+                  </div>
                 </div>
 
-                <span className={`absolute top-full left-1/2 -translate-x-1/2 mt-1.5 px-2 py-0.5 rounded-full bg-slate-950/90 border ${spaceStyle.starBorder} text-[10px] sm:text-xs font-bold text-white whitespace-nowrap shadow-md max-w-[150px] sm:max-w-[200px] flex items-center gap-1.5 pointer-events-none`}>
+                {/* PILULE NOM DU CRÉATEUR (TOUJOURS BIEN DROITE ET CENTRÉE) */}
+                <span className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-0.5 rounded-full bg-slate-950/92 backdrop-blur-md border ${spaceStyle.starBorder} text-[10px] sm:text-xs font-bold text-white whitespace-nowrap shadow-[0_4px_14px_rgba(0,0,0,0.6)] max-w-[150px] sm:max-w-[200px] flex items-center gap-1.5 pointer-events-none`}>
                   <span className="truncate">{creator.handle}</span>
                 </span>
               </button>
@@ -6557,6 +6716,7 @@ export default function OrbitBioPage({
                         { value: 'circle', label: 'Ronde' },
                         { value: 'oval', label: 'Ovale' },
                         { value: 'electron', label: 'Électron' },
+                        { value: 'comet', label: 'Comète' },
                       ]}
                       onChange={(v) => {
                         const chosenShape = v as OrbitShape;
@@ -7196,6 +7356,7 @@ export default function OrbitBioPage({
                   <option value="circle">Ronde</option>
                   <option value="oval">Ovale</option>
                   <option value="electron">Électron</option>
+                  <option value="comet">Comète</option>
                 </select>
               </div>
               <button
