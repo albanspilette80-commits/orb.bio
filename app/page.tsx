@@ -55,10 +55,7 @@ import {
   PlanetTheme,
   OrbitShape,
   SpaceTheme,
-  CreatorStatus,
-  FontStyle,
   StarShape,
-  SoundTone,
   BookingChannel,
   PlanetIconType,
   Planet,
@@ -71,10 +68,7 @@ import {
   INITIAL_PLANETS,
   THEME_STYLES,
   SPACE_THEMES,
-  CREATOR_STATUS_OPTIONS,
-  FONT_STYLE_OPTIONS,
   STAR_SHAPE_OPTIONS,
-  SOUND_TONE_OPTIONS,
   ACCENT_COLOR_PRESETS,
   MAX_PLANET_LINKS,
   MAX_ORBIT_EMOJIS,
@@ -2984,9 +2978,6 @@ export default function OrbitBioPage({
   const hasValidAvatar = Boolean(normalizedAvatarUrl && !avatarError);
   const spaceStyle = SPACE_THEMES[creator.spaceTheme || 'cyber'];
   const accentColor = creator.accentColor || spaceStyle.starAccent;
-  const fontClass =
-    FONT_STYLE_OPTIONS.find((f) => f.value === (creator.fontStyle || 'futuristic'))?.className ||
-    'font-sans';
   const activeNote = notesList.length > 0 ? notesList[noteIndex % notesList.length] : null;
   const bpmSeconds = (60 / Math.max(50, Math.min(180, creator.bpm || 90))).toFixed(3);
 
@@ -3541,7 +3532,7 @@ export default function OrbitBioPage({
       onPointerMove={handleCanvasPointerMove}
       onPointerUp={handleCanvasPointerUp}
       onPointerCancel={handleCanvasPointerUp}
-      className={`${fontClass} min-h-dvh sm:h-dvh sm:overflow-hidden w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none`}
+      className="font-sans min-h-dvh sm:h-dvh sm:overflow-hidden w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none"
       style={{
         background: spaceStyle.pageBg,
       }}
