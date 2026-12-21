@@ -3788,7 +3788,7 @@ export default function OrbitBioPage({
               {isListView ? ui.orbit : ui.list}
             </button>
 
-            {canEdit && (
+            {canEdit && !isFanPreview && (
                 <button
                   type="button"
                   onClick={() => setDrawerMode((m) => (m === 'editor' ? 'none' : 'editor'))}
@@ -3805,7 +3805,7 @@ export default function OrbitBioPage({
                   {ui.edit}
                 </button>
             )}
-            {canViewStats && (
+            {canViewStats && !isFanPreview && (
                 <button
                   type="button"
                   onClick={() => setDrawerMode((m) => (m === 'analytics' ? 'none' : 'analytics'))}
@@ -5490,7 +5490,7 @@ export default function OrbitBioPage({
                 <h2 className="font-bold text-lg text-white mt-1">{creator.handle}</h2>
               </div>
               <div className="flex items-center gap-1.5">
-                {canEdit && (
+                {canEdit && !isFanPreview && (
                   <button
                     type="button"
                     onClick={() => setIsEditingEpk((v) => !v)}
@@ -5838,14 +5838,14 @@ export default function OrbitBioPage({
         />
       )}
 
-      {/* BANDEAU FLOTTANT POUR QUITTER L'APERÇU VISITEUR */}
+      {/* BANDEAU FLOTTANT POUR QUITTER L'APERÇU VISITEUR (BAS CENTRÉ, ZÉRO CHEVAUCHEMENT) */}
       {isFanPreview && (
         <button
           type="button"
           onClick={() => setIsFanPreview(false)}
-          className="fixed top-3 right-3 z-50 px-3 py-1.5 rounded-full bg-cyan-400 text-slate-950 font-extrabold text-xs shadow-[0_0_20px_rgba(34,211,238,0.6)] cursor-pointer"
+          className="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-cyan-400 text-slate-950 font-extrabold text-xs shadow-[0_0_24px_rgba(34,211,238,0.65)] border border-white/60 cursor-pointer whitespace-nowrap"
         >
-          Quitter l’aperçu visiteur
+          ← Quitter l’aperçu fan
         </button>
       )}
 
@@ -6735,38 +6735,42 @@ export default function OrbitBioPage({
                       }
                       className="bg-transparent text-sm font-bold text-white focus:outline-none border-b border-transparent focus:border-cyan-400 w-full min-w-0"
                     />
-                    <div className="flex items-center gap-0.5 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
                         disabled={idx === 0}
-                        onClick={() =>
+                        onClick={(e) => {
+                          e.stopPropagation();
                           setPlanets((prev) => {
-                            if (idx <= 0) return prev;
+                            const curIdx = prev.findIndex((item) => item.id === p.id);
+                            if (curIdx <= 0) return prev;
                             const next = [...prev];
-                            [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                            [next[curIdx - 1], next[curIdx]] = [next[curIdx], next[curIdx - 1]];
                             return harmonizeOrbits(next);
-                          })
-                        }
+                          });
+                        }}
                         title="Monter cette planète"
                         aria-label={`Monter ${p.label}`}
-                        className="px-1.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 disabled:opacity-25 text-slate-200 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded-lg bg-white/10 hover:bg-cyan-500/25 disabled:opacity-25 text-white text-xs font-bold cursor-pointer"
                       >
                         ↑
                       </button>
                       <button
                         type="button"
                         disabled={idx === planets.length - 1}
-                        onClick={() =>
+                        onClick={(e) => {
+                          e.stopPropagation();
                           setPlanets((prev) => {
-                            if (idx >= prev.length - 1) return prev;
+                            const curIdx = prev.findIndex((item) => item.id === p.id);
+                            if (curIdx < 0 || curIdx >= prev.length - 1) return prev;
                             const next = [...prev];
-                            [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+                            [next[curIdx], next[curIdx + 1]] = [next[curIdx + 1], next[curIdx]];
                             return harmonizeOrbits(next);
-                          })
-                        }
+                          });
+                        }}
                         title="Descendre cette planète"
                         aria-label={`Descendre ${p.label}`}
-                        className="px-1.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 disabled:opacity-25 text-slate-200 text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 rounded-lg bg-white/10 hover:bg-cyan-500/25 disabled:opacity-25 text-white text-xs font-bold cursor-pointer"
                       >
                         ↓
                       </button>
@@ -7489,7 +7493,7 @@ export default function OrbitBioPage({
       )}
 
       {/* TIROIR STATISTIQUES AVANCÉES (CRÉATEUR CONNECTÉ OU APERÇU /ABOUT) */}
-      {canViewStats && drawerMode === 'analytics' && (
+      {canViewStats && !isFanPreview && drawerMode === 'analytics' && (
         <aside className="orb-editor-drawer fixed top-16 right-3 left-3 sm:left-auto sm:w-[440px] bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-md border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-cyan-500/25">
             <div className="flex items-center gap-2 min-w-0">
