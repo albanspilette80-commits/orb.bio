@@ -4095,45 +4095,20 @@ export default function OrbitBioPage({
                 {activePlanets.map((planet) => {
                   const rx = (planet.orbitPercent / 100) * 200;
                   const ry = rx * ORBIT_VERTICAL_RATIO[planet.orbitShape];
-                  const cometShift = planet.orbitShape === 'comet' ? rx * 0.32 : 0;
-                  const cx = 200 + cometShift;
+                  const cx = 200 + (planet.orbitShape === 'comet' ? rx * 0.32 : 0);
                   const isHoveredOrbit = hoveredPlanetId === planet.id;
                   const isDimmedOrbit = Boolean(hoveredPlanetId && !isHoveredOrbit);
-                  const dashPattern =
-                    planet.orbitShape === 'electron'
-                      ? '8 4 2 4'
-                      : planet.orbitShape === 'comet'
-                      ? '10 5 3 5'
-                      : planet.orbitShape === 'oval'
-                      ? '6 4'
-                      : '4 5';
-                  const showAstrolabeNodes =
-                    planet.orbitShape === 'oval' ||
-                    planet.orbitShape === 'electron' ||
-                    planet.orbitShape === 'comet';
 
                   return (
                     <g
                       key={`ring-${planet.id}`}
                       transform={`rotate(${planet.orbitTilt} 200 200)`}
                       style={{
-                        opacity: isDimmedOrbit ? 0.38 : 1,
-                        transition: 'opacity 220ms ease',
+                        opacity: isDimmedOrbit ? 0.35 : 1,
+                        transition: 'opacity 200ms ease',
                       }}
                     >
-                      {/* Halo lumineux discret de l'orbite (s'illumine au survol #4) */}
-                      <ellipse
-                        cx={cx}
-                        cy="200"
-                        rx={rx}
-                        ry={ry}
-                        fill="none"
-                        stroke={isHoveredOrbit ? '#e0f2fe' : '#e2e8f0'}
-                        strokeOpacity={isHoveredOrbit ? '0.32' : '0.11'}
-                        strokeWidth={isHoveredOrbit ? '6' : '3.5'}
-                        vectorEffect="non-scaling-stroke"
-                      />
-                      {/* Tracé principal 3D (#1) + flux d'énergie continu (#2) */}
+                      {/* Fil de lumière continu 3D (ultra-léger, 0 tirets/points) */}
                       <ellipse
                         cx={cx}
                         cy="200"
@@ -4141,43 +4116,21 @@ export default function OrbitBioPage({
                         ry={ry}
                         fill="none"
                         stroke={isHoveredOrbit ? 'url(#orbit-depth-grad-active)' : 'url(#orbit-depth-grad)'}
-                        strokeWidth={isHoveredOrbit ? '1.8' : '1.25'}
+                        strokeWidth={isHoveredOrbit ? '1.75' : '1.1'}
                         vectorEffect="non-scaling-stroke"
-                        strokeDasharray={dashPattern}
-                        className="orbit-dash-flow"
                       />
-                      {/* Arc lumineux stellaire subtil */}
-                      <ellipse
-                        cx={cx}
-                        cy="200"
-                        rx={rx}
-                        ry={ry}
-                        fill="none"
-                        stroke="#ffffff"
-                        strokeOpacity={isHoveredOrbit ? '0.78' : '0.45'}
-                        strokeWidth={isHoveredOrbit ? '2' : '1.5'}
-                        strokeLinecap="round"
-                        vectorEffect="non-scaling-stroke"
-                        strokeDasharray="22 340"
-                      />
-                      {/* #3 Nœuds d'astrolabe (périhélie / aphélie) */}
-                      {showAstrolabeNodes && (
-                        <>
-                          <circle
-                            cx={cx - rx}
-                            cy="200"
-                            r={isHoveredOrbit ? '2.2' : '1.6'}
-                            fill="#f8fafc"
-                            fillOpacity={isHoveredOrbit ? '0.95' : '0.68'}
-                          />
-                          <circle
-                            cx={cx + rx}
-                            cy="200"
-                            r={isHoveredOrbit ? '2.2' : '1.6'}
-                            fill="#f8fafc"
-                            fillOpacity={isHoveredOrbit ? '0.95' : '0.68'}
-                          />
-                        </>
+                      {isHoveredOrbit && (
+                        <ellipse
+                          cx={cx}
+                          cy="200"
+                          rx={rx}
+                          ry={ry}
+                          fill="none"
+                          stroke="#e0f2fe"
+                          strokeOpacity="0.28"
+                          strokeWidth="5"
+                          vectorEffect="non-scaling-stroke"
+                        />
                       )}
                     </g>
                   );
@@ -4228,9 +4181,7 @@ export default function OrbitBioPage({
                       top: '50%',
                       willChange: 'transform',
                     }}
-                    className={`absolute w-9 h-9 sm:w-10 sm:h-10 z-20 group cursor-pointer focus:outline-none touch-manipulation transition-opacity duration-300 ${
-                      hasFeaturedPlanet && !planet.isFeatured ? 'opacity-85' : 'opacity-100'
-                    }`}
+                    className="absolute w-9 h-9 sm:w-10 sm:h-10 z-20 group cursor-pointer focus:outline-none touch-manipulation opacity-100"
                   >
                     <div
                       style={
@@ -4242,7 +4193,7 @@ export default function OrbitBioPage({
                             }
                           : {
                               background: style.sphereBg,
-                              boxShadow: `${style.glow}, inset -6px -7px 12px rgba(2,6,23,0.62), inset 3px 3px 6px rgba(255,255,255,0.42)`,
+                              boxShadow: style.glow,
                             }
                       }
                       className="relative w-full h-full rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-115 group-active:scale-95"
@@ -4557,39 +4508,26 @@ export default function OrbitBioPage({
                       ? `0 0 42px #fde047, 0 0 75px ${accentColor}, inset 0 0 18px #ffffff`
                       : spaceStyle.starGlow,
                     animationDuration: `${bpmSeconds}s`,
-                    clipPath:
-                      creator.starShape === 'hexagon'
-                        ? 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)'
-                        : creator.starShape === 'nova-star'
-                          ? 'polygon(50% 0%, 62% 28%, 92% 16%, 74% 44%, 100% 58%, 70% 66%, 80% 96%, 50% 78%, 20% 96%, 30% 66%, 0% 58%, 26% 44%, 8% 16%, 38% 28%)'
-                          : undefined,
                   }}
                   className={`bpm-star relative z-10 w-full h-full ${
-                    creator.starShape === 'diamond'
-                      ? 'rounded-2xl rotate-45 scale-[0.88]'
-                      : creator.starShape === 'hexagon' || creator.starShape === 'nova-star'
-                        ? 'rounded-none'
-                        : 'rounded-full'
+                    creator.starShape === 'diamond' ? 'rounded-2xl rotate-45 scale-[0.88]' : 'rounded-full'
                   } ring-1 ring-white/30 flex items-center justify-center group-hover:scale-105 transition-transform duration-300`}
                 >
                   {/* COURONNE SOLAIRE POINTILLÉE + MICRO-ÉTOILE COMPAGNE */}
-                  {creator.starShape !== 'hexagon' &&
-                    creator.starShape !== 'eclipse' &&
-                    creator.starShape !== 'nova-star' &&
-                    creator.starShape !== 'blackhole' && (
+                  {creator.starShape !== 'eclipse' && creator.starShape !== 'blackhole' && (
+                    <span
+                      style={{ borderColor: `${accentColor}70` }}
+                      className={`absolute -inset-2 ${
+                        creator.starShape === 'diamond' ? 'rounded-2xl' : 'rounded-full'
+                      } border border-dashed animate-spin pointer-events-none`}
+                    >
                       <span
-                        style={{ borderColor: `${accentColor}70` }}
-                        className={`absolute -inset-2 ${
-                          creator.starShape === 'diamond' ? 'rounded-2xl' : 'rounded-full'
-                        } border border-dashed animate-spin pointer-events-none`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          style={{ backgroundColor: '#ffffff', boxShadow: `0 0 6px ${accentColor}` }}
-                          className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full"
-                        />
-                      </span>
-                    )}
+                        aria-hidden="true"
+                        style={{ backgroundColor: '#ffffff', boxShadow: `0 0 6px ${accentColor}` }}
+                        className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full"
+                      />
+                    </span>
+                  )}
                   {creator.starShape === 'double-ring' && (
                     <span
                       style={{
@@ -4607,19 +4545,9 @@ export default function OrbitBioPage({
                       width: '86%',
                       height: '86%',
                       borderColor: accentColor,
-                      clipPath:
-                        creator.starShape === 'hexagon'
-                          ? 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)'
-                          : creator.starShape === 'nova-star'
-                            ? 'polygon(50% 0%, 62% 28%, 92% 16%, 74% 44%, 100% 58%, 70% 66%, 80% 96%, 50% 78%, 20% 96%, 30% 66%, 0% 58%, 26% 44%, 8% 16%, 38% 28%)'
-                            : undefined,
                     }}
                     className={`relative ${
-                      creator.starShape === 'diamond'
-                        ? 'rounded-xl -rotate-45'
-                        : creator.starShape === 'hexagon' || creator.starShape === 'nova-star'
-                          ? 'rounded-none'
-                          : 'rounded-full'
+                      creator.starShape === 'diamond' ? 'rounded-xl -rotate-45' : 'rounded-full'
                     } bg-slate-950 border flex items-center justify-center overflow-hidden`}
                   >
                     {hasValidAvatar ? (

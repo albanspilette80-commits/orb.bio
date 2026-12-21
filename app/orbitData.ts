@@ -215,13 +215,11 @@ export type StarShape =
   | 'circle'
   | 'double-ring'
   | 'diamond'
-  | 'hexagon'
   | 'pulsar'
   | 'eclipse'
   | 'supernova'
   | 'saturn'
   | 'blackhole'
-  | 'nova-star'
   | 'gyroscope'
   | 'portal';
 export type SoundTone = 'crystalline' | 'deep' | 'warm';
@@ -236,13 +234,11 @@ export const STAR_SHAPE_OPTIONS: { value: StarShape; label: string }[] = [
   { value: 'circle', label: 'Cercle Classique' },
   { value: 'double-ring', label: 'Double Anneau' },
   { value: 'diamond', label: 'Losange Néon' },
-  { value: 'hexagon', label: 'Prisme Hexagonal' },
   { value: 'pulsar', label: 'Pulsar Rayonnant' },
   { value: 'eclipse', label: 'Éclipse Solaire' },
   { value: 'supernova', label: 'Supernova (Rayons)' },
   { value: 'saturn', label: 'Anneau Saturne' },
   { value: 'blackhole', label: 'Trou Noir' },
-  { value: 'nova-star', label: 'Étoile 8 Branches' },
   { value: 'gyroscope', label: 'Gyroscope 3D' },
   { value: 'portal', label: 'Portail Vortex' },
 ];

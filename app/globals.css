@@ -89,20 +89,6 @@ a:focus-visible {
   animation: star-flare-twinkle 3.2s ease-in-out infinite;
 }
 
-/* Flux d'énergie subtil qui glisse sur les pointillés des orbites */
-@keyframes orbit-dash-stream {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: -120;
-  }
-}
-
-.orbit-dash-flow {
-  animation: orbit-dash-stream 24s linear infinite;
-}
-
 @keyframes star-vortex-spin {
   from {
     transform: rotate(0deg);
