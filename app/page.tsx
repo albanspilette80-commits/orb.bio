@@ -5796,7 +5796,7 @@ export default function OrbitBioPage({
 
       {/* TIROIR ÉDITEUR COMPLET (CRÉATEUR CONNECTÉ OU ?admin=1) */}
       {canEdit && drawerMode === 'editor' && (
-        <aside className="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
+        <aside className="orb-editor-drawer fixed top-16 right-3 left-3 sm:left-auto sm:w-[420px] bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-cyan-500/25">
             <div className="flex items-center gap-2 min-w-0">
               <h2 className="font-bold text-sm text-white truncate">{ui.editorTitle}</h2>
