@@ -2,8 +2,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Mentions légales, Confidentialité & CGU — ORB',
-  description: 'Informations légales, protection des données (RGPD) et conditions générales d’utilisation de ORB.',
+  title: 'Mentions légales, Confidentialité & CGV — ORB',
+  description: 'Informations légales, protection des données (RGPD) et conditions générales d’utilisation et de vente de ORB.',
 };
 
 export default function LegalPage() {
@@ -12,10 +12,10 @@ export default function LegalPage() {
       <div className="w-full max-w-2xl space-y-6">
         <div className="flex items-center justify-between gap-3 border-b border-cyan-500/25 pb-4">
           <h1 className="text-xl sm:text-2xl font-extrabold text-white">
-            Mentions légales, Confidentialité &amp; CGU
+            Mentions légales, Confidentialité &amp; CGV
           </h1>
           <Link
-            href="/"
+            href="/about"
             className="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition shrink-0"
           >
             ← Retour
@@ -29,7 +29,9 @@ export default function LegalPage() {
           <p className="text-xs text-slate-200 leading-relaxed">
             <strong>ORB</strong> est une plateforme interactive de pages créateurs en orbite.
             Contact : <span className="font-mono text-cyan-200">contact@orb.bio</span>.
-            L’application est hébergée sur Vercel Inc. et les données sont stockées sur Supabase (région Europe — eu-west-3).
+          </p>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            L’application est hébergée par <strong>Vercel Inc.</strong> (San Francisco, CA, USA) et les bases de données ainsi que les médias sont stockés via <strong>Supabase</strong> (région Europe — <span className="font-mono">eu-west-3</span>, Paris). Les paiements sont traités de manière sécurisée par <strong>Stripe</strong>.
           </p>
         </section>
 
@@ -38,20 +40,33 @@ export default function LegalPage() {
             2. Protection des données personnelles (RGPD)
           </h2>
           <p className="text-xs text-slate-200 leading-relaxed">
-            Les données collectées (adresse email lors de la création de compte, inscription à la liste de lancement d’un créateur, demandes de booking, médias uploadés et statistiques anonymisées de clics) sont utilisées uniquement pour fournir le service ORB. Aucune donnée n’est vendue à des tiers.
+            Les données collectées (adresse email lors de la création de compte, inscription à la liste d’un créateur, demandes de booking, médias uploadés et statistiques anonymisées de clics) sont utilisées exclusivement pour fournir le service ORB. Aucune donnée personnelle n’est vendue ni cédée à des tiers.
           </p>
           <p className="text-xs text-slate-300 leading-relaxed">
-            Conformément au RGPD, tu peux demander l’accès, la rectification ou la suppression définitive de ton compte et de tes données à tout moment en écrivant à{' '}
+            Conformément au RGPD, tu peux supprimer définitivement ton compte, ta page, tes médias et toutes tes données en <strong>1 clic depuis le menu de ton Étoile</strong>, ou exercer tes droits d’accès et de rectification en écrivant à{' '}
             <span className="font-mono text-cyan-200">contact@orb.bio</span>.
           </p>
         </section>
 
         <section className="rounded-2xl bg-slate-900/75 border border-white/10 p-5 space-y-2">
           <h2 className="text-sm font-bold text-cyan-300 uppercase tracking-wider">
-            3. Conditions d’utilisation &amp; Abonnement ORB PRO
+            3. Conditions d’utilisation &amp; Abonnement ORB PRO (CGU / CGV)
           </h2>
           <p className="text-xs text-slate-200 leading-relaxed">
-            Chaque compte créateur bénéficie gratuitement d’une page ORB (1 page max par compte). L’offre <strong>ORB PRO</strong> (6 € / mois, sans engagement, avec période d’essai gratuite de 30 jours) débloque les outils avancés (planètes illimitées, 6 liens/planète, Boutique XXL, Analytics 7 jours, export CSV, EPK, Booking et médias). À l’expiration de l’essai ou d’un abonnement, toutes les données et statistiques restent conservées.
+            Chaque créateur bénéficie gratuitement d’une page ORB (sans carte bancaire requise). L’offre <strong>ORB PRO</strong> est proposée à <strong>6 € / mois</strong> ou <strong>49 € / an</strong> (0 % de commission, sans engagement, avec 30 jours d’essai gratuit) et débloque les outils avancés (planètes illimitées, 6 liens/planète, Boutique XXL, Analytics 7 jours, export CSV, EPK, Booking, Contact .vcf, Carte QR et médias).
+          </p>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            L’abonnement peut être résilié à tout moment en 1 clic. À l’expiration de l’essai ou d’un abonnement, la page repasse automatiquement en version gratuite tout en conservant l’intégralité des données et statistiques.
+          </p>
+        </section>
+
+        <section className="rounded-2xl bg-slate-900/75 border border-white/10 p-5 space-y-2">
+          <h2 className="text-sm font-bold text-cyan-300 uppercase tracking-wider">
+            4. Contenus &amp; Responsabilité
+          </h2>
+          <p className="text-xs text-slate-200 leading-relaxed">
+            Chaque créateur reste pleinement propriétaire et responsable des liens, textes, images, extraits audio et contenus publiés sur sa page ORB. Tout contenu illicite ou portant atteinte aux droits de tiers peut être signalé à{' '}
+            <span className="font-mono text-cyan-200">contact@orb.bio</span>.
           </p>
         </section>
       </div>
