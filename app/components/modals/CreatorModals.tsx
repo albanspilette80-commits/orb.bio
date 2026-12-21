@@ -72,6 +72,7 @@ export function CreatorModals({ ctx }: { ctx: Record<string, unknown> }) {
     setBotHoneypot,
     triggerToast,
     isPageOwner,
+    isFanPreview,
     handleSignOut,
     handleDowngradeToFree,
     handleDeleteAccount,
@@ -364,7 +365,7 @@ export function CreatorModals({ ctx }: { ctx: Record<string, unknown> }) {
               </button>
             </div>
 
-            {authUser && isPageOwner && (
+            {authUser && isPageOwner && !isFanPreview && (
               <div className="pt-3 border-t border-white/10 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
