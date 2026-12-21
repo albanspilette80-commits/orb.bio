@@ -442,37 +442,45 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                           )}
 
                           {planet.theme === 'royal' && (
-                            <>
+                            <span
+                              style={{
+                                width: '158%',
+                                height: '158%',
+                                borderStyle: 'solid',
+                                borderColor: 'rgba(216, 180, 254, 0.45)',
+                                boxShadow: '0 0 8px rgba(192, 132, 252, 0.3)',
+                              }}
+                              className="moon-ring"
+                            >
                               <span
-                                aria-hidden="true"
                                 style={{
-                                  transform: 'rotate(-24deg) scaleY(0.34)',
-                                  borderColor: 'rgba(232, 121, 249, 0.82)',
-                                  boxShadow: '0 0 12px rgba(192, 132, 252, 0.65)',
+                                  background: 'radial-gradient(circle at 30% 30%, #ffffff 0%, #f0abfc 45%, #7c3aed 100%)',
+                                  boxShadow: '0 0 10px #e879f9, 0 0 4px #ffffff',
                                 }}
-                                className="absolute -inset-3 rounded-full border-[1.5px] pointer-events-none"
+                                className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full"
                               />
-                              <span
-                                aria-hidden="true"
-                                style={{
-                                  transform: 'rotate(-24deg) scaleY(0.34)',
-                                  borderColor: 'rgba(245, 208, 254, 0.5)',
-                                }}
-                                className="absolute -inset-4.5 rounded-full border pointer-events-none"
-                              />
-                            </>
+                            </span>
                           )}
 
                           {planet.theme === 'cyber' && (
                             <span
-                              aria-hidden="true"
                               style={{
-                                transform: 'rotate(22deg) scaleY(0.34)',
-                                borderColor: 'rgba(56, 189, 248, 0.85)',
-                                boxShadow: '0 0 10px rgba(56, 189, 248, 0.6)',
+                                width: '152%',
+                                height: '152%',
+                                borderStyle: 'solid',
+                                borderColor: 'rgba(56, 189, 248, 0.42)',
+                                boxShadow: '0 0 8px rgba(56, 189, 248, 0.25)',
                               }}
-                              className="absolute -inset-3 rounded-full border-[1.5px] pointer-events-none"
-                            />
+                              className="moon-ring-reverse"
+                            >
+                              <span
+                                style={{
+                                  background: 'radial-gradient(circle at 30% 30%, #ffffff 0%, #7dd3fc 50%, #0284c7 100%)',
+                                  boxShadow: '0 0 8px #38bdf8, 0 0 4px #ffffff',
+                                }}
+                                className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full"
+                              />
+                            </span>
                           )}
 
                           {planet.theme === 'vinyl' && (
@@ -491,23 +499,39 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                             <span
                               aria-hidden="true"
                               style={{
-                                boxShadow: 'inset 4px 0 8px -1px #ffffff, -3px 0 16px rgba(249,115,22,0.95), 0 0 10px rgba(254,240,138,0.75)',
-                                animationDuration: '11s',
+                                boxShadow: 'inset 2px 0 3px 0 #ffffff, -1.5px 0 8px rgba(249,115,22,0.98), 0 0 4px rgba(254,240,138,0.9)',
+                                animationDuration: '12s',
                               }}
-                              className="absolute -inset-1 rounded-full border-[1.5px] border-amber-200/90 animate-spin pointer-events-none"
+                              className="absolute -inset-[2px] rounded-full border border-amber-100/95 animate-spin pointer-events-none"
                             />
                           )}
 
                           {planet.theme === 'crimson' && (
                             <span
-                              aria-hidden="true"
                               style={{
-                                transform: 'rotate(-26deg) scaleY(0.34)',
-                                borderColor: 'rgba(251, 113, 133, 0.85)',
-                                boxShadow: '0 0 12px rgba(244, 63, 94, 0.65)',
+                                width: '162%',
+                                height: '162%',
+                                borderStyle: 'solid',
+                                borderColor: 'rgba(251, 113, 133, 0.42)',
+                                boxShadow: '0 0 8px rgba(244, 63, 94, 0.25)',
                               }}
-                              className="absolute -inset-3 rounded-full border-[1.5px] pointer-events-none"
-                            />
+                              className="moon-ring-fast"
+                            >
+                              <span
+                                style={{
+                                  background: 'radial-gradient(circle at 30% 30%, #ffffff 0%, #fda4af 45%, #e11d48 100%)',
+                                  boxShadow: '0 0 8px #fb7185, 0 0 3px #ffffff',
+                                }}
+                                className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full"
+                              />
+                              <span
+                                style={{
+                                  background: 'radial-gradient(circle at 30% 30%, #ffe4e6 0%, #fb7185 50%, #9f1239 100%)',
+                                  boxShadow: '0 0 8px #f43f5e',
+                                }}
+                                className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full"
+                              />
+                            </span>
                           )}
 
                           {planet.theme === 'prism' && (
