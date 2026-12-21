@@ -1624,17 +1624,18 @@ export default function OrbitBioPage({
     });
   }, [authUser, isPageOwner, pageSlug]);
 
-  // Proposition automatique du mois PRO gratuit après 10 minutes (600s) passées sur le site
+  // Proposition automatique du mois PRO gratuit après 20 minutes (1200s) d'utilisation depuis la connexion
   useEffect(() => {
     if (!authUser || !isPageOwner || hasProAccess || pagePlan !== 'free') return;
+    const secKey = `orb-site-seconds-${pageSlug}`;
     const timer = window.setInterval(() => {
       if (document.hidden) return;
       try {
         if (window.localStorage.getItem(`orb-trial-offered-${pageSlug}`) === '1') return;
-        const prevSec = parseInt(window.localStorage.getItem('orb-site-seconds') || '0', 10) || 0;
+        const prevSec = parseInt(window.localStorage.getItem(secKey) || '0', 10) || 0;
         const nextSec = prevSec + 15;
-        window.localStorage.setItem('orb-site-seconds', String(nextSec));
-        if (nextSec >= 600) {
+        window.localStorage.setItem(secKey, String(nextSec));
+        if (nextSec >= 1200) {
           window.localStorage.setItem(`orb-trial-offered-${pageSlug}`, '1');
           setProModalMode('trial-offer');
         }

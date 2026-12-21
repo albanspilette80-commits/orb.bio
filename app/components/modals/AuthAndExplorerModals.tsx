@@ -31,7 +31,7 @@ import {
   detectMusicPlatform,
   isBoutiquePlanet,
 } from '../../lib/mediaEmbed';
-import { uploadOrbMedia } from '../../lib/supabase';
+import { dismissProBanner, uploadOrbMedia } from '../../lib/supabase';
 
 export function AuthAndExplorerModals({ ctx }: { ctx: Record<string, unknown> }) {
   const {
@@ -985,9 +985,14 @@ export function AuthAndExplorerModals({ ctx }: { ctx: Record<string, unknown> })
       {proModalMode !== 'none' && (
         <div
           onClick={() => {
-            if (proModalMode === 'trial-offer') dismissProBanner(pageSlug, 'offer');
-            else dismissProBanner(pageSlug, 'expired');
+            const curMode = proModalMode;
             setProModalMode('none');
+            try {
+              if (curMode === 'trial-offer') dismissProBanner(pageSlug, 'offer');
+              else dismissProBanner(pageSlug, 'expired');
+            } catch {
+              // Ignore
+            }
           }}
           className="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4"
         >
@@ -1015,11 +1020,17 @@ export function AuthAndExplorerModals({ ctx }: { ctx: Record<string, unknown> })
               <button
                 type="button"
                 onClick={() => {
-                  if (proModalMode === 'trial-offer') dismissProBanner(pageSlug, 'offer');
-                  else dismissProBanner(pageSlug, 'expired');
+                  const curMode = proModalMode;
                   setProModalMode('none');
+                  try {
+                    if (curMode === 'trial-offer') dismissProBanner(pageSlug, 'offer');
+                    else dismissProBanner(pageSlug, 'expired');
+                  } catch {
+                    // Ignore
+                  }
                 }}
-                className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer shrink-0"
+                aria-label="Fermer"
+                className="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-cyan-100 text-xs font-bold cursor-pointer shrink-0"
               >
                 ✕
               </button>
