@@ -224,7 +224,6 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                 <span className="text-xs font-bold tracking-wide text-white">
                   Modèles prêts à l’emploi
                 </span>
-                <span className="text-[10px] text-cyan-300/80 font-mono">1 clic</span>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {([
