@@ -1495,6 +1495,8 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                     );
                   })()}
 
+                  {hasProAccess ? (
+                    <>
                   <div className="rounded-xl bg-slate-950/75 border border-amber-400/35 p-2 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold tracking-wide text-white">
@@ -1782,6 +1784,30 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                       />
                     </div>
                   </div>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openProUpgrade(
+                          'Débloque Compte à rebours, Pré-enregistrement, Galerie 10 photos, Signal Pulsar, Booking et Code Éclipse avec ORB PRO.'
+                        )
+                      }
+                      className="w-full text-left rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/40 p-2.5 space-y-1 transition cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-amber-200">
+                          🔒 Outils avancés ORB PRO
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">
+                          30j offerts
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-slate-300 leading-snug">
+                        Compte à rebours · Pré-enregistrement · Galerie 10 photos · Signal Pulsar · Booking · Code Éclipse
+                      </p>
+                    </button>
+                  )}
                 </div>
                 );
               })}
