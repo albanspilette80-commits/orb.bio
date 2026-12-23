@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Chakra_Petch, Geist_Mono } from "next/font/google";
+import { AutoTranslateProvider } from "./components/ui/AutoTranslateProvider";
 import "./globals.css";
 
 const chakraPetch = Chakra_Petch({
@@ -34,7 +35,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="fr"
       className={`${chakraPetch.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className={`${chakraPetch.className} min-h-full flex flex-col`}>{children}</body>
+      <body className={`${chakraPetch.className} min-h-full flex flex-col`}>
+        <AutoTranslateProvider />
+        {children}
+      </body>
     </html>
   );
 }
