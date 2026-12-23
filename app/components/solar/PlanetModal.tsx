@@ -319,7 +319,7 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
               );
             })()}
             {selectedPlanet.isBooking && (
-              isPageOwner && !isFanPreview ? (
+              canEdit ? (
                 <div className="rounded-2xl bg-slate-900/80 border border-cyan-400/30 px-3 py-2 flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-white truncate">Booking actif</span>
                   <span className="text-[11px] text-cyan-300 truncate">
