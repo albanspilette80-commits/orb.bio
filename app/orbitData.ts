@@ -198,18 +198,6 @@ export interface CreatorEpk {
 
 export type CreatorStatus = 'none' | 'tour' | 'drop' | 'studio' | 'booking';
 
-export const CREATOR_STATUS_OPTIONS: {
-  value: CreatorStatus;
-  label: string;
-  dotColor: string;
-}[] = [
-  { value: 'none', label: 'Statut: Aucun', dotColor: '' },
-  { value: 'tour', label: 'En tournée / Dispo', dotColor: '#34d399' },
-  { value: 'drop', label: 'Nouveau son sorti', dotColor: '#f43f5e' },
-  { value: 'studio', label: 'En studio', dotColor: '#c084fc' },
-  { value: 'booking', label: 'Bookable / Collabs', dotColor: '#fbbf24' },
-];
-
 export type FontStyle = 'futuristic' | 'editorial' | 'street';
 export type StarShape =
   | 'circle'
@@ -224,12 +212,6 @@ export type StarShape =
   | 'portal';
 export type SoundTone = 'crystalline' | 'deep' | 'warm';
 
-export const FONT_STYLE_OPTIONS: { value: FontStyle; label: string; className: string }[] = [
-  { value: 'futuristic', label: 'Futuriste (Sans)', className: 'font-sans' },
-  { value: 'editorial', label: 'Éditorial (Serif)', className: 'font-serif' },
-  { value: 'street', label: 'Brut / Street (Mono)', className: 'font-mono' },
-];
-
 export const STAR_SHAPE_OPTIONS: { value: StarShape; label: string }[] = [
   { value: 'circle', label: 'Cercle Classique' },
   { value: 'double-ring', label: 'Double Anneau' },
@@ -241,12 +223,6 @@ export const STAR_SHAPE_OPTIONS: { value: StarShape; label: string }[] = [
   { value: 'blackhole', label: 'Trou Noir' },
   { value: 'gyroscope', label: 'Gyroscope 3D' },
   { value: 'portal', label: 'Portail Vortex' },
-];
-
-export const SOUND_TONE_OPTIONS: { value: SoundTone; label: string }[] = [
-  { value: 'crystalline', label: 'Cristallin (Pop)' },
-  { value: 'deep', label: 'Grave (Rap / Techno)' },
-  { value: 'warm', label: 'Chaud (Ambient)' },
 ];
 
 export const ACCENT_COLOR_PRESETS = [

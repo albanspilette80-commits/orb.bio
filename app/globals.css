@@ -28,6 +28,8 @@ body {
   background: var(--background);
   color: var(--foreground);
   -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Micro-interactions tactiles "ressort / boule en caoutchouc" GPU pur (0 coût JS, 60/120fps) */
