@@ -471,9 +471,9 @@ export const THEME_STYLES: Record<
     badgeColor: '#34d399',
   },
   eclipse: {
-    sphereBg: 'radial-gradient(circle at 50% 50%, #000000 0%, #000000 76%, #ea580c 88%, #fef08a 95%, #ffffff 100%)',
-    glow: '0 0 0 1.5px rgba(255, 255, 255, 0.96), 0 0 8px rgba(254, 240, 138, 0.95), 0 0 18px rgba(249, 115, 22, 0.98), inset 0 0 6px #000000',
-    borderClass: 'border-white',
+    sphereBg: 'radial-gradient(circle at 40% 40%, #09090b 0%, #09090b 64%, #ea580c 92%, #fff7ed 100%)',
+    glow: '0 0 22px rgba(251, 146, 60, 0.9), 0 0 7px rgba(255, 237, 213, 0.85)',
+    borderClass: 'border-orange-400/70',
     label: 'Éclipse',
     badgeColor: '#fb923c',
   },
