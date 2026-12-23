@@ -246,31 +246,6 @@ a:focus-visible {
     animation: none !important;
   }
 }
-
-/* Optimisation fluidité maximale sur mobile (60fps natif, 0 repaint CPU) */
-.planet-orb-btn {
-  contain: layout style;
-}
-
-@media (max-width: 767px) {
-  .backdrop-blur-xl,
-  .backdrop-blur-md,
-  .backdrop-blur-sm {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-  .blur-3xl,
-  .blur-2xl {
-    filter: none !important;
-  }
-  .nebula-breath,
-  .holo-shimmer {
-    animation: none !important;
-  }
-  .capsule-breath {
-    animation: none !important;
-  }
-}
 .capsule-breath { animation: capsuleBreath 6s ease-in-out infinite; }
 .audio-marquee { display: inline-flex; white-space: nowrap; animation: audioMarquee 10s linear infinite; }
 .eq-bar { animation: eqBounce 0.75s ease-in-out infinite; transform-origin: bottom; }
