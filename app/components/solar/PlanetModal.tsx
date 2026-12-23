@@ -343,39 +343,68 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                 <span>↗</span>
               </a>
             )}
-            {selectedPlanet.galleryImages && selectedPlanet.galleryImages.filter(Boolean).length > 0 && (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[10px] text-cyan-300/80 font-mono uppercase">
-                  <span>Galerie</span>
-                  <span>{selectedPlanet.galleryImages.filter(Boolean).length} visuels · glisser →</span>
+            {selectedPlanet.galleryImages && selectedPlanet.galleryImages.filter(Boolean).length > 0 && (() => {
+              const validImgs = selectedPlanet.galleryImages.filter(Boolean);
+              const scrollGallery = (dir: -1 | 1) => {
+                const track = document.getElementById(`planet-gallery-track-${selectedPlanet.id}`);
+                if (track) track.scrollBy({ left: dir * 280, behavior: 'smooth' });
+              };
+              return (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px] text-cyan-300/80 font-mono uppercase">
+                    <span>Galerie · {validImgs.length} visuel{validImgs.length > 1 ? 's' : ''}</span>
+                    {validImgs.length > 1 && (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => scrollGallery(-1)}
+                          aria-label="Image précédente"
+                          className="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-cyan-500/25 text-white text-xs font-bold cursor-pointer"
+                        >
+                          ‹
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollGallery(1)}
+                          aria-label="Image suivante"
+                          className="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-cyan-500/25 text-white text-xs font-bold cursor-pointer"
+                        >
+                          ›
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <div
+                    id={`planet-gallery-track-${selectedPlanet.id}`}
+                    className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 no-scrollbar scroll-smooth"
+                  >
+                    {validImgs.map((imgUrl, gIdx) => {
+                      const safeImg = ensureSafeUrl(imgUrl);
+                      return (
+                        <a
+                          key={`gal-img-${gIdx}`}
+                          href={safeImg}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Ouvrir en pleine définition"
+                          className="snap-center shrink-0 w-64 sm:w-72 h-48 sm:h-52 rounded-2xl overflow-hidden border border-white/15 bg-slate-950 block"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={safeImg}
+                            alt={`${selectedPlanet.label} ${gIdx + 1}`}
+                            loading="eager"
+                            decoding="sync"
+                            fetchPriority="high"
+                            className="w-full h-full object-cover"
+                          />
+                        </a>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 no-scrollbar">
-                  {selectedPlanet.galleryImages.filter(Boolean).map((imgUrl, gIdx) => {
-                    const safeImg = ensureSafeUrl(imgUrl);
-                    return (
-                      <a
-                        key={`gal-img-${gIdx}`}
-                        href={safeImg}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title="Ouvrir en pleine définition"
-                        className="snap-center shrink-0 w-64 sm:w-72 h-48 sm:h-52 rounded-2xl overflow-hidden border border-white/15 bg-slate-950 block"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={safeImg}
-                          alt={`${selectedPlanet.label} ${gIdx + 1}`}
-                          loading="eager"
-                          decoding="sync"
-                          fetchPriority="high"
-                          className="w-full h-full object-cover"
-                        />
-                      </a>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+              );
+            })()}
 
             <div className="space-y-2">
               {getPlanetLinks(selectedPlanet).map((lnk, linkIdx) => {

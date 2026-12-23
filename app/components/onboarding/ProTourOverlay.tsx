@@ -24,7 +24,7 @@ export function ProTourOverlay({
             pos: 'bottom',
             badge: 'PRO 1 / 5 · Éditeur Illimité',
             title: 'Planètes illimitées, 6 liens & Galerie',
-            body: 'Dans « Éditer », crée autant de planètes que tu veux, ajoute jusqu’à 6 liens (avec badges Spotify/Apple/Deezer), un bouton Pré-enregistrement et une Galerie swipeable 5 photos.',
+            body: 'Dans « Éditer », crée autant de planètes que tu veux, ajoute jusqu’à 6 liens (avec badges Spotify/Apple/Deezer), un bouton Pré-enregistrement et une Galerie swipeable 10 photos.',
           },
           {
             pos: 'top',
