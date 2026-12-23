@@ -524,7 +524,7 @@ export default function OrbitBioPage({
     let resizeTimer = 0;
 
     const isMobile = width < 640;
-    const starCount = isMobile ? 50 : 90;
+    const starCount = isMobile ? 28 : 80;
     const stars = Array.from({ length: starCount }, (_, idx) => {
       const isNear = idx % 3 === 0;
       return {
@@ -544,7 +544,7 @@ export default function OrbitBioPage({
       const prevW = width || 1;
       const prevH = height || 1;
       const isMob = window.innerWidth < 640;
-      const dpr = Math.min(window.devicePixelRatio || 1, isMob ? 1.5 : 2);
+      const dpr = isMob ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.round(width * dpr);
@@ -578,8 +578,14 @@ export default function OrbitBioPage({
     let shootingStar: { x: number; y: number; vx: number; vy: number; life: number; maxLife: number } | null = null;
     let nextShootAt = performance.now() + 5000 + Math.random() * 5000;
 
+    let starFrameTick = 0;
     const renderStars = () => {
       if (typeof document !== 'undefined' && document.hidden) {
+        animId = requestAnimationFrame(renderStars);
+        return;
+      }
+      starFrameTick += 1;
+      if (isMobile && starFrameTick % 3 !== 0) {
         animId = requestAnimationFrame(renderStars);
         return;
       }

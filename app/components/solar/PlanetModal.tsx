@@ -393,9 +393,8 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                           <img
                             src={safeImg}
                             alt={`${selectedPlanet.label} ${gIdx + 1}`}
-                            loading="eager"
-                            decoding="sync"
-                            fetchPriority="high"
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         </a>

@@ -246,6 +246,15 @@ a:focus-visible {
     animation: none !important;
   }
 }
+
+/* Optimisation fluidité mobile (réduit le coût GPU des flous multiples sans changer le design) */
+@media (max-width: 767px) {
+  .backdrop-blur-xl,
+  .backdrop-blur-md {
+    -webkit-backdrop-filter: blur(4px) !important;
+    backdrop-filter: blur(4px) !important;
+  }
+}
 .capsule-breath { animation: capsuleBreath 6s ease-in-out infinite; }
 .audio-marquee { display: inline-flex; white-space: nowrap; animation: audioMarquee 10s linear infinite; }
 .eq-bar { animation: eqBounce 0.75s ease-in-out infinite; transform-origin: bottom; }

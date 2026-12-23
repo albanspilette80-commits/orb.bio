@@ -294,23 +294,18 @@ export function AutoTranslateProvider() {
 
     translateNode(document.body);
 
-    const observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.type === 'childList') {
-          m.addedNodes.forEach((n) => {
-            if (n.nodeType === Node.TEXT_NODE && n.nodeValue) {
-              const nextVal = translateText(n.nodeValue, lang);
-              if (nextVal !== n.nodeValue) n.nodeValue = nextVal;
-            } else if (n.nodeType === Node.ELEMENT_NODE) {
-              translateNode(n);
-            }
-          });
-        }
-      }
+    let pendingTimer: number | null = null;
+    const observer = new MutationObserver(() => {
+      if (pendingTimer !== null) return;
+      pendingTimer = window.setTimeout(() => {
+        pendingTimer = null;
+        translateNode(document.body);
+      }, 90);
     });
 
     observer.observe(document.body, { childList: true, subtree: true });
     return () => {
+      if (pendingTimer !== null) window.clearTimeout(pendingTimer);
       observer.disconnect();
       document.removeEventListener('click', onDocClick);
     };
