@@ -1773,7 +1773,7 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                         </span>
                       </div>
                       <p className="text-[10px] text-slate-300 leading-snug">
-                        6 € / mois ou 49 € / an · Essai 30j sans carte · Compte à rebours, Pré-enregistrement, Galerie 10 photos, Pulsar, Booking &amp; Éclipse
+                        Compte à rebours, Pré-enregistrement, Galerie 10 photos, Pulsar, Booking &amp; Éclipse · <strong className="text-amber-200">6 € / mois ou 49 € / an</strong> (essai 30j sans carte de paiement)
                       </p>
                     </button>
                   )}

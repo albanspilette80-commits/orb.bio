@@ -419,12 +419,15 @@ export function AnalyticsDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                 <p className="text-xs text-slate-200 leading-relaxed">
                   Débloque le graphique d’activité sur 7 jours, le classement détaillé par planète, les insights et l’export CSV. Tes statistiques restent enregistrées.
                 </p>
+                <p className="text-[11px] font-semibold text-amber-200">
+                  6 € / mois ou 49 € / an (2 mois offerts) · Essai 30j sans carte de paiement
+                </p>
                 <button
                   type="button"
                   onClick={() => openProUpgrade('Débloque tes statistiques avancées et l’export CSV avec ORB PRO.')}
                   className="w-full py-2 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
                 >
-                  Passer à ORB PRO — 6€/mois
+                  Essayer ORB PRO gratuitement (30j)
                 </button>
               </div>
             )}
