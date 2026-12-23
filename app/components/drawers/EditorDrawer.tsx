@@ -188,27 +188,32 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
               </div>
             )}
 
-            {/* BANDEAU COMPACT ABONNEMENT PRO (EN MODE GRATUIT UNIQUEMENT) */}
+            {/* FICHE ORB PRO (MISE EN AVANT 49 €/AN) */}
             {!hasProAccess && (
-              <div className="rounded-2xl bg-linear-to-r from-amber-500/15 via-slate-900/95 to-cyan-500/15 border border-amber-400/45 px-3 py-2.5 flex items-center justify-between gap-2.5 shadow-[0_0_16px_rgba(245,158,11,0.14)]">
-                <div className="min-w-0">
-                  <div className="text-[11px] font-extrabold text-amber-200 truncate">
-                    {ui.freeEditorBannerTitle}
+              <div className="rounded-2xl bg-linear-to-r from-amber-500/20 via-slate-900/95 to-orange-500/20 border border-amber-400/55 px-3.5 py-3 flex items-center justify-between gap-3 shadow-[0_0_20px_rgba(245,158,11,0.18)]">
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-black tracking-wide text-amber-200">
+                      ORB PRO
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-[9px] font-black text-amber-100">
+                      49 € / an
+                    </span>
                   </div>
-                  <p className="text-[10px] text-slate-300 leading-snug line-clamp-2">
-                    {ui.freeEditorBannerDesc}
+                  <p className="text-[11px] text-slate-200 leading-snug">
+                    Planètes illimitées, galerie 10 photos, Booking &amp; stats complètes · <strong className="text-amber-200">30j offerts</strong>
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() =>
                     openProUpgrade(
-                      'Débloque toutes les options d’édition avancées avec ORB PRO.'
+                      'Débloque toutes les options d’édition avancées avec ORB PRO dès 49 € / an.'
                     )
                   }
-                  className="px-2.5 py-1.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-[10px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
+                  className="px-3 py-2 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-[11px] whitespace-nowrap cursor-pointer hover:brightness-110 transition shrink-0"
                 >
-                  {ui.upgradePro}
+                  Essayer PRO
                 </button>
               </div>
             )}

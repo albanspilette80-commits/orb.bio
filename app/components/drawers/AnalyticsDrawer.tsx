@@ -103,6 +103,34 @@ export function AnalyticsDrawer({ ctx }: { ctx: Record<string, unknown> }) {
             </button>
           </div>
           <div className="flex-1 overflow-y-auto py-3 space-y-3 pr-0.5">
+            {!hasProAccess && (
+              <div className="rounded-2xl bg-linear-to-r from-amber-500/20 via-slate-900/95 to-orange-500/20 border border-amber-400/55 px-3.5 py-3 flex items-center justify-between gap-3 shadow-[0_0_20px_rgba(245,158,11,0.18)]">
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-black tracking-wide text-amber-200">
+                      ORB PRO
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-[9px] font-black text-amber-100">
+                      49 € / an
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-200 leading-snug">
+                    Graphique 7j, heures de pointe, export CSV &amp; Booking · <strong className="text-amber-200">30j offerts</strong>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openProUpgrade(
+                      'Débloque toutes les statistiques avancées avec ORB PRO dès 49 € / an.'
+                    )
+                  }
+                  className="px-3 py-2 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-[11px] whitespace-nowrap cursor-pointer hover:brightness-110 transition shrink-0"
+                >
+                  Essayer PRO
+                </button>
+              </div>
+            )}
             {(() => {
               const ctr = pageViews > 0 ? ((totalClicks / pageViews) * 100).toFixed(1) : '0.0';
               const topPlanet = sortedAnalyticsPlanets?.[0];
