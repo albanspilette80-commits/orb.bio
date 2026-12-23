@@ -213,13 +213,6 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
               </div>
             )}
 
-            {selectedPlanet.showPreview !== false && (
-              <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-3.5 space-y-1">
-                <div className="text-xs font-semibold text-white">{selectedPlanet.previewTitle}</div>
-                <div className="text-xs text-cyan-200/70">{selectedPlanet.previewStats}</div>
-              </div>
-            )}
-
             {selectedPlanet.tourDates && selectedPlanet.tourDates.length > 0 && (
               <div className="rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3 space-y-2">
                 <div className="flex items-center justify-between">

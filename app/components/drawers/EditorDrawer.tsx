@@ -1357,43 +1357,6 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                     />
                   </div>
 
-                  {/* ÉDITEUR APERÇU EN DIRECT (ON/OFF + TEXTES) */}
-                  <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 p-2 space-y-1.5">
-                    <label className="flex items-center justify-between text-xs text-white cursor-pointer">
-                      <span className="font-bold">Aperçu en direct</span>
-                      <input
-                        type="checkbox"
-                        checked={p.showPreview !== false}
-                        onChange={(e) =>
-                          patchPlanet(idx, { showPreview: e.target.checked })
-                        }
-                        className="accent-cyan-400"
-                      />
-                    </label>
-                    {p.showPreview !== false && (
-                      <div className="space-y-1">
-                        <input
-                          type="text"
-                          value={p.previewTitle}
-                          onChange={(e) =>
-                            patchPlanet(idx, { previewTitle: e.target.value })
-                          }
-                          placeholder="Titre de l'aperçu"
-                          className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-white focus:outline-none focus:border-cyan-400"
-                        />
-                        <input
-                          type="text"
-                          value={p.previewStats}
-                          onChange={(e) =>
-                            patchPlanet(idx, { previewStats: e.target.value })
-                          }
-                          placeholder="Sous-texte / Infos"
-                          className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-200/90 focus:outline-none focus:border-cyan-400"
-                        />
-                      </div>
-                    )}
-                  </div>
-
                   {/* ÉDITEUR PROCHAINES DATES (AJOUT / MODIF / COMPLET / SUPPR) */}
                   {(() => {
                     const dates = p.tourDates || [];
