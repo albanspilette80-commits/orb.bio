@@ -377,7 +377,6 @@ export function AuthAndExplorerModals({ ctx }: { ctx: Record<string, unknown> })
                 [
                   { id: 'explore', label: 'Explorer' },
                   { id: 'galaxy', label: 'Galaxie' },
-                  { id: 'logbook', label: 'Journal' },
                 ] as const
               ).map((t) => (
                 <button
@@ -632,48 +631,6 @@ export function AuthAndExplorerModals({ ctx }: { ctx: Record<string, unknown> })
                       </div>
                     </div>
                   );
-                })()}
-              </div>
-            ) : constellationTab === 'logbook' ? (
-              /* JOURNAL DE BORD (ACTUALITÉS DES CRÉATEURS EN ORBITE) */
-              <div className="max-h-72 overflow-y-auto pr-1 space-y-2">
-                {(() => {
-                  const orbitCreators = constellationEntries.filter((e) =>
-                    followedSlugs.includes(e.slug.toLowerCase())
-                  );
-                  if (orbitCreators.length === 0) {
-                    return (
-                      <div className="py-10 text-center space-y-2">
-                        <p className="text-xs text-slate-300 font-semibold">
-                          Aucun signal dans ton Journal de Bord.
-                        </p>
-                        <p className="text-[11px] text-slate-400">
-                          Gravite autour de créateurs pour suivre leurs actualités ici.
-                        </p>
-                      </div>
-                    );
-                  }
-                  return orbitCreators.map((entry) => (
-                    <Link
-                      key={`log-${entry.slug}`}
-                      href={`/${entry.slug}`}
-                      prefetch={true}
-                      onClick={() => setShowConstellationModal(false)}
-                      style={{
-                        borderColor: `${entry.spaceColor}60`,
-                        background: `linear-gradient(145deg, ${entry.spaceColor}1c 0%, rgba(15, 23, 42, 0.92) 60%)`,
-                      }}
-                      className="block rounded-2xl border p-3 space-y-1 hover:brightness-110 transition"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-white truncate">{entry.name}</span>
-                        <span className="text-[10px] font-mono text-emerald-300 shrink-0">
-                          ✦ En orbite
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-300 line-clamp-2">{entry.bio}</p>
-                    </Link>
-                  ));
                 })()}
               </div>
             ) : (

@@ -170,7 +170,7 @@ export default function OrbitBioPage({
   const [followedSlugs, setFollowedSlugs] = useState<string[]>([]);
   const [followerCount, setFollowerCount] = useState<number>(0);
   const [followersList, setFollowersList] = useState<OrbFollowerEntry[]>([]);
-  const [constellationTab, setConstellationTab] = useState<'explore' | 'galaxy' | 'logbook'>('explore');
+  const [constellationTab, setConstellationTab] = useState<'explore' | 'galaxy'>('explore');
   const [galaxyZoom, setGalaxyZoom] = useState(1);
   const [galaxyPan, setGalaxyPan] = useState({ x: 0, y: 0 });
   const galaxyDragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
@@ -272,7 +272,6 @@ export default function OrbitBioPage({
   const [bookingMessage, setBookingMessage] = useState('');
   const [bookingSent, setBookingSent] = useState(false);
   const [bookings, setBookings] = useState<BookingRequest[]>([]);
-  const [soundEnabled, setSoundEnabled] = useState(false);
   const [gyroEnabled, setGyroEnabled] = useState(false);
   const [unlockedIds, setUnlockedIds] = useState<Record<string, boolean>>({});
   const [secretInput, setSecretInput] = useState('');
@@ -990,54 +989,6 @@ export default function OrbitBioPage({
     }
   };
 
-  const playSpaceSound = (kind: 'planet' | 'star' | 'unlock') => {
-    if (!soundEnabled || typeof window === 'undefined') return;
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioCtx();
-      }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') {
-        ctx.resume();
-      }
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const tone = creator.soundTone || 'crystalline';
-      const pitchMult = tone === 'deep' ? 0.55 : tone === 'warm' ? 0.8 : 1;
-
-      if (kind === 'planet') {
-        osc.type = tone === 'warm' ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(220 * pitchMult, now);
-        osc.frequency.exponentialRampToValueAtTime(440 * pitchMult, now + 0.14);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-      } else if (kind === 'star') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(330 * pitchMult, now);
-        osc.frequency.exponentialRampToValueAtTime(660 * pitchMult, now + 0.2);
-        gain.gain.setValueAtTime(0.05, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-      } else {
-        osc.type = tone === 'deep' ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(523.25 * pitchMult, now);
-        osc.frequency.setValueAtTime(659.25 * pitchMult, now + 0.09);
-        osc.frequency.setValueAtTime(783.99 * pitchMult, now + 0.18);
-        gain.gain.setValueAtTime(0.07, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-      }
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.48);
-    } catch {
-      // Ignore audio errors
-    }
-  };
-
   const handleUnlockPlanet = (e: React.FormEvent, planet: Planet) => {
     e.preventDefault();
     const expected = (planet.secretCode || '').trim().toLowerCase();
@@ -1045,7 +996,7 @@ export default function OrbitBioPage({
     if (entered && entered === expected) {
       setUnlockedIds((prev) => ({ ...prev, [planet.id]: true }));
       setSecretInput('');
-      playSpaceSound('unlock');
+      
       triggerToast(`Planète "${planet.label}" déverrouillée !`);
     } else {
       triggerToast('Code secret incorrect');
@@ -1057,7 +1008,7 @@ export default function OrbitBioPage({
     const safeUrl = ensureSafeUrl(rawUrl);
     warpRef.current = 1;
     setIsWarping(true);
-    playSpaceSound('unlock');
+    
     window.setTimeout(() => {
       setIsWarping(false);
       const opened = window.open(safeUrl, '_blank', 'noopener,noreferrer');
@@ -2154,7 +2105,7 @@ export default function OrbitBioPage({
       if (typeof window !== 'undefined') {
         spawnBurst(window.innerWidth / 2, window.innerHeight / 2, spaceStyle.starAccent, 14);
       }
-      playSpaceSound('unlock');
+      
       triggerToast(`⚡ Force envoyée à ${creator.handle} !`);
     } finally {
       energySendingRef.current = false;
@@ -2186,7 +2137,7 @@ export default function OrbitBioPage({
         }
       });
     }
-    playSpaceSound('planet');
+    
     setBookingSent(false);
     setSecretInput('');
     setSelectedPlanetId(planetId);
@@ -3368,7 +3319,7 @@ export default function OrbitBioPage({
   };
 
   const sharedUiCtx = {
-    pageSlug, creator, setAvatarError, authUser, authChecked, showAuthModal, setShowAuthModal, onboardingStep, proTourStep, dismissedHomeWelcome, setDismissedHomeWelcome, isPageReady, isListView, setIsListView, setShowCreatorModal, nowMs, parallaxRef, unlockedIds, hoveredHud, setHoveredHud, avatarAuraColor, notePhase, starFlash, slowMoActiveRef, hoveredPlanetIdRef, hoveredPlanetId, setHoveredPlanetId, gravityLineRef, solarSystemRef, orbitsReady, planetRefs, playSpaceSound, hasProAccess, handleOpenPlanet, notesList, normalizedAvatarUrl, hasValidAvatar, spaceStyle, accentColor, activeNote, bpmSeconds, activePlanets, boutiquePlanets, setPlanets, setSelectedPlanetId, remindedIds, bookingSender, setBookingSender, bookingContact, setBookingContact, bookingType, setBookingType, bookingMessage, setBookingMessage, bookingSent, secretInput, setSecretInput, triggerToast, handleSubmitBooking, handleUnlockPlanet, handleWarpToUrl, canEdit, handleSetReminder, selectedPlanet, setCreator, userOwnedSlug, followerCount, storyCardBusy, storyCardMsg, isPwaInstalled, showPwaGuide, missionEmail, setMissionEmail, missionJoined, missionLoading, isFanPreview, setIsFanPreview, showCreatorModal, isEditingEpk, setIsEditingEpk, showVCardModal, setShowVCardModal, pagePlan, ui, showQrCode, isPlayingAudio, showEpkModal, setShowEpkModal, showVipQrPass, setShowVipQrPass, energyCount, hasSentEnergy, botHoneypot, setBotHoneypot, isPageOwner, handleSignOut, handleDowngradeToFree, handleDeleteAccount, isLifetimePro, handleInstallPwaClick, handleJoinMission, handleSendForce, handleToggleAudio, handleDownloadVCard, handleShareProfile, handleCopyUrl, handleExportStoryCard, THEME_ENTRIES, SPACE_THEME_ENTRIES, planets, patchPlanet, setAuthMode, saveStatus, importBioUrl, setImportBioUrl, importBioLoading, setImportBioLoading, drawerMode, setDrawerMode, speedMultiplier, setSpeedMultiplier, newLabel, setNewLabel, newTheme, setNewTheme, newOrbitChoice, setNewOrbitChoice, expandedLinksId, setExpandedLinksId, expandedDatesId, setExpandedDatesId, isAvatarListOpen, setIsAvatarListOpen, isAudioListOpen, setIsAudioListOpen, setIsPlayingAudio, setIsAudioOpen, setAvatarIdx, setTrackIdx, audioBlobUrlRef, setChatMessages, openProUpgrade, handleAudioFileChange, handleAddPlanet, handleDeletePlanet, handleUpdatePlanetLink, handleAddPlanetLink, handleRemovePlanetLink, handleAddTourDate, handleUpdateTourDate, handleRemoveTourDate, handleAvatarFileChange, isFromAbout, followedSlugs, followersList, missionSubscribers, pageViews, detailedAnalytics, clickHistory7d, isAdmin, isFocusMode, isAudioOpen, trackIdx, bookings, isChatOpen, setIsChatOpen, chatAuthor, setChatAuthor, chatInput, setChatInput, chatMessages, chatEndRef, sendChatText, handleSendChat, handleDeleteChatMessage, handleClearChat, canViewStats, trialDaysLeft, handleToggleFollowSlugTarget, handleExportMissionCsv, handleDeleteBooking, handleExportStatsCsv, audioTrackList, normalizedAudioUrl, activeAudioMedia, activeTrackTitle, totalClicks, sortedAnalyticsPlanets, clicksLast7dTotal, authEmail, setAuthEmail, authPassword, setAuthPassword, authPasswordConfirm, setAuthPasswordConfirm, authAccountName, setAuthAccountName, authInitials, setAuthInitials, authMode, emailJustConfirmed, authLoading, setOnboardingStep, showConstellationModal, setShowConstellationModal, constellationQuery, setConstellationQuery, constellationDomain, setConstellationDomain, constellationTab, setConstellationTab, galaxyZoom, setGalaxyZoom, galaxyPan, setGalaxyPan, galaxyDragRef, constellationSubdomain, setConstellationSubdomain, proModalMode, setProModalMode, proModalReason, proBillingCycle, setProBillingCycle, proActionLoading, uiLang, handleAuthSubmit, handleStartProCheckout, handleActivateTrial, SUBDOMAINS_BY_DOMAIN, constellationEntries, handleRandomCreator,
+    pageSlug, creator, setAvatarError, authUser, authChecked, showAuthModal, setShowAuthModal, onboardingStep, proTourStep, dismissedHomeWelcome, setDismissedHomeWelcome, isPageReady, isListView, setIsListView, setShowCreatorModal, nowMs, parallaxRef, unlockedIds, hoveredHud, setHoveredHud, avatarAuraColor, notePhase, starFlash, slowMoActiveRef, hoveredPlanetIdRef, hoveredPlanetId, setHoveredPlanetId, gravityLineRef, solarSystemRef, orbitsReady, planetRefs, hasProAccess, handleOpenPlanet, notesList, normalizedAvatarUrl, hasValidAvatar, spaceStyle, accentColor, activeNote, bpmSeconds, activePlanets, boutiquePlanets, setPlanets, setSelectedPlanetId, remindedIds, bookingSender, setBookingSender, bookingContact, setBookingContact, bookingType, setBookingType, bookingMessage, setBookingMessage, bookingSent, secretInput, setSecretInput, triggerToast, handleSubmitBooking, handleUnlockPlanet, handleWarpToUrl, canEdit, handleSetReminder, selectedPlanet, setCreator, userOwnedSlug, followerCount, storyCardBusy, storyCardMsg, isPwaInstalled, showPwaGuide, missionEmail, setMissionEmail, missionJoined, missionLoading, isFanPreview, setIsFanPreview, showCreatorModal, isEditingEpk, setIsEditingEpk, showVCardModal, setShowVCardModal, pagePlan, ui, showQrCode, isPlayingAudio, showEpkModal, setShowEpkModal, showVipQrPass, setShowVipQrPass, energyCount, hasSentEnergy, botHoneypot, setBotHoneypot, isPageOwner, handleSignOut, handleDowngradeToFree, handleDeleteAccount, isLifetimePro, handleInstallPwaClick, handleJoinMission, handleSendForce, handleToggleAudio, handleDownloadVCard, handleShareProfile, handleCopyUrl, handleExportStoryCard, THEME_ENTRIES, SPACE_THEME_ENTRIES, planets, patchPlanet, setAuthMode, saveStatus, importBioUrl, setImportBioUrl, importBioLoading, setImportBioLoading, drawerMode, setDrawerMode, speedMultiplier, setSpeedMultiplier, newLabel, setNewLabel, newTheme, setNewTheme, newOrbitChoice, setNewOrbitChoice, expandedLinksId, setExpandedLinksId, expandedDatesId, setExpandedDatesId, isAvatarListOpen, setIsAvatarListOpen, isAudioListOpen, setIsAudioListOpen, setIsPlayingAudio, setIsAudioOpen, setAvatarIdx, setTrackIdx, audioBlobUrlRef, setChatMessages, openProUpgrade, handleAudioFileChange, handleAddPlanet, handleDeletePlanet, handleUpdatePlanetLink, handleAddPlanetLink, handleRemovePlanetLink, handleAddTourDate, handleUpdateTourDate, handleRemoveTourDate, handleAvatarFileChange, isFromAbout, followedSlugs, followersList, missionSubscribers, pageViews, detailedAnalytics, clickHistory7d, isAdmin, isFocusMode, isAudioOpen, trackIdx, bookings, isChatOpen, setIsChatOpen, chatAuthor, setChatAuthor, chatInput, setChatInput, chatMessages, chatEndRef, sendChatText, handleSendChat, handleDeleteChatMessage, handleClearChat, canViewStats, trialDaysLeft, handleToggleFollowSlugTarget, handleExportMissionCsv, handleDeleteBooking, handleExportStatsCsv, audioTrackList, normalizedAudioUrl, activeAudioMedia, activeTrackTitle, totalClicks, sortedAnalyticsPlanets, clicksLast7dTotal, authEmail, setAuthEmail, authPassword, setAuthPassword, authPasswordConfirm, setAuthPasswordConfirm, authAccountName, setAuthAccountName, authInitials, setAuthInitials, authMode, emailJustConfirmed, authLoading, setOnboardingStep, showConstellationModal, setShowConstellationModal, constellationQuery, setConstellationQuery, constellationDomain, setConstellationDomain, constellationTab, setConstellationTab, galaxyZoom, setGalaxyZoom, galaxyPan, setGalaxyPan, galaxyDragRef, constellationSubdomain, setConstellationSubdomain, proModalMode, setProModalMode, proModalReason, proBillingCycle, setProBillingCycle, proActionLoading, uiLang, handleAuthSubmit, handleStartProCheckout, handleActivateTrial, SUBDOMAINS_BY_DOMAIN, constellationEntries, handleRandomCreator,
   };
 
   return (
@@ -3634,24 +3585,6 @@ export default function OrbitBioPage({
             aria-label={isPaused ? 'Reprendre' : 'Pause'}
           >
             <span>{isPaused ? '▶' : '⏸'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              const next = !soundEnabled;
-              setSoundEnabled(next);
-              triggerToast(next ? 'Son spatial activé' : 'Son spatial coupé');
-            }}
-            className={`flex px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer items-center justify-center ${
-              soundEnabled
-                ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
-                : 'bg-slate-950/80 text-cyan-200/80 border-cyan-500/25 hover:border-cyan-400'
-            }`}
-            title={soundEnabled ? 'Couper le son spatial' : 'Activer le son spatial'}
-            aria-label="Son spatial"
-          >
-            <span>{soundEnabled ? '🔊' : '🔇'}</span>
           </button>
 
           <button

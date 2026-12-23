@@ -145,7 +145,7 @@ export function CreatorModals({ ctx }: { ctx: Record<string, unknown> }) {
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
-                    Appli raccourci téléphone
+                    APPLI RACCOURCI TÉLÉPHONE/ORDINATEUR
                   </div>
                   <p className="text-[11px] text-slate-300 truncate">
                     {isPwaInstalled

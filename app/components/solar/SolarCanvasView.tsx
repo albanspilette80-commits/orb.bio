@@ -38,7 +38,6 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
     solarSystemRef,
     orbitsReady,
     planetRefs,
-    playSpaceSound,
     hasProAccess,
     handleOpenPlanet,
     notesList,
@@ -603,7 +602,6 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
               <button
                 type="button"
                 onClick={() => {
-                  playSpaceSound('star');
                   setShowCreatorModal(true);
                 }}
                 aria-label={`Profil de ${creator.handle}`}
