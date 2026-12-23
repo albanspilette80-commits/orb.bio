@@ -56,6 +56,7 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
     triggerToast,
     canEdit,
     hasProAccess,
+    hasUsedTrial,
     openProUpgrade,
     handleAudioFileChange,
     handleAddPlanet,
@@ -201,19 +202,22 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-200 leading-snug">
-                    <strong className="text-white">6 € / mois</strong> ou <strong className="text-amber-200">49 € / an</strong> · Essai 30j sans carte de paiement
+                    <strong className="text-white">6 € / mois</strong> ou <strong className="text-amber-200">49 € / an</strong>
+                    {hasUsedTrial ? ' · Sans engagement' : ' · Essai 30j sans carte de paiement'}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() =>
                     openProUpgrade(
-                      'Débloque tous les outils ORB PRO — 6 € / mois ou 49 € / an (2 mois offerts), essai gratuit sans carte de paiement.'
+                      hasUsedTrial
+                        ? 'Passe à ORB PRO — 6 € / mois ou 49 € / an (2 mois offerts).'
+                        : 'Débloque tous les outils ORB PRO — 6 € / mois ou 49 € / an (2 mois offerts), essai gratuit sans carte de paiement.'
                     )
                   }
                   className="px-3 py-2 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-[11px] whitespace-nowrap cursor-pointer hover:brightness-110 transition shrink-0"
                 >
-                  Essayer PRO
+                  {hasUsedTrial ? 'Passer PRO' : 'Essayer PRO'}
                 </button>
               </div>
             )}
@@ -1773,7 +1777,8 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                         </span>
                       </div>
                       <p className="text-[10px] text-slate-300 leading-snug">
-                        Compte à rebours, Pré-enregistrement, Galerie 10 photos, Pulsar, Booking &amp; Éclipse · <strong className="text-amber-200">6 € / mois ou 49 € / an</strong> (essai 30j sans carte de paiement)
+                        Compte à rebours, Pré-enregistrement, Galerie 10 photos, Pulsar, Booking &amp; Éclipse · <strong className="text-amber-200">6 € / mois ou 49 € / an</strong>
+                        {hasUsedTrial ? '' : ' (essai 30j sans carte de paiement)'}
                       </p>
                     </button>
                   )}

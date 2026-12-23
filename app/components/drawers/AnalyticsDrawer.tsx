@@ -53,6 +53,7 @@ export function AnalyticsDrawer({ ctx }: { ctx: Record<string, unknown> }) {
     canViewStats,
     isLifetimePro,
     hasProAccess,
+    hasUsedTrial,
     trialDaysLeft,
     openProUpgrade,
     handleToggleFollowSlugTarget,
@@ -420,14 +421,15 @@ export function AnalyticsDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                   Débloque le graphique d’activité sur 7 jours, le classement détaillé par planète, les insights et l’export CSV. Tes statistiques restent enregistrées.
                 </p>
                 <p className="text-[11px] font-semibold text-amber-200">
-                  6 € / mois ou 49 € / an (2 mois offerts) · Essai 30j sans carte de paiement
+                  6 € / mois ou 49 € / an (2 mois offerts)
+                  {hasUsedTrial ? ' · Sans engagement' : ' · Essai 30j sans carte de paiement'}
                 </p>
                 <button
                   type="button"
                   onClick={() => openProUpgrade('Débloque tes statistiques avancées et l’export CSV avec ORB PRO.')}
                   className="w-full py-2 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
                 >
-                  Essayer ORB PRO gratuitement (30j)
+                  {hasUsedTrial ? 'Passer à ORB PRO' : 'Essayer ORB PRO gratuitement (30j)'}
                 </button>
               </div>
             )}
