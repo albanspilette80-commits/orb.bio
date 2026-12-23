@@ -1,5 +1,6 @@
-﻿import Link from 'next/link';
+import Link from 'next/link';
 import type { Metadata } from 'next';
+import { AboutProCta } from '../components/ui/AboutProCta';
 
 export const metadata: Metadata = {
   title: 'Découvrir ORB — Ton système solaire interactif en lien de bio',
@@ -280,15 +281,7 @@ export default function AboutPage() {
               <li>✓ Compte à rebours lumineux, Code Secret Éclipse, MP3 &amp; GIFs</li>
               <li>✓ Stats complètes (7j, heures de pointe, CTR, export CSV)</li>
             </ul>
-            <Link
-              href="/?signup=1"
-              className="block w-full py-2.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs text-center hover:brightness-110 transition"
-            >
-              Essayer 30 jours gratuitement
-            </Link>
-            <p className="text-[10px] text-center text-emerald-300/90 font-semibold">
-              Aucune carte de paiement requise pour la version gratuite et l’essai de 30 jours
-            </p>
+            <AboutProCta />
           </div>
         </section>
 

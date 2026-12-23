@@ -1433,6 +1433,16 @@ export default function OrbitBioPage({
         params.delete('signup');
         const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
         window.history.replaceState({}, '', nextUrl);
+      } else if (params.get('start_trial') === '1') {
+        setProModalMode('trial-offer');
+        params.delete('start_trial');
+        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+        window.history.replaceState({}, '', nextUrl);
+      } else if (params.get('upgrade') === '1') {
+        setProModalMode('upgrade');
+        params.delete('upgrade');
+        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+        window.history.replaceState({}, '', nextUrl);
       } else if (params.get('pro_success') === '1') {
         setPagePlan('pro');
         setProModalMode('none');
