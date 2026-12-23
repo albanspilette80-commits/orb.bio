@@ -188,27 +188,27 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
               </div>
             )}
 
-            {/* FICHE ORB PRO (MISE EN AVANT 49 €/AN) */}
+            {/* FICHE ORB PRO (6 €/MOIS OU 49 €/AN · 2 MOIS OFFERTS SANS CARTE) */}
             {!hasProAccess && (
               <div className="rounded-2xl bg-linear-to-r from-amber-500/20 via-slate-900/95 to-orange-500/20 border border-amber-400/55 px-3.5 py-3 flex items-center justify-between gap-3 shadow-[0_0_20px_rgba(245,158,11,0.18)]">
                 <div className="min-w-0 space-y-0.5">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-xs font-black tracking-wide text-amber-200">
                       ORB PRO
                     </span>
                     <span className="px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-[9px] font-black text-amber-100">
-                      49 € / an
+                      2 mois offerts
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-200 leading-snug">
-                    Planètes illimitées, galerie 10 photos, Booking &amp; stats complètes · <strong className="text-amber-200">30j offerts</strong>
+                    <strong className="text-white">6 € / mois</strong> ou <strong className="text-amber-200">49 € / an</strong> · Essai 30j sans carte de paiement
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() =>
                     openProUpgrade(
-                      'Débloque toutes les options d’édition avancées avec ORB PRO dès 49 € / an.'
+                      'Débloque tous les outils ORB PRO — 6 € / mois ou 49 € / an (2 mois offerts), essai gratuit sans carte de paiement.'
                     )
                   }
                   className="px-3 py-2 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-[11px] whitespace-nowrap cursor-pointer hover:brightness-110 transition shrink-0"
@@ -1770,11 +1770,11 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                           🔒 Outils avancés ORB PRO
                         </span>
                         <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">
-                          30j offerts
+                          2 mois offerts
                         </span>
                       </div>
                       <p className="text-[10px] text-slate-300 leading-snug">
-                        Compte à rebours · Pré-enregistrement · Galerie 10 photos · Signal Pulsar · Booking · Code Éclipse
+                        6 € / mois ou 49 € / an · Essai 30j sans carte · Compte à rebours, Pré-enregistrement, Galerie 10 photos, Pulsar, Booking &amp; Éclipse
                       </p>
                     </button>
                   )}
