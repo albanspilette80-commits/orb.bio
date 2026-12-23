@@ -578,14 +578,8 @@ export default function OrbitBioPage({
     let shootingStar: { x: number; y: number; vx: number; vy: number; life: number; maxLife: number } | null = null;
     let nextShootAt = performance.now() + 5000 + Math.random() * 5000;
 
-    let starFrameTick = 0;
     const renderStars = () => {
       if (typeof document !== 'undefined' && document.hidden) {
-        animId = requestAnimationFrame(renderStars);
-        return;
-      }
-      starFrameTick += 1;
-      if (isMobile && starFrameTick % 3 !== 0) {
         animId = requestAnimationFrame(renderStars);
         return;
       }
@@ -616,10 +610,9 @@ export default function OrbitBioPage({
             ctx.lineWidth = Math.max(1, st.r * (1 + warp * 0.8));
             ctx.stroke();
           } else {
-            ctx.beginPath();
-            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
             ctx.fillStyle = st.color;
-            ctx.fill();
+            const d = st.r * 1.8;
+            ctx.fillRect(st.x - st.r, st.y - st.r, d, d);
           }
         }
 
