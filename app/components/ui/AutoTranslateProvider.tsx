@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
-import { detectBrowserLang } from '../../lib/i18n';
+import { useEffect, useState } from 'react';
+import { detectBrowserLang, type SupportedLang } from '../../lib/i18n';
 
 const FR_TO_EN: Record<string, string> = {
-  // Header & Navigation
   'Éditer': 'Edit',
   'Stats': 'Stats',
   'Liste': 'List',
@@ -24,8 +23,6 @@ const FR_TO_EN: Record<string, string> = {
   'Suivant →': 'Next →',
   'Précédent': 'Previous',
   'C’est parti !': 'Let’s go!',
-
-  // Editor Drawer
   'Éditeur': 'Editor',
   'Sauvegardé': 'Saved',
   'Sauvegarde...': 'Saving...',
@@ -68,8 +65,6 @@ const FR_TO_EN: Record<string, string> = {
   'Électron': 'Electron',
   'Comète': 'Comet',
   'Orbite Auto': 'Auto Orbit',
-
-  // Planet Themes & Star Shapes
   'Cyan': 'Cyan',
   'Émeraude': 'Emerald',
   'Éclipse': 'Eclipse',
@@ -88,8 +83,6 @@ const FR_TO_EN: Record<string, string> = {
   'Trou Noir': 'Black Hole',
   'Gyroscope 3D': '3D Gyroscope',
   'Portail Vortex': 'Vortex Portal',
-
-  // Planet Modal & Default Planet Content
   'Partager': 'Share',
   'Ouvrir le lien': 'Open link',
   'Boutique': 'Shop',
@@ -103,8 +96,6 @@ const FR_TO_EN: Record<string, string> = {
   'Envoyer la demande': 'Send request',
   'Me prévenir': 'Notify me',
   'Rappel activé ✓': 'Reminder set ✓',
-
-  // Star Modal & Creator Tools
   'Envoyer de la force': 'Send energy',
   'Code QR': 'QR Code',
   'Contact (.vcf)': 'Contact (.vcf)',
@@ -112,15 +103,11 @@ const FR_TO_EN: Record<string, string> = {
   'Installé ✓': 'Installed ✓',
   'Déconnexion': 'Sign out',
   'Supprimer mon compte': 'Delete my account',
-
-  // Stats Drawer
   'Statistiques & Analytics': 'Statistics & Analytics',
   'Vues': 'Views',
   'Clics': 'Clicks',
   'Abonnés': 'Followers',
   'Exporter CSV': 'Export CSV',
-
-  // PRO & Legal
   'Passer à ORB PRO': 'Upgrade to ORB PRO',
   'Passe à ORB PRO': 'Upgrade to ORB PRO',
   'Essayer 30 jours gratuitement': 'Try 30 days free',
@@ -130,10 +117,124 @@ const FR_TO_EN: Record<string, string> = {
   'Mentions légales · Confidentialité (RGPD) · CGU': 'Legal · Privacy (GDPR) · Terms',
 };
 
-function translateText(raw: string): string {
+const LANG_OVERRIDES: Partial<Record<SupportedLang, Record<string, string>>> = {
+  es: {
+    'Éditer': 'Editar',
+    'Liste': 'Lista',
+    'Orbite': 'Órbita',
+    'Connexion': 'Entrar',
+    'Créer ma page': 'Crear mi página',
+    'Partager': 'Compartir',
+    'Boutique': 'Tienda',
+    'Musique': 'Música',
+    'Vidéo': 'Vídeo',
+    'Réseaux': 'Redes',
+    'Liens': 'Enlaces',
+    'Galerie': 'Galería',
+    'Fermer': 'Cerrar',
+    'Installer': 'Instalar',
+    'Déconnexion': 'Salir',
+    'Copier mon lien ORB': 'Copiar mi enlace ORB',
+    'Aperçu fan': 'Vista fan',
+    'Ordre des planètes': 'Orden de planetas',
+    'Forme de l’étoile': 'Forma de la estrella',
+    'Ambiance spatiale': 'Tema espacial',
+  },
+  de: {
+    'Éditer': 'Bearbeiten',
+    'Liste': 'Liste',
+    'Orbite': 'Orbit',
+    'Connexion': 'Anmelden',
+    'Créer ma page': 'Seite erstellen',
+    'Partager': 'Teilen',
+    'Boutique': 'Shop',
+    'Musique': 'Musik',
+    'Vidéo': 'Video',
+    'Réseaux': 'Socials',
+    'Liens': 'Links',
+    'Galerie': 'Galerie',
+    'Fermer': 'Schließen',
+    'Installer': 'Installieren',
+    'Déconnexion': 'Abmelden',
+    'Copier mon lien ORB': 'ORB-Link kopieren',
+    'Aperçu fan': 'Fan-Ansicht',
+    'Ordre des planètes': 'Planeten-Reihenfolge',
+    'Forme de l’étoile': 'Sternform',
+    'Ambiance spatiale': 'Weltraum-Thema',
+  },
+  it: {
+    'Éditer': 'Modifica',
+    'Liste': 'Lista',
+    'Orbite': 'Orbita',
+    'Connexion': 'Accedi',
+    'Créer ma page': 'Crea pagina',
+    'Partager': 'Condividi',
+    'Boutique': 'Negozio',
+    'Musique': 'Musica',
+    'Vidéo': 'Video',
+    'Réseaux': 'Social',
+    'Liens': 'Link',
+    'Galerie': 'Galleria',
+    'Fermer': 'Chiudi',
+    'Installer': 'Installa',
+    'Déconnexion': 'Esci',
+    'Copier mon lien ORB': 'Copia link ORB',
+    'Aperçu fan': 'Vista fan',
+    'Ordre des planètes': 'Ordine pianeti',
+    'Forme de l’étoile': 'Forma stella',
+    'Ambiance spatiale': 'Tema spaziale',
+  },
+  nl: {
+    'Éditer': 'Bewerken',
+    'Liste': 'Lijst',
+    'Orbite': 'Baan',
+    'Connexion': 'Inloggen',
+    'Créer ma page': 'Pagina maken',
+    'Partager': 'Delen',
+    'Boutique': 'Winkel',
+    'Musique': 'Muziek',
+    'Vidéo': 'Video',
+    'Réseaux': 'Socials',
+    'Liens': 'Links',
+    'Galerie': 'Galerij',
+    'Fermer': 'Sluiten',
+    'Installer': 'Installeren',
+    'Déconnexion': 'Uitloggen',
+    'Copier mon lien ORB': 'ORB-link kopiëren',
+    'Aperçu fan': 'Fanweergave',
+    'Ordre des planètes': 'Planeetvolgorde',
+    'Forme de l’étoile': 'Stervorm',
+    'Ambiance spatiale': 'Ruimtethema',
+  },
+  pt: {
+    'Éditer': 'Editar',
+    'Liste': 'Lista',
+    'Orbite': 'Órbita',
+    'Connexion': 'Entrar',
+    'Créer ma page': 'Criar página',
+    'Partager': 'Partilhar',
+    'Boutique': 'Loja',
+    'Musique': 'Música',
+    'Vidéo': 'Vídeo',
+    'Réseaux': 'Redes',
+    'Liens': 'Links',
+    'Galerie': 'Galeria',
+    'Fermer': 'Fechar',
+    'Installer': 'Instalar',
+    'Déconnexion': 'Sair',
+    'Copier mon lien ORB': 'Copiar link ORB',
+    'Aperçu fan': 'Vista fã',
+    'Ordre des planètes': 'Ordem dos planetas',
+    'Forme de l’étoile': 'Forma da estrela',
+    'Ambiance spatiale': 'Tema espacial',
+  },
+};
+
+function translateText(raw: string, lang: SupportedLang): string {
   const trimmed = raw.trim();
   if (!trimmed) return raw;
-  const direct = FR_TO_EN[trimmed];
+  const localMap = LANG_OVERRIDES[lang];
+  const direct = localMap?.[trimmed] ?? FR_TO_EN[trimmed];
   if (direct) return raw.replace(trimmed, direct);
   let out = raw;
   if (out.includes('Ouvrir ')) out = out.replace('Ouvrir ', 'Open ');
@@ -144,10 +245,28 @@ function translateText(raw: string): string {
 }
 
 export function AutoTranslateProvider() {
+  const [expandedText, setExpandedText] = useState<string | null>(null);
+
   useEffect(() => {
     const lang = detectBrowserLang();
     document.documentElement.lang = lang;
-    if (lang === 'fr') return;
+
+    // Clic sur un texte tronqué (...) non-interactif -> affiche le texte complet sans bloquer aucun bouton/lien
+    const onDocClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest('button, a, input, textarea, select, label')) return;
+      const truncEl = target.closest('.truncate') as HTMLElement | null;
+      if (truncEl && truncEl.scrollWidth > truncEl.clientWidth + 2) {
+        const fullText = (truncEl.textContent || '').trim();
+        if (fullText) setExpandedText(fullText);
+      }
+    };
+    document.addEventListener('click', onDocClick);
+
+    if (lang === 'fr') {
+      return () => document.removeEventListener('click', onDocClick);
+    }
 
     const translateNode = (root: Node) => {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -158,7 +277,7 @@ export function AutoTranslateProvider() {
         if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'INPUT' || parentTag === 'TEXTAREA') {
           continue;
         }
-        const nextVal = translateText(node.nodeValue);
+        const nextVal = translateText(node.nodeValue, lang);
         if (nextVal !== node.nodeValue) {
           node.nodeValue = nextVal;
         }
@@ -167,7 +286,7 @@ export function AutoTranslateProvider() {
         root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[placeholder], textarea[placeholder]').forEach((el) => {
           const ph = el.getAttribute('placeholder');
           if (!ph) return;
-          const nextPh = translateText(ph);
+          const nextPh = translateText(ph, lang);
           if (nextPh !== ph) el.setAttribute('placeholder', nextPh);
         });
       }
@@ -180,7 +299,7 @@ export function AutoTranslateProvider() {
         if (m.type === 'childList') {
           m.addedNodes.forEach((n) => {
             if (n.nodeType === Node.TEXT_NODE && n.nodeValue) {
-              const nextVal = translateText(n.nodeValue);
+              const nextVal = translateText(n.nodeValue, lang);
               if (nextVal !== n.nodeValue) n.nodeValue = nextVal;
             } else if (n.nodeType === Node.ELEMENT_NODE) {
               translateNode(n);
@@ -191,8 +310,32 @@ export function AutoTranslateProvider() {
     });
 
     observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('click', onDocClick);
+    };
   }, []);
 
-  return null;
+  if (!expandedText) return null;
+
+  return (
+    <div
+      onClick={() => setExpandedText(null)}
+      className="fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-sm rounded-2xl bg-slate-950/95 border border-cyan-400/50 p-4 shadow-[0_0_40px_rgba(34,211,238,0.22)] space-y-3"
+      >
+        <p className="text-sm text-white leading-relaxed break-words">{expandedText}</p>
+        <button
+          type="button"
+          onClick={() => setExpandedText(null)}
+          className="w-full py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-100 text-xs font-bold cursor-pointer"
+        >
+          Fermer ✕
+        </button>
+      </div>
+    </div>
+  );
 }
