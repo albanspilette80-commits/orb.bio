@@ -710,17 +710,12 @@ export default function OrbitBioPage({
 
       const svgCoords: Array<{ id: string; x: number; y: number; color: string }> = [];
 
-      let activeOrbitIdx = 0;
       for (const p of planetsRef.current) {
         if (!p.active) continue;
-        const dir = activeOrbitIdx % 2 === 0 ? 1 : -1;
-        activeOrbitIdx += 1;
         let angle = anglesRef.current[p.id] ?? p.angle;
         if (advance) {
           const keplerFactor = p.orbitShape === 'comet' ? 1 - 0.45 * Math.cos(angle) : 1;
-          const twoPi = Math.PI * 2;
-          const signedSpeed = Math.abs(p.speed) * dir;
-          angle = (((angle + signedSpeed * mult * dtFactor * keplerFactor) % twoPi) + twoPi) % twoPi;
+          angle = (angle + Math.abs(p.speed) * mult * dtFactor * keplerFactor) % (Math.PI * 2);
           anglesRef.current[p.id] = angle;
         }
         const el = planetRefs.current[p.id];
