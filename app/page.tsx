@@ -644,27 +644,6 @@ export default function OrbitBioPage({
           }
         }
 
-        // Particules Supernova / Coup de cœur
-        const pts = particlesRef.current;
-        if (pts.length > 0) {
-          for (let i = pts.length - 1; i >= 0; i--) {
-            const pt = pts[i];
-            pt.x += pt.vx;
-            pt.y += pt.vy;
-            pt.vx *= 0.94;
-            pt.vy *= 0.94;
-            pt.alpha -= 0.032;
-            if (pt.alpha <= 0) {
-              pts.splice(i, 1);
-            } else {
-              ctx.globalAlpha = pt.alpha;
-              ctx.beginPath();
-              ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-              ctx.fillStyle = pt.color;
-              ctx.fill();
-            }
-          }
-        }
         // Empreinte / Constellation des visiteurs (traces lumineuses éphémères 3s)
         const cPts = constellationRef.current;
         if (cPts.length > 0) {
@@ -736,7 +715,8 @@ export default function OrbitBioPage({
         let angle = anglesRef.current[p.id] ?? p.angle;
         if (advance) {
           const keplerFactor = p.orbitShape === 'comet' ? 1 - 0.45 * Math.cos(angle) : 1;
-          angle = (angle + p.speed * mult * dtFactor * keplerFactor) % (Math.PI * 2);
+          const twoPi = Math.PI * 2;
+          angle = (((angle + p.speed * mult * dtFactor * keplerFactor) % twoPi) + twoPi) % twoPi;
           anglesRef.current[p.id] = angle;
         }
         const el = planetRefs.current[p.id];
@@ -839,70 +819,6 @@ export default function OrbitBioPage({
     }
   }, [creator.handle]);
 
-  // EFFET GRAVITÉ / GYROSCOPE (MOBILE iOS + ANDROID) + PARALLAXE 3D (PC) — 0 RE-RENDER REACT
-  const handleToggleGyro = async () => {
-    if (gyroEnabled) {
-      setGyroEnabled(false);
-      if (parallaxRef.current) {
-        parallaxRef.current.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) translate3d(0px, 0px, 0)';
-      }
-      triggerToast('Hologramme 3D désactivé');
-      return;
-    }
-
-    if (typeof window !== 'undefined' && typeof DeviceOrientationEvent !== 'undefined') {
-      const maybeReq = (
-        DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<'granted' | 'denied'> }
-      ).requestPermission;
-      if (typeof maybeReq === 'function') {
-        try {
-          const res = await maybeReq();
-          if (res !== 'granted') {
-            triggerToast('Autorisation gyroscope refusée par le téléphone');
-            return;
-          }
-        } catch {
-          triggerToast('Impossible d’activer le gyroscope');
-          return;
-        }
-      }
-    }
-    setGyroEnabled(true);
-    triggerToast('Hologramme 3D activé — incline ton téléphone 🧭');
-  };
-
-  useEffect(() => {
-    if (isListView) return;
-    const applyTilt = (nx: number, ny: number) => {
-      const el = parallaxRef.current;
-      if (!el) return;
-      const clampedX = Math.max(-1, Math.min(1, nx));
-      const clampedY = Math.max(-1, Math.min(1, ny));
-      el.style.transform = `perspective(900px) rotateY(${(clampedX * 12).toFixed(2)}deg) rotateX(${(-clampedY * 12).toFixed(2)}deg) translate3d(${(clampedX * 14).toFixed(1)}px, ${(clampedY * 14).toFixed(1)}px, 0)`;
-    };
-
-    const handleOrientation = (e: DeviceOrientationEvent) => {
-      if (e.gamma === null || e.beta === null) return;
-      const nx = e.gamma / 25;
-      const ny = (e.beta - 45) / 25;
-      applyTilt(nx, ny);
-    };
-
-    const handlePointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      applyTilt(nx * 0.75, ny * 0.75);
-    };
-
-    window.addEventListener('deviceorientation', handleOrientation, true);
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    return () => {
-      window.removeEventListener('deviceorientation', handleOrientation, true);
-      window.removeEventListener('pointermove', handlePointerMove);
-    };
-  }, [isListView, gyroEnabled]);
-
   const handleSubmitBooking = (e: React.FormEvent, planet: Planet) => {
     e.preventDefault();
     const senderName = bookingSender.trim();
@@ -941,6 +857,7 @@ export default function OrbitBioPage({
     setBookingContact('');
     setBookingMessage('');
     setBookingSent(true);
+    window.setTimeout(() => setBookingSent(false), 4500);
 
     // Envoi automatique vers le canal configuré par l'administrateur (Email, Instagram DM, WhatsApp, ou lien)
     const channel: BookingChannel = creator.bookingChannel || 'email';
@@ -954,7 +871,10 @@ export default function OrbitBioPage({
         window.location.href = `mailto:${rawTarget}?subject=${subject}&body=${body}`;
         triggerToast(`Ouverture de l'e-mail vers ${rawTarget} !`);
       } else if (channel === 'whatsapp') {
-        const digits = rawTarget.replace(/[^0-9]/g, '');
+        let digits = rawTarget.replace(/[^0-9]/g, '');
+        if (digits.length === 10 && digits.startsWith('0')) {
+          digits = `33${digits.slice(1)}`;
+        }
         if (digits) {
           window.open(
             `https://wa.me/${digits}?text=${encodeURIComponent(formattedBody)}`,
@@ -1019,20 +939,8 @@ export default function OrbitBioPage({
     }, 320);
   };
 
-  const spawnBurst = (x: number, y: number, color: string, count = 12) => {
-    for (let i = 0; i < count; i++) {
-      const a = (Math.PI * 2 * i) / count + Math.random() * 0.3;
-      const spd = 2.2 + Math.random() * 3.8;
-      particlesRef.current.push({
-        x,
-        y,
-        vx: Math.cos(a) * spd,
-        vy: Math.sin(a) * spd,
-        color,
-        alpha: 1,
-        r: 1.8 + Math.random() * 1.8,
-      });
-    }
+  const spawnBurst = (_x: number, _y: number, _color: string, _count = 12) => {
+    // Effet poussière colorée désactivé pour garder un rendu épuré et fluide
   };
 
   // 1. Suivre la session Supabase Auth (connexion créateur)
@@ -1728,14 +1636,29 @@ export default function OrbitBioPage({
     }
     const standaloneMedia = window.matchMedia('(display-mode: standalone)');
     const navStandalone = (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standaloneMedia.matches || navStandalone) {
+    const savedInstalled = (() => {
+      try { return window.localStorage.getItem('orb-pwa-installed') === '1'; } catch { return false; }
+    })();
+    if (standaloneMedia.matches || navStandalone || savedInstalled) {
       setIsPwaInstalled(true);
+      if (standaloneMedia.matches || navStandalone) {
+        try { window.localStorage.setItem('orb-pwa-installed', '1'); } catch { /* ignore */ }
+      }
+    }
+    const navRelated = navigator as Navigator & { getInstalledRelatedApps?: () => Promise<unknown[]> };
+    if (typeof navRelated.getInstalledRelatedApps === 'function') {
+      navRelated.getInstalledRelatedApps().then((apps) => {
+        if (Array.isArray(apps) && apps.length > 0) {
+          setIsPwaInstalled(true);
+          try { window.localStorage.setItem('orb-pwa-installed', '1'); } catch { /* ignore */ }
+        }
+      }).catch(() => {});
     }
 
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
-      // If the browser fires beforeinstallprompt, the app is NOT currently installed -> re-enable button!
       setIsPwaInstalled(false);
+      try { window.localStorage.removeItem('orb-pwa-installed'); } catch { /* ignore */ }
       setDeferredInstallPrompt(
         e as unknown as {
           prompt: () => Promise<void>;
@@ -1745,12 +1668,16 @@ export default function OrbitBioPage({
     };
     const onAppInstalled = () => {
       setIsPwaInstalled(true);
+      try { window.localStorage.setItem('orb-pwa-installed', '1'); } catch { /* ignore */ }
       setDeferredInstallPrompt(null);
       setShowPwaGuide(false);
       triggerToast('Appli ORB installée ✓');
     };
     const onDisplayModeChange = (ev: MediaQueryListEvent) => {
-      if (ev.matches) setIsPwaInstalled(true);
+      if (ev.matches) {
+        setIsPwaInstalled(true);
+        try { window.localStorage.setItem('orb-pwa-installed', '1'); } catch { /* ignore */ }
+      }
     };
 
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
@@ -3585,19 +3512,6 @@ export default function OrbitBioPage({
             aria-label={isPaused ? 'Reprendre' : 'Pause'}
           >
             <span>{isPaused ? '▶' : '⏸'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleToggleGyro}
-            className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer flex items-center justify-center ${
-              gyroEnabled
-                ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
-                : 'bg-slate-950/80 text-cyan-200/80 border-cyan-500/25 hover:border-cyan-400'
-            }`}
-            title="Activer l'effet hologramme au gyroscope sur téléphone"
-          >
-            <span>3D</span>
           </button>
 
           {authUser && !isFromAbout && (

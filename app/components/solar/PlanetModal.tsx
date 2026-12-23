@@ -6,8 +6,11 @@ import { PlanetIcon } from '../solar/PlanetIcon';
 import { THEME_STYLES, getPlanetLinks } from '../../orbitData';
 import { ensureSafeUrl, getDomainFromUrl, resolveMediaEmbed, formatCountdown, detectMusicPlatform } from '../../lib/mediaEmbed';
 export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
+  const [lightboxIdx, setLightboxIdx] = React.useState<number | null>(null);
   const {
     creator,
+    isPageOwner,
+    isFanPreview,
     setPlanets,
     setSelectedPlanetId,
     nowMs,
@@ -151,23 +154,11 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
             ) : (
               <p className="text-xs text-cyan-100/85">{selectedPlanet.subtitle}</p>
             )}
-            {selectedPlanet.showPreview !== false ? (
+            {selectedPlanet.showPreview !== false && (
               <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-3.5 space-y-1">
-                <div className="flex justify-between text-xs text-cyan-300/80">
-                  <span>Aperçu en direct</span>
-                  {canEdit && <span className="font-mono">{selectedPlanet.clicks} clics</span>}
-                </div>
                 <div className="text-xs font-semibold text-white">{selectedPlanet.previewTitle}</div>
                 <div className="text-xs text-cyan-200/70">{selectedPlanet.previewStats}</div>
               </div>
-            ) : (
-              canEdit && (
-                <div className="flex justify-end">
-                  <span className="px-2.5 py-1 rounded-full bg-slate-900/90 border border-cyan-500/30 font-mono text-[11px] text-cyan-300">
-                    {selectedPlanet.clicks} clics
-                  </span>
-                </div>
-              )
             )}
 
             {selectedPlanet.tourDates && selectedPlanet.tourDates.length > 0 && (
@@ -269,6 +260,14 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
               );
             })()}
             {selectedPlanet.isBooking && (
+              isPageOwner && !isFanPreview ? (
+                <div className="rounded-2xl bg-slate-900/80 border border-cyan-400/30 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-white truncate">Booking actif</span>
+                  <span className="text-[11px] text-cyan-300 truncate">
+                    Via {creator.bookingChannel === 'whatsapp' ? 'WhatsApp' : creator.bookingChannel === 'instagram' ? 'Instagram' : creator.bookingTarget || creator.epk?.bookingEmail || 'E-mail'}
+                  </span>
+                </div>
+              ) : (
               <div className="rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-white">Booking / Collab directe</span>
@@ -331,6 +330,7 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                   </form>
                 )}
               </div>
+              )
             )}
 
             {selectedPlanet.preSaveUrl && (
@@ -376,18 +376,17 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                   </div>
                   <div
                     id={`planet-gallery-track-${selectedPlanet.id}`}
-                    className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 no-scrollbar scroll-smooth"
+                    className="flex gap-2 overflow-x-auto snap-x snap-mandatory pb-1 no-scrollbar scroll-smooth"
                   >
                     {validImgs.map((imgUrl, gIdx) => {
                       const safeImg = ensureSafeUrl(imgUrl);
                       return (
-                        <a
+                        <button
                           key={`gal-img-${gIdx}`}
-                          href={safeImg}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="Ouvrir en pleine définition"
-                          className="snap-center shrink-0 w-64 sm:w-72 h-48 sm:h-52 rounded-2xl overflow-hidden border border-white/15 bg-slate-950 block"
+                          type="button"
+                          onClick={() => setLightboxIdx(gIdx)}
+                          title="Agrandir l'image"
+                          className="snap-center shrink-0 w-36 h-28 sm:w-40 sm:h-32 rounded-2xl overflow-hidden border border-white/15 bg-slate-950 block cursor-pointer"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
@@ -397,10 +396,65 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                             decoding="async"
                             className="w-full h-full object-cover"
                           />
-                        </a>
+                        </button>
                       );
                     })}
                   </div>
+                  {lightboxIdx !== null && validImgs[lightboxIdx] && (
+                    <div
+                      onClick={() => setLightboxIdx(null)}
+                      className="fixed inset-0 z-[90] bg-slate-950/92 flex items-center justify-center p-4"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setLightboxIdx(null)}
+                        aria-label="Fermer"
+                        className="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold cursor-pointer z-10"
+                      >
+                        ✕
+                      </button>
+                      {validImgs.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setLightboxIdx((i) => (i === null ? 0 : (i - 1 + validImgs.length) % validImgs.length));
+                            }}
+                            aria-label="Image précédente"
+                            className="absolute left-3 sm:left-6 px-3 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold cursor-pointer z-10"
+                          >
+                            ‹
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setLightboxIdx((i) => (i === null ? 0 : (i + 1) % validImgs.length));
+                            }}
+                            aria-label="Image suivante"
+                            className="absolute right-3 sm:right-6 px-3 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold cursor-pointer z-10"
+                          >
+                            ›
+                          </button>
+                        </>
+                      )}
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="max-w-3xl max-h-[84dvh] flex flex-col items-center gap-2"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={ensureSafeUrl(validImgs[lightboxIdx])}
+                          alt={`${selectedPlanet.label} ${lightboxIdx + 1}`}
+                          className="max-w-full max-h-[76dvh] rounded-2xl object-contain border border-white/20 shadow-2xl"
+                        />
+                        <span className="px-3 py-0.5 rounded-full bg-slate-900/90 border border-white/15 text-xs font-mono text-cyan-200">
+                          {lightboxIdx + 1} / {validImgs.length}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })()}

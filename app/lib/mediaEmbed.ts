@@ -143,7 +143,9 @@ export function harmonizeOrbits(planets: Planet[]): Planet[] {
       orbitTilt = cometTilts[cIdx % cometTilts.length];
       cIdx += 1;
     }
-    return { ...p, orbitPercent, orbitTilt };
+    const baseSpeed = Math.abs(p.speed) || 0.0018;
+    const speed = idx % 2 === 0 ? baseSpeed : -baseSpeed;
+    return { ...p, orbitPercent, orbitTilt, speed };
   });
 }
 
