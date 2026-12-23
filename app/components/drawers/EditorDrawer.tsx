@@ -675,6 +675,7 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                 </div>
               </div>
 
+              {hasProAccess && (
               <div className="pt-1.5 border-t border-white/10 space-y-1.5">
                 <span className="text-xs font-bold tracking-wide text-white">Réception Booking / Contact</span>
                 <div className="flex gap-1.5">
@@ -713,6 +714,7 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                   />
                 </div>
               </div>
+              )}
 
               <div className="pt-1.5 border-t border-white/10 space-y-1">
                 <div className="flex justify-between text-xs">
