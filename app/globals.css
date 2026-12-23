@@ -247,12 +247,28 @@ a:focus-visible {
   }
 }
 
-/* Optimisation fluidité mobile (réduit le coût GPU des flous multiples sans changer le design) */
+/* Optimisation fluidité maximale sur mobile (60fps natif, 0 repaint CPU) */
+.planet-orb-btn {
+  contain: layout style;
+}
+
 @media (max-width: 767px) {
   .backdrop-blur-xl,
-  .backdrop-blur-md {
-    -webkit-backdrop-filter: blur(4px) !important;
-    backdrop-filter: blur(4px) !important;
+  .backdrop-blur-md,
+  .backdrop-blur-sm {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .blur-3xl,
+  .blur-2xl {
+    filter: none !important;
+  }
+  .nebula-breath,
+  .holo-shimmer {
+    animation: none !important;
+  }
+  .capsule-breath {
+    animation: none !important;
   }
 }
 .capsule-breath { animation: capsuleBreath 6s ease-in-out infinite; }

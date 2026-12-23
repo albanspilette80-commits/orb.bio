@@ -703,6 +703,7 @@ export default function OrbitBioPage({
           }
         }
       }
+      if (isMobile) return;
       animId = requestAnimationFrame(renderStars);
     };
     renderStars();
