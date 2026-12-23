@@ -154,6 +154,65 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
             ) : (
               <p className="text-xs text-cyan-100/85">{selectedPlanet.subtitle}</p>
             )}
+
+            {/* LIENS DE LA PLANÈTE EN AVANT, TOUT EN HAUT */}
+            {getPlanetLinks(selectedPlanet).length > 0 && (
+              <div className="space-y-2">
+                {getPlanetLinks(selectedPlanet).map((lnk, linkIdx) => {
+                  const domain = getDomainFromUrl(lnk.url);
+                  const platform = detectMusicPlatform(lnk.url);
+                  return (
+                    <a
+                      key={lnk.id}
+                      href={lnk.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => handleWarpToUrl(e, lnk.url)}
+                      className={
+                        linkIdx === 0
+                          ? 'w-full py-2.5 px-3.5 rounded-xl bg-linear-to-r from-blue-600 via-cyan-500 to-cyan-300 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-between gap-2 hover:brightness-110 transition shadow-[0_0_18px_rgba(34,211,238,0.28)]'
+                          : 'w-full py-2.5 px-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border border-cyan-500/35 hover:border-cyan-400/75 text-cyan-100 font-semibold text-xs sm:text-sm flex items-center justify-between gap-2 transition'
+                      }
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        {platform ? (
+                          <span
+                            style={{ backgroundColor: platform.color }}
+                            className="px-1.5 py-0.5 rounded-md text-[9px] font-black text-slate-950 shrink-0"
+                          >
+                            {platform.name}
+                          </span>
+                        ) : domain ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`}
+                            alt=""
+                            width={16}
+                            height={16}
+                            loading="lazy"
+                            className="w-4 h-4 rounded-sm shrink-0 bg-white/90 p-0.5"
+                          />
+                        ) : null}
+                        <div className="min-w-0">
+                          <div className="truncate leading-tight">{lnk.label || 'Ouvrir le lien'}</div>
+                          {domain && (
+                            <div
+                              className={`text-[10px] font-mono truncate ${
+                                linkIdx === 0 ? 'text-slate-900/75' : 'text-cyan-300/65'
+                              }`}
+                            >
+                              {domain}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <span className="shrink-0">→</span>
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+
             {selectedPlanet.showPreview !== false && (
               <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-3.5 space-y-1">
                 <div className="text-xs font-semibold text-white">{selectedPlanet.previewTitle}</div>
@@ -459,67 +518,13 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
               );
             })()}
 
-            <div className="space-y-2">
-              {getPlanetLinks(selectedPlanet).map((lnk, linkIdx) => {
-                const domain = getDomainFromUrl(lnk.url);
-                const platform = detectMusicPlatform(lnk.url);
-                return (
-                  <a
-                    key={lnk.id}
-                    href={lnk.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => handleWarpToUrl(e, lnk.url)}
-                    className={
-                      linkIdx === 0
-                        ? 'w-full py-2.5 px-3.5 rounded-xl bg-linear-to-r from-blue-600 via-cyan-500 to-cyan-300 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-between gap-2 hover:brightness-110 transition'
-                        : 'w-full py-2.5 px-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border border-cyan-500/30 hover:border-cyan-400/70 text-cyan-100 font-semibold text-xs sm:text-sm flex items-center justify-between gap-2 transition'
-                    }
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      {platform ? (
-                        <span
-                          style={{ backgroundColor: platform.color }}
-                          className="px-1.5 py-0.5 rounded-md text-[9px] font-black text-slate-950 shrink-0"
-                        >
-                          {platform.name}
-                        </span>
-                      ) : domain ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`}
-                          alt=""
-                          width={16}
-                          height={16}
-                          loading="lazy"
-                          className="w-4 h-4 rounded-sm shrink-0 bg-white/90 p-0.5"
-                        />
-                      ) : null}
-                      <div className="min-w-0">
-                        <div className="truncate leading-tight">{lnk.label || 'Ouvrir le lien'}</div>
-                        {domain && (
-                          <div
-                            className={`text-[10px] font-mono truncate ${
-                              linkIdx === 0 ? 'text-slate-900/75' : 'text-cyan-300/65'
-                            }`}
-                          >
-                            {domain}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <span className="shrink-0">→</span>
-                  </a>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => setSelectedPlanetId(null)}
-                className="w-full py-2 px-3.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-cyan-500/20 text-cyan-300/80 text-xs font-semibold cursor-pointer transition"
-              >
-                Fermer
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setSelectedPlanetId(null)}
+              className="w-full py-2 px-3.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-cyan-500/20 text-cyan-300/80 text-xs font-semibold cursor-pointer transition"
+            >
+              Fermer
+            </button>
               </>
             )}
           </div>

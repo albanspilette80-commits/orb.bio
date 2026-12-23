@@ -371,8 +371,8 @@ export function AuthAndExplorerModals({ ctx }: { ctx: Record<string, unknown> })
               </button>
             </div>
 
-            {/* ONGLETS ÉPURÉS : EXPLORER / GALAXIE / JOURNAL DE BORD */}
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-white/10">
+            {/* ONGLETS ÉPURÉS : EXPLORER / GALAXIE (CENTRÉS 2 COLONNES) */}
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-cyan-500/25">
               {(
                 [
                   { id: 'explore', label: 'Explorer' },

@@ -710,13 +710,17 @@ export default function OrbitBioPage({
 
       const svgCoords: Array<{ id: string; x: number; y: number; color: string }> = [];
 
+      let activeOrbitIdx = 0;
       for (const p of planetsRef.current) {
         if (!p.active) continue;
+        const dir = activeOrbitIdx % 2 === 0 ? 1 : -1;
+        activeOrbitIdx += 1;
         let angle = anglesRef.current[p.id] ?? p.angle;
         if (advance) {
           const keplerFactor = p.orbitShape === 'comet' ? 1 - 0.45 * Math.cos(angle) : 1;
           const twoPi = Math.PI * 2;
-          angle = (((angle + p.speed * mult * dtFactor * keplerFactor) % twoPi) + twoPi) % twoPi;
+          const signedSpeed = Math.abs(p.speed) * dir;
+          angle = (((angle + signedSpeed * mult * dtFactor * keplerFactor) % twoPi) + twoPi) % twoPi;
           anglesRef.current[p.id] = angle;
         }
         const el = planetRefs.current[p.id];
@@ -893,15 +897,21 @@ export default function OrbitBioPage({
           navigator.clipboard.writeText(formattedBody);
         }
         if (igHandle) {
-          window.open(`https://ig.me/m/${encodeURIComponent(igHandle)}`, '_blank', 'noopener,noreferrer');
+          if (typeof navigator !== 'undefined' && navigator.clipboard) {
+            navigator.clipboard.writeText(formattedBody).catch(() => {});
+          }
+          const igUrl = `https://ig.me/m/${encodeURIComponent(igHandle)}`;
+          const opened = window.open(igUrl, '_blank', 'noopener,noreferrer');
+          if (!opened) window.location.assign(igUrl);
           triggerToast(`Message copié — colle-le dans le DM @${igHandle} !`);
         }
       } else {
         if (typeof navigator !== 'undefined' && navigator.clipboard) {
-          navigator.clipboard.writeText(formattedBody);
+          navigator.clipboard.writeText(formattedBody).catch(() => {});
         }
         const safeUrl = /^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`;
-        window.open(safeUrl, '_blank', 'noopener,noreferrer');
+        const opened = window.open(safeUrl, '_blank', 'noopener,noreferrer');
+        if (!opened) window.location.assign(safeUrl);
         triggerToast('Message copié & messagerie ouverte !');
       }
     } else {
