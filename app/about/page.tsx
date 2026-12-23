@@ -166,7 +166,7 @@ export default function AboutPage() {
               </li>
               <li>
                 <span className="text-amber-300 mr-1.5">✦</span>
-                <strong className="text-white">Urgence &amp; Exclusivité</strong> : Capsules Météores 24h/48h, Compte à rebours et Code Secret Éclipse.
+                <strong className="text-white">Urgence &amp; Exclusivité</strong> : Compte à rebours lumineux, Signal Pulsar et Code Secret Éclipse.
               </li>
             </ul>
           </div>
@@ -277,7 +277,7 @@ export default function AboutPage() {
               <li>✓ Planètes illimitées, 6 liens/planète &amp; suppression du badge ORB</li>
               <li>✓ Smart Links musicaux, Pre-save &amp; Galerie d’images swipeable</li>
               <li>✓ Boutique XXL, Booking, EPK, Contact .vcf &amp; Carte QR</li>
-              <li>✓ Capsules Météores 24h/48h, Code Secret Éclipse, MP3 &amp; GIFs</li>
+              <li>✓ Compte à rebours lumineux, Code Secret Éclipse, MP3 &amp; GIFs</li>
               <li>✓ Stats complètes (7j, heures de pointe, CTR, export CSV)</li>
             </ul>
             <Link

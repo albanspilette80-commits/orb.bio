@@ -35,8 +35,8 @@ export function ProTourOverlay({
           {
             pos: 'bottom',
             badge: 'PRO 3 / 5 · Urgence & Exclusivité',
-            title: 'Capsules Météores, Pulsar & Éclipse',
-            body: 'Lance des Capsules Météores 24h/48h qui s’effacent à la fin du décompte, mets une planète en avant avec Signal Pulsar ou verrouille du contenu exclusif avec Code Secret Éclipse.',
+            title: 'Compte à rebours, Pulsar & Éclipse',
+            body: 'Active un Compte à rebours lumineux pour tes sorties, mets une planète en avant avec Signal Pulsar ou verrouille du contenu exclusif avec Code Secret Éclipse.',
           },
           {
             pos: 'bottom',

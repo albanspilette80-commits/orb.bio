@@ -48,21 +48,32 @@ label.cursor-pointer {
 @media (hover: hover) {
   button:not(:disabled):not(.planet-orb-btn):hover,
   a:hover,
-  [role="button"]:hover,
+  [role="button"]:hover {
+    transform: scale(1.022);
+    filter: brightness(1.07);
+  }
+  .orb-editor-drawer button:not(:disabled):hover,
+  .cosmic-select-panel button:not(:disabled):hover,
   label.cursor-pointer:hover {
-    transform: scale(1.028);
-    filter: brightness(1.08);
+    transform: none;
+    filter: brightness(1.07);
   }
 }
 
 button:not(:disabled):not(.planet-orb-btn):active,
 a:active,
-[role="button"]:active,
-label.cursor-pointer:active {
-  transform: scale(0.92, 0.95);
+[role="button"]:active {
+  transform: scale(0.94, 0.96);
   filter: brightness(0.96);
   transition-duration: 65ms;
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.orb-editor-drawer button:not(:disabled):active,
+.cosmic-select-panel button:not(:disabled):active,
+label.cursor-pointer:active {
+  transform: scale(0.975);
+  transition-duration: 60ms;
 }
 
 button:focus-visible,

@@ -348,7 +348,7 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                           />
                         </>
                       )}
-                      {planet.isMeteor && (
+                      {Boolean(planet.releaseDate) && (
                         <>
                           <span
                             aria-hidden="true"
@@ -471,7 +471,15 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                           )}
 
                           {planet.theme === 'eclipse' && (
-                            <span className="absolute -inset-1 rounded-full border-2 border-orange-400/85 shadow-[0_0_12px_rgba(251,146,60,0.8)] pointer-events-none" />
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                boxShadow:
+                                  'inset 2.5px 0 3px 0 #ffffff, -2px 0 10px rgba(249,115,22,1), -1px 0 4px #ffffff',
+                                animationDuration: '10s',
+                              }}
+                              className="absolute inset-0 rounded-full border-[1.5px] border-white/95 animate-spin pointer-events-none"
+                            />
                           )}
 
                           {planet.theme === 'crimson' && (

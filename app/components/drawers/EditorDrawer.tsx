@@ -338,28 +338,84 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                           triggerToast(data.error || 'Aucun lien trouvé sur cette page.');
                           return;
                         }
-                        const maxAllowed = hasProAccess ? data.links.length : Math.min(3, data.links.length);
+                        const maxPlanets = hasProAccess ? 12 : 4;
+                        const maxLinksPerPlanet = hasProAccess ? MAX_PLANET_LINKS : 3;
                         const batchStamp = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-                        const importedPlanets: Planet[] = harmonizeOrbits(
-                          data.links.slice(0, maxAllowed).map((lnk, idx) => ({
-                            ...INITIAL_PLANETS[idx % INITIAL_PLANETS.length],
-                            id: `imp-${batchStamp}-${idx}`,
-                            label: lnk.label,
-                            category: lnk.category,
-                            subtitle: `Importé depuis ${importBioUrl.trim().replace(/^https?:\/\//i, '').slice(0, 28)}`,
-                            theme: lnk.theme,
-                            url: lnk.url,
-                            ctaText: `Ouvrir ${lnk.label}`,
-                            links: [{ id: `imp-l-${batchStamp}-${idx}`, label: lnk.label, url: lnk.url }],
-                            angle: Number(((idx / Math.max(1, maxAllowed)) * Math.PI * 2).toFixed(2)),
-                            speed: Number((0.0022 - idx * 0.00018).toFixed(4)),
-                            active: true,
-                            clicks: 0,
-                          }))
-                        );
-                        setPlanets(importedPlanets);
+                        const sourceHost = importBioUrl.trim().replace(/^https?:\/\//i, '').slice(0, 28);
+
+                        // Regrouper intelligemment les liens par catégorie (Musique, Vidéo, Réseaux, Boutique, Liens)
+                        const grouped = new Map<string, typeof data.links>();
+                        for (const lnk of data.links) {
+                          const cat = lnk.category || 'Liens';
+                          const arr = grouped.get(cat) || [];
+                          if (!arr.some((x) => x.url === lnk.url)) arr.push(lnk);
+                          grouped.set(cat, arr);
+                        }
+
+                        setPlanets((prev) => {
+                          const next = prev.map((p) => ({ ...p, links: [...getPlanetLinks(p)] }));
+                          let addedCount = 0;
+
+                          for (const [cat, catLinks] of grouped.entries()) {
+                            const existingIdx = next.findIndex(
+                              (p) =>
+                                (p.category || '').toLowerCase() === cat.toLowerCase() ||
+                                p.label.toLowerCase() === cat.toLowerCase()
+                            );
+                            if (existingIdx >= 0) {
+                              const cur = next[existingIdx];
+                              const curLinks = getPlanetLinks(cur);
+                              const merged = [...curLinks];
+                              for (const lnk of catLinks) {
+                                if (merged.length >= maxLinksPerPlanet) break;
+                                if (!merged.some((m) => m.url === lnk.url)) {
+                                  merged.push({
+                                    id: `imp-l-${batchStamp}-${merged.length}`,
+                                    label: lnk.label,
+                                    url: lnk.url,
+                                  });
+                                  addedCount += 1;
+                                }
+                              }
+                              next[existingIdx] = {
+                                ...cur,
+                                links: merged,
+                                url: merged[0]?.url || cur.url,
+                                active: true,
+                              };
+                            } else if (next.length < maxPlanets) {
+                              const first = catLinks[0];
+                              const newLinks = catLinks.slice(0, maxLinksPerPlanet).map((lnk, li) => ({
+                                id: `imp-l-${batchStamp}-${next.length}-${li}`,
+                                label: lnk.label,
+                                url: lnk.url,
+                              }));
+                              addedCount += newLinks.length;
+                              next.push({
+                                ...INITIAL_PLANETS[next.length % INITIAL_PLANETS.length],
+                                id: `imp-${batchStamp}-${next.length}`,
+                                label: catLinks.length === 1 ? first.label : cat,
+                                category: cat,
+                                subtitle: `Importé depuis ${sourceHost}`,
+                                theme: first.theme,
+                                url: first.url,
+                                ctaText: `Ouvrir ${catLinks.length === 1 ? first.label : cat}`,
+                                links: newLinks,
+                                angle: Number(((next.length / Math.max(1, next.length + 1)) * Math.PI * 2).toFixed(2)),
+                                speed: Number((0.0022 - next.length * 0.00018).toFixed(4)),
+                                active: true,
+                                clicks: 0,
+                              });
+                            }
+                          }
+                          triggerToast(
+                            addedCount > 0
+                              ? `${addedCount} lien(s) rangé(s) dans tes planètes !`
+                              : 'Tous ces liens étaient déjà dans tes planètes.'
+                          );
+                          return harmonizeOrbits(next);
+                        });
                         setImportBioUrl('');
-                        triggerToast(`${importedPlanets.length} planète(s) importée(s) en 1 clic !`);
                       } catch {
                         triggerToast('Erreur réseau lors de l’import.');
                       } finally {
@@ -1463,7 +1519,7 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                   <div className="rounded-xl bg-slate-950/75 border border-amber-400/35 p-2 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold tracking-wide text-white">
-                        Compte à rebours / Météore
+                        Compte à rebours
                       </span>
                       <div className="flex items-center gap-1">
                         {[24, 48].map((hrs) => (
@@ -1477,10 +1533,10 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                               )
                                 .toISOString()
                                 .slice(0, 16);
-                              patchPlanet(idx, { releaseDate: localIso, isMeteor: true });
+                              patchPlanet(idx, { releaseDate: localIso, isMeteor: false });
                             }}
                             className="px-1.5 py-0.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[10px] font-bold text-amber-200 cursor-pointer transition"
-                            title={`Activer une Capsule Météore de ${hrs}h`}
+                            title={`Activer un compte à rebours de ${hrs}h`}
                           >
                             {hrs}h
                           </button>
@@ -1488,29 +1544,18 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                       </div>
                     </div>
                     <p className="text-[10px] text-slate-400 leading-snug">
-                      Affiche un décompte. En mode Météore, la planète s’efface automatiquement à la fin.
+                      Affiche un décompte lumineux sur la planète jusqu’à la date choisie.
                     </p>
                     <input
                       type="datetime-local"
                       value={p.releaseDate ? p.releaseDate.slice(0, 16) : ''}
                       onChange={(e) =>
-                        patchPlanet(idx, { releaseDate: e.target.value || undefined })
+                        patchPlanet(idx, { releaseDate: e.target.value || undefined, isMeteor: false })
                       }
                       aria-label={`Date de sortie pour ${p.label}`}
                       title="Compte à rebours de sortie (optionnel)"
                       className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-amber-400/30 text-[11px] text-amber-200 focus:outline-none focus:border-amber-300"
                     />
-                    <label className="flex items-center justify-between text-[11px] font-semibold text-amber-200/95 cursor-pointer pt-0.5">
-                      <span>Mode Météore (éphémère)</span>
-                      <input
-                        type="checkbox"
-                        checked={Boolean(p.isMeteor)}
-                        onChange={(e) =>
-                          patchPlanet(idx, { isMeteor: e.target.checked })
-                        }
-                        className="accent-amber-400"
-                      />
-                    </label>
                   </div>
 
                   <div className="rounded-xl bg-slate-950/75 border border-emerald-400/30 p-2 space-y-1.5">

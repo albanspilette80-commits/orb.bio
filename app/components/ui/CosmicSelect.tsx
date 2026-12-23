@@ -47,7 +47,7 @@ export function CosmicSelect({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-3xl bg-slate-950/95 border border-cyan-400/50 p-4 space-y-3 shadow-[0_0_50px_rgba(34,211,238,0.22)] max-h-[78dvh] flex flex-col"
+            className="cosmic-select-panel w-full max-w-sm rounded-3xl bg-slate-950/95 border border-cyan-400/50 p-4 space-y-3 shadow-[0_0_50px_rgba(34,211,238,0.22)] max-h-[78dvh] flex flex-col overflow-hidden"
           >
             <div className="relative flex items-center justify-center pb-2.5 border-b border-white/10">
               <span className="text-xs font-extrabold tracking-wide text-white text-center px-7 truncate">
@@ -63,7 +63,7 @@ export function CosmicSelect({
               </button>
             </div>
             <div
-              className={`overflow-y-auto overscroll-contain pr-0.5 ${
+              className={`overflow-y-auto overflow-x-hidden overscroll-contain p-0.5 ${
                 useGrid ? 'grid grid-cols-2 gap-1.5' : 'space-y-1.5'
               }`}
             >

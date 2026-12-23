@@ -349,20 +349,30 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                   <span>Galerie</span>
                   <span>{selectedPlanet.galleryImages.filter(Boolean).length} visuels · glisser →</span>
                 </div>
-                <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory pb-1 no-scrollbar">
-                  {selectedPlanet.galleryImages.filter(Boolean).map((imgUrl, gIdx) => (
-                    <div
-                      key={`gal-img-${gIdx}`}
-                      className="snap-center shrink-0 w-44 h-36 rounded-2xl overflow-hidden border border-white/15 bg-slate-900"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={ensureSafeUrl(imgUrl)}
-                        alt={`${selectedPlanet.label} ${gIdx + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  ))}
+                <div className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 no-scrollbar">
+                  {selectedPlanet.galleryImages.filter(Boolean).map((imgUrl, gIdx) => {
+                    const safeImg = ensureSafeUrl(imgUrl);
+                    return (
+                      <a
+                        key={`gal-img-${gIdx}`}
+                        href={safeImg}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Ouvrir en pleine définition"
+                        className="snap-center shrink-0 w-64 sm:w-72 h-48 sm:h-52 rounded-2xl overflow-hidden border border-white/15 bg-slate-950 block"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={safeImg}
+                          alt={`${selectedPlanet.label} ${gIdx + 1}`}
+                          loading="eager"
+                          decoding="sync"
+                          fetchPriority="high"
+                          className="w-full h-full object-cover"
+                        />
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
             )}

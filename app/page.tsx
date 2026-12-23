@@ -2832,16 +2832,8 @@ export default function OrbitBioPage({
   const bpmSeconds = (60 / Math.max(50, Math.min(180, creator.bpm || 90))).toFixed(3);
 
   const activePlanets = useMemo(
-    () =>
-      planets.filter((p) => {
-        if (!p.active) return false;
-        if (p.isMeteor && p.releaseDate && nowMs > 0) {
-          const endTs = new Date(p.releaseDate).getTime();
-          if (!Number.isNaN(endTs) && nowMs >= endTs) return false;
-        }
-        return true;
-      }),
-    [planets, nowMs]
+    () => planets.filter((p) => p.active),
+    [planets]
   );
 
   const handleExportStoryCard = async () => {
