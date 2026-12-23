@@ -103,6 +103,34 @@ export function AnalyticsDrawer({ ctx }: { ctx: Record<string, unknown> }) {
             </button>
           </div>
           <div className="flex-1 overflow-y-auto py-3 space-y-3 pr-0.5">
+            {(() => {
+              const ctr = pageViews > 0 ? ((totalClicks / pageViews) * 100).toFixed(1) : '0.0';
+              const topPlanet = sortedAnalyticsPlanets?.[0];
+              const topShare =
+                topPlanet && totalClicks > 0
+                  ? Math.round((topPlanet.clicks / totalClicks) * 100)
+                  : 0;
+              return (
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-2.5">
+                    <div className="text-[10px] font-mono uppercase text-cyan-300/80">Taux de clic (CTR)</div>
+                    <div className="text-lg font-black text-white mt-0.5">{ctr} %</div>
+                    <div className="text-[10px] text-slate-400">
+                      {totalClicks} clics / {pageViews} vues
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-slate-900/85 border border-emerald-400/25 p-2.5 min-w-0">
+                    <div className="text-[10px] font-mono uppercase text-emerald-300/80">Top Planète</div>
+                    <div className="text-sm font-extrabold text-white mt-0.5 truncate">
+                      {topPlanet ? topPlanet.label : '—'}
+                    </div>
+                    <div className="text-[10px] text-emerald-200/80">
+                      {topPlanet ? `${topPlanet.clicks} clics (${topShare} %)` : 'Aucun clic'}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
             {pagePlan === 'trial' && trialDaysLeft > 0 && trialDaysLeft <= 3 && !isFromAbout && (
               <button
                 type="button"

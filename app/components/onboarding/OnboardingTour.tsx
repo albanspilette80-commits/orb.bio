@@ -53,8 +53,8 @@ export function OnboardingTour({
         {
           pos: 'bottom',
           badge: 'Step 5 / 9 · Controls',
-          title: 'Controls bar (Pause · Sound · 3D)',
-          body: 'Top center: pause orbits, toggle interactive spatial sound or 3D gyroscope hologram mode on mobile.',
+          title: 'Quick Controls (Pause · Search)',
+          body: 'Top center: pause or resume your planet orbits in 1 tap, or open the magnifying glass to explore other creators.',
         },
         {
           pos: 'bottom',
@@ -71,8 +71,8 @@ export function OnboardingTour({
         {
           pos: 'bottom',
           badge: 'Step 8 / 9 · Pro Tools',
-          title: 'Contact .vcf, Press Kit & QR Card',
-          body: 'Inside your Star, pro contacts can save your .vcf card in 1 click, read your Press Kit (EPK) or scan your full-screen QR Card.',
+          title: 'Contact .vcf, Press Kit & QR Code',
+          body: 'Inside your Star, pro contacts can save your .vcf card in 1 click, read your Press Kit (EPK) or scan your full-screen QR Code.',
         },
         {
           pos: 'bottom',
@@ -115,8 +115,8 @@ export function OnboardingTour({
     {
       pos: 'bottom',
       badge: 'Étape 5 / 9 · Contrôles',
-      title: 'Barre de contrôles (Pause · Son · 3D)',
-      body: 'En haut au centre : mets les orbites en pause, active le son spatial interactif ou l’effet hologramme 3D au gyroscope sur téléphone.',
+      title: 'Barre de contrôles (Pause · Recherche)',
+      body: 'En haut au centre : mets tes orbites en pause ou relance-les en 1 clic, et ouvre la loupe pour explorer d’autres créateurs.',
     },
     {
       pos: 'bottom',
@@ -133,8 +133,8 @@ export function OnboardingTour({
     {
       pos: 'bottom',
       badge: 'Étape 8 / 9 · Outils Pro',
-      title: 'Contact .vcf, EPK & Carte QR',
-      body: 'Dans ton Étoile, tes contacts pro peuvent enregistrer ta fiche .vcf en 1 clic, consulter ton dossier presse (EPK) ou scanner ton Carte QR en concert.',
+      title: 'Contact .vcf, EPK & Code QR',
+      body: 'Dans ton Étoile, tes contacts pro peuvent enregistrer ta fiche .vcf en 1 clic, consulter ton dossier presse (EPK) ou scanner ton Code QR en concert.',
     },
     {
       pos: 'bottom',
