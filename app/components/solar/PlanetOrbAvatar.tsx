@@ -6,7 +6,7 @@ import { PlanetIcon } from './PlanetIcon';
 import { THEME_STYLES, type PlanetItem } from '../../orbitData';
 import { isBoutiquePlanet } from '../../lib/mediaEmbed';
 
-export function PlanetOrbAvatar({
+export const PlanetOrbAvatar = React.memo(function PlanetOrbAvatar({
   planet,
   size = 'md',
   isLocked = false,
@@ -308,4 +308,4 @@ export function PlanetOrbAvatar({
       </span>
     </span>
   );
-}
+});

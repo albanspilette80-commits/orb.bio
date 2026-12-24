@@ -1,8 +1,9 @@
 'use client';
 
+import React from 'react';
 import type { PlanetIconType, PlanetTheme } from '../../orbitData';
 
-export function PlanetIcon({
+export const PlanetIcon = React.memo(function PlanetIcon({
   theme,
   icon,
   sizeClass = 'w-3.5 h-3.5',
@@ -22,7 +23,7 @@ export function PlanetIcon({
       <PlanetIconInner theme={theme} icon={icon} />
     </span>
   );
-}
+});
 
 function PlanetIconInner({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIconType }) {
   if (icon && icon !== 'auto') {

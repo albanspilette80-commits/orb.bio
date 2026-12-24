@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import type { SupportedLang } from '../../lib/i18n';
 
