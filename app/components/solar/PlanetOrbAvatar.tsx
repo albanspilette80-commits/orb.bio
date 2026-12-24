@@ -49,7 +49,7 @@ export const PlanetOrbAvatar = React.memo(function PlanetOrbAvatar({
   const useThemeDefault = !effect || effect === 'auto';
 
   return (
-    <span className={`relative ${dims.wrap} inline-flex items-center justify-center shrink-0 select-none`}>
+    <span className={`relative ${dims.wrap} flex items-center justify-center shrink-0 select-none leading-none`}>
       <span
         style={
           isLocked

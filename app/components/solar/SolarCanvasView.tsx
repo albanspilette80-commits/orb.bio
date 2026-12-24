@@ -843,7 +843,7 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                       key={`pill-${planet.id}`}
                       type="button"
                       onClick={() => handleOpenPlanet(planet.id)}
-                      style={{ borderColor: accentColor }}
+                      style={{ borderColor: accentColor, willChange: 'transform', backfaceVisibility: 'hidden' }}
                       className={`${boutiqueWidth} relative overflow-hidden text-base sm:text-base lg:text-lg tracking-wide font-extrabold px-4 sm:px-5 py-2.5 sm:py-2.5 rounded-2xl bg-slate-900/95 hover:bg-cyan-950 text-white border-2 border-solid ring-1 ring-white/15 hover:border-white shadow-lg transition cursor-pointer flex items-center justify-center gap-2 sm:gap-2.5`}
                     >
                       <span
