@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { PlanetIcon } from '../solar/PlanetIcon';
+import { PlanetOrbAvatar } from '../solar/PlanetOrbAvatar';
 import { THEME_STYLES, getPlanetOrbitEmojis } from '../../orbitData';
 import { getSafeOrbitGeometry, formatCountdown, isBoutiquePlanet } from '../../lib/mediaEmbed';
 export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
@@ -849,17 +850,7 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                         className="holo-shimmer absolute inset-y-0 w-16 bg-linear-to-r from-transparent via-white/35 to-transparent pointer-events-none"
                         aria-hidden="true"
                       />
-                      <span
-                        style={{ background: style.sphereBg, boxShadow: style.glow }}
-                        className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full ring-1 ring-inset ring-white/30 flex items-center justify-center shrink-0 overflow-hidden"
-                      >
-                        <span
-                          aria-hidden="true"
-                          style={{ background: 'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28) 0%, transparent 55%)' }}
-                          className="absolute inset-0 pointer-events-none"
-                        />
-                        <PlanetIcon theme={planet.theme} icon={planet.icon} sizeClass="w-4 h-4" />
-                      </span>
+                      <PlanetOrbAvatar planet={planet} size="sm" />
                       <span className="truncate">{planet.label}</span>
                     </button>
                   );
@@ -913,17 +904,11 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                     className="w-full text-left rounded-2xl border hover:brightness-110 p-3 flex items-center justify-between gap-3 transition cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        style={{ background: style.sphereBg, boxShadow: style.glow }}
-                        className="relative w-10 h-10 rounded-full ring-1 ring-inset ring-white/30 flex items-center justify-center shrink-0 overflow-hidden"
-                      >
-                        <span
-                          aria-hidden="true"
-                          style={{ background: 'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28) 0%, transparent 55%)' }}
-                          className="absolute inset-0 pointer-events-none"
-                        />
-                        <PlanetIcon theme={planet.theme} icon={planet.icon} sizeClass="w-4 h-4" />
-                      </span>
+                      <PlanetOrbAvatar
+                        planet={planet}
+                        size="md"
+                        isLocked={Boolean(planet.secretCode && !unlockedIds[planet.id])}
+                      />
                       <div className="min-w-0">
                         <div className="font-semibold text-sm text-white truncate">{planet.label}</div>
                         <div className="text-xs text-cyan-200/70 truncate">{planet.subtitle}</div>
