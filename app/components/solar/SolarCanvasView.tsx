@@ -851,8 +851,13 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                       />
                       <span
                         style={{ background: style.sphereBg, boxShadow: style.glow }}
-                        className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shrink-0"
+                        className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full ring-1 ring-inset ring-white/30 flex items-center justify-center shrink-0 overflow-hidden"
                       >
+                        <span
+                          aria-hidden="true"
+                          style={{ background: 'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28) 0%, transparent 55%)' }}
+                          className="absolute inset-0 pointer-events-none"
+                        />
                         <PlanetIcon theme={planet.theme} icon={planet.icon} />
                       </span>
                       <span className="truncate">{planet.label}</span>
@@ -910,8 +915,13 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                     <div className="flex items-center gap-3 min-w-0">
                       <span
                         style={{ background: style.sphereBg, boxShadow: style.glow }}
-                        className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+                        className="relative w-10 h-10 rounded-full ring-1 ring-inset ring-white/30 flex items-center justify-center shrink-0 overflow-hidden"
                       >
+                        <span
+                          aria-hidden="true"
+                          style={{ background: 'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28) 0%, transparent 55%)' }}
+                          className="absolute inset-0 pointer-events-none"
+                        />
                         <PlanetIcon theme={planet.theme} icon={planet.icon} />
                       </span>
                       <div className="min-w-0">

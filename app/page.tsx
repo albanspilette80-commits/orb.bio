@@ -1939,35 +1939,69 @@ export default function OrbitBioPage({
   };
 
   const handleExportStatsCsv = () => {
-    const header = ['Planete', 'Categorie', 'Clics', 'Part (%)', 'Statut'];
-    const rows = planets.map((p) => {
-      const pct = totalClicks > 0 ? Math.round((p.clicks / totalClicks) * 100) : 0;
-      return [
-        `"${p.label.replace(/"/g, '""')}"`,
-        `"${(p.category || '').replace(/"/g, '""')}"`,
-        String(p.clicks),
-        `${pct}%`,
-        p.active ? 'Active' : 'Inactive',
-      ].join(',');
+    const esc = (v: string | number) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const nowDate = new Date().toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
     });
-    const summary = [
+    const ctr = pageViews > 0 ? ((totalClicks / pageViews) * 100).toFixed(1) : '0.0';
+    const sorted = [...planets].sort((a, b) => b.clicks - a.clicks);
+
+    const lines: string[] = [
+      [esc('RAPPORT ANALYTICS ORB'), esc(creator.handle), esc(`Généré le ${nowDate}`)].join(';'),
+      [esc('URL de la page'), esc(`https://orb-bio.vercel.app/${pageSlug === 'home' ? '' : pageSlug}`)].join(';'),
       '',
-      `"Total Vues",${pageViews}`,
-      `"Total Clics",${totalClicks}`,
-      `"Energie recue",${energyCount}`,
-      `"Taux de clic (CTR)","${pageViews > 0 ? ((totalClicks / pageViews) * 100).toFixed(1) : '0.0'}%"`,
+      [esc('RÉSUMÉ GLOBAL'), esc('Valeur')].join(';'),
+      [esc('Vues totales'), pageViews].join(';'),
+      [esc('Clics totaux'), totalClicks].join(';'),
+      [esc('Taux de clic (CTR)'), esc(`${ctr} %`)].join(';'),
+      [esc('Abonnés (En orbite)'), followerCount].join(';'),
+      [esc('Force reçue'), energyCount].join(';'),
+      [esc('Demandes Booking reçues'), bookings.length].join(';'),
+      '',
+      [esc('CLASSEMENT DES PLANÈTES')].join(';'),
+      [
+        esc('Rang'),
+        esc('Planète'),
+        esc('Catégorie'),
+        esc('Clics'),
+        esc('Part des clics (%)'),
+        esc('Statut'),
+        esc('Lien principal'),
+      ].join(';'),
+      ...sorted.map((p, idx) => {
+        const pct = totalClicks > 0 ? ((p.clicks / totalClicks) * 100).toFixed(1) : '0.0';
+        return [
+          idx + 1,
+          esc(p.label),
+          esc(p.category || 'Général'),
+          p.clicks,
+          esc(`${pct} %`),
+          esc(p.active ? 'Active' : 'Masquée'),
+          esc(p.url || ''),
+        ].join(';');
+      }),
     ];
-    const csv = [header.join(','), ...rows, ...summary].join('\r\n');
+
+    if (clickHistory7d && clickHistory7d.length > 0) {
+      lines.push('', [esc('ACTIVITÉ DES 7 DERNIERS JOURS')].join(';'), [esc('Jour'), esc('Clics')].join(';'));
+      for (const d of clickHistory7d) {
+        lines.push([esc(d.label), d.clicks].join(';'));
+      }
+    }
+
+    const csv = '\uFEFF' + lines.join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `orb-stats-${pageSlug}.csv`;
+    a.download = `ORB-Rapport-${pageSlug}-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    triggerToast('Statistiques exportées en CSV !');
+    triggerToast('Rapport CSV Excel exporté ✓');
   };
 
   useEffect(() => {

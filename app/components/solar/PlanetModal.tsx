@@ -55,8 +55,16 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                     background: THEME_STYLES[selectedPlanet.theme].sphereBg,
                     boxShadow: THEME_STYLES[selectedPlanet.theme].glow,
                   }}
-                  className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
+                  className="relative w-12 h-12 rounded-full ring-1 ring-inset ring-white/30 flex items-center justify-center shrink-0 overflow-hidden"
                 >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28) 0%, transparent 55%)',
+                    }}
+                    className="absolute inset-0 pointer-events-none"
+                  />
                   <PlanetIcon theme={selectedPlanet.theme} icon={selectedPlanet.icon} />
                 </div>
                 <div>
@@ -84,7 +92,19 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                       await navigator.clipboard.writeText(shareUrl);
                       triggerToast(`Lien direct vers « ${selectedPlanet.label} » copié !`);
                     } catch {
-                      triggerToast(shareUrl);
+                      try {
+                        const ta = document.createElement('textarea');
+                        ta.value = shareUrl;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        ta.remove();
+                        triggerToast(`Lien direct vers « ${selectedPlanet.label} » copié !`);
+                      } catch {
+                        triggerToast(shareUrl);
+                      }
                     }
                   }}
                   title="Partager un lien direct vers cette planète"
@@ -170,35 +190,45 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                       onClick={(e) => handleWarpToUrl(e, lnk.url)}
                       className={
                         linkIdx === 0
-                          ? 'w-full py-2.5 px-3.5 rounded-xl bg-linear-to-r from-blue-600 via-cyan-500 to-cyan-300 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-between gap-2 hover:brightness-110 transition shadow-[0_0_18px_rgba(34,211,238,0.28)]'
-                          : 'w-full py-2.5 px-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border border-cyan-500/35 hover:border-cyan-400/75 text-cyan-100 font-semibold text-xs sm:text-sm flex items-center justify-between gap-2 transition'
+                          ? 'w-full py-2.5 px-3 rounded-2xl bg-linear-to-r from-blue-600 via-cyan-500 to-cyan-300 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-between gap-2.5 hover:brightness-110 transition shadow-[0_6px_22px_rgba(34,211,238,0.32)] border border-white/30'
+                          : 'w-full py-2.5 px-3 rounded-2xl bg-slate-900/92 hover:bg-slate-800/95 border border-cyan-500/35 hover:border-cyan-300/80 text-white font-bold text-xs sm:text-sm flex items-center justify-between gap-2.5 transition shadow-[0_4px_14px_rgba(0,0,0,0.35)]'
                       }
                     >
-                      <div className="flex items-center gap-2 min-w-0">
-                        {platform ? (
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {domain ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`}
+                            alt=""
+                            width={28}
+                            height={28}
+                            loading="lazy"
+                            className="w-7 h-7 rounded-xl object-cover shrink-0 shadow-sm"
+                          />
+                        ) : platform ? (
                           <span
                             style={{ backgroundColor: platform.color }}
-                            className="px-1.5 py-0.5 rounded-md text-[9px] font-black text-slate-950 shrink-0"
+                            className="px-2 py-1 rounded-lg text-[10px] font-black text-slate-950 shrink-0"
                           >
                             {platform.name}
                           </span>
-                        ) : domain ? (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`}
-                            alt=""
-                            width={16}
-                            height={16}
-                            loading="lazy"
-                            className="w-4 h-4 rounded-sm shrink-0 bg-white/90 p-0.5"
-                          />
                         ) : null}
                         <div className="min-w-0">
-                          <div className="truncate leading-tight">{lnk.label || 'Ouvrir le lien'}</div>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="truncate leading-tight">{lnk.label || 'Ouvrir le lien'}</span>
+                            {platform && domain && (
+                              <span
+                                style={{ backgroundColor: platform.color }}
+                                className="px-1.5 py-0.5 rounded-md text-[9px] font-black text-slate-950 shrink-0"
+                              >
+                                {platform.name}
+                              </span>
+                            )}
+                          </div>
                           {domain && (
                             <div
                               className={`text-[10px] font-mono truncate ${
-                                linkIdx === 0 ? 'text-slate-900/75' : 'text-cyan-300/65'
+                                linkIdx === 0 ? 'text-slate-900/75' : 'text-cyan-300/70'
                               }`}
                             >
                               {domain}
@@ -206,7 +236,15 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                           )}
                         </div>
                       </div>
-                      <span className="shrink-0">→</span>
+                      <span
+                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
+                          linkIdx === 0
+                            ? 'bg-slate-950/20 text-slate-950'
+                            : 'bg-cyan-500/15 text-cyan-300'
+                        }`}
+                      >
+                        →
+                      </span>
                     </a>
                   );
                 })}
