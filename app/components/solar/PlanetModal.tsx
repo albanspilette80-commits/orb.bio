@@ -6,7 +6,7 @@ import { PlanetOrbAvatar } from '../solar/PlanetOrbAvatar';
 import { getPlanetLinks } from '../../orbitData';
 import { ensureSafeUrl, getDomainFromUrl, resolveMediaEmbed, formatCountdown, detectMusicPlatform } from '../../lib/mediaEmbed';
 
-function LinkBrandIcon({ domain, url, isPrimary }: { domain: string | null; url: string; isPrimary: boolean }) {
+function LinkBrandIcon({ domain, url }: { domain: string | null; url: string }) {
   const [imgFailed, setImgFailed] = React.useState(false);
   const d = (domain || '').toLowerCase();
   const u = (url || '').toLowerCase();
@@ -89,11 +89,7 @@ function LinkBrandIcon({ domain, url, isPrimary }: { domain: string | null; url:
 
   if (domain && !imgFailed) {
     return (
-      <span
-        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden shadow-inner ${
-          isPrimary ? 'bg-slate-950/85 border border-white/25' : 'bg-slate-950/90 border border-cyan-400/25'
-        }`}
-      >
+      <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden shadow-inner bg-slate-950/90 border border-cyan-400/25">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=256`}
@@ -109,11 +105,7 @@ function LinkBrandIcon({ domain, url, isPrimary }: { domain: string | null; url:
   }
 
   return (
-    <span
-      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-inner ${
-        isPrimary ? 'bg-slate-950/80 border border-white/25 text-cyan-300' : 'bg-slate-950/85 border border-cyan-400/30 text-cyan-300'
-      }`}
-    >
+    <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-inner bg-slate-950/85 border border-cyan-400/30 text-cyan-300">
       <svg viewBox="0 0 24 24" className="w-5 h-5 stroke-current" fill="none" strokeWidth="2.2">
         <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
@@ -282,10 +274,9 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
             {/* LIENS DE LA PLANÈTE EN AVANT, TOUT EN HAUT */}
             {getPlanetLinks(selectedPlanet).length > 0 && (
               <div className="space-y-2.5">
-                {getPlanetLinks(selectedPlanet).map((lnk, linkIdx) => {
+                {getPlanetLinks(selectedPlanet).map((lnk) => {
                   const domain = getDomainFromUrl(lnk.url);
                   const platform = detectMusicPlatform(lnk.url);
-                  const isPrimary = linkIdx === 0;
                   return (
                     <a
                       key={lnk.id}
@@ -293,18 +284,14 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => handleWarpToUrl(e, lnk.url)}
-                      className={
-                        isPrimary
-                          ? 'group relative overflow-hidden w-full p-2.5 pr-3 rounded-2xl bg-linear-to-r from-cyan-400 via-sky-400 to-blue-500 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-between gap-3 hover:brightness-110 transition-all shadow-[0_8px_28px_rgba(34,211,238,0.35)] border border-white/40'
-                          : 'group relative overflow-hidden w-full p-2.5 pr-3 rounded-2xl bg-slate-900/85 hover:bg-slate-800/95 backdrop-blur-md border border-white/12 hover:border-cyan-400/60 text-white font-bold text-xs sm:text-sm flex items-center justify-between gap-3 transition-all shadow-[0_6px_18px_rgba(0,0,0,0.4)]'
-                      }
+                      className="group relative overflow-hidden w-full p-2.5 pr-3 rounded-2xl bg-slate-900/85 hover:bg-slate-800/95 backdrop-blur-md border border-white/12 hover:border-cyan-400/60 text-white font-bold text-xs sm:text-sm flex items-center justify-between gap-3 transition-all shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
                     >
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-white/45 to-transparent"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-white/35 to-transparent"
                       />
                       <div className="flex items-center gap-3 min-w-0">
-                        <LinkBrandIcon domain={domain} url={lnk.url} isPrimary={isPrimary} />
+                        <LinkBrandIcon domain={domain} url={lnk.url} />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span className="truncate leading-tight tracking-tight">
@@ -320,23 +307,13 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                             )}
                           </div>
                           {domain && (
-                            <div
-                              className={`text-[10px] font-mono truncate mt-0.5 ${
-                                isPrimary ? 'text-slate-950/75 font-semibold' : 'text-cyan-300/70'
-                              }`}
-                            >
+                            <div className="text-[10px] font-mono truncate mt-0.5 text-cyan-300/70">
                               {domain}
                             </div>
                           )}
                         </div>
                       </div>
-                      <span
-                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 transition-transform group-hover:translate-x-0.5 ${
-                          isPrimary
-                            ? 'bg-slate-950/20 text-slate-950'
-                            : 'bg-cyan-500/15 border border-cyan-400/25 text-cyan-300'
-                        }`}
-                      >
+                      <span className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 transition-transform group-hover:translate-x-0.5 bg-cyan-500/15 border border-cyan-400/25 text-cyan-300">
                         →
                       </span>
                     </a>
