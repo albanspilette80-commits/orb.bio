@@ -11,8 +11,14 @@ export function PlanetIcon({
   icon?: PlanetIconType;
   sizeClass?: string;
 }) {
+  const svgSizeClass =
+    sizeClass === 'w-5 h-5'
+      ? '[&>svg]:w-5 [&>svg]:h-5'
+      : sizeClass === 'w-4 h-4'
+        ? '[&>svg]:w-4 [&>svg]:h-4'
+        : '[&>svg]:w-3.5 [&>svg]:h-3.5';
   return (
-    <span className={`inline-flex items-center justify-center [&>svg]:${sizeClass} [&>svg]:drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]`}>
+    <span className={`inline-flex items-center justify-center ${svgSizeClass} [&>svg]:drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]`}>
       <PlanetIconInner theme={theme} icon={icon} />
     </span>
   );
