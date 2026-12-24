@@ -6,107 +6,29 @@ import { PlanetOrbAvatar } from '../solar/PlanetOrbAvatar';
 import { getPlanetLinks } from '../../orbitData';
 import { ensureSafeUrl, getDomainFromUrl, resolveMediaEmbed, formatCountdown, detectMusicPlatform } from '../../lib/mediaEmbed';
 
-function LinkBrandIcon({ domain, url }: { domain: string | null; url: string }) {
+function LinkBrandIcon({ domain }: { domain: string | null }) {
   const [imgFailed, setImgFailed] = React.useState(false);
-  const d = (domain || '').toLowerCase();
-  const u = (url || '').toLowerCase();
-
-  // Logos vectoriels SVG HD natifs pour les plateformes majeures (zéro flou, qualité parfaite sur Retina)
-  if (d.includes('spotify.com') || u.includes('spotify.com')) {
-    return (
-      <span className="w-10 h-10 rounded-xl bg-[#1DB954]/20 border border-[#1DB954]/50 flex items-center justify-center shrink-0 shadow-inner">
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-[#1DB954]">
-          <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.58 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 0 1-.33-1.46c4.58-1.05 8.5-.6 11.66 1.34.35.22.46.68.25 1.03zm1.22-2.72a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.55-1.8c4.36-1.32 9.79-.68 13.5 1.6.44.27.58.85.31 1.29zm.11-2.83c-3.87-2.3-10.26-2.51-13.96-1.39a1.12 1.12 0 1 1-.65-2.15c4.25-1.29 11.31-1.04 15.76 1.6a1.12 1.12 0 0 1-1.15 1.94z" />
-        </svg>
-      </span>
-    );
-  }
-  if (d.includes('youtube.com') || d.includes('youtu.be')) {
-    return (
-      <span className="w-10 h-10 rounded-xl bg-[#FF0000]/20 border border-[#FF0000]/50 flex items-center justify-center shrink-0 shadow-inner">
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-[#FF2A2A]">
-          <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
-        </svg>
-      </span>
-    );
-  }
-  if (d.includes('instagram.com')) {
-    return (
-      <span className="w-10 h-10 rounded-xl bg-linear-to-br from-[#F58529]/25 via-[#DD2A7B]/25 to-[#8134AF]/25 border border-[#DD2A7B]/50 flex items-center justify-center shrink-0 shadow-inner">
-        <svg viewBox="0 0 24 24" className="w-5 h-5 stroke-[#F472B6]" fill="none" strokeWidth="2">
-          <rect x="3" y="3" width="18" height="18" rx="5" />
-          <circle cx="12" cy="12" r="4" />
-          <circle cx="17.5" cy="6.5" r="1" fill="#F472B6" stroke="none" />
-        </svg>
-      </span>
-    );
-  }
-  if (d.includes('tiktok.com')) {
-    return (
-      <span className="w-10 h-10 rounded-xl bg-slate-950/90 border border-cyan-400/45 flex items-center justify-center shrink-0 shadow-inner">
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-white">
-          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
-        </svg>
-      </span>
-    );
-  }
-  if (d.includes('music.apple.com')) {
-    return (
-      <span className="w-10 h-10 rounded-xl bg-[#FA243C]/20 border border-[#FA243C]/50 flex items-center justify-center shrink-0 shadow-inner">
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-[#FA243C]">
-          <path d="M17.5 3.5L9 5.5v10.2a3.3 3.3 0 1 0 2 3V9.6l5.5-1.3v5.4a3.3 3.3 0 1 0 2 3V4.5a1 1 0 0 0-1-1z" />
-        </svg>
-      </span>
-    );
-  }
-  if (d.includes('soundcloud.com')) {
-    return (
-      <span className="w-10 h-10 rounded-xl bg-[#FF5500]/20 border border-[#FF5500]/50 flex items-center justify-center shrink-0 shadow-inner">
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-[#FF6B22]">
-          <path d="M11.5 8.2a5.5 5.5 0 0 1 5.3 4.1 3.3 3.3 0 0 1 .7-.1 3.5 3.5 0 0 1 0 7H6.2a2.7 2.7 0 0 1-.4-5.4 4.5 4.5 0 0 1 5.7-5.6z" />
-        </svg>
-      </span>
-    );
-  }
-  if (d.includes('x.com') || d.includes('twitter.com')) {
-    return (
-      <span className="w-10 h-10 rounded-xl bg-slate-950/90 border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
-        <svg viewBox="0 0 24 24" className="w-4.5 h-4.5 fill-white">
-          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-        </svg>
-      </span>
-    );
-  }
-  if (d.includes('discord.gg') || d.includes('discord.com')) {
-    return (
-      <span className="w-10 h-10 rounded-xl bg-[#5865F2]/25 border border-[#5865F2]/55 flex items-center justify-center shrink-0 shadow-inner">
-        <svg viewBox="0 0 24 24" className="w-5 h-5 fill-[#818CF8]">
-          <path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3a13.7 13.7 0 0 0-.6 1.3 18.3 18.3 0 0 0-5.6 0A13 13 0 0 0 8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9-.2 13.5.2 17.9a20 20 0 0 0 6 3 14.5 14.5 0 0 0 1.3-2.1 12.8 12.8 0 0 1-2-.9l.5-.4a14 14 0 0 0 12 0l.5.4a12.8 12.8 0 0 1-2 .9 14.5 14.5 0 0 0 1.3 2.1 19.9 19.9 0 0 0 6-3c.5-5.1-.8-9.6-3.5-13.5zM8.5 15.2c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4zm7 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4z" />
-        </svg>
-      </span>
-    );
-  }
 
   if (domain && !imgFailed) {
     return (
-      <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden shadow-inner bg-slate-950/90 border border-cyan-400/25">
+      <span className="w-10 h-10 p-1 rounded-xl bg-slate-950/90 border border-cyan-500/35 shadow-inner flex items-center justify-center shrink-0 overflow-hidden leading-none">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=256`}
           alt=""
-          width={28}
-          height={28}
+          width={32}
+          height={32}
           loading="lazy"
           onError={() => setImgFailed(true)}
-          className="w-7 h-7 rounded-lg object-contain"
+          className="block w-full h-full rounded-lg object-contain object-center"
         />
       </span>
     );
   }
 
   return (
-    <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-inner bg-slate-950/85 border border-cyan-400/30 text-cyan-300">
-      <svg viewBox="0 0 24 24" className="w-5 h-5 stroke-current" fill="none" strokeWidth="2.2">
+    <span className="w-10 h-10 p-2 rounded-xl bg-slate-950/90 border border-cyan-500/35 shadow-inner flex items-center justify-center shrink-0 leading-none text-cyan-300">
+      <svg viewBox="0 0 24 24" className="block w-full h-full stroke-current" fill="none" strokeWidth="2.2">
         <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
       </svg>
@@ -284,17 +206,17 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => handleWarpToUrl(e, lnk.url)}
-                      className="group relative overflow-hidden w-full p-2.5 pr-3 rounded-2xl bg-slate-900/85 hover:bg-slate-800/95 backdrop-blur-md border border-white/12 hover:border-cyan-400/60 text-white font-bold text-xs sm:text-sm flex items-center justify-between gap-3 transition-all shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
+                      className="group relative overflow-hidden w-full p-2.5 pr-3 rounded-2xl bg-linear-to-r from-cyan-500/35 via-sky-500/30 to-blue-600/40 hover:from-cyan-400/45 hover:via-sky-400/40 hover:to-blue-500/50 backdrop-blur-md border border-cyan-400/70 hover:border-cyan-200 text-white font-bold text-xs sm:text-sm flex items-center justify-between gap-3 transition-all shadow-[0_6px_24px_rgba(34,211,238,0.28)]"
                     >
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-white/35 to-transparent"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-cyan-200/70 to-transparent"
                       />
                       <div className="flex items-center gap-3 min-w-0">
-                        <LinkBrandIcon domain={domain} url={lnk.url} />
+                        <LinkBrandIcon domain={domain} />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="truncate leading-tight tracking-tight">
+                            <span className="truncate leading-tight tracking-tight text-white">
                               {lnk.label || 'Ouvrir le lien'}
                             </span>
                             {platform && (
@@ -307,13 +229,13 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                             )}
                           </div>
                           {domain && (
-                            <div className="text-[10px] font-mono truncate mt-0.5 text-cyan-300/70">
+                            <div className="text-[10px] font-mono truncate mt-0.5 text-cyan-100/85">
                               {domain}
                             </div>
                           )}
                         </div>
                       </div>
-                      <span className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 transition-transform group-hover:translate-x-0.5 bg-cyan-500/15 border border-cyan-400/25 text-cyan-300">
+                      <span className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 transition-transform group-hover:translate-x-0.5 bg-cyan-400/25 border border-cyan-200/50 text-white">
                         →
                       </span>
                     </a>

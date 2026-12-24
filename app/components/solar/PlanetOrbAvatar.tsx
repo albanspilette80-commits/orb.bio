@@ -31,7 +31,7 @@ export function PlanetOrbAvatar({
         ? {
             wrap: 'w-12 h-12',
             core: 'w-9 h-9',
-            badge: 'w-5.5 h-5.5',
+            badge: 'w-6 h-6',
             icon: 'w-3.5 h-3.5',
             ringInset: '-inset-1.5',
             ringOuter: '-inset-2.5',
@@ -39,7 +39,7 @@ export function PlanetOrbAvatar({
         : {
             wrap: 'w-9 h-9',
             core: 'w-7 h-7',
-            badge: 'w-4.5 h-4.5',
+            badge: 'w-5 h-5',
             icon: 'w-3.5 h-3.5',
             ringInset: '-inset-1',
             ringOuter: '-inset-2',
@@ -297,10 +297,10 @@ export function PlanetOrbAvatar({
 
         {/* Pastille centrale sombre givrée identique aux planètes en orbite */}
         <span
-          className={`relative z-10 ${dims.badge} rounded-full bg-slate-950/75 backdrop-blur-[2px] flex items-center justify-center border border-white/25 shadow-sm`}
+          className={`relative z-10 ${dims.badge} rounded-full bg-slate-950/75 backdrop-blur-[2px] flex items-center justify-center leading-none border border-white/25 shadow-sm shrink-0`}
         >
           {isLocked ? (
-            <span className="text-[10px] leading-none">🔒</span>
+            <span className="text-[10px] leading-none block">🔒</span>
           ) : (
             <PlanetIcon theme={planet.theme} icon={planet.icon} sizeClass={dims.icon} />
           )}
