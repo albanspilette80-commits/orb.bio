@@ -1402,7 +1402,16 @@ export default function OrbitBioPage({
       ? Math.max(0, Math.ceil((new Date(trialEndsAt).getTime() - nowMs) / 86_400_000))
       : 0;
 
-  const hasUsedTrial = Boolean(trialEndsAt);
+  const deviceTrialUsed =
+    typeof window !== 'undefined' &&
+    (() => {
+      try {
+        return window.localStorage.getItem('orb-device-trial-used') === '1';
+      } catch {
+        return false;
+      }
+    })();
+  const hasUsedTrial = Boolean(trialEndsAt) || deviceTrialUsed;
 
   const openProUpgrade = (reason = '') => {
     setProModalReason(reason);
@@ -1597,13 +1606,26 @@ export default function OrbitBioPage({
     try {
       const res = await activateProTrial(pageSlug);
       if (res.ok) {
+        try {
+          window.localStorage.setItem('orb-device-trial-used', '1');
+        } catch {
+          // Ignore
+        }
         setPagePlan('trial');
         setTrialEndsAt(res.trial_ends_at ?? null);
         setProModalMode('none');
         setProTourStep(0);
         triggerToast('Mois ORB PRO gratuit activé pour 30 jours !');
       } else {
-        triggerToast('Impossible d’activer l’essai pour le moment.');
+        try {
+          window.localStorage.setItem('orb-device-trial-used', '1');
+        } catch {
+          // Ignore
+        }
+        setProModalReason(
+          'Tu as déjà bénéficié de ton essai gratuit de 30 jours. Passe à ORB PRO dès 49 € / an (2 mois offerts).'
+        );
+        setProModalMode('upgrade');
       }
     } finally {
       setProActionLoading(false);
