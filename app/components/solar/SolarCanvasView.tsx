@@ -558,7 +558,7 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                         );
                       })()}
 
-                      <span className="relative z-10 w-5 h-5 rounded-full bg-slate-950/75 backdrop-blur-[2px] flex items-center justify-center leading-none border border-white/25 shrink-0">
+                      <span className="relative z-10 w-5 h-5 rounded-full bg-slate-950/80 flex items-center justify-center leading-none border border-white/25 shrink-0">
                         {isLocked ? (
                           <span className="text-[10px] leading-none block">🔒</span>
                         ) : (

@@ -297,7 +297,7 @@ export function PlanetOrbAvatar({
 
         {/* Pastille centrale sombre givrée identique aux planètes en orbite */}
         <span
-          className={`relative z-10 ${dims.badge} rounded-full bg-slate-950/75 backdrop-blur-[2px] flex items-center justify-center leading-none border border-white/25 shadow-sm shrink-0`}
+          className={`relative z-10 ${dims.badge} rounded-full bg-slate-950/80 flex items-center justify-center leading-none border border-white/25 shadow-sm shrink-0`}
         >
           {isLocked ? (
             <span className="text-[10px] leading-none block">🔒</span>
