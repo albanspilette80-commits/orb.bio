@@ -2,7 +2,23 @@
 
 import type { PlanetIconType, PlanetTheme } from '../../orbitData';
 
-export function PlanetIcon({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIconType }) {
+export function PlanetIcon({
+  theme,
+  icon,
+  sizeClass = 'w-3.5 h-3.5',
+}: {
+  theme: PlanetTheme;
+  icon?: PlanetIconType;
+  sizeClass?: string;
+}) {
+  return (
+    <span className={`inline-flex items-center justify-center [&>svg]:${sizeClass} [&>svg]:drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]`}>
+      <PlanetIconInner theme={theme} icon={icon} />
+    </span>
+  );
+}
+
+function PlanetIconInner({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIconType }) {
   if (icon && icon !== 'auto') {
     if (icon === 'music') {
       return (

@@ -858,7 +858,7 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                           style={{ background: 'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28) 0%, transparent 55%)' }}
                           className="absolute inset-0 pointer-events-none"
                         />
-                        <PlanetIcon theme={planet.theme} icon={planet.icon} />
+                        <PlanetIcon theme={planet.theme} icon={planet.icon} sizeClass="w-4 h-4" />
                       </span>
                       <span className="truncate">{planet.label}</span>
                     </button>
@@ -922,7 +922,7 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                           style={{ background: 'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28) 0%, transparent 55%)' }}
                           className="absolute inset-0 pointer-events-none"
                         />
-                        <PlanetIcon theme={planet.theme} icon={planet.icon} />
+                        <PlanetIcon theme={planet.theme} icon={planet.icon} sizeClass="w-4 h-4" />
                       </span>
                       <div className="min-w-0">
                         <div className="font-semibold text-sm text-white truncate">{planet.label}</div>

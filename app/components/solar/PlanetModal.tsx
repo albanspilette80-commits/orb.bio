@@ -65,7 +65,7 @@ export function PlanetModal({ ctx }: { ctx: Record<string, unknown> }) {
                     }}
                     className="absolute inset-0 pointer-events-none"
                   />
-                  <PlanetIcon theme={selectedPlanet.theme} icon={selectedPlanet.icon} />
+                  <PlanetIcon theme={selectedPlanet.theme} icon={selectedPlanet.icon} sizeClass="w-5 h-5" />
                 </div>
                 <div>
                   <h2 className="font-bold text-lg text-white">{selectedPlanet.label}</h2>
