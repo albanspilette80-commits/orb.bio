@@ -16,7 +16,7 @@ export const PlanetIcon = React.memo(function PlanetIcon({
   return (
     <span
       style={{ width: px, height: px }}
-      className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center leading-none"
+      className="pointer-events-none absolute inset-0 m-auto block leading-none"
     >
       <PlanetIconInner theme={theme} icon={icon} />
     </span>
