@@ -1987,7 +1987,7 @@ export default function OrbitBioPage({
     if (clickHistory7d && clickHistory7d.length > 0) {
       lines.push('', [esc('ACTIVITÉ DES 7 DERNIERS JOURS')].join(';'), [esc('Jour'), esc('Clics')].join(';'));
       for (const d of clickHistory7d) {
-        lines.push([esc(d.label), d.clicks].join(';'));
+        lines.push([esc(d.label), d.count].join(';'));
       }
     }
 
