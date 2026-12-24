@@ -558,9 +558,9 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                         );
                       })()}
 
-                      <span className="relative z-10 w-5 h-5 rounded-full bg-slate-950/80 flex items-center justify-center leading-none border border-white/25 shrink-0">
+                      <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-5 h-5 rounded-full bg-slate-950/80 border border-white/25">
                         {isLocked ? (
-                          <span className="text-[10px] leading-none block">🔒</span>
+                          <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] leading-none block">🔒</span>
                         ) : (
                           <PlanetIcon theme={planet.theme} icon={planet.icon} sizeClass="w-3.5 h-3.5" />
                         )}

@@ -12,14 +12,12 @@ export const PlanetIcon = React.memo(function PlanetIcon({
   icon?: PlanetIconType;
   sizeClass?: string;
 }) {
-  const boxSizeClass =
-    sizeClass === 'w-5 h-5'
-      ? 'w-5 h-5'
-      : sizeClass === 'w-4 h-4'
-        ? 'w-4 h-4'
-        : 'w-3.5 h-3.5';
+  const px = sizeClass === 'w-5 h-5' ? 16 : sizeClass === 'w-4 h-4' ? 14 : 12;
   return (
-    <span className={`flex items-center justify-center shrink-0 leading-none ${boxSizeClass}`}>
+    <span
+      style={{ width: px, height: px }}
+      className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center leading-none"
+    >
       <PlanetIconInner theme={theme} icon={icon} />
     </span>
   );
@@ -39,7 +37,7 @@ function PlanetIconInner({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIco
     if (icon === 'play') {
       return (
         <svg viewBox="0 0 24 24" className="block w-full h-full text-white fill-current">
-          <polygon points="6,4 20,12 6,20" />
+          <polygon points="7.5,4.5 19.5,12 7.5,19.5" />
         </svg>
       );
     }
@@ -147,7 +145,7 @@ function PlanetIconInner({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIco
   if (theme === 'amber') {
     return (
       <svg viewBox="0 0 24 24" className="block w-full h-full text-white stroke-current" fill="none" strokeWidth="2.2">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        <polygon points="12 2.5 15.09 8.76 22 9.77 17 14.64 18.18 21.52 12 18.27 5.82 21.52 7 14.64 2 9.77 8.91 8.76 12 2.5" />
       </svg>
     );
   }
@@ -169,7 +167,7 @@ function PlanetIconInner({ theme, icon }: { theme: PlanetTheme; icon?: PlanetIco
   if (theme === 'prism') {
     return (
       <svg viewBox="0 0 24 24" className="block w-full h-full text-indigo-100 stroke-current" fill="none" strokeWidth="2.2">
-        <polygon points="12 2 21 19 3 19 12 2" />
+        <polygon points="12 3.5 21 19.5 3 19.5 12 3.5" />
       </svg>
     );
   }

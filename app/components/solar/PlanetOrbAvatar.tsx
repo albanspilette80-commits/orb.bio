@@ -297,10 +297,10 @@ export const PlanetOrbAvatar = React.memo(function PlanetOrbAvatar({
 
         {/* Pastille centrale sombre givrée identique aux planètes en orbite */}
         <span
-          className={`relative z-10 ${dims.badge} rounded-full bg-slate-950/80 flex items-center justify-center leading-none border border-white/25 shadow-sm shrink-0`}
+          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 ${dims.badge} rounded-full bg-slate-950/80 border border-white/25 shadow-sm`}
         >
           {isLocked ? (
-            <span className="text-[10px] leading-none block">🔒</span>
+            <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] leading-none block">🔒</span>
           ) : (
             <PlanetIcon theme={planet.theme} icon={planet.icon} sizeClass={dims.icon} />
           )}
