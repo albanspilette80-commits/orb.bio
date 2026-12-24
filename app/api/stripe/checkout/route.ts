@@ -18,7 +18,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           configured: false,
-          fallbackEmail: `mailto:contact@orb.bio?subject=${encodeURIComponent(
+          fallbackEmail: `mailto:binos.spilette@gmail.com?subject=${encodeURIComponent(
             `Abonnement ORB.bio PRO (${billing === 'yearly' ? '49€/an' : '6€/mois'}) — /${slug || 'page'}`
           )}`,
         },

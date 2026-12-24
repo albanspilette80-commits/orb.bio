@@ -288,9 +288,18 @@ export default function AboutPage() {
         {/* FOOTER */}
         <footer className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
           <span>© ORB — Ton univers créatif en orbite</span>
-          <Link href="/legal" className="hover:text-cyan-200 hover:underline">
-            Mentions légales · Confidentialité (RGPD) · CGU
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="mailto:binos.spilette@gmail.com?subject=Contact%20ORB"
+              className="text-cyan-300 hover:text-cyan-200 hover:underline"
+            >
+              Contact &amp; Support
+            </a>
+            <span className="text-slate-600">·</span>
+            <Link href="/legal" className="hover:text-cyan-200 hover:underline">
+              Mentions légales · Confidentialité (RGPD) · CGU
+            </Link>
+          </div>
         </footer>
       </div>
     </main>

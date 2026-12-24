@@ -28,7 +28,7 @@ export default function LegalPage() {
           </h2>
           <p className="text-xs text-slate-200 leading-relaxed">
             <strong>ORB</strong> est une plateforme interactive de pages créateurs en orbite.
-            Contact : <span className="font-mono text-cyan-200">contact@orb.bio</span>.
+            Contact : <a href="mailto:binos.spilette@gmail.com" className="font-mono text-cyan-200 hover:underline">binos.spilette@gmail.com</a>.
           </p>
           <p className="text-xs text-slate-300 leading-relaxed">
             L’application est hébergée par <strong>Vercel Inc.</strong> (San Francisco, CA, USA) et les bases de données ainsi que les médias sont stockés via <strong>Supabase</strong> (région Europe — <span className="font-mono">eu-west-3</span>, Paris). Les paiements sont traités de manière sécurisée par <strong>Stripe</strong>.
@@ -44,7 +44,7 @@ export default function LegalPage() {
           </p>
           <p className="text-xs text-slate-300 leading-relaxed">
             Conformément au RGPD, tu peux supprimer définitivement ton compte, ta page, tes médias et toutes tes données en <strong>1 clic depuis le menu de ton Étoile</strong>, ou exercer tes droits d’accès et de rectification en écrivant à{' '}
-            <span className="font-mono text-cyan-200">contact@orb.bio</span>.
+            <a href="mailto:binos.spilette@gmail.com" className="font-mono text-cyan-200 hover:underline">binos.spilette@gmail.com</a>.
           </p>
         </section>
 
@@ -66,7 +66,7 @@ export default function LegalPage() {
           </h2>
           <p className="text-xs text-slate-200 leading-relaxed">
             Chaque créateur reste pleinement propriétaire et responsable des liens, textes, images, extraits audio et contenus publiés sur sa page ORB. Tout contenu illicite ou portant atteinte aux droits de tiers peut être signalé à{' '}
-            <span className="font-mono text-cyan-200">contact@orb.bio</span>.
+            <a href="mailto:binos.spilette@gmail.com" className="font-mono text-cyan-200 hover:underline">binos.spilette@gmail.com</a>.
           </p>
         </section>
       </div>
