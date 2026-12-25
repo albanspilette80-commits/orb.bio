@@ -87,6 +87,9 @@ export const TABLES = {
   orb_chat_messages: [
     { id: 1, slug: 'demo', author: 'Nova', text: 'Hâte du concert !', is_creator: false, created_at: '2026-06-15T10:00:00.000Z' },
     { id: 2, slug: 'demo', author: '@demo', text: 'Merci à tous', is_creator: true, created_at: '2026-06-15T10:05:00.000Z' },
+    ...Array.from({ length: 61 }, (_, i) => ({
+      id: 10 + i, slug: 'libre', author: 'Nova', text: `Message ${i + 1}`, is_creator: false, created_at: new Date(Date.parse('2026-06-14T10:00:00.000Z') + i * 60_000).toISOString(),
+    })),
   ],
   orb_bookings: [
     { id: 1, slug: 'demo', planet_label: 'Collab', sender: 'Festival · contact@example.test', type: 'Concert / Live', message: 'Dispo en juillet ?', created_at: '2026-06-14T09:00:00.000Z' },

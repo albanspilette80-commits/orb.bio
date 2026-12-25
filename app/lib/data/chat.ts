@@ -9,10 +9,10 @@ export async function loadRemoteChatMessages(
       .from('orb_chat_messages')
       .select('id, author, text, is_creator, created_at')
       .eq('slug', slug.toLowerCase())
-      .order('created_at', { ascending: true })
+      .order('created_at', { ascending: false })
       .limit(60);
     if (error || !data) return [];
-    return data.map((row) => ({
+    return data.reverse().map((row) => ({
       id: `db-${row.id}`,
       author: String(row.author),
       text: String(row.text),

@@ -148,3 +148,10 @@ test('a planet link opens a new tab and leaves the page open', async ({ page }) 
   await page.waitForLoadState('networkidle');
   await expect(page).toHaveURL(/\/demo$/);
 });
+
+test('a busy chat shows its latest messages', async ({ page }) => {
+  await open(page, '/libre');
+  await page.getByRole('button', { name: 'Ouvrir le canal de discussion' }).click();
+  await expect(page.getByText('Message 61', { exact: true })).toBeVisible();
+  await expect(page.getByText('Message 1', { exact: true })).toHaveCount(0);
+});

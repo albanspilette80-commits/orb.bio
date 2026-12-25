@@ -31,7 +31,7 @@ function selectRows(table, params) {
             Object.entries(clicks).map(([planet_id, count]) => ({ slug, planet_id, clicks: count }))
           )
         : (TABLES[table] ?? []);
-  return rows.filter((row) =>
+  const found = rows.filter((row) =>
     [...params].every(([key, filter]) => {
       if (!(key in row)) return true;
       const value = String(row[key]);
@@ -41,6 +41,9 @@ function selectRows(table, params) {
       return true;
     })
   );
+  const [column, direction] = (params.get('order') ?? '').split('.');
+  if (column) found.sort((a, b) => String(a[column]).localeCompare(String(b[column])) * (direction === 'desc' ? -1 : 1));
+  return found.slice(0, Number(params.get('limit') ?? found.length));
 }
 
 const server = http.createServer((req, res) => {
