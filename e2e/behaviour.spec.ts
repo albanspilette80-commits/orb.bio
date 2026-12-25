@@ -90,3 +90,38 @@ test('owner downloads a story card', async ({ page }, testInfo) => {
   expect((await download).suggestedFilename()).toBe('orb-bio-carte-story-demo.png');
   await (await download).saveAs(testInfo.outputPath('story.png'));
 });
+
+test('booking request is sent to the creator', async ({ page }) => {
+  await open(page, '/demo?planet=booking');
+  await page.getByPlaceholder('Ton nom').fill('Lina');
+  await page.getByPlaceholder('Ton email, @Instagram ou téléphone').fill('@lina');
+  await page.getByPlaceholder('Décris ta date').fill('Concert en juillet');
+  const post = page.waitForRequest((req) => req.url().startsWith(supabaseUrl('orb_bookings')) && req.method() === 'POST');
+  await page.getByRole('button', { name: 'Envoyer la demande' }).click();
+  expect((await post).postDataJSON()).toMatchObject({ slug: 'demo', sender: 'Lina · @lina', message: 'Concert en juillet' });
+});
+
+test('a signed-in visitor leaves and rejoins an orbit', async ({ page }) => {
+  await signIn(page, 'fan');
+  await open(page, '/demo');
+  await page.getByRole('button', { name: '✦ ✓' }).click();
+  const follow = page.waitForRequest((req) => req.url().startsWith(supabaseUrl('orb_follows')) && req.method() === 'POST');
+  await page.getByRole('button', { name: '+ Graviter' }).click();
+  expect((await follow).postDataJSON()).toMatchObject({ target_slug: 'demo' });
+  await expect(page.getByRole('button', { name: '✦ ✓' })).toBeVisible();
+});
+
+test('Escape closes the front window only', async ({ page }) => {
+  await signIn(page, 'owner');
+  await open(page, '/demo');
+  const drawer = page.locator('.orb-editor-drawer');
+  const search = page.getByRole('button', { name: 'Fermer la recherche' });
+  await page.getByRole('button', { name: 'Éditer' }).click();
+  await page.keyboard.press('Control+k');
+  await expect(search).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(search).toBeHidden();
+  await expect(drawer).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+});
