@@ -125,3 +125,11 @@ test('Escape closes the front window only', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();
 });
+
+test('the QR card opens the page of an account created by sign-up', async ({ page }) => {
+  await open(page, '/libre');
+  await page.getByTitle('Ouvrir la fiche de l’étoile').click();
+  await page.getByRole('button', { name: 'Code QR' }).click();
+  const qrCode = new URL((await page.getByAltText(/^Carte QR/).getAttribute('src'))!);
+  expect(qrCode.searchParams.get('data')).toBe('https://orb.bio/libre');
+});

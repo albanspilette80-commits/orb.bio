@@ -35,6 +35,7 @@ it('builds a contact card with escaped fields', () => {
 it('builds a release reminder only for a valid date', () => {
   const planet = { ...INITIAL_PLANETS[0], releaseDate: '2026-06-20T18:00:00.000Z' };
   expect(buildReminderIcs(planet, CREATOR)).toContain('DTSTART:20260620T180000Z\r\nDTEND:20260620T183000Z');
+  expect(buildReminderIcs(planet, { ...CREATOR, profileUrl: 'https://orb.bio/zoe' })).toContain('\r\nURL:https://orb.bio/zoe\r\n');
   expect(buildReminderIcs(INITIAL_PLANETS[0], CREATOR)).toBeNull();
 });
 

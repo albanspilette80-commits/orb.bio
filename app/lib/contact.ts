@@ -1,3 +1,4 @@
+import { ensureSafeUrl } from './media';
 import type { CreatorProfile, Planet } from './types';
 
 const escapeVCard = (value: string) =>
@@ -46,7 +47,7 @@ export function buildReminderIcs(planet: Planet, creator: CreatorProfile): strin
     `DTEND:${format(end)}`,
     `SUMMARY:Drop ${planet.label} — ${creator.handle}`,
     `DESCRIPTION:${planet.subtitle} (${creator.profileUrl})`,
-    `URL:https://${creator.profileUrl}`,
+    `URL:${ensureSafeUrl(creator.profileUrl)}`,
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');
