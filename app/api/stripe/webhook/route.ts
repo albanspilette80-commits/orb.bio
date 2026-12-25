@@ -84,14 +84,20 @@ export async function POST(request: Request) {
     const slug =
       obj?.metadata?.orb_slug || obj?.subscription_details?.metadata?.orb_slug || '';
 
+    let updated = true;
     if (event.type === 'checkout.session.completed' && slug) {
-      await updateOrbPlanInSupabase(slug, 'pro');
+      updated = await updateOrbPlanInSupabase(slug, 'pro');
     } else if (
       (event.type === 'customer.subscription.deleted' ||
         event.type === 'invoice.payment_failed') &&
       slug
     ) {
-      await updateOrbPlanInSupabase(slug, 'free');
+      updated = await updateOrbPlanInSupabase(slug, 'free');
+    }
+
+    if (!updated) {
+      // Une réponse en erreur demande à Stripe de renvoyer l'événement plus tard
+      return NextResponse.json({ error: 'Plan update failed' }, { status: 500 });
     }
 
     return NextResponse.json({ received: true });
