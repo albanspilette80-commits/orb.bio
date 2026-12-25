@@ -29,7 +29,7 @@ export default function MeRedirectPage() {
           .maybeSingle();
         if (!cancelled) {
           if (myPage?.slug && myPage.slug !== 'home') {
-            router.replace(`/${myPage.slug}`);
+            router.replace(`/${myPage.slug}${window.location.search}`);
           } else {
             router.replace('/');
           }

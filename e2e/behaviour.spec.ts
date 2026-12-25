@@ -182,3 +182,10 @@ test('track titles and key figures can be typed with spaces and commas', async (
     creator: { audioPreviewUrl: 'Mon titre | https://', epk: { keyStats: ['120K+ streams', 'Belgique'] } },
   });
 });
+
+test('the PRO trial link of /about reaches the creator’s own page', async ({ page }) => {
+  await signIn(page, 'fan');
+  await open(page, '/me?start_trial=1');
+  await page.waitForURL('**/libre**');
+  await expect(page.getByText('Essaie ORB PRO gratuitement pendant 1 mois')).toBeVisible();
+});
