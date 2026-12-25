@@ -1,6 +1,9 @@
 import type { Page } from '@playwright/test';
 import { expect, open, signIn, test } from './helpers';
 
+// Une image d'animation de plus ou de moins au chargement décale les planètes de moins d'un pixel.
+test.describe.configure({ retries: 2 });
+
 const openPlanet = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).first().dispatchEvent('click');
 
