@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { PageDataState } from '../page/usePageData';
 import type { ProState } from '../pro/usePro';
 import type { ShareState } from '../share/useShare';
@@ -13,6 +14,7 @@ interface AccountActionsProps {
 }
 
 export function AccountActions({ panels, page, auth, pro, share }: AccountActionsProps) {
+  const ui = useUi();
   const { setShowCreatorModal } = panels;
   const { pagePlan } = page;
   const { authUser, handleDeleteAccount, handleSignOut } = auth;
@@ -30,7 +32,7 @@ export function AccountActions({ panels, page, auth, pro, share }: AccountAction
           onClick={handleCopyUrl}
           className="px-2.5 py-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold text-[11px] cursor-pointer transition shrink-0"
         >
-          Copier mon lien
+          {ui.copyLink}
         </button>
       </div>
       <div className="flex items-center justify-between gap-2">
@@ -40,7 +42,7 @@ export function AccountActions({ panels, page, auth, pro, share }: AccountAction
             onClick={handleDeleteAccount}
             className="text-[10px] text-slate-400 hover:text-rose-300 hover:underline cursor-pointer transition"
           >
-            Supprimer mon compte
+            {ui.deleteAccount}
           </button>
           {!isLifetimePro && (pagePlan === 'pro' || pagePlan === 'trial') ? (
             <button

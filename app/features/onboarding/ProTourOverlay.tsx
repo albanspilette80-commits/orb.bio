@@ -1,6 +1,7 @@
 'use client';
 
 import type { Dispatch, SetStateAction } from 'react';
+import { useUi } from '../../lib/i18n/useUi';
 
 export function ProTourOverlay({
   proTourStep,
@@ -9,6 +10,7 @@ export function ProTourOverlay({
   proTourStep: number | null;
   setProTourStep: Dispatch<SetStateAction<number | null>>;
 }) {
+  const ui = useUi();
   return (
     <>
       {/* TUTORIEL DÉDIÉ AU PASSAGE EN ORB PRO (6 ÉTAPES CONCISES) */}
@@ -69,7 +71,7 @@ export function ProTourOverlay({
                   onClick={() => setProTourStep(null)}
                   className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
                 >
-                  Fermer ✕
+                  {ui.closeX}
                 </button>
               </div>
               <div className="space-y-1">
@@ -98,7 +100,7 @@ export function ProTourOverlay({
                       onClick={() => setProTourStep((s) => (s && s > 0 ? s - 1 : 0))}
                       className="px-3 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-xs font-semibold text-slate-200 hover:border-amber-400/50 cursor-pointer transition"
                     >
-                      Précédent
+                      {ui.previous}
                     </button>
                   )}
                   <button
@@ -112,8 +114,8 @@ export function ProTourOverlay({
                     {proTourStep === 0
                       ? 'Découvrir mes outils PRO'
                       : isLast
-                      ? 'C’est parti !'
-                      : 'Suivant →'}
+                      ? ui.letsGo
+                      : ui.next}
                   </button>
                 </div>
               </div>

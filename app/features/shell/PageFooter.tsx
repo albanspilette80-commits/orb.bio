@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { useUi } from '../../lib/i18n/useUi';
 import type { ChatState } from '../chat/useChat';
 import type { ProState } from '../pro/usePro';
 
@@ -9,6 +10,7 @@ interface PageFooterProps {
 }
 
 export function PageFooter({ pageSlug, pro, chat }: PageFooterProps) {
+  const ui = useUi();
   const { hasProAccess } = pro;
   const { setIsChatOpen, chatMessages } = chat;
 
@@ -22,7 +24,7 @@ export function PageFooter({ pageSlug, pro, chat }: PageFooterProps) {
           aria-label="Ouvrir le canal de discussion"
         >
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-          <span>Chat</span>
+          <span>{ui.chat}</span>
           <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px]">
             {chatMessages.length}
           </span>

@@ -1,15 +1,14 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { PageDataState } from '../page/usePageData';
-import type { UiLangState } from '../shell/useUiLang';
 import type { EnergyState } from './useEnergy';
 
 interface EnergyGaugeProps {
-  lang: UiLangState;
   page: PageDataState;
   energy: EnergyState;
 }
 
-export function EnergyGauge({ lang, page, energy }: EnergyGaugeProps) {
-  const { ui } = lang;
+export function EnergyGauge({ page, energy }: EnergyGaugeProps) {
+  const ui = useUi();
   const { energyCount } = page;
   const { botHoneypot, setBotHoneypot, hasSentEnergy, handleSendForce } = energy;
 

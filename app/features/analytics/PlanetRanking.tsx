@@ -1,3 +1,5 @@
+import { translateContent } from '../../lib/i18n';
+import { useUi } from '../../lib/i18n/useUi';
 import { THEME_STYLES } from '../../lib/themes';
 import type { PageDataState } from '../page/usePageData';
 import type { AnalyticsState } from './useAnalytics';
@@ -8,6 +10,7 @@ interface PlanetRankingProps {
 }
 
 export function PlanetRanking({ page, analytics }: PlanetRankingProps) {
+  const ui = useUi();
   const { planets } = page;
   const { sortedAnalyticsPlanets, totalClicks } = analytics;
 
@@ -25,7 +28,7 @@ export function PlanetRanking({ page, analytics }: PlanetRankingProps) {
             <div className="flex justify-between items-center text-xs">
               <span className="text-white font-semibold flex items-center gap-1.5 truncate">
                 <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: pColor }} />
-                <span className="truncate">{p.label}</span>
+                <span className="truncate">{translateContent(p.label, ui)}</span>
                 {rank === 0 && p.clicks > 0 && (
                   <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[9px] font-bold shrink-0">
                     TOP

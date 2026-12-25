@@ -1,3 +1,5 @@
+import { translateContent } from '../../lib/i18n';
+import { useUi } from '../../lib/i18n/useUi';
 import { THEME_STYLES } from '../../lib/themes';
 import type { AvatarState } from '../avatar/useAvatar';
 import type { PageDataState } from '../page/usePageData';
@@ -11,6 +13,7 @@ interface PlanetListProps {
 }
 
 export function PlanetList({ page, avatar, planetView }: PlanetListProps) {
+  const ui = useUi();
   const { creator } = page;
   const { hasValidAvatar, normalizedAvatarUrl, setAvatarError } = avatar;
   const { activePlanets, handleOpenPlanet, unlockedIds } = planetView;
@@ -66,8 +69,12 @@ export function PlanetList({ page, avatar, planetView }: PlanetListProps) {
                   isLocked={Boolean(planet.secretCode && !unlockedIds[planet.id])}
                 />
                 <div className="min-w-0">
-                  <div className="font-semibold text-sm text-white truncate">{planet.label}</div>
-                  <div className="text-xs text-cyan-200/70 truncate">{planet.subtitle}</div>
+                  <div className="font-semibold text-sm text-white truncate">
+                    {translateContent(planet.label, ui)}
+                  </div>
+                  <div className="text-xs text-cyan-200/70 truncate">
+                    {translateContent(planet.subtitle, ui)}
+                  </div>
                 </div>
               </div>
               <span className="text-cyan-300 text-sm shrink-0">→</span>

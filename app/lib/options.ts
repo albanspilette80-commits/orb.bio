@@ -1,19 +1,19 @@
-import type { PlanetIconType, StarShape } from './types';
+import type { OrbitShape, PlanetIconType, StarShape } from './types';
 
-export const PLANET_ICON_OPTIONS: { value: PlanetIconType; label: string }[] = [
-  { value: 'auto', label: 'Icône: Auto' },
-  { value: 'music', label: 'Musique' },
-  { value: 'play', label: 'Vidéo / Play' },
-  { value: 'camera', label: 'Photo / Social' },
-  { value: 'shop', label: 'Boutique' },
-  { value: 'vinyl', label: 'Vinyle' },
-  { value: 'star', label: 'Étoile' },
-  { value: 'bolt', label: 'Éclair' },
-  { value: 'fire', label: 'Feu' },
-  { value: 'diamond', label: 'Diamant' },
-  { value: 'heart', label: 'Cœur' },
-  { value: 'gamepad', label: 'Gaming' },
-  { value: 'link', label: 'Lien' },
+export const PLANET_ICONS: PlanetIconType[] = [
+  'auto',
+  'music',
+  'play',
+  'camera',
+  'shop',
+  'vinyl',
+  'star',
+  'bolt',
+  'fire',
+  'diamond',
+  'heart',
+  'gamepad',
+  'link',
 ];
 
 export const MAX_ORBIT_EMOJIS = 4;
@@ -47,17 +47,17 @@ export const ORBIT_EMOJI_OPTIONS: { value: string; label: string }[] = [
   { value: '∞', label: '∞ Infini' },
 ];
 
-export const STAR_SHAPE_OPTIONS: { value: StarShape; label: string }[] = [
-  { value: 'circle', label: 'Cercle Classique' },
-  { value: 'double-ring', label: 'Double Anneau' },
-  { value: 'diamond', label: 'Losange Néon' },
-  { value: 'pulsar', label: 'Pulsar Rayonnant' },
-  { value: 'eclipse', label: 'Éclipse Solaire' },
-  { value: 'supernova', label: 'Supernova (Rayons)' },
-  { value: 'saturn', label: 'Anneau Saturne' },
-  { value: 'blackhole', label: 'Trou Noir' },
-  { value: 'gyroscope', label: 'Gyroscope 3D' },
-  { value: 'portal', label: 'Portail Vortex' },
+export const STAR_SHAPES: StarShape[] = [
+  'circle',
+  'double-ring',
+  'diamond',
+  'pulsar',
+  'eclipse',
+  'supernova',
+  'saturn',
+  'blackhole',
+  'gyroscope',
+  'portal',
 ];
 
 export const ACCENT_COLOR_PRESETS = [
@@ -68,3 +68,5 @@ export const ACCENT_COLOR_PRESETS = [
   '#fbbf24',
   '#e2e8f0',
 ];
+
+export const ORBIT_SHAPES: OrbitShape[] = ['circle', 'oval', 'electron', 'comet'];

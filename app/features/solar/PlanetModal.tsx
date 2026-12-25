@@ -1,3 +1,5 @@
+import { translateContent } from '../../lib/i18n';
+import { useUi } from '../../lib/i18n/useUi';
 import { ensureSafeUrl, resolveMediaEmbed } from '../../lib/media';
 import { getPlanetLinks } from '../../lib/planets';
 import type { Planet } from '../../lib/types';
@@ -40,6 +42,7 @@ export function PlanetModal({
   booking,
   planetView,
 }: PlanetModalProps) {
+  const ui = useUi();
   const { setSelectedPlanetId } = panels;
   const { handleWarpToUrl } = warp;
   const { setPlanets, creator } = page;
@@ -89,7 +92,7 @@ export function PlanetModal({
                   />
                 </div>
               ) : (
-                <p className="text-xs text-cyan-100/85">{planet.subtitle}</p>
+                <p className="text-xs text-cyan-100/85">{translateContent(planet.subtitle, ui)}</p>
               )}
 
               {/* LIENS DE LA PLANÈTE EN AVANT, TOUT EN HAUT */}
@@ -163,7 +166,7 @@ export function PlanetModal({
                 onClick={() => setSelectedPlanetId(null)}
                 className="w-full py-2 px-3.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-cyan-500/20 text-cyan-300/80 text-xs font-semibold cursor-pointer transition"
               >
-                Fermer
+                {ui.close}
               </button>
             </>
           )}

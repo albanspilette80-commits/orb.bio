@@ -1,3 +1,5 @@
+import { translateContent } from '../../lib/i18n';
+import { useUi } from '../../lib/i18n/useUi';
 import type { AuthState } from '../auth/useAuth';
 import type { AvatarState } from '../avatar/useAvatar';
 import type { ToursState } from '../onboarding/useTours';
@@ -45,6 +47,7 @@ export function SolarSystem({
   orbit,
   look,
 }: SolarSystemProps) {
+  const ui = useUi();
   const { dismissedHomeWelcome, onboardingStep, proTourStep } = tours;
   const { isPageReady } = page;
   const { authUser, showAuthModal } = auth;
@@ -162,7 +165,7 @@ export function SolarSystem({
                         aria-hidden="true"
                       />
                       <PlanetOrbAvatar planet={planet} size="sm" />
-                      <span className="truncate">{planet.label}</span>
+                      <span className="truncate">{translateContent(planet.label, ui)}</span>
                     </button>
                   );
                 })}

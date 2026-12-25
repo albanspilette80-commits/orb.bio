@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { useUi } from '../../lib/i18n/useUi';
 import type { AuthState } from '../auth/useAuth';
 import type { PageAccessState } from '../auth/usePageAccess';
 import type { AvatarState } from '../avatar/useAvatar';
@@ -10,13 +11,11 @@ import type { ProState } from '../pro/usePro';
 import type { OrbitAnimationState } from '../solar/useOrbitAnimation';
 import type { PageModesState } from './usePageModes';
 import type { PanelsState } from './usePanels';
-import type { UiLangState } from './useUiLang';
 
 interface PageHeaderProps {
   pageSlug: string;
   modes: PageModesState;
   panels: PanelsState;
-  lang: UiLangState;
   tours: ToursState;
   page: PageDataState;
   auth: AuthState;
@@ -28,10 +27,10 @@ interface PageHeaderProps {
   orbit: OrbitAnimationState;
 }
 
-export function PageHeader({ pageSlug, modes, panels, lang, tours, page, auth, access, pro, avatar, follows, explorer, orbit }: PageHeaderProps) {
+export function PageHeader({ pageSlug, modes, panels, tours, page, auth, access, pro, avatar, follows, explorer, orbit }: PageHeaderProps) {
   const { isFanPreview, isFromAbout } = modes;
   const { setShowCreatorModal, setDrawerMode, drawerMode } = panels;
-  const { ui } = lang;
+  const ui = useUi();
   const { proTourStep, onboardingStep } = tours;
   const { creator } = page;
   const { authChecked, authUser, userOwnedSlug, setShowAuthModal } = auth;

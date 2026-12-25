@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import { type ImportedLink, mergeImportedLinks } from '../../lib/importedLinks';
 import type { PageDataState } from '../page/usePageData';
 import type { ProState } from '../pro/usePro';
@@ -12,6 +13,7 @@ interface LinkImportProps {
 }
 
 export function LinkImport({ triggerToast, page, pro, editor }: LinkImportProps) {
+  const ui = useUi();
   const { setPlanets } = page;
   const { hasProAccess } = pro;
   const { importBioUrl, setImportBioUrl, importBioLoading, setImportBioLoading } = editor;
@@ -72,7 +74,7 @@ export function LinkImport({ triggerToast, page, pro, editor }: LinkImportProps)
           }}
           className="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-100 font-bold text-[11px] whitespace-nowrap cursor-pointer transition disabled:opacity-50 shrink-0"
         >
-          {importBioLoading ? '...' : 'Importer'}
+          {importBioLoading ? '...' : ui.import}
         </button>
       </div>
     </div>

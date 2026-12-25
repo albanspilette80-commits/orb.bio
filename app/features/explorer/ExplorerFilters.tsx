@@ -1,4 +1,5 @@
 import { SUBDOMAINS_BY_DOMAIN } from '../../lib/explorer';
+import { useUi } from '../../lib/i18n/useUi';
 import type { FollowsState } from '../follows/useFollows';
 import type { PageDataState } from '../page/usePageData';
 import type { ExplorerState } from './useExplorer';
@@ -10,6 +11,7 @@ interface ExplorerFiltersProps {
 }
 
 export function ExplorerFilters({ page, follows, explorer }: ExplorerFiltersProps) {
+  const ui = useUi();
   const { creator } = page;
   const { followedSlugs } = follows;
   const { constellationDomain, setConstellationDomain, setConstellationSubdomain, constellationSubdomain } =
@@ -31,7 +33,7 @@ export function ExplorerFilters({ page, follows, explorer }: ExplorerFiltersProp
             title="Revenir à tous les domaines"
           >
             <span>←</span>
-            <span>Retour</span>
+            <span>{ui.back}</span>
           </button>
           <button
             type="button"

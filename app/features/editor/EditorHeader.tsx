@@ -1,24 +1,23 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { AuthState } from '../auth/useAuth';
 import type { PageDataState } from '../page/usePageData';
 import type { PageModesState } from '../shell/usePageModes';
 import type { PanelsState } from '../shell/usePanels';
 import type { ShowToast } from '../shell/useToast';
-import type { UiLangState } from '../shell/useUiLang';
 
 interface EditorHeaderProps {
   pageSlug: string;
   triggerToast: ShowToast;
   modes: PageModesState;
   panels: PanelsState;
-  lang: UiLangState;
   page: PageDataState;
   auth: AuthState;
 }
 
-export function EditorHeader({ pageSlug, triggerToast, modes, panels, lang, page, auth }: EditorHeaderProps) {
+export function EditorHeader({ pageSlug, triggerToast, modes, panels, page, auth }: EditorHeaderProps) {
   const { setIsFanPreview } = modes;
   const { setDrawerMode } = panels;
-  const { ui } = lang;
+  const ui = useUi();
   const { saveStatus } = page;
   const { authUser, setShowAuthModal } = auth;
 
@@ -37,7 +36,7 @@ export function EditorHeader({ pageSlug, triggerToast, modes, panels, lang, page
                     : 'bg-emerald-500/20 text-emerald-200'
               }`}
             >
-              {saveStatus === 'saving' ? 'Sauvegarde...' : saveStatus === 'error' ? 'Erreur' : 'Sauvegardé'}
+              {saveStatus === 'saving' ? ui.saving : saveStatus === 'error' ? ui.saveError : ui.saved}
             </span>
           ) : (
             <button
@@ -45,7 +44,7 @@ export function EditorHeader({ pageSlug, triggerToast, modes, panels, lang, page
               onClick={() => setShowAuthModal(true)}
               className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 text-[10px] font-semibold cursor-pointer shrink-0 hover:bg-cyan-500/30"
             >
-              Connecter pour sauver
+              {ui.signInToSave}
             </button>
           )}
         </div>
@@ -72,7 +71,7 @@ export function EditorHeader({ pageSlug, triggerToast, modes, panels, lang, page
           }}
           className="flex-1 py-1 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-100 text-[11px] font-bold cursor-pointer truncate"
         >
-          Copier mon lien ORB
+          {ui.copyOrbLink}
         </button>
         <button
           type="button"
@@ -83,7 +82,7 @@ export function EditorHeader({ pageSlug, triggerToast, modes, panels, lang, page
           }}
           className="py-1 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 text-[11px] font-semibold cursor-pointer shrink-0"
         >
-          Aperçu fan
+          {ui.fanPreview}
         </button>
       </div>
     </div>

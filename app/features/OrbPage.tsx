@@ -1,6 +1,7 @@
 'use client';
 
 import { CREATOR, INITIAL_PLANETS } from '../lib/defaults';
+import { useUi } from '../lib/i18n/useUi';
 import type { CreatorProfile, Planet } from '../lib/types';
 import { StatsDrawer } from './analytics/StatsDrawer';
 import { useAnalytics } from './analytics/useAnalytics';
@@ -45,7 +46,6 @@ import { useEscapeKey } from './shell/useEscapeKey';
 import { usePageModes } from './shell/usePageModes';
 import { usePanels } from './shell/usePanels';
 import { useToast } from './shell/useToast';
-import { useUiLang } from './shell/useUiLang';
 import { PlanetModal } from './solar/PlanetModal';
 import { SolarSystem } from './solar/SolarSystem';
 import { useOrbitAnimation } from './solar/useOrbitAnimation';
@@ -66,10 +66,10 @@ export function OrbPage({
   initialCreator = CREATOR,
   initialPlanets = INITIAL_PLANETS,
 }: OrbPageProps) {
+  const ui = useUi();
   const { toast, triggerToast } = useToast();
   const modes = usePageModes(pageSlug);
   const panels = usePanels();
-  const lang = useUiLang(pageSlug);
   const warp = useWarp(pageSlug);
   const { canvasRef, handleCanvasPointerDown, handleCanvasPointerMove, handleCanvasPointerUp } =
     useStarCanvas({ warp });
@@ -135,7 +135,6 @@ export function OrbPage({
           pageSlug={pageSlug}
           modes={modes}
           panels={panels}
-          lang={lang}
           tours={tours}
           page={page}
           auth={auth}
@@ -182,7 +181,6 @@ export function OrbPage({
         <CreatorCard
           modes={modes}
           panels={panels}
-          lang={lang}
           page={page}
           auth={auth}
           access={access}
@@ -209,9 +207,7 @@ export function OrbPage({
       )}
 
       {/* MODALE FICHE CONTACT (.VCF) — ÉDITION & TÉLÉCHARGEMENT */}
-      {panels.showVCardModal && (
-        <ContactModal panels={panels} page={page} share={share} />
-      )}
+      {panels.showVCardModal && <ContactModal panels={panels} page={page} share={share} />}
 
       {/* PASSE VIP QR CODE PLEIN ÉCRAN (MODE NUIT / CONCERT) */}
       {panels.showVipQrPass && (
@@ -229,7 +225,7 @@ export function OrbPage({
           onClick={() => modes.setIsFanPreview(false)}
           className="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-cyan-400 text-slate-950 font-extrabold text-xs shadow-[0_0_24px_rgba(34,211,238,0.65)] border border-white/60 cursor-pointer whitespace-nowrap"
         >
-          ← Quitter l’aperçu fan
+          {ui.exitFanPreview}
         </button>
       )}
 
@@ -240,7 +236,6 @@ export function OrbPage({
           triggerToast={triggerToast}
           modes={modes}
           panels={panels}
-          lang={lang}
           page={page}
           auth={auth}
           pro={pro}
@@ -281,9 +276,7 @@ export function OrbPage({
       {auth.showAuthModal && <AuthModal pageSlug={pageSlug} auth={auth} access={access} />}
 
       {/* MODALE EXPLORER / CONSTELLATIONS */}
-      {explorer.showConstellationModal && (
-        <ExplorerModal lang={lang} page={page} follows={follows} explorer={explorer} />
-      )}
+      {explorer.showConstellationModal && <ExplorerModal page={page} follows={follows} explorer={explorer} />}
 
       {/* TUTORIEL DE BIENVENUE INTERACTIF EN 10 ÉTAPES (POSITIONNEMENT INTELLIGENT) */}
       {tours.onboardingStep !== null && (
@@ -291,7 +284,6 @@ export function OrbPage({
           step={tours.onboardingStep}
           creatorHandle={creator.handle}
           pageSlug={pageSlug}
-          lang={lang.uiLang}
           onChangeStep={tours.setOnboardingStep}
           onComplete={finishOnboarding}
         />

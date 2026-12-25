@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { ProState } from './usePro';
 
 interface ProModalProps {
@@ -5,6 +6,7 @@ interface ProModalProps {
 }
 
 export function ProModal({ pro }: ProModalProps) {
+  const ui = useUi();
   const {
     proModalMode,
     proModalReason,
@@ -36,9 +38,7 @@ export function ProModal({ pro }: ProModalProps) {
                 : 'ORB PRO · 6 € / mois'}
             </span>
             <h2 className="text-lg font-extrabold text-white leading-tight">
-              {proModalMode === 'trial-offer'
-                ? 'Essaie ORB PRO gratuitement pendant 1 mois'
-                : 'Passe à ORB PRO'}
+              {proModalMode === 'trial-offer' ? ui.tryProTitle : ui.upgradeToProTitle}
             </h2>
           </div>
           <button
@@ -108,7 +108,7 @@ export function ProModal({ pro }: ProModalProps) {
                     : 'text-slate-300 hover:text-white border border-transparent'
                 }`}
               >
-                <span>Mensuel</span>
+                <span>{ui.monthly}</span>
                 <span className="text-[11px] font-mono text-cyan-200">6 € / mois</span>
               </button>
               <button
@@ -123,7 +123,7 @@ export function ProModal({ pro }: ProModalProps) {
                 <span className="absolute -top-2 right-2 px-1.5 py-0.2 rounded-full bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 text-[8px] font-black uppercase">
                   -32 %
                 </span>
-                <span>Annuel</span>
+                <span>{ui.yearly}</span>
                 <span className="text-[11px] font-mono text-amber-200">49 € / an</span>
                 <span className="text-[9px] text-emerald-300/90 font-semibold">soit 4,08 € / mois</span>
               </button>

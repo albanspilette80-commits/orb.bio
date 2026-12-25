@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import { MAX_PLANET_LINKS, getPlanetLinks } from '../../lib/planets';
 import type { Planet } from '../../lib/types';
 import type { EditorState } from './useEditor';
@@ -8,6 +9,7 @@ interface PlanetLinksEditorProps {
 }
 
 export function PlanetLinksEditor({ planet, editor }: PlanetLinksEditorProps) {
+  const ui = useUi();
   const {
     expandedLinksId,
     setExpandedLinksId,
@@ -26,7 +28,7 @@ export function PlanetLinksEditor({ planet, editor }: PlanetLinksEditorProps) {
         className="w-full px-2.5 py-1.5 flex items-center justify-between text-xs text-cyan-200 hover:bg-slate-900/70 transition cursor-pointer"
       >
         <span className="font-medium flex items-center gap-1.5">
-          <span>Liens</span>
+          <span>{ui.links}</span>
           <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">
             {planetLinks.length}/{MAX_PLANET_LINKS}
           </span>

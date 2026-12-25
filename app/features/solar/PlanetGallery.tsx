@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useUi } from '../../lib/i18n/useUi';
 import { ensureSafeUrl } from '../../lib/media';
 import type { Planet } from '../../lib/types';
 
@@ -7,6 +8,7 @@ interface PlanetGalleryProps {
 }
 
 export function PlanetGallery({ planet }: PlanetGalleryProps) {
+  const ui = useUi();
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   const validImgs = (planet.galleryImages || []).filter(Boolean);
@@ -19,7 +21,7 @@ export function PlanetGallery({ planet }: PlanetGalleryProps) {
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-[10px] text-cyan-300/80 font-mono uppercase">
         <span>
-          Galerie · {validImgs.length} visuel{validImgs.length > 1 ? 's' : ''}
+          {ui.gallery} · {validImgs.length} {validImgs.length > 1 ? ui.images : ui.image}
         </span>
         {validImgs.length > 1 && (
           <div className="flex items-center gap-1">

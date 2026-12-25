@@ -1,4 +1,6 @@
-import { THEME_ENTRIES } from '../../lib/themes';
+import { useUi } from '../../lib/i18n/useUi';
+import { ORBIT_SHAPES } from '../../lib/options';
+import { PLANET_THEMES } from '../../lib/themes';
 import type { OrbitShape, PlanetTheme } from '../../lib/types';
 import type { EditorState } from './useEditor';
 
@@ -7,6 +9,7 @@ interface AddPlanetFormProps {
 }
 
 export function AddPlanetForm({ editor }: AddPlanetFormProps) {
+  const ui = useUi();
   const { handleAddPlanet, newLabel, setNewLabel, newTheme, setNewTheme, newOrbitChoice, setNewOrbitChoice } =
     editor;
 
@@ -15,7 +18,7 @@ export function AddPlanetForm({ editor }: AddPlanetFormProps) {
       onSubmit={handleAddPlanet}
       className="rounded-2xl bg-slate-900/80 border border-cyan-400/30 p-3 space-y-2"
     >
-      <div className="text-xs font-bold tracking-wide text-white">Ajouter une planète</div>
+      <div className="text-xs font-bold tracking-wide text-white">{ui.addPlanet}</div>
       <input
         type="text"
         value={newLabel}
@@ -30,9 +33,9 @@ export function AddPlanetForm({ editor }: AddPlanetFormProps) {
           onChange={(e) => setNewTheme(e.target.value as PlanetTheme)}
           className="flex-1 min-w-0 px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
         >
-          {THEME_ENTRIES.map(([key, val]) => (
+          {PLANET_THEMES.map((key) => (
             <option key={key} value={key}>
-              {val.label}
+              {ui.themes[key]}
             </option>
           ))}
         </select>
@@ -42,18 +45,19 @@ export function AddPlanetForm({ editor }: AddPlanetFormProps) {
           aria-label="Forme d'orbite"
           className="w-28 px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-cyan-200 shrink-0"
         >
-          <option value="auto">Orbite Auto</option>
-          <option value="circle">Ronde</option>
-          <option value="oval">Ovale</option>
-          <option value="electron">Électron</option>
-          <option value="comet">Comète</option>
+          <option value="auto">{ui.autoOrbit}</option>
+          {ORBIT_SHAPES.map((shape) => (
+            <option key={shape} value={shape}>
+              {ui.orbitShapes[shape]}
+            </option>
+          ))}
         </select>
       </div>
       <button
         type="submit"
         className="w-full py-1.5 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs cursor-pointer"
       >
-        Créer la planète
+        {ui.createPlanet}
       </button>
     </form>
   );

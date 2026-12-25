@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { useUi } from '../../lib/i18n/useUi';
 import { SignupFields } from './SignupFields';
 import type { AuthState } from './useAuth';
 
@@ -7,6 +8,7 @@ interface AuthFormProps {
 }
 
 export function AuthForm({ auth }: AuthFormProps) {
+  const ui = useUi();
   const {
     handleAuthSubmit,
     emailJustConfirmed,
@@ -119,7 +121,7 @@ export function AuthForm({ auth }: AuthFormProps) {
           onClick={() => setShowAuthModal(false)}
           className="text-[10px] text-slate-400 hover:text-cyan-200 hover:underline"
         >
-          Mentions légales · Confidentialité (RGPD) · CGU
+          {ui.legal}
         </Link>
       </div>
     </form>

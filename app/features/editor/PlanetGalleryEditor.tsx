@@ -1,5 +1,6 @@
-import { moveItem } from '../../lib/planetEditing';
 import { uploadOrbMedia } from '../../lib/data/uploads';
+import { useUi } from '../../lib/i18n/useUi';
+import { moveItem } from '../../lib/planetEditing';
 import type { Planet } from '../../lib/types';
 import type { AuthState } from '../auth/useAuth';
 import type { PageDataState } from '../page/usePageData';
@@ -14,6 +15,7 @@ interface PlanetGalleryEditorProps {
 }
 
 export function PlanetGalleryEditor({ planet, idx, triggerToast, page, auth }: PlanetGalleryEditorProps) {
+  const ui = useUi();
   const { patchPlanet } = page;
   const { authUser } = auth;
 
@@ -21,7 +23,7 @@ export function PlanetGalleryEditor({ planet, idx, triggerToast, page, auth }: P
     <div className="rounded-xl bg-slate-950/75 border border-cyan-500/25 p-2 space-y-1.5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-bold tracking-wide text-white">
-          Galerie swipeable ({(planet.galleryImages || []).length}/10)
+          {ui.swipeableGallery} ({(planet.galleryImages || []).length}/10)
         </span>
         {(planet.galleryImages || []).length < 10 && (
           <div className="flex items-center gap-2">

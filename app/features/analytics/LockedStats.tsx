@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { ProState } from '../pro/usePro';
 
 interface LockedStatsProps {
@@ -5,6 +6,7 @@ interface LockedStatsProps {
 }
 
 export function LockedStats({ pro }: LockedStatsProps) {
+  const ui = useUi();
   const { hasUsedTrial, openProUpgrade } = pro;
 
   return (
@@ -25,7 +27,7 @@ export function LockedStats({ pro }: LockedStatsProps) {
         onClick={() => openProUpgrade('Débloque tes statistiques avancées et l’export CSV avec ORB PRO.')}
         className="w-full py-2 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
       >
-        {hasUsedTrial ? 'Passer à ORB PRO' : 'Essayer ORB PRO gratuitement (30j)'}
+        {hasUsedTrial ? ui.upgradeToPro : 'Essayer ORB PRO gratuitement (30j)'}
       </button>
     </div>
   );

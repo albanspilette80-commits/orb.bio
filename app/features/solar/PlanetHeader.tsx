@@ -1,4 +1,6 @@
 import { copyToClipboard } from '../../lib/browser';
+import { translateContent } from '../../lib/i18n';
+import { useUi } from '../../lib/i18n/useUi';
 import type { Planet } from '../../lib/types';
 import type { PageDataState } from '../page/usePageData';
 import type { PanelsState } from '../shell/usePanels';
@@ -15,6 +17,7 @@ interface PlanetHeaderProps {
 }
 
 export function PlanetHeader({ planet, triggerToast, panels, page, planetView }: PlanetHeaderProps) {
+  const ui = useUi();
   const { setSelectedPlanetId } = panels;
   const { creator } = page;
   const { unlockedIds } = planetView;
@@ -28,7 +31,7 @@ export function PlanetHeader({ planet, triggerToast, panels, page, planetView }:
           isLocked={Boolean(planet.secretCode && !unlockedIds[planet.id])}
         />
         <div>
-          <h2 className="font-bold text-lg text-white leading-tight">{planet.label}</h2>
+          <h2 className="font-bold text-lg text-white leading-tight">{translateContent(planet.label, ui)}</h2>
         </div>
       </div>
       <div className="flex items-center gap-1.5">
@@ -53,7 +56,7 @@ export function PlanetHeader({ planet, triggerToast, panels, page, planetView }:
           title="Partager un lien direct vers cette planète"
           className="px-2.5 py-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-semibold cursor-pointer"
         >
-          Partager
+          {ui.share}
         </button>
         <button
           type="button"

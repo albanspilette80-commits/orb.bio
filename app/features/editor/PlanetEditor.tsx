@@ -1,13 +1,15 @@
 import { CosmicSelect } from '../../components/ui/CosmicSelect';
+import { useUi } from '../../lib/i18n/useUi';
 import {
   MAX_ORBIT_EMOJIS,
   ORBIT_EMOJI_OPTIONS,
-  PLANET_ICON_OPTIONS,
-  STAR_SHAPE_OPTIONS,
+  ORBIT_SHAPES,
+  PLANET_ICONS,
+  STAR_SHAPES,
 } from '../../lib/options';
 import { harmonizeOrbits } from '../../lib/orbits';
 import { getPlanetOrbitEmojis } from '../../lib/planets';
-import { THEME_ENTRIES, THEME_STYLES } from '../../lib/themes';
+import { PLANET_THEMES, THEME_STYLES } from '../../lib/themes';
 import type { Planet } from '../../lib/types';
 import type { AuthState } from '../auth/useAuth';
 import type { PageDataState } from '../page/usePageData';
@@ -29,6 +31,7 @@ interface PlanetEditorProps {
 }
 
 export function PlanetEditor({ planet, idx, triggerToast, page, auth, pro, editor }: PlanetEditorProps) {
+  const ui = useUi();
   const { patchPlanet, setPlanets } = page;
   const { hasProAccess, openProUpgrade, hasUsedTrial } = pro;
   const { handleDeletePlanet } = editor;
@@ -85,7 +88,7 @@ export function PlanetEditor({ planet, idx, triggerToast, page, auth, pro, edito
         <CosmicSelect
           label={`Thème de ${planet.label}`}
           value={planet.theme}
-          options={THEME_ENTRIES.map(([key, val]) => ({ value: key, label: val.label }))}
+          options={PLANET_THEMES.map((value) => ({ value, label: ui.themes[value] }))}
           onChange={(theme) => patchPlanet(idx, { theme, badgeColor: THEME_STYLES[theme].badgeColor })}
           className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100"
         />
@@ -94,8 +97,11 @@ export function PlanetEditor({ planet, idx, triggerToast, page, auth, pro, edito
           label={`Effet de ${planet.label}`}
           value={planet.planetEffect || 'auto'}
           options={[
-            { value: 'auto', label: 'Effet: Auto' },
-            ...STAR_SHAPE_OPTIONS.filter((o) => o.value !== 'circle' && o.value !== 'diamond'),
+            { value: 'auto', label: ui.autoEffect },
+            ...STAR_SHAPES.filter((shape) => shape !== 'circle' && shape !== 'diamond').map((value) => ({
+              value,
+              label: ui.starShapes[value],
+            })),
           ]}
           onChange={(v) => patchPlanet(idx, { planetEffect: v })}
           className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100"
@@ -104,12 +110,7 @@ export function PlanetEditor({ planet, idx, triggerToast, page, auth, pro, edito
         <CosmicSelect
           label={`Orbite de ${planet.label}`}
           value={planet.orbitShape}
-          options={[
-            { value: 'circle', label: 'Ronde' },
-            { value: 'oval', label: 'Ovale' },
-            { value: 'electron', label: 'Électron' },
-            { value: 'comet', label: 'Comète' },
-          ]}
+          options={ORBIT_SHAPES.map((value) => ({ value, label: ui.orbitShapes[value] }))}
           onChange={(chosenShape) => {
             const nextTilt =
               chosenShape === 'circle'
@@ -135,10 +136,7 @@ export function PlanetEditor({ planet, idx, triggerToast, page, auth, pro, edito
         <CosmicSelect
           label={`Icône de ${planet.label}`}
           value={planet.icon || 'auto'}
-          options={PLANET_ICON_OPTIONS.map((opt) => ({
-            value: opt.value,
-            label: opt.label,
-          }))}
+          options={PLANET_ICONS.map((value) => ({ value, label: ui.planetIcons[value] }))}
           onChange={(icon) => patchPlanet(idx, { icon })}
           className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100"
         />

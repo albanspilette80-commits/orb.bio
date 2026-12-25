@@ -41,6 +41,8 @@ After an intended design change, refresh the reference screenshots with
   actions, its components draw it, and `OrbPage` wires the features together
 - `app/components/ui`: controls shared between features and the other pages
 - `app/lib`: logic without UI; database access is in `app/lib/data`
+- `app/lib/i18n`: interface texts, one file per language. Add a key to `fr.ts` and `en.ts`, then read it with `useUi()`;
+  the other languages fall back to English
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

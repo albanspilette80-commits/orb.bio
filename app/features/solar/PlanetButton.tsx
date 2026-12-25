@@ -1,3 +1,5 @@
+import { translateContent } from '../../lib/i18n';
+import { useUi } from '../../lib/i18n/useUi';
 import { formatCountdown, getPlanetOrbitEmojis, isBoutiquePlanet } from '../../lib/planets';
 import { THEME_STYLES } from '../../lib/themes';
 import type { Planet } from '../../lib/types';
@@ -16,6 +18,7 @@ interface PlanetButtonProps {
 }
 
 export function PlanetButton({ planet, pIdx, clock, planetView, orbit }: PlanetButtonProps) {
+  const ui = useUi();
   const { nowMs } = clock;
   const { unlockedIds, handleOpenPlanet } = planetView;
   const { setPlanetElement, hoverPlanet } = orbit;
@@ -165,7 +168,7 @@ export function PlanetButton({ planet, pIdx, clock, planetView, orbit }: PlanetB
           className="w-1.5 h-1.5 rounded-full shrink-0"
           style={{ backgroundColor: isLocked ? '#a855f7' : planet.badgeColor }}
         />
-        <span className="truncate">{isLocked ? '???' : planet.label}</span>
+        <span className="truncate">{isLocked ? '???' : translateContent(planet.label, ui)}</span>
       </span>
 
       {countdown && (

@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { Planet } from '../../lib/types';
 import type { AuthState } from '../auth/useAuth';
 import type { PageDataState } from '../page/usePageData';
@@ -13,13 +14,14 @@ interface PlanetProToolsProps {
 }
 
 export function PlanetProTools({ planet, idx, triggerToast, page, auth }: PlanetProToolsProps) {
+  const ui = useUi();
   const { patchPlanet, setPlanets } = page;
 
   return (
     <>
       <div className="rounded-xl bg-slate-950/75 border border-amber-400/35 p-2 space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-bold tracking-wide text-white">Compte à rebours</span>
+          <span className="text-xs font-bold tracking-wide text-white">{ui.countdown}</span>
           <div className="flex items-center gap-1">
             {[24, 48].map((hrs) => (
               <button
@@ -54,7 +56,7 @@ export function PlanetProTools({ planet, idx, triggerToast, page, auth }: Planet
       </div>
 
       <div className="rounded-xl bg-slate-950/75 border border-emerald-400/30 p-2 space-y-1.5">
-        <span className="block text-xs font-bold tracking-wide text-white">Pré-enregistrement musical</span>
+        <span className="block text-xs font-bold tracking-wide text-white">{ui.preSave}</span>
         <p className="text-[10px] text-slate-400 leading-snug">
           Ajoute un bouton Pré-enregistrement lumineux en haut de cette planète.
         </p>
@@ -109,7 +111,7 @@ export function PlanetProTools({ planet, idx, triggerToast, page, auth }: Planet
 
       <div className="rounded-xl bg-slate-950/75 border border-cyan-500/25 p-2 space-y-1">
         <label className="flex items-center justify-between text-xs font-bold text-white cursor-pointer">
-          <span>Formulaire Booking / Contact</span>
+          <span>{ui.bookingForm}</span>
           <input
             type="checkbox"
             checked={Boolean(planet.isBooking)}

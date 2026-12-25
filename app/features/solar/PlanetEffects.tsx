@@ -3,7 +3,7 @@ import type { Planet } from '../../lib/types';
 interface PlanetEffectsProps {
   isLocked: boolean;
   planet: Planet;
-  style: { sphereBg: string; glow: string; borderClass: string; label: string; badgeColor: string };
+  style: { sphereBg: string; glow: string; borderClass: string; badgeColor: string };
 }
 
 export function PlanetEffects({ isLocked, planet, style }: PlanetEffectsProps) {

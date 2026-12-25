@@ -1,18 +1,17 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { PageAccessState } from '../auth/usePageAccess';
 import type { ShareState } from '../share/useShare';
 import type { PanelsState } from '../shell/usePanels';
-import type { UiLangState } from '../shell/useUiLang';
 
 interface CreatorCardActionsProps {
   panels: PanelsState;
-  lang: UiLangState;
   access: PageAccessState;
   share: ShareState;
 }
 
-export function CreatorCardActions({ panels, lang, access, share }: CreatorCardActionsProps) {
+export function CreatorCardActions({ panels, access, share }: CreatorCardActionsProps) {
   const { setShowCreatorModal, setShowVCardModal, setShowVipQrPass, setShowEpkModal } = panels;
-  const { ui } = lang;
+  const ui = useUi();
   const { canEdit } = access;
   const { handleShareProfile, handleDownloadVCard } = share;
 

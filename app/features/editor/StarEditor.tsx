@@ -1,6 +1,7 @@
 import type React from 'react';
 import { CosmicSelect } from '../../components/ui/CosmicSelect';
-import { ACCENT_COLOR_PRESETS, STAR_SHAPE_OPTIONS } from '../../lib/options';
+import { useUi } from '../../lib/i18n/useUi';
+import { ACCENT_COLOR_PRESETS, STAR_SHAPES } from '../../lib/options';
 import { localStore, storageKeys } from '../../lib/storage';
 import { SPACE_THEME_ENTRIES } from '../../lib/themes';
 import type { AudioState } from '../audio/useAudio';
@@ -40,6 +41,7 @@ export function StarEditor({
   chat,
   look,
 }: StarEditorProps) {
+  const ui = useUi();
   const { creator, setCreator } = page;
   const { hasProAccess } = pro;
   const { setAvatarError, hasValidAvatar, normalizedAvatarUrl, handleAvatarFileChange } = avatar;
@@ -61,7 +63,7 @@ export function StarEditor({
       className="editor-star-glow rounded-2xl border p-3.5 space-y-3"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-extrabold tracking-wide text-white">ÉTOILE</span>
+        <span className="text-sm font-extrabold tracking-wide text-white">{ui.star}</span>
         {Boolean(creator.avatarUrl?.trim()) && (
           <button
             type="button"
@@ -72,7 +74,7 @@ export function StarEditor({
             }}
             className="text-[11px] text-rose-300 hover:underline cursor-pointer"
           >
-            Retirer l’image
+            {ui.removeImage}
           </button>
         )}
       </div>
@@ -94,7 +96,7 @@ export function StarEditor({
           </div>
         </div>
         <label className="flex-1 py-1.5 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-semibold text-center transition cursor-pointer">
-          Importer image / GIF
+          {ui.uploadImage}
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp,image/gif,image/*"
@@ -106,7 +108,7 @@ export function StarEditor({
 
       <div className="grid grid-cols-3 gap-2">
         <div className="col-span-2 space-y-1">
-          <span className="text-[11px] font-bold text-slate-200">Nom du compte</span>
+          <span className="text-[11px] font-bold text-slate-200">{ui.accountName}</span>
           <input
             type="text"
             value={creator.handle}
@@ -117,7 +119,7 @@ export function StarEditor({
           />
         </div>
         <div className="space-y-1">
-          <span className="text-[11px] font-bold text-slate-200">Initiales</span>
+          <span className="text-[11px] font-bold text-slate-200">{ui.initials}</span>
           <input
             type="text"
             value={creator.shortName}
@@ -139,9 +141,9 @@ export function StarEditor({
       <AvatarListEditor triggerToast={triggerToast} page={page} auth={auth} avatar={avatar} editor={editor} />
 
       <div className="pt-1.5 border-t border-white/10 space-y-1.5">
-        <span className="text-xs font-bold tracking-wide text-white">Ambiance spatiale</span>
+        <span className="text-xs font-bold tracking-wide text-white">{ui.spaceTheme}</span>
         <CosmicSelect
-          label="Ambiance spatiale"
+          label={ui.spaceTheme}
           value={creator.spaceTheme || 'cyber'}
           options={SPACE_THEME_ENTRIES.map(([key, val]) => ({ value: key, label: val.label }))}
           onChange={(v) =>
@@ -155,16 +157,16 @@ export function StarEditor({
       </div>
 
       <div className="pt-1.5 border-t border-white/10 space-y-1.5">
-        <span className="text-xs font-bold tracking-wide text-white">Forme de l’étoile</span>
+        <span className="text-xs font-bold tracking-wide text-white">{ui.starShape}</span>
         <CosmicSelect
-          label="Forme de l’étoile"
+          label={ui.starShape}
           value={creator.starShape || 'circle'}
-          options={STAR_SHAPE_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
+          options={STAR_SHAPES.map((value) => ({ value, label: ui.starShapes[value] }))}
           onChange={(v) => setCreator((prev) => ({ ...prev, starShape: v }))}
           className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
         />
         <div className="flex items-center justify-between pt-0.5">
-          <span className="text-xs font-semibold text-slate-200">Couleur d’accent</span>
+          <span className="text-xs font-semibold text-slate-200">{ui.accentColor}</span>
           <div className="flex items-center gap-1.5">
             {ACCENT_COLOR_PRESETS.map((col) => (
               <button

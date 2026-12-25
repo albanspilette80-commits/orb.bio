@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import { BookingRequests } from '../booking/BookingRequests';
 import type { BookingState } from '../booking/useBooking';
 import type { CrewState } from '../crew/useCrew';
@@ -43,6 +44,7 @@ export function StatsDrawer({
   crew,
   analytics,
 }: StatsDrawerProps) {
+  const ui = useUi();
   const { isFromAbout } = modes;
   const { setDrawerMode } = panels;
   const { pagePlan } = page;
@@ -53,7 +55,7 @@ export function StatsDrawer({
     <aside className="orb-editor-drawer fixed top-16 right-3 left-3 sm:left-auto sm:w-[440px] bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-md border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
       <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-cyan-500/25">
         <div className="flex items-center gap-2 min-w-0">
-          <h2 className="font-bold text-sm text-white truncate">Statistiques &amp; Analytics</h2>
+          <h2 className="font-bold text-sm text-white truncate">{ui.statistics}</h2>
           {hasProAccess ? (
             <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-[10px] font-bold text-amber-200 shrink-0">
               {pagePlan === 'trial' ? `PRO (${trialDaysLeft}j)` : 'PRO'}

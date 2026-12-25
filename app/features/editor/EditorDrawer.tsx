@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { AudioState } from '../audio/useAudio';
 import type { AuthState } from '../auth/useAuth';
 import type { AvatarState } from '../avatar/useAvatar';
@@ -9,7 +10,6 @@ import type { ProState } from '../pro/usePro';
 import type { PageModesState } from '../shell/usePageModes';
 import type { PanelsState } from '../shell/usePanels';
 import type { ShowToast } from '../shell/useToast';
-import type { UiLangState } from '../shell/useUiLang';
 import type { OrbitAnimationState } from '../solar/useOrbitAnimation';
 import { AddPlanetForm } from './AddPlanetForm';
 import { EditorHeader } from './EditorHeader';
@@ -26,7 +26,6 @@ interface EditorDrawerProps {
   triggerToast: ShowToast;
   modes: PageModesState;
   panels: PanelsState;
-  lang: UiLangState;
   page: PageDataState;
   auth: AuthState;
   pro: ProState;
@@ -43,7 +42,6 @@ export function EditorDrawer({
   triggerToast,
   modes,
   panels,
-  lang,
   page,
   auth,
   pro,
@@ -54,6 +52,7 @@ export function EditorDrawer({
   orbit,
   look,
 }: EditorDrawerProps) {
+  const ui = useUi();
   const { planets } = page;
   const { authUser } = auth;
   const { hasProAccess } = pro;
@@ -66,7 +65,7 @@ export function EditorDrawer({
         triggerToast={triggerToast}
         modes={modes}
         panels={panels}
-        lang={lang}
+
         page={page}
         auth={auth}
       />
@@ -79,7 +78,7 @@ export function EditorDrawer({
         {/* 4 MODÈLES PRÊTS À L'EMPLOI EN 1 CLIC */}
         <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold tracking-wide text-white">Modèles prêts à l’emploi</span>
+            <span className="text-xs font-bold tracking-wide text-white">{ui.templates}</span>
           </div>
           <TemplatePicker triggerToast={triggerToast} page={page} />
 
@@ -102,7 +101,7 @@ export function EditorDrawer({
 
         <div className="rounded-2xl bg-slate-900/70 border border-cyan-500/25 p-3">
           <div className="flex justify-between text-xs mb-1.5">
-            <span className="font-bold tracking-wide text-white">Vitesse des orbites</span>
+            <span className="font-bold tracking-wide text-white">{ui.orbitSpeed}</span>
             <span className="font-mono text-cyan-300">{speedMultiplier.toFixed(1)}x</span>
           </div>
           <input

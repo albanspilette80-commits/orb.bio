@@ -16,13 +16,11 @@ import type { PwaInstallState } from '../pwa/usePwaInstall';
 import type { ShareState } from '../share/useShare';
 import type { PageModesState } from '../shell/usePageModes';
 import type { PanelsState } from '../shell/usePanels';
-import type { UiLangState } from '../shell/useUiLang';
 import { CreatorCardActions } from './CreatorCardActions';
 
 interface CreatorCardProps {
   modes: PageModesState;
   panels: PanelsState;
-  lang: UiLangState;
   page: PageDataState;
   auth: AuthState;
   access: PageAccessState;
@@ -39,7 +37,6 @@ interface CreatorCardProps {
 export function CreatorCard({
   modes,
   panels,
-  lang,
   page,
   auth,
   access,
@@ -108,7 +105,7 @@ export function CreatorCard({
         </p>
 
         {/* JAUGE D'ÉNERGIE & RÉACTION COUP DE CŒUR */}
-        <EnergyGauge lang={lang} page={page} energy={energy} />
+        <EnergyGauge page={page} energy={energy} />
 
         {/* RACCOURCI APPLI TÉLÉPHONE (PWA) */}
         <InstallCard pwa={pwa} />
@@ -166,7 +163,7 @@ export function CreatorCard({
           </div>
         )}
 
-        <CreatorCardActions panels={panels} lang={lang} access={access} share={share} />
+        <CreatorCardActions panels={panels} access={access} share={share} />
 
         {authUser && isPageOwner && !isFanPreview && (
           <AccountActions panels={panels} page={page} auth={auth} pro={pro} share={share} />

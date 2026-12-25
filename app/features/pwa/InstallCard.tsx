@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { PwaInstallState } from './usePwaInstall';
 
 interface InstallCardProps {
@@ -5,6 +6,7 @@ interface InstallCardProps {
 }
 
 export function InstallCard({ pwa }: InstallCardProps) {
+  const ui = useUi();
   const { isPwaInstalled, handleInstallPwaClick, showPwaGuide } = pwa;
 
   return (
@@ -28,7 +30,7 @@ export function InstallCard({ pwa }: InstallCardProps) {
               : 'bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-100 border border-cyan-400/50 cursor-pointer'
           }`}
         >
-          {isPwaInstalled ? '✓ Installée' : 'Installer'}
+          {isPwaInstalled ? '✓ Installée' : ui.install}
         </button>
       </div>
       {showPwaGuide && !isPwaInstalled && (
@@ -46,7 +48,7 @@ export function InstallCard({ pwa }: InstallCardProps) {
           <p>
             <strong className="text-sky-300">PC (Chrome / Edge) :</strong> clique sur l’icône{' '}
             <span className="font-mono text-white">⊕ / ⬇</span> à droite de la barre d’adresse →{' '}
-            <strong>Installer</strong>.
+            <strong>{ui.install}</strong>.
           </p>
         </div>
       )}

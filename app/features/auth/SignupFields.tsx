@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import { toSlug } from '../../lib/slug';
 import type { AuthState } from './useAuth';
 
@@ -6,6 +7,7 @@ interface SignupFieldsProps {
 }
 
 export function SignupFields({ auth }: SignupFieldsProps) {
+  const ui = useUi();
   const { authAccountName, setAuthAccountName, authInitials, setAuthInitials } = auth;
 
   return (
@@ -18,7 +20,7 @@ export function SignupFields({ auth }: SignupFieldsProps) {
           maxLength={32}
           value={authAccountName}
           onChange={(e) => setAuthAccountName(e.target.value)}
-          placeholder="Nom du compte"
+          placeholder={ui.accountName}
           className="col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
         />
         <input

@@ -1,3 +1,5 @@
+import { translateContent } from '../../lib/i18n';
+import { useUi } from '../../lib/i18n/useUi';
 import type { CrewState } from '../crew/useCrew';
 import type { PageDataState } from '../page/usePageData';
 import type { ProState } from '../pro/usePro';
@@ -13,6 +15,7 @@ interface WeeklyReportProps {
 }
 
 export function WeeklyReport({ modes, page, pro, crew, analytics }: WeeklyReportProps) {
+  const ui = useUi();
   const { isFromAbout } = modes;
   const { planets, pageViews, pagePlan } = page;
   const { isLifetimePro, openProUpgrade } = pro;
@@ -45,7 +48,7 @@ export function WeeklyReport({ modes, page, pro, crew, analytics }: WeeklyReport
         {topP && topP.clicks > 0 ? (
           <>
             {' '}
-            · planète star : <strong className="text-white">{topP.label}</strong>
+            · planète star : <strong className="text-white">{translateContent(topP.label, ui)}</strong>
           </>
         ) : null}
         {missionSubscribers.length > 0 ? (

@@ -1,5 +1,7 @@
-import { moveItem } from '../../lib/planetEditing';
+import { translateContent } from '../../lib/i18n';
+import { useUi } from '../../lib/i18n/useUi';
 import { harmonizeOrbits } from '../../lib/orbits';
+import { moveItem } from '../../lib/planetEditing';
 import { THEME_STYLES } from '../../lib/themes';
 import type { PageDataState } from '../page/usePageData';
 
@@ -8,6 +10,7 @@ interface PlanetOrderProps {
 }
 
 export function PlanetOrder({ page }: PlanetOrderProps) {
+  const ui = useUi();
   const { planets, setPlanets } = page;
   const move = (planetId: string, step: -1 | 1) =>
     setPlanets((prev) =>
@@ -23,8 +26,8 @@ export function PlanetOrder({ page }: PlanetOrderProps) {
   return (
     <div className="rounded-2xl bg-slate-900/70 border border-cyan-500/25 p-3 space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold tracking-wide text-white">Ordre des planètes</span>
-        <span className="text-[10px] text-cyan-200/70">Vue liste &amp; orbites</span>
+        <span className="text-xs font-bold tracking-wide text-white">{ui.planetOrder}</span>
+        <span className="text-[10px] text-cyan-200/70">{ui.listAndOrbits}</span>
       </div>
       <div className="space-y-1">
         {planets.map((p, idx) => (
@@ -38,7 +41,9 @@ export function PlanetOrder({ page }: PlanetOrderProps) {
                 style={{ background: THEME_STYLES[p.theme].sphereBg }}
                 className="w-3.5 h-3.5 rounded-full shrink-0"
               />
-              <span className="text-xs font-semibold text-white truncate">{p.label}</span>
+              <span className="text-xs font-semibold text-white truncate">
+                {translateContent(p.label, ui)}
+              </span>
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <button

@@ -1,23 +1,21 @@
 'use client';
 
-import type { SupportedLang } from '../../lib/i18n';
+import { useLang } from '../../lib/i18n/useUi';
 
 export function OnboardingTour({
   step,
   creatorHandle,
   pageSlug,
-  lang = 'fr',
   onChangeStep,
   onComplete,
 }: {
   step: number;
   creatorHandle: string;
   pageSlug: string;
-  lang?: SupportedLang;
   onChangeStep: (next: number) => void;
   onComplete: () => void;
 }) {
-  const isEn = lang !== 'fr';
+  const isEn = useLang() !== 'fr';
   const steps = isEn
     ? [
         {

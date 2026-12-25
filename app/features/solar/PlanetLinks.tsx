@@ -1,3 +1,5 @@
+import { translateContent } from '../../lib/i18n';
+import { useUi } from '../../lib/i18n/useUi';
 import { detectMusicPlatform, getDomainFromUrl } from '../../lib/media';
 import { getPlanetLinks } from '../../lib/planets';
 import type { Planet } from '../../lib/types';
@@ -10,6 +12,7 @@ interface PlanetLinksProps {
 }
 
 export function PlanetLinks({ planet, warp }: PlanetLinksProps) {
+  const ui = useUi();
   const { handleWarpToUrl } = warp;
 
   return (
@@ -35,7 +38,7 @@ export function PlanetLinks({ planet, warp }: PlanetLinksProps) {
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span className="truncate leading-tight tracking-tight text-white">
-                    {lnk.label || 'Ouvrir le lien'}
+                    {lnk.label ? translateContent(lnk.label, ui) : ui.openLink}
                   </span>
                   {platform && (
                     <span

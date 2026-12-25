@@ -1,20 +1,19 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { FollowsState } from '../follows/useFollows';
 import type { PageDataState } from '../page/usePageData';
-import type { UiLangState } from '../shell/useUiLang';
 import { ExplorerFilters } from './ExplorerFilters';
 import { ExplorerList } from './ExplorerList';
 import { GalaxyMap } from './GalaxyMap';
 import type { ExplorerState } from './useExplorer';
 
 interface ExplorerModalProps {
-  lang: UiLangState;
   page: PageDataState;
   follows: FollowsState;
   explorer: ExplorerState;
 }
 
-export function ExplorerModal({ lang, page, follows, explorer }: ExplorerModalProps) {
-  const { ui } = lang;
+export function ExplorerModal({ page, follows, explorer }: ExplorerModalProps) {
+  const ui = useUi();
   const {
     setShowConstellationModal,
     setConstellationTab,
@@ -53,7 +52,7 @@ export function ExplorerModal({ lang, page, follows, explorer }: ExplorerModalPr
         <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-cyan-500/25">
           {(
             [
-              { id: 'explore', label: 'Explorer' },
+              { id: 'explore', label: ui.explore },
               { id: 'galaxy', label: 'Galaxie' },
             ] as const
           ).map((t) => (
