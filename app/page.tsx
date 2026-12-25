@@ -1091,7 +1091,7 @@ export default function OrbitBioPage({
 
   // 3. Sauvegarde automatique (Auto-Save 900ms) dès que le propriétaire connecté ou le Super-Admin modifie la page
   useEffect(() => {
-    if ((pageSlug === 'home' || isFromAbout) && !isSuperAdmin) return;
+    if (isFromAbout || (pageSlug === 'home' && !isSuperAdmin)) return;
     if (!authUser || (!isPageOwner && !isSuperAdmin) || !cloudLoadedRef.current) return;
     setSaveStatus('saving');
     window.clearTimeout(saveTimerRef.current);
@@ -1123,7 +1123,7 @@ export default function OrbitBioPage({
       }
     }, 900);
     return () => window.clearTimeout(saveTimerRef.current);
-  }, [authUser, isPageOwner, isSuperAdmin, pageOwnerId, creator, planets, pageSlug]);
+  }, [authUser, isPageOwner, isSuperAdmin, pageOwnerId, creator, planets, pageSlug, isFromAbout]);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -17,3 +17,14 @@ test('auto-save leaves the energy counter alone', async ({ page }) => {
   await expect.poll(() => saves.length).toBeGreaterThan(0);
   for (const save of saves) expect(save).not.toHaveProperty('energy_count');
 });
+
+test('demo stats are never saved', async ({ page }) => {
+  await signIn(page, 'admin');
+  const saves = recordWrites(page, 'orb_pages');
+  await open(page, '/demo?from=about');
+  await page.getByRole('button', { name: 'Stats' }).click();
+  await expect(page.getByText('@nova.studio')).toBeAttached();
+  await page.clock.runFor(2000);
+  await page.waitForLoadState('networkidle');
+  expect(saves).toEqual([]);
+});
