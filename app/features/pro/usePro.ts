@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { activateProTrial, downgradeMyOrbPlan, trackCreatorLogin } from '../../lib/data/plan';
+import { activateProTrial, dismissProBanner, downgradeMyOrbPlan, trackCreatorLogin } from '../../lib/data/plan';
 import { localStore, sessionStore, storageKeys } from '../../lib/storage';
 import type { AuthState } from '../auth/useAuth';
 import type { PageAccessState } from '../auth/usePageAccess';
@@ -118,6 +118,11 @@ export function usePro({ pageSlug, triggerToast, panels, tours, page, auth, acce
     return () => window.clearInterval(timer);
   }, [authUser, isPageOwner, hasProAccess, pagePlan, pageSlug]);
 
+  const closeProModal = () => {
+    setProModalMode('none');
+    dismissProBanner(pageSlug, proModalMode === 'trial-offer' ? 'offer' : 'expired');
+  };
+
   const handleStartProCheckout = async () => {
     setProActionLoading(true);
     try {
@@ -188,6 +193,7 @@ export function usePro({ pageSlug, triggerToast, panels, tours, page, auth, acce
     trialDaysLeft,
     hasUsedTrial,
     openProUpgrade,
+    closeProModal,
     handleStartProCheckout,
     handleActivateTrial,
   };

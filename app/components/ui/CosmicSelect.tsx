@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-export function CosmicSelect({
+export function CosmicSelect<T extends string>({
   label,
   value,
   options,
@@ -10,9 +10,9 @@ export function CosmicSelect({
   className = '',
 }: {
   label: string;
-  value: string;
-  options: Array<{ value: string; label: string }>;
-  onChange: (nextVal: string) => void;
+  value: T;
+  options: Array<{ value: T; label: string }>;
+  onChange: (nextVal: T) => void;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);

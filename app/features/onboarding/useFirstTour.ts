@@ -25,4 +25,12 @@ export function useFirstTour({ pageSlug, modes, tours, auth, access }: FirstTour
       setOnboardingStep((prev) => (prev === null ? 0 : prev));
     }
   }, [authUser, isPageOwner, pageSlug, isFromAbout, setOnboardingStep]);
+
+  const finishOnboarding = () => {
+    if (authUser) localStore.set(storageKeys.onboardingDone(authUser.id), '1');
+    localStore.remove(storageKeys.showOnboarding);
+    setOnboardingStep(null);
+  };
+
+  return { finishOnboarding };
 }

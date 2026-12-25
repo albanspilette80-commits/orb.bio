@@ -21,7 +21,6 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
   const [hoveredHud, setHoveredHud] = useState<string | null>(null);
-  const [starFlash, setStarFlash] = useState<boolean>(false);
   const slowMoActiveRef = useRef<boolean>(false);
   const slowMoFactorRef = useRef<number>(1);
   const hoveredPlanetIdRef = useRef<string | null>(null);
@@ -163,6 +162,18 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
     };
   }, [isPaused, isListView, selectedPlanetId, showCreatorModal, planets, isPageReady, introStartRef]);
 
+  const setPlanetElement = (planetId: string, element: HTMLButtonElement | null) => {
+    planetRefs.current[planetId] = element;
+  };
+
+  /** Survol d'une planète (ralenti, orbite et HUD), ou `null` pour l'arrêter. */
+  const hoverPlanet = (planetId: string | null, hudText: string | null = null) => {
+    slowMoActiveRef.current = planetId !== null;
+    hoveredPlanetIdRef.current = planetId;
+    setHoveredPlanetId(planetId);
+    setHoveredHud(hudText);
+  };
+
   return {
     isPaused,
     setIsPaused,
@@ -172,16 +183,12 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
     setSpeedMultiplier,
     parallaxRef,
     hoveredHud,
-    setHoveredHud,
-    starFlash,
-    slowMoActiveRef,
-    hoveredPlanetIdRef,
     hoveredPlanetId,
-    setHoveredPlanetId,
     gravityLineRef,
     solarSystemRef,
     orbitsReady,
-    planetRefs,
+    setPlanetElement,
+    hoverPlanet,
   };
 }
 

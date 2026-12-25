@@ -23,6 +23,9 @@ export function usePageAccess({ pageSlug, modes, page, auth }: PageAccessParams)
         (pageOwnerId === null && (!userOwnedSlug || userOwnedSlug === pageSlug)))
   );
 
+  // Reste vrai si la page est retrouvée par son adresse, avant de connaître son propriétaire
+  const isOwnPage = isPageOwner || Boolean(authUser && userOwnedSlug?.toLowerCase() === pageSlug.toLowerCase());
+
   const isSuperAdmin = Boolean(
     authUser?.email && SUPER_ADMIN_EMAILS.has(authUser.email.toLowerCase())
   );
@@ -32,6 +35,7 @@ export function usePageAccess({ pageSlug, modes, page, auth }: PageAccessParams)
 
   return {
     isPageOwner,
+    isOwnPage,
     isSuperAdmin,
     canEdit,
     canViewStats,

@@ -37,9 +37,9 @@ After an intended design change, refresh the reference screenshots with
 ## Structure
 
 - `app/page.tsx` and `app/[slug]`: routes, both rendering `app/features/OrbPage.tsx`
-- `app/features`: one folder per feature (auth, pro, chat, booking, explorer…); each hook owns the state and actions of
-  its feature, and `OrbPage` wires them together
-- `app/components`: drawers, modals and the solar system view
+- `app/features`: one folder per feature (auth, pro, chat, booking, editor, solar…). Its `use…` hook owns the state and
+  actions, its components draw it, and `OrbPage` wires the features together
+- `app/components/ui`: controls shared between features and the other pages
 - `app/lib`: logic without UI; database access is in `app/lib/data`
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

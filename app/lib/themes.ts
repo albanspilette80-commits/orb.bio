@@ -142,3 +142,6 @@ export const THEME_STYLES: Record<
     badgeColor: '#c4b5fd',
   },
 };
+
+export const THEME_ENTRIES = Object.entries(THEME_STYLES) as [PlanetTheme, (typeof THEME_STYLES)[PlanetTheme]][];
+export const SPACE_THEME_ENTRIES = Object.entries(SPACE_THEMES) as [SpaceTheme, (typeof SPACE_THEMES)[SpaceTheme]][];

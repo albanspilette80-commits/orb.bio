@@ -6,7 +6,6 @@ export function usePanels() {
   const [showCreatorModal, setShowCreatorModal] = useState(false);
   const [isEditingEpk, setIsEditingEpk] = useState(false);
   const [showVCardModal, setShowVCardModal] = useState(false);
-  const [showQrCode, setShowQrCode] = useState(false);
   const [showEpkModal, setShowEpkModal] = useState(false);
   const [showVipQrPass, setShowVipQrPass] = useState(false);
 
@@ -21,7 +20,6 @@ export function usePanels() {
     setIsEditingEpk,
     showVCardModal,
     setShowVCardModal,
-    showQrCode,
     showEpkModal,
     setShowEpkModal,
     showVipQrPass,

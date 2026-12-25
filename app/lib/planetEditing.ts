@@ -6,6 +6,15 @@ import type { OrbitShape, Planet, PlanetLink, PlanetTheme, TourDate } from './ty
 export const FREE_PLANET_LIMIT = 4;
 export const FREE_LINK_LIMIT = 3;
 
+/** Copie de la liste avec un élément échangé avec son voisin (inchangée au bord). */
+export function moveItem<T>(list: T[], index: number, step: -1 | 1): T[] {
+  const next = [...list];
+  if (list[index] !== undefined && list[index + step] !== undefined) {
+    [next[index], next[index + step]] = [next[index + step], next[index]];
+  }
+  return next;
+}
+
 export function addPlanet(planets: Planet[], rawLabel: string, theme: PlanetTheme, shape: 'auto' | OrbitShape) {
   const label = rawLabel.trim() || 'Nouveau Lien';
   const shapes: OrbitShape[] = ['oval', 'electron', 'circle'];

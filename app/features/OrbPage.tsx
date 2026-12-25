@@ -1,37 +1,42 @@
 'use client';
 
-import { AnalyticsDrawer } from '../components/drawers/AnalyticsDrawer';
-import { EditorDrawer } from '../components/drawers/EditorDrawer';
-import { AuthAndExplorerModals } from '../components/modals/AuthAndExplorerModals';
-import { CreatorModals } from '../components/modals/CreatorModals';
-import { ProTourOverlay } from '../components/onboarding/ProTourOverlay';
-import { PlanetModal } from '../components/solar/PlanetModal';
-import { SolarCanvasView } from '../components/solar/SolarCanvasView';
 import { CREATOR, INITIAL_PLANETS } from '../lib/defaults';
-import { SUBDOMAINS_BY_DOMAIN } from '../lib/explorer';
-import { SPACE_THEMES, THEME_STYLES } from '../lib/themes';
 import type { CreatorProfile, Planet } from '../lib/types';
+import { StatsDrawer } from './analytics/StatsDrawer';
 import { useAnalytics } from './analytics/useAnalytics';
 import { AudioPlayer } from './audio/AudioPlayer';
+import { AudioWidget } from './audio/AudioWidget';
 import { useAudio } from './audio/useAudio';
+import { AuthModal } from './auth/AuthModal';
 import { useAuth } from './auth/useAuth';
 import { usePageAccess } from './auth/usePageAccess';
 import { useAvatar } from './avatar/useAvatar';
 import { useBooking } from './booking/useBooking';
+import { ChatPanel } from './chat/ChatPanel';
 import { useChat } from './chat/useChat';
+import { ContactModal } from './creator/ContactModal';
+import { CreatorCard } from './creator/CreatorCard';
+import { MediaKitModal } from './creator/MediaKitModal';
 import { useCrew } from './crew/useCrew';
+import { EditorDrawer } from './editor/EditorDrawer';
 import { useEditor } from './editor/useEditor';
 import { useEnergy } from './energy/useEnergy';
+import { ExplorerModal } from './explorer/ExplorerModal';
 import { useExplorer } from './explorer/useExplorer';
 import { useFollows } from './follows/useFollows';
+import { OnboardingTour } from './onboarding/OnboardingTour';
+import { ProTourOverlay } from './onboarding/ProTourOverlay';
 import { useEntryLink } from './onboarding/useEntryLink';
 import { useFirstTour } from './onboarding/useFirstTour';
 import { useTours } from './onboarding/useTours';
+import { getPageLook } from './page/pageLook';
 import { useAutoSave } from './page/useAutoSave';
 import { usePageData } from './page/usePageData';
 import { useRotatingNotes } from './page/useRotatingNotes';
+import { ProModal } from './pro/ProModal';
 import { usePro } from './pro/usePro';
 import { usePwaInstall } from './pwa/usePwaInstall';
+import { VipQrModal } from './share/VipQrModal';
 import { useShare } from './share/useShare';
 import { PageFooter } from './shell/PageFooter';
 import { PageHeader } from './shell/PageHeader';
@@ -41,14 +46,13 @@ import { usePageModes } from './shell/usePageModes';
 import { usePanels } from './shell/usePanels';
 import { useToast } from './shell/useToast';
 import { useUiLang } from './shell/useUiLang';
+import { PlanetModal } from './solar/PlanetModal';
+import { SolarSystem } from './solar/SolarSystem';
 import { useOrbitAnimation } from './solar/useOrbitAnimation';
 import { usePlanetView } from './solar/usePlanetView';
+import { WarpOverlay } from './space/WarpOverlay';
 import { useStarCanvas } from './space/useStarCanvas';
 import { useWarp } from './space/useWarp';
-import { WarpOverlay } from './space/WarpOverlay';
-
-const THEME_ENTRIES = Object.entries(THEME_STYLES);
-const SPACE_THEME_ENTRIES = Object.entries(SPACE_THEMES);
 
 interface OrbPageProps {
   pageSlug?: string;
@@ -67,7 +71,8 @@ export function OrbPage({
   const panels = usePanels();
   const lang = useUiLang(pageSlug);
   const warp = useWarp(pageSlug);
-  const { canvasRef, handleCanvasPointerDown, handleCanvasPointerMove, handleCanvasPointerUp } = useStarCanvas({ warp });
+  const { canvasRef, handleCanvasPointerDown, handleCanvasPointerMove, handleCanvasPointerUp } =
+    useStarCanvas({ warp });
   const tours = useTours();
   const page = usePageData({ pageSlug, initialCreator, initialPlanets, triggerToast });
   const auth = useAuth({ pageSlug, triggerToast, panels, warp, tours, page });
@@ -76,7 +81,7 @@ export function OrbPage({
   const clock = useClock({ pageSlug, page });
   const pro = usePro({ pageSlug, triggerToast, panels, tours, page, auth, access, clock });
   useEntryLink({ pageSlug, triggerToast, tours, page, auth, pro });
-  useFirstTour({ pageSlug, modes, tours, auth, access });
+  const { finishOnboarding } = useFirstTour({ pageSlug, modes, tours, auth, access });
 
   const notes = useRotatingNotes({ page });
   const avatar = useAvatar({ triggerToast, page, auth });
@@ -87,58 +92,29 @@ export function OrbPage({
   const follows = useFollows({ pageSlug, triggerToast, page, auth });
   const crew = useCrew({ pageSlug, triggerToast, modes, page, access });
   const analytics = useAnalytics({
-    pageSlug, triggerToast, modes, panels, page, auth, access, booking, follows, crew,
+    pageSlug,
+    triggerToast,
+    modes,
+    panels,
+    page,
+    auth,
+    access,
+    booking,
+    follows,
+    crew,
   });
   const energy = useEnergy({ pageSlug, triggerToast, modes, page, auth });
   const explorer = useExplorer({ pageSlug, triggerToast, page, follows });
   const pwa = usePwaInstall({ triggerToast });
 
   const { creator } = page;
-  const spaceStyle = SPACE_THEMES[creator.spaceTheme || 'cyber'];
-  const accentColor = creator.accentColor || spaceStyle.starAccent;
-  const bpmSeconds = (60 / Math.max(50, Math.min(180, creator.bpm || 90))).toFixed(3);
+  const look = getPageLook(creator);
+  const { accentColor } = look;
 
   const planetView = usePlanetView({ pageSlug, triggerToast, modes, panels, page, booking });
   const orbit = useOrbitAnimation({ panels, warp, page });
   const share = useShare({ pageSlug, accentColor, triggerToast, page, planetView });
   useEscapeKey({ panels, auth, explorer, chat });
-
-  // Contexte partagé avec les grandes vues, en attendant des props typées
-  const sharedUiCtx = {
-    pageSlug,
-    triggerToast,
-    spaceStyle,
-    accentColor,
-    bpmSeconds,
-    THEME_ENTRIES,
-    SPACE_THEME_ENTRIES,
-    SUBDOMAINS_BY_DOMAIN,
-    ...modes,
-    ...panels,
-    ...lang,
-    ...warp,
-    ...tours,
-    ...page,
-    ...auth,
-    ...access,
-    ...clock,
-    ...pro,
-    ...notes,
-    ...avatar,
-    ...audio,
-    ...editor,
-    ...chat,
-    ...booking,
-    ...follows,
-    ...crew,
-    ...analytics,
-    ...energy,
-    ...explorer,
-    ...pwa,
-    ...planetView,
-    ...orbit,
-    ...share,
-  };
 
   return (
     <main
@@ -147,7 +123,7 @@ export function OrbPage({
       onPointerUp={handleCanvasPointerUp}
       onPointerCancel={handleCanvasPointerUp}
       className="font-sans min-h-dvh sm:h-dvh sm:overflow-hidden w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none"
-      style={{ background: spaceStyle.pageBg }}
+      style={{ background: look.spaceStyle.pageBg }}
     >
       <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0" />
       {warp.isWarping && <WarpOverlay accentColor={accentColor} />}
@@ -171,14 +147,160 @@ export function OrbPage({
           orbit={orbit}
         />
       )}
-      <SolarCanvasView ctx={sharedUiCtx} />
+      <SolarSystem
+        pageSlug={pageSlug}
+        panels={panels}
+        tours={tours}
+        page={page}
+        auth={auth}
+        clock={clock}
+        pro={pro}
+        notes={notes}
+        avatar={avatar}
+        planetView={planetView}
+        orbit={orbit}
+        look={look}
+      />
       {!modes.isFocusMode && <PageFooter pageSlug={pageSlug} pro={pro} chat={chat} />}
 
-      <PlanetModal key={panels.selectedPlanetId} ctx={sharedUiCtx} />
-      <CreatorModals ctx={sharedUiCtx} />
-      <EditorDrawer ctx={sharedUiCtx} />
-      <AnalyticsDrawer ctx={sharedUiCtx} />
-      <AuthAndExplorerModals ctx={sharedUiCtx} />
+      {planetView.selectedPlanet && (
+        <PlanetModal
+          planet={planetView.selectedPlanet}
+          triggerToast={triggerToast}
+          panels={panels}
+          warp={warp}
+          page={page}
+          access={access}
+          clock={clock}
+          booking={booking}
+          planetView={planetView}
+        />
+      )}
+
+      {/* MODALE CRÉATEUR */}
+      {panels.showCreatorModal && (
+        <CreatorCard
+          modes={modes}
+          panels={panels}
+          lang={lang}
+          page={page}
+          auth={auth}
+          access={access}
+          pro={pro}
+          avatar={avatar}
+          audio={audio}
+          follows={follows}
+          crew={crew}
+          energy={energy}
+          pwa={pwa}
+          share={share}
+        />
+      )}
+
+      {/* MODALE MEDIA KIT / EPK PRESS */}
+      {panels.showEpkModal && (
+        <MediaKitModal
+          triggerToast={triggerToast}
+          modes={modes}
+          panels={panels}
+          page={page}
+          access={access}
+        />
+      )}
+
+      {/* MODALE FICHE CONTACT (.VCF) — ÉDITION & TÉLÉCHARGEMENT */}
+      {panels.showVCardModal && (
+        <ContactModal panels={panels} page={page} access={access} crew={crew} share={share} />
+      )}
+
+      {/* PASSE VIP QR CODE PLEIN ÉCRAN (MODE NUIT / CONCERT) */}
+      {panels.showVipQrPass && (
+        <VipQrModal
+          handle={creator.handle}
+          profileUrl={creator.profileUrl}
+          onClose={() => panels.setShowVipQrPass(false)}
+        />
+      )}
+
+      {/* BANDEAU FLOTTANT POUR QUITTER L'APERÇU VISITEUR (BAS CENTRÉ, ZÉRO CHEVAUCHEMENT) */}
+      {modes.isFanPreview && (
+        <button
+          type="button"
+          onClick={() => modes.setIsFanPreview(false)}
+          className="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-cyan-400 text-slate-950 font-extrabold text-xs shadow-[0_0_24px_rgba(34,211,238,0.65)] border border-white/60 cursor-pointer whitespace-nowrap"
+        >
+          ← Quitter l’aperçu fan
+        </button>
+      )}
+
+      {/* TIROIR ÉDITEUR COMPLET (CRÉATEUR CONNECTÉ OU ?admin=1) */}
+      {access.canEdit && !modes.isFanPreview && panels.drawerMode === 'editor' && (
+        <EditorDrawer
+          pageSlug={pageSlug}
+          triggerToast={triggerToast}
+          modes={modes}
+          panels={panels}
+          lang={lang}
+          page={page}
+          auth={auth}
+          pro={pro}
+          avatar={avatar}
+          audio={audio}
+          editor={editor}
+          chat={chat}
+          orbit={orbit}
+          look={look}
+        />
+      )}
+
+      {/* TIROIR STATISTIQUES AVANCÉES (CRÉATEUR CONNECTÉ OU APERÇU /ABOUT) */}
+      {access.canViewStats && !modes.isFanPreview && panels.drawerMode === 'analytics' && (
+        <StatsDrawer
+          pageSlug={pageSlug}
+          triggerToast={triggerToast}
+          modes={modes}
+          panels={panels}
+          page={page}
+          access={access}
+          pro={pro}
+          booking={booking}
+          follows={follows}
+          crew={crew}
+          analytics={analytics}
+        />
+      )}
+
+      {/* CANAL DE DISCUSSION DÉPLIÉ (PREND L'ESPACE NÉCESSAIRE UNE FOIS OUVERT) */}
+      {chat.isChatOpen && <ChatPanel modes={modes} page={page} chat={chat} />}
+
+      {/* PILULE LECTEUR AUDIO COMPACTE, DÉPLIABLE & PULSANTE AU BPM (AU-DESSUS DU CHAT) */}
+      {!modes.isFocusMode && audio.normalizedAudioUrl && !chat.isChatOpen && (
+        <AudioWidget audio={audio} look={look} />
+      )}
+
+      {/* MODALE CONNEXION / COMPTE CRÉATEUR (SUPABASE AUTH) */}
+      {auth.showAuthModal && <AuthModal pageSlug={pageSlug} auth={auth} access={access} />}
+
+      {/* MODALE EXPLORER / CONSTELLATIONS */}
+      {explorer.showConstellationModal && (
+        <ExplorerModal lang={lang} page={page} follows={follows} explorer={explorer} />
+      )}
+
+      {/* TUTORIEL DE BIENVENUE INTERACTIF EN 10 ÉTAPES (POSITIONNEMENT INTELLIGENT) */}
+      {tours.onboardingStep !== null && (
+        <OnboardingTour
+          step={tours.onboardingStep}
+          creatorHandle={creator.handle}
+          pageSlug={pageSlug}
+          lang={lang.uiLang}
+          onChangeStep={tours.setOnboardingStep}
+          onComplete={finishOnboarding}
+        />
+      )}
+
+      {/* AFFICHE 1 : OFFRE 1 MOIS PRO GRATUIT (2ÈME CONNEXION) & AFFICHE 2 : ABONNEMENT PRO 6€/MOIS */}
+      {pro.proModalMode !== 'none' && <ProModal pro={pro} />}
+
       <ProTourOverlay proTourStep={tours.proTourStep} setProTourStep={tours.setProTourStep} />
 
       {toast && (
