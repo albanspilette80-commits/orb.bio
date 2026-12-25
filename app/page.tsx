@@ -2094,6 +2094,11 @@ export default function OrbitBioPage({
         return;
       }
 
+      if (!res.ok) {
+        triggerToast('Envoi impossible — réessaie dans un instant.');
+        return;
+      }
+
       setHasSentEnergy(true);
       try {
         window.localStorage.setItem(storageKey, '1');

@@ -57,3 +57,16 @@ test('a visitor of the home page does not chat as its creator', async ({ page })
   await page.keyboard.press('Enter');
   await expect.poll(() => messages).toMatchObject([{ author: 'Visiteur', is_creator: false }]);
 });
+
+test('a failed energy vote can be retried', async ({ page }) => {
+  // L'anti-bot refuse les navigateurs pilotés
+  await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+  await page.route(supabaseUrl('rpc/send_page_energy'), (route) => route.fulfill({ status: 500, json: { message: 'down' } }), { times: 1 });
+  await open(page, '/demo');
+  await page.getByTitle('Ouvrir la fiche de l’étoile').click();
+  const send = page.getByRole('button', { name: /Envoyer de la force/ });
+  await send.click();
+  await expect(page.getByText('Envoi impossible')).toBeVisible();
+  await send.click();
+  await expect(page.getByText('Force envoyée à @demo')).toBeVisible();
+});
