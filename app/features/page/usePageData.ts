@@ -1,0 +1,120 @@
+import { useEffect, useRef, useState } from 'react';
+import { loadPlanetClicks } from '../../lib/data/clicks';
+import { loadOrbPage, recordPageView } from '../../lib/data/pages';
+import { sessionStore, storageKeys } from '../../lib/storage';
+import type { CreatorProfile, OrbPlan, Planet } from '../../lib/types';
+import { isAboutPreview } from '../shell/usePageModes';
+import type { ShowToast } from '../shell/useToast';
+
+interface PageDataParams {
+  pageSlug: string;
+  initialCreator: CreatorProfile;
+  initialPlanets: Planet[];
+  triggerToast: ShowToast;
+}
+
+export function usePageData({ pageSlug, initialCreator, initialPlanets, triggerToast }: PageDataParams) {
+  const [creator, setCreator] = useState<CreatorProfile>(initialCreator);
+  const [planets, setPlanets] = useState<Planet[]>(initialPlanets);
+  const patchPlanet = (idx: number, patch: Partial<Planet> | ((item: Planet) => Partial<Planet>)): void =>
+    setPlanets((prev) => prev.map((item, i) => (i === idx ? { ...item, ...(typeof patch === 'function' ? patch(item) : patch) } : item)));
+  const [pageOwnerId, setPageOwnerId] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const cloudLoadedRef = useRef<boolean>(false);
+  const [isPageReady, setIsPageReady] = useState(true);
+  const [pagePlan, setPagePlan] = useState<OrbPlan>('free');
+  const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
+  const [pageViews, setPageViews] = useState<number>(0);
+  const [energyCount, setEnergyCount] = useState<number>(0);
+
+  // Charger la config sauvegardée + les vrais compteurs de clics depuis Supabase
+  useEffect(() => {
+    let cancelled = false;
+    cloudLoadedRef.current = false;
+    (async () => {
+      let loadFailed = false;
+      const [remotePage, remoteClicks] = await Promise.all([
+        loadOrbPage(pageSlug).catch(() => {
+          loadFailed = true;
+          return null;
+        }),
+        loadPlanetClicks(pageSlug),
+      ]);
+      if (cancelled) return;
+      if (loadFailed) {
+        // Sans la version en ligne, une sauvegarde écraserait la vraie page
+        setSaveStatus('error');
+        triggerToast('Chargement incomplet — recharge la page avant de la modifier.');
+      }
+      if (remotePage) {
+        setPageOwnerId(remotePage.owner_id ?? null);
+        setCreator(remotePage.creator);
+        setPlanets(
+          remotePage.planets.map((p) => ({
+            ...p,
+            clicks: remoteClicks[p.id] ?? p.clicks ?? 0,
+          }))
+        );
+        if (typeof remotePage.energy_count === 'number') {
+          setEnergyCount(remotePage.energy_count);
+        }
+        if (typeof remotePage.page_views === 'number') {
+          setPageViews(remotePage.page_views);
+        }
+        if (remotePage.plan) {
+          setPagePlan(remotePage.plan);
+        }
+        if (remotePage.trial_ends_at !== undefined) {
+          setTrialEndsAt(remotePage.trial_ends_at ?? null);
+        }
+      } else if (Object.keys(remoteClicks).length > 0) {
+        setPlanets((prev) =>
+          prev.map((p) => ({
+            ...p,
+            clicks: remoteClicks[p.id] ?? p.clicks ?? 0,
+          }))
+        );
+      }
+      cloudLoadedRef.current = !loadFailed;
+      setIsPageReady(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [pageSlug, triggerToast]);
+
+  useEffect(() => {
+    const viewKey = storageKeys.pageViewed(pageSlug);
+    if (!isAboutPreview() && !sessionStore.get(viewKey)) {
+      sessionStore.set(viewKey, '1');
+      recordPageView(pageSlug).then((v) => {
+        if (typeof v === 'number' && v > 0) setPageViews(v);
+      });
+    }
+  }, [pageSlug]);
+
+  return {
+    creator,
+    setCreator,
+    planets,
+    setPlanets,
+    patchPlanet,
+    pageOwnerId,
+    setPageOwnerId,
+    saveStatus,
+    setSaveStatus,
+    cloudLoadedRef,
+    isPageReady,
+    setIsPageReady,
+    pagePlan,
+    setPagePlan,
+    trialEndsAt,
+    setTrialEndsAt,
+    pageViews,
+    setPageViews,
+    energyCount,
+    setEnergyCount,
+  };
+}
+
+export type PageDataState = ReturnType<typeof usePageData>;

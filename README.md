@@ -36,7 +36,9 @@ After an intended design change, refresh the reference screenshots with
 
 ## Structure
 
-- `app/page.tsx`: the solar system page, also rendered by `app/[slug]`
+- `app/page.tsx` and `app/[slug]`: routes, both rendering `app/features/OrbPage.tsx`
+- `app/features`: one folder per feature (auth, pro, chat, booking, explorer…); each hook owns the state and actions of
+  its feature, and `OrbPage` wires them together
 - `app/components`: drawers, modals and the solar system view
 - `app/lib`: logic without UI; database access is in `app/lib/data`
 

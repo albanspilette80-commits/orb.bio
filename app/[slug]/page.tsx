@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
-import OrbitBioPage from '../page';
+import { OrbPage } from '../features/OrbPage';
 import { loadOrbPage } from '../lib/data/pages';
 
 export function generateStaticParams() {
@@ -66,7 +66,7 @@ async function CreatorOrbitContent({
   }
 
   return (
-    <OrbitBioPage
+    <OrbPage
       pageSlug={normalizedSlug}
       initialCreator={remote.creator}
       initialPlanets={remote.planets}
