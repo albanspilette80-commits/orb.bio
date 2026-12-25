@@ -92,7 +92,7 @@ test('shared planet link opens the planet', async ({ page }) => {
 
 test('typed chat message is sent to other visitors', async ({ page }) => {
   await open(page, '/demo');
-  await page.getByRole('button', { name: 'Ouvrir le canal de discussion' }).click();
+  await page.getByRole('button', { name: /^Chat/ }).click();
   const post = page.waitForRequest((req) => req.url().startsWith(supabaseUrl('orb_chat_messages')) && req.method() === 'POST');
   await page.getByPlaceholder('Écrire un message...').fill('Bonjour');
   await page.keyboard.press('Enter');
@@ -198,7 +198,7 @@ test('a planet link opens a new tab and leaves the page open', async ({ page }) 
 
 test('a busy chat shows its latest messages', async ({ page }) => {
   await open(page, '/libre');
-  await page.getByRole('button', { name: 'Ouvrir le canal de discussion' }).click();
+  await page.getByRole('button', { name: /^Chat/ }).click();
   await expect(page.getByText('Message 61', { exact: true })).toBeVisible();
   await expect(page.getByText('Message 1', { exact: true })).toHaveCount(0);
 });

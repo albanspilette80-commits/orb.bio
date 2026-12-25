@@ -1,4 +1,5 @@
 import { Dialog } from '../../components/ui/Dialog';
+import { useUi } from '../../lib/i18n/useUi';
 import type { PageAccessState } from '../auth/usePageAccess';
 import type { PageDataState } from '../page/usePageData';
 import type { PageModesState } from '../shell/usePageModes';
@@ -15,6 +16,7 @@ interface MediaKitModalProps {
 }
 
 export function MediaKitModal({ triggerToast, modes, panels, page, access }: MediaKitModalProps) {
+  const ui = useUi();
   const { isFanPreview } = modes;
   const { setShowEpkModal, setIsEditingEpk, isEditingEpk } = panels;
   const { creator } = page;
@@ -33,7 +35,7 @@ export function MediaKitModal({ triggerToast, modes, panels, page, access }: Med
       <div className="flex items-center justify-between gap-2">
         <div>
           <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
-            Dossier Presse / EPK
+            {ui.pressKit}
           </span>
           <h2 className="font-bold text-lg text-white mt-1">{creator.handle}</h2>
         </div>
@@ -67,7 +69,7 @@ export function MediaKitModal({ triggerToast, modes, panels, page, access }: Med
         <>
           <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3.5 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-cyan-300">Bio officielle (Prête à copier)</span>
+              <span className="text-xs font-bold text-cyan-300">{ui.officialBio}</span>
               <button
                 type="button"
                 onClick={() => {
@@ -75,11 +77,11 @@ export function MediaKitModal({ triggerToast, modes, panels, page, access }: Med
                   if (typeof navigator !== 'undefined' && navigator.clipboard) {
                     navigator.clipboard.writeText(bioText).catch(() => {});
                   }
-                  triggerToast('Bio officielle copiée !');
+                  triggerToast(ui.bioCopied);
                 }}
                 className="px-2 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 text-xs font-semibold cursor-pointer"
               >
-                📋 Copier
+                {ui.copy}
               </button>
             </div>
             <p className="text-xs text-slate-200 leading-relaxed">{creator.epk?.pressBio || creator.bio}</p>
@@ -106,14 +108,14 @@ export function MediaKitModal({ triggerToast, modes, panels, page, access }: Med
                 rel="noopener noreferrer"
                 className="flex-1 py-2.5 px-3 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs text-center hover:brightness-110 transition"
               >
-                Photos HD &amp; Logo →
+                {ui.pressPhotos}
               </a>
             )}
             <a
               href={`mailto:${creator.epk?.bookingEmail || 'contact@orb.bio'}?subject=Booking%20${encodeURIComponent(creator.handle)}`}
               className="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/40 text-cyan-200 font-bold text-xs text-center transition"
             >
-              Contact Pro / Booking
+              {ui.proContact}
             </a>
           </div>
         </>

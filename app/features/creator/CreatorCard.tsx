@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Dialog } from '../../components/ui/Dialog';
+import { useUi } from '../../lib/i18n/useUi';
 import type { AudioState } from '../audio/useAudio';
 import { AccountActions } from '../auth/AccountActions';
 import type { AuthState } from '../auth/useAuth';
@@ -50,6 +51,7 @@ export function CreatorCard({
   pwa,
   share,
 }: CreatorCardProps) {
+  const ui = useUi();
   const { isFanPreview } = modes;
   const { setShowCreatorModal } = panels;
   const { creator } = page;
@@ -85,7 +87,7 @@ export function CreatorCard({
             <p className="text-xs text-cyan-300 truncate">{creator.bio}</p>
             {followerCount > 0 && (
               <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-xs font-bold text-emerald-200">
-                ✦ {followerCount} en orbite
+                ✦ {followerCount} {ui.inOrbit}
               </span>
             )}
           </div>
@@ -99,8 +101,7 @@ export function CreatorCard({
         </button>
       </div>
       <p className="text-xs text-cyan-100/85 leading-relaxed">
-        Explore chaque planète en orbite pour accéder directement à mes dernières sorties musicales, vidéos
-        studio et éditions limitées.
+        {ui.creatorIntro}
       </p>
 
       {/* JAUGE D'ÉNERGIE & RÉACTION COUP DE CŒUR */}
@@ -113,10 +114,10 @@ export function CreatorCard({
         <div className="rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-xs uppercase tracking-wider text-cyan-300 font-semibold">
-              Extrait audio en direct
+              {ui.liveAudio}
             </div>
             <div className="text-xs font-bold text-white truncate">
-              {creator.audioTitle || 'Dernière sortie — Aperçu'}
+              {creator.audioTitle || ui.latestRelease}
             </div>
           </div>
           <button
@@ -124,7 +125,7 @@ export function CreatorCard({
             onClick={handleToggleAudio}
             className="px-3 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-bold text-xs cursor-pointer shrink-0 hover:brightness-110 transition"
           >
-            {isPlayingAudio ? '⏸ Pause' : '▶ Écouter'}
+            {isPlayingAudio ? `⏸ ${ui.pause}` : `▶ ${ui.listen}`}
           </button>
         </div>
       )}
@@ -157,7 +158,7 @@ export function CreatorCard({
             onClick={() => setShowCreatorModal(false)}
             className="inline-block py-1 text-xs font-semibold text-cyan-300/85 hover:text-cyan-200 transition"
           >
-            Crée ton propre système solaire <strong className="text-white">ORB</strong> en 2 minutes →
+            {ui.createYours}
           </Link>
         </div>
       )}

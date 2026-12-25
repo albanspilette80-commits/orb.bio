@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useUi } from '../../lib/i18n/useUi';
 import { localStore, storageKeys } from '../../lib/storage';
 import type { ShowToast } from '../shell/useToast';
 
@@ -7,6 +8,7 @@ interface PwaInstallParams {
 }
 
 export function usePwaInstall({ triggerToast }: PwaInstallParams) {
+  const ui = useUi();
   const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<{
     prompt: () => Promise<void>;
     userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -54,7 +56,7 @@ export function usePwaInstall({ triggerToast }: PwaInstallParams) {
       localStore.set(storageKeys.pwaInstalled, '1');
       setDeferredInstallPrompt(null);
       setShowPwaGuide(false);
-      triggerToast('Appli ORB installée ✓');
+      triggerToast(ui.appInstalled);
     };
     const onDisplayModeChange = (ev: MediaQueryListEvent) => {
       if (ev.matches) {
@@ -71,7 +73,7 @@ export function usePwaInstall({ triggerToast }: PwaInstallParams) {
       window.removeEventListener('appinstalled', onAppInstalled);
       standaloneMedia.removeEventListener?.('change', onDisplayModeChange);
     };
-  }, [triggerToast]);
+  }, [triggerToast, ui]);
 
   const handleInstallPwaClick = async () => {
     if (isPwaInstalled) return;

@@ -17,7 +17,7 @@ export function LockedPlanet({ planet, planetView }: LockedPlanetProps) {
       <div>
         <div className="text-sm font-bold text-white">{ui.lockedPlanet}</div>
         <p className="text-xs text-purple-200/85 mt-1">
-          {planet.secretHint || 'Entre le code secret pour débloquer ce contenu exclusif.'}
+          {planet.secretHint || ui.secretHint}
         </p>
       </div>
       <form onSubmit={(e) => handleUnlockPlanet(e, planet)} className="flex gap-1.5">
@@ -25,7 +25,7 @@ export function LockedPlanet({ planet, planetView }: LockedPlanetProps) {
           type="text"
           value={secretInput}
           onChange={(e) => setSecretInput(e.target.value)}
-          placeholder="Code secret..."
+          placeholder={ui.secretCode}
           className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-purple-400/40 text-xs text-white focus:outline-none focus:border-purple-300"
         />
         <button

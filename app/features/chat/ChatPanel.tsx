@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { PageDataState } from '../page/usePageData';
 import type { PageModesState } from '../shell/usePageModes';
 import type { ChatState } from './useChat';
@@ -9,6 +10,7 @@ interface ChatPanelProps {
 }
 
 export function ChatPanel({ modes, page, chat }: ChatPanelProps) {
+  const ui = useUi();
   const { isAdmin, isFromAbout } = modes;
   const { creator } = page;
   const {
@@ -30,7 +32,7 @@ export function ChatPanel({ modes, page, chat }: ChatPanelProps) {
       <div className="px-3 py-2 bg-slate-900/80 border-b border-cyan-500/20 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-          <span className="text-xs font-bold text-white truncate">Canal • {creator.handle}</span>
+          <span className="text-xs font-bold text-white truncate">{ui.channel} • {creator.handle}</span>
         </div>
         <div className="flex items-center gap-1 shrink-0">
           {isAdmin && chatMessages.length > 1 && (
@@ -46,8 +48,8 @@ export function ChatPanel({ modes, page, chat }: ChatPanelProps) {
           <button
             type="button"
             onClick={() => setIsChatOpen(false)}
-            title="Replier le chat"
-            aria-label="Replier le chat"
+            title={ui.collapseChat}
+            aria-label={ui.collapseChat}
             className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer"
           >
             —
@@ -74,7 +76,7 @@ export function ChatPanel({ modes, page, chat }: ChatPanelProps) {
                 {msg.author}
               </span>
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-xs text-slate-400">{msg.time}</span>
+                <span className="text-xs text-slate-400">{msg.id === 'welcome-1' ? ui.liveNow : msg.time}</span>
                 {isAdmin && msg.id !== 'welcome-1' && (
                   <button
                     type="button"
@@ -87,7 +89,7 @@ export function ChatPanel({ modes, page, chat }: ChatPanelProps) {
                 )}
               </div>
             </div>
-            <p className="leading-snug break-words">{msg.text}</p>
+            <p className="leading-snug break-words">{msg.id === 'welcome-1' && !creator.chatWelcome ? ui.chatWelcome : msg.text}</p>
           </div>
         ))}
         <div ref={chatEndRef} />
@@ -95,7 +97,7 @@ export function ChatPanel({ modes, page, chat }: ChatPanelProps) {
 
       {isFromAbout ? (
         <div className="p-2.5 border-t border-cyan-500/20 bg-slate-900/60 text-center text-xs text-cyan-200/80">
-          Mode aperçu vitrine — lecture seule.
+          {ui.previewOnly}
         </div>
       ) : (
         <form
@@ -103,7 +105,7 @@ export function ChatPanel({ modes, page, chat }: ChatPanelProps) {
           className="p-2 border-t border-cyan-500/20 bg-slate-900/60 space-y-1.5"
         >
           <div className="flex flex-wrap gap-1">
-            {['🔥 Incroyable !', '📅 Prochaine date ?', '🤝 Collab ?'].map((quick) => (
+            {ui.chatReplies.map((quick) => (
               <button
                 key={quick}
                 type="button"
@@ -119,8 +121,8 @@ export function ChatPanel({ modes, page, chat }: ChatPanelProps) {
             value={chatAuthor}
             onChange={(e) => setChatAuthor(e.target.value)}
             maxLength={20}
-            placeholder={isAdmin ? `Pseudo (${creator.handle})` : 'Ton pseudo (optionnel)'}
-            aria-label="Ton pseudo"
+            placeholder={isAdmin ? `Pseudo (${creator.handle})` : ui.nicknameOptional}
+            aria-label={ui.nickname}
             className="w-full px-2.5 py-1 rounded-lg bg-slate-950 border border-cyan-500/20 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
           />
           <div className="flex gap-1.5">
@@ -129,8 +131,8 @@ export function ChatPanel({ modes, page, chat }: ChatPanelProps) {
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               maxLength={180}
-              placeholder="Écrire un message..."
-              aria-label="Message"
+              placeholder={ui.writeMessage}
+              aria-label={ui.message}
               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
             />
             <button

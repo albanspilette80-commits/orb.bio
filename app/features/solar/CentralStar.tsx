@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { AvatarState } from '../avatar/useAvatar';
 import type { PageLook } from '../page/pageLook';
 import type { PageDataState } from '../page/usePageData';
@@ -14,6 +15,7 @@ interface CentralStarProps {
 }
 
 export function CentralStar({ panels, page, avatar, orbit, look }: CentralStarProps) {
+  const ui = useUi();
   const { setShowCreatorModal } = panels;
   const { creator } = page;
   const { hasValidAvatar, normalizedAvatarUrl, setAvatarError } = avatar;
@@ -26,7 +28,7 @@ export function CentralStar({ panels, page, avatar, orbit, look }: CentralStarPr
       onClick={() => {
         setShowCreatorModal(true);
       }}
-      aria-label={`Profil de ${creator.handle}`}
+      aria-label={ui.profileOf(creator.handle)}
       className="relative z-30 w-[70px] h-[70px] sm:w-[88px] sm:h-[88px] flex items-center justify-center cursor-pointer group focus:outline-none"
     >
       {/* HALO CORONAL AMBIANT (COMMUN À TOUTES LES FORMES) */}

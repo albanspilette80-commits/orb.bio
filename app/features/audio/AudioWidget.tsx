@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { PageLook } from '../page/pageLook';
 import type { AudioState } from './useAudio';
 
@@ -7,6 +8,7 @@ interface AudioWidgetProps {
 }
 
 export function AudioWidget({ audio, look }: AudioWidgetProps) {
+  const ui = useUi();
   const {
     isAudioOpen,
     setIsAudioOpen,
@@ -32,10 +34,10 @@ export function AudioWidget({ audio, look }: AudioWidgetProps) {
             animationDuration: `${bpmSeconds}s`,
           }}
           className="bpm-star flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border text-xs font-semibold text-cyan-100 transition cursor-pointer"
-          aria-label="Ouvrir le lecteur audio"
+          aria-label={ui.openPlayer}
         >
           <span style={{ backgroundColor: accentColor }} className="w-2 h-2 rounded-full shrink-0" />
-          <span>{isPlayingAudio ? 'En lecture' : 'Audio'}</span>
+          <span>{isPlayingAudio ? ui.playing : 'Audio'}</span>
           <span className="text-xs" style={{ color: accentColor }}>
             {isPlayingAudio ? '⏸' : '▶'}
           </span>
@@ -55,7 +57,7 @@ export function AudioWidget({ audio, look }: AudioWidgetProps) {
                 onClick={handleToggleAudio}
                 style={{ backgroundColor: accentColor, animationDuration: `${bpmSeconds}s` }}
                 className="bpm-star w-7 h-7 rounded-full text-slate-950 font-black text-xs flex items-center justify-center shrink-0 cursor-pointer hover:brightness-110 transition"
-                aria-label={isPlayingAudio ? 'Mettre en pause' : 'Lire l’extrait'}
+                aria-label={isPlayingAudio ? ui.pausePreview : ui.playPreview}
               >
                 {isPlayingAudio ? '⏸' : '▶'}
               </button>
@@ -79,7 +81,7 @@ export function AudioWidget({ audio, look }: AudioWidgetProps) {
                   onClick={() =>
                     setTrackIdx((prev) => (prev - 1 + audioTrackList.length) % audioTrackList.length)
                   }
-                  aria-label="Piste précédente"
+                  aria-label={ui.previousTrack}
                   className="p-1.5 rounded bg-white/5 hover:bg-white/15 text-cyan-200 text-xs cursor-pointer"
                 >
                   ⏮
@@ -90,7 +92,7 @@ export function AudioWidget({ audio, look }: AudioWidgetProps) {
                 <button
                   type="button"
                   onClick={() => setTrackIdx((prev) => (prev + 1) % audioTrackList.length)}
-                  aria-label="Piste suivante"
+                  aria-label={ui.nextTrack}
                   className="p-1.5 rounded bg-white/5 hover:bg-white/15 text-cyan-200 text-xs cursor-pointer"
                 >
                   ⏭
@@ -116,8 +118,8 @@ export function AudioWidget({ audio, look }: AudioWidgetProps) {
             <button
               type="button"
               onClick={() => setIsAudioOpen(false)}
-              title="Replier le lecteur"
-              aria-label="Replier le lecteur"
+              title={ui.collapsePlayer}
+              aria-label={ui.collapsePlayer}
               className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-200 text-xs cursor-pointer shrink-0"
             >
               —

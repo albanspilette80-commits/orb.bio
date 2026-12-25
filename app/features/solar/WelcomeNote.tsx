@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { AuthState } from '../auth/useAuth';
 import type { ToursState } from '../onboarding/useTours';
 import type { PageLook } from '../page/pageLook';
@@ -12,6 +13,7 @@ interface WelcomeNoteProps {
 }
 
 export function WelcomeNote({ pageSlug, tours, auth, notes, look }: WelcomeNoteProps) {
+  const ui = useUi();
   const { dismissedHomeWelcome, onboardingStep, setDismissedHomeWelcome } = tours;
   const { authChecked, authUser, showAuthModal, setShowAuthModal } = auth;
   const { activeNote, notesList, notePhase } = notes;
@@ -50,9 +52,9 @@ export function WelcomeNote({ pageSlug, tours, auth, notes, look }: WelcomeNoteP
         !showAuthModal && (
           <div className="pointer-events-auto flex items-center gap-2 max-w-xs sm:max-w-lg rounded-2xl bg-slate-950/88 backdrop-blur-xl border border-cyan-400/45 px-3 py-1.5 shadow-[0_0_24px_rgba(34,211,238,0.2)]">
             <div className="min-w-0 flex-1">
-              <span className="text-xs font-extrabold text-white">✦ Bienvenue sur ORB</span>
+              <span className="text-xs font-extrabold text-white">{ui.welcome}</span>
               <span className="text-xs text-cyan-200/85 ml-1.5 hidden sm:inline">
-                Crée ton système solaire gratuitement.
+                {ui.welcomeHint}
               </span>
             </div>
             <button
@@ -60,12 +62,12 @@ export function WelcomeNote({ pageSlug, tours, auth, notes, look }: WelcomeNoteP
               onClick={() => setShowAuthModal(true)}
               className="px-2.5 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-xs whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
             >
-              Se connecter
+              {ui.signIn}
             </button>
             <button
               type="button"
               onClick={() => setDismissedHomeWelcome(true)}
-              aria-label="Fermer le message de bienvenue"
+              aria-label={ui.closeWelcome}
               className="text-slate-400 hover:text-white text-xs px-2 py-1.5 cursor-pointer shrink-0"
             >
               ✕

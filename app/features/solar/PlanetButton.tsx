@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import { formatCountdown, getPlanetOrbitEmojis, isBoutiquePlanet } from '../../lib/planets';
 import { THEME_STYLES } from '../../lib/themes';
 import type { Planet } from '../../lib/types';
@@ -23,7 +24,8 @@ export function PlanetButton({ planet, pIdx, clock, planetView, orbit }: PlanetB
   const style = THEME_STYLES[planet.theme];
   const isLocked = isPlanetLocked(planet);
   const emojis = getPlanetOrbitEmojis(planet);
-  const countdown = planet.releaseDate ? formatCountdown(planet.releaseDate, nowMs) : null;
+  const ui = useUi();
+  const countdown = planet.releaseDate ? formatCountdown(planet.releaseDate, nowMs, ui.dayPrefix) : null;
   const highlight = () => hoverPlanet(planet.id, `ORB-0${pIdx + 1} • ${planet.orbitPercent} UA`);
   const unhighlight = () => hoverPlanet(null);
 

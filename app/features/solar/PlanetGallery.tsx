@@ -29,7 +29,7 @@ export function PlanetGallery({ planet }: PlanetGalleryProps) {
             <button
               type="button"
               onClick={() => scrollGallery(-1)}
-              aria-label="Image précédente"
+              aria-label={ui.previousImage}
               className="px-2 py-1 rounded-lg bg-white/10 hover:bg-cyan-500/25 text-white text-xs font-bold cursor-pointer"
             >
               ‹
@@ -37,7 +37,7 @@ export function PlanetGallery({ planet }: PlanetGalleryProps) {
             <button
               type="button"
               onClick={() => scrollGallery(1)}
-              aria-label="Image suivante"
+              aria-label={ui.nextImage}
               className="px-2 py-1 rounded-lg bg-white/10 hover:bg-cyan-500/25 text-white text-xs font-bold cursor-pointer"
             >
               ›
@@ -56,7 +56,7 @@ export function PlanetGallery({ planet }: PlanetGalleryProps) {
               key={`gal-img-${gIdx}`}
               type="button"
               onClick={() => setLightboxIdx(gIdx)}
-              title="Agrandir l'image"
+              title={ui.enlargeImage}
               className="snap-center shrink-0 w-36 h-28 sm:w-40 sm:h-32 rounded-2xl overflow-hidden border border-white/15 bg-slate-950 block cursor-pointer"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -81,7 +81,7 @@ export function PlanetGallery({ planet }: PlanetGalleryProps) {
           <button
             type="button"
             onClick={() => setLightboxIdx(null)}
-            aria-label="Fermer"
+            aria-label={ui.close}
             className="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold cursor-pointer z-10"
           >
             ✕
@@ -91,7 +91,7 @@ export function PlanetGallery({ planet }: PlanetGalleryProps) {
               <button
                 type="button"
                 onClick={() => setLightboxIdx((lightboxIdx - 1 + validImgs.length) % validImgs.length)}
-                aria-label="Image précédente"
+                aria-label={ui.previousImage}
                 className="absolute left-3 sm:left-6 px-3 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold cursor-pointer z-10"
               >
                 ‹
@@ -99,7 +99,7 @@ export function PlanetGallery({ planet }: PlanetGalleryProps) {
               <button
                 type="button"
                 onClick={() => setLightboxIdx((lightboxIdx + 1) % validImgs.length)}
-                aria-label="Image suivante"
+                aria-label={ui.nextImage}
                 className="absolute right-3 sm:right-6 px-3 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold cursor-pointer z-10"
               >
                 ›

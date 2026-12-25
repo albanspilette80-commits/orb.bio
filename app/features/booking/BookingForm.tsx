@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { Planet } from '../../lib/types';
 import type { PageDataState } from '../page/usePageData';
 import type { BookingState } from './useBooking';
@@ -9,6 +10,7 @@ interface BookingFormProps {
 }
 
 export function BookingForm({ planet, page, booking }: BookingFormProps) {
+  const ui = useUi();
   const { creator } = page;
   const {
     bookingSent,
@@ -26,12 +28,12 @@ export function BookingForm({ planet, page, booking }: BookingFormProps) {
   return (
     <div className="rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-white">Booking / Collab directe</span>
-        <span className="text-xs font-mono text-cyan-300">Réponse rapide</span>
+        <span className="text-xs font-bold text-white">{ui.bookingTitle}</span>
+        <span className="text-xs font-mono text-cyan-300">{ui.fastReply}</span>
       </div>
       {bookingSent ? (
         <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-3 py-2.5 text-xs text-emerald-200 font-semibold text-center">
-          ✓ Demande envoyée à {creator.handle} !
+          {ui.requestSent(creator.handle)}
         </div>
       ) : (
         <form onSubmit={(e) => handleSubmitBooking(e, planet)} className="space-y-1.5">
@@ -41,20 +43,21 @@ export function BookingForm({ planet, page, booking }: BookingFormProps) {
               required
               value={bookingSender}
               onChange={(e) => setBookingSender(e.target.value)}
-              placeholder="Ton nom"
+              placeholder={ui.yourName}
               maxLength={32}
               className="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400"
             />
             <select
               value={bookingType}
               onChange={(e) => setBookingType(e.target.value)}
-              aria-label="Type de demande"
+              aria-label={ui.requestType}
               className="w-40 px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-200 shrink-0"
             >
-              <option value="Concert / Live">Concert / Live</option>
-              <option value="Collab / Feat">Collab / Feat</option>
-              <option value="Devis / Commande">Devis / Commande</option>
-              <option value="Autre">Autre</option>
+              {Object.entries(ui.requestTypes).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
             </select>
           </div>
           <input
@@ -62,7 +65,7 @@ export function BookingForm({ planet, page, booking }: BookingFormProps) {
             required
             value={bookingContact}
             onChange={(e) => setBookingContact(e.target.value)}
-            placeholder="Ton email, @Instagram ou téléphone"
+            placeholder={ui.yourContact}
             maxLength={64}
             className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
           />
@@ -71,14 +74,14 @@ export function BookingForm({ planet, page, booking }: BookingFormProps) {
             onChange={(e) => setBookingMessage(e.target.value)}
             rows={2}
             maxLength={240}
-            placeholder="Décris ta date, ton projet ou ta demande..."
+            placeholder={ui.yourRequest}
             className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400 resize-none"
           />
           <button
             type="submit"
             className="w-full py-2 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-bold text-xs cursor-pointer hover:brightness-110 transition"
           >
-            Envoyer la demande →
+            {ui.sendRequest}
           </button>
         </form>
       )}

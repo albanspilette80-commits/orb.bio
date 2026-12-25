@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { copyToClipboard, downloadFile } from '../../lib/browser';
 import { buildVCard } from '../../lib/contact';
+import { useUi } from '../../lib/i18n/useUi';
 import { drawStoryCard } from '../../lib/storyCard';
 import type { PageDataState } from '../page/usePageData';
 import type { ShowToast } from '../shell/useToast';
@@ -15,6 +16,7 @@ interface ShareParams {
 }
 
 export function useShare({ pageSlug, accentColor, triggerToast, page, planetView }: ShareParams) {
+  const ui = useUi();
   const { creator } = page;
   const { activePlanets } = planetView;
 
@@ -24,7 +26,7 @@ export function useShare({ pageSlug, accentColor, triggerToast, page, planetView
   const handleDownloadVCard = () => {
     const { fileName, fullName, content } = buildVCard(creator, pageSlug);
     downloadFile(content, fileName, 'text/vcard;charset=utf-8');
-    triggerToast(`Fiche contact ${fullName} enregistrée (.vcf) !`);
+    triggerToast(ui.contactSaved(fullName));
   };
 
   const handleShareProfile = async () => {
@@ -56,7 +58,7 @@ export function useShare({ pageSlug, accentColor, triggerToast, page, planetView
   const handleCopyUrl = () => {
     const cleanUrl = getCleanPublicUrl();
     copyToClipboard(cleanUrl);
-    triggerToast(`Lien copié : ${cleanUrl.replace(/^https?:\/\//, '')}`);
+    triggerToast(ui.linkCopied(cleanUrl.replace(/^https?:\/\//, '')));
   };
 
   const handleExportStoryCard = async () => {

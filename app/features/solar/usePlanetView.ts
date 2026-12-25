@@ -93,9 +93,9 @@ export function usePlanetView({ pageSlug, triggerToast, modes, panels, page, boo
       setUnlockedIds((prev) => ({ ...prev, [planet.id]: true }));
       setSecretInput('');
 
-      triggerToast(`Planète "${planet.label}" déverrouillée !`);
+      triggerToast(ui.planetUnlocked(translateContent(planet.label, ui)));
     } else {
-      triggerToast('Code secret incorrect');
+      triggerToast(ui.wrongCode);
     }
   };
 
@@ -103,7 +103,7 @@ export function usePlanetView({ pageSlug, triggerToast, modes, panels, page, boo
     setRemindedIds((prev) => ({ ...prev, [planet.id]: true }));
     const ics = buildReminderIcs(planet, creator);
     if (ics) downloadFile(ics, `drop-${planet.id}.ics`, 'text/calendar;charset=utf-8');
-    triggerToast(`Rappel activé pour "${planet.label}" !`);
+    triggerToast(ui.reminderSet(getPlanetName(planet)));
   };
 
   return {

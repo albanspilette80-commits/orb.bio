@@ -51,9 +51,9 @@ export function PlanetHeader({ planet, triggerToast, panels, page, planetView }:
               /* utilisateur a annulé le partage natif */
             }
             copyToClipboard(shareUrl);
-            triggerToast(`Lien direct vers « ${name} » copié !`);
+            triggerToast(ui.planetLinkCopied(name));
           }}
-          title="Partager un lien direct vers cette planète"
+          title={ui.sharePlanet}
           className="px-2.5 py-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-semibold cursor-pointer"
         >
           {ui.share}

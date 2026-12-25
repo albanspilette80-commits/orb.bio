@@ -21,7 +21,6 @@ export function PageFooter({ pageSlug, pro, chat }: PageFooterProps) {
           type="button"
           onClick={() => setIsChatOpen(true)}
           className="sm:fixed sm:bottom-3 sm:left-3 sm:z-40 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border border-cyan-400/40 text-xs font-semibold text-cyan-100 shadow-[0_0_14px_rgba(0,240,255,0.18)] transition cursor-pointer shrink-0"
-          aria-label="Ouvrir le canal de discussion"
         >
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
           <span>{ui.chat}</span>
@@ -40,7 +39,7 @@ export function PageFooter({ pageSlug, pro, chat }: PageFooterProps) {
               <img src="/orb-icon.jpg" alt="" aria-hidden="true" className="w-full h-full object-cover scale-125 brightness-110 contrast-110" />
             </span>
             <span>
-              Propulsé par <strong className="text-white">ORB</strong> →
+              {ui.poweredBy} <strong className="text-white">ORB</strong> →
             </span>
           </Link>
         )}

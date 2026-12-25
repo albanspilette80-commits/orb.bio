@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { Planet } from '../../lib/types';
 
 interface PlanetDatesProps {
@@ -5,13 +6,14 @@ interface PlanetDatesProps {
 }
 
 export function PlanetDates({ planet }: PlanetDatesProps) {
+  const ui = useUi();
   const dates = planet.tourDates || [];
   if (dates.length === 0) return null;
   return (
     <div className="rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-white">📅 Prochaines Dates</span>
-        <span className="text-xs font-mono text-cyan-300">{dates.length} date{dates.length > 1 ? 's' : ''}</span>
+        <span className="text-xs font-bold text-white">{ui.upcomingDates}</span>
+        <span className="text-xs font-mono text-cyan-300">{ui.dateCount(dates.length)}</span>
       </div>
       <div className="space-y-1.5">
         {dates.map((td) => (
@@ -30,7 +32,7 @@ export function PlanetDates({ planet }: PlanetDatesProps) {
             </div>
             {td.soldOut ? (
               <span className="px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold shrink-0">
-                Complet
+                {ui.soldOut}
               </span>
             ) : (
               <a
@@ -39,7 +41,7 @@ export function PlanetDates({ planet }: PlanetDatesProps) {
                 rel="noopener noreferrer"
                 className="px-2.5 py-1 rounded-lg bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-300/50 text-cyan-200 text-xs font-bold shrink-0 transition"
               >
-                Billets →
+                {ui.tickets}
               </a>
             )}
           </div>

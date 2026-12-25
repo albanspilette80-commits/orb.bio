@@ -122,7 +122,7 @@ export function PlanetModal({
                         height={media.height}
                         loading="lazy"
                         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                        title={`Lecteur ${planet.label}`}
+                        title={`${ui.player} ${planet.label}`}
                         className="block border-0"
                       />
                     )}
@@ -154,7 +154,7 @@ export function PlanetModal({
                 onClick={(e) => handleWarpToUrl(e, planet.preSaveUrl!)}
                 className="flex items-center justify-between gap-2 w-full py-2.5 px-4 rounded-2xl bg-linear-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-xs shadow-[0_0_20px_rgba(52,211,153,0.4)] hover:brightness-110 transition"
               >
-                <span>Pré-enregistrer la sortie</span>
+                <span>{ui.preSaveRelease}</span>
                 <span>↗</span>
               </a>
             )}
