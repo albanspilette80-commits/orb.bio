@@ -5,7 +5,7 @@ import type { AuthState } from '../auth/useAuth';
 import type { PageAccessState } from '../auth/usePageAccess';
 import type { PageModesState } from '../shell/usePageModes';
 import type { ShowToast } from '../shell/useToast';
-import type { PageDataState } from './usePageData';
+import { type PageDataState, pageContent } from './usePageData';
 
 interface AutoSaveParams {
   pageSlug: string;
@@ -18,7 +18,7 @@ interface AutoSaveParams {
 
 export function useAutoSave({ pageSlug, triggerToast, modes, page, auth, access }: AutoSaveParams) {
   const { isFromAbout } = modes;
-  const { cloudLoadedRef, setSaveStatus, creator, pageOwnerId, planets, setPageOwnerId } = page;
+  const { cloudLoadedRef, savedContentRef, setSaveStatus, creator, pageOwnerId, planets, setPageOwnerId } = page;
   const { authUser, setUserOwnedSlug } = auth;
   const { isSuperAdmin, isPageOwner } = access;
 
@@ -28,6 +28,12 @@ export function useAutoSave({ pageSlug, triggerToast, modes, page, auth, access 
   useEffect(() => {
     if (isFromAbout || (pageSlug === 'home' && !isSuperAdmin)) return;
     if (!authUser || (!isPageOwner && !isSuperAdmin) || !cloudLoadedRef.current) return;
+    // Sans modification, un onglet resté ouvert écraserait celles faites ailleurs entre-temps
+    const content = pageContent(creator, planets);
+    if (content === savedContentRef.current) {
+      setSaveStatus((status) => (status === 'saving' ? 'saved' : status));
+      return;
+    }
     setSaveStatus('saving');
     window.clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(async () => {
@@ -43,6 +49,7 @@ export function useAutoSave({ pageSlug, triggerToast, modes, page, auth, access 
             : creator.audioPreviewUrl,
       };
       const targetOwnerId = isPageOwner ? authUser.id : pageOwnerId;
+      savedContentRef.current = content;
       const res = await saveOrbPage(pageSlug, targetOwnerId, cleanCreator, planets);
       if (res.ok) {
         if (isPageOwner) {
@@ -51,6 +58,7 @@ export function useAutoSave({ pageSlug, triggerToast, modes, page, auth, access 
         }
         setSaveStatus('saved');
       } else {
+        savedContentRef.current = null;
         setSaveStatus('error');
         if (res.error && /orb_pages_one_per_owner_idx|duplicate key/i.test(res.error)) {
           triggerToast('Limite atteinte : 1 page maximum par compte créateur.');
@@ -60,6 +68,6 @@ export function useAutoSave({ pageSlug, triggerToast, modes, page, auth, access 
     return () => window.clearTimeout(saveTimerRef.current);
   }, [
     authUser, isPageOwner, isSuperAdmin, pageOwnerId, creator, planets, pageSlug, isFromAbout,
-    cloudLoadedRef, setPageOwnerId, setSaveStatus, setUserOwnedSlug, triggerToast,
+    cloudLoadedRef, savedContentRef, setPageOwnerId, setSaveStatus, setUserOwnedSlug, triggerToast,
   ]);
 }

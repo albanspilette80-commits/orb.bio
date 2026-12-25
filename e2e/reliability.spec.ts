@@ -27,6 +27,9 @@ test('auto-save leaves the energy counter alone', async ({ page }) => {
   await signIn(page, 'owner');
   const saves = recordWrites(page, 'orb_pages');
   await open(page, '/demo');
+  await page.getByRole('button', { name: 'Éditer' }).click();
+  await page.locator('input[value="@demo"]').fill('@renomme');
+  await page.clock.runFor(1000);
   await expect.poll(() => saves.length).toBeGreaterThan(0);
   for (const save of saves) expect(save).not.toHaveProperty('energy_count');
 });
@@ -149,4 +152,16 @@ test('a failed upload keeps the previous image and track', async ({ page }) => {
   await page.locator('input[value="@demo"]').fill('@renomme');
   await page.clock.runFor(1000);
   await expect.poll(() => saves.at(-1)).toMatchObject({ creator: { handle: '@renomme', ...media } });
+});
+
+test('a page is not saved until it is edited', async ({ page }) => {
+  await signIn(page, 'owner');
+  const saves = recordWrites(page, 'orb_pages');
+  await open(page, '/demo');
+  await page.getByRole('button', { name: 'Streaming', exact: true }).first().dispatchEvent('click');
+  // Au retour sur l'onglet, Supabase annonce de nouveau la session
+  await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')));
+  await page.clock.runFor(2000);
+  await page.waitForLoadState('networkidle');
+  expect(saves).toEqual([]);
 });

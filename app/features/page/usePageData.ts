@@ -13,6 +13,10 @@ interface PageDataParams {
   triggerToast: ShowToast;
 }
 
+/** Ce qui est enregistré d'une page, sans les clics : ils ont leur propre compteur. */
+export const pageContent = (creator: CreatorProfile, planets: Planet[]) =>
+  JSON.stringify([creator, planets.map((p) => ({ ...p, clicks: 0 }))]);
+
 export function usePageData({ pageSlug, initialCreator, initialPlanets, triggerToast }: PageDataParams) {
   const [creator, setCreator] = useState<CreatorProfile>(initialCreator);
   const [planets, setPlanets] = useState<Planet[]>(initialPlanets);
@@ -21,6 +25,8 @@ export function usePageData({ pageSlug, initialCreator, initialPlanets, triggerT
   const [pageOwnerId, setPageOwnerId] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const cloudLoadedRef = useRef<boolean>(false);
+  /** Dernière version chargée ou envoyée : seul ce qui en diffère est à enregistrer. */
+  const savedContentRef = useRef<string | null>(null);
   const [isPageReady, setIsPageReady] = useState(true);
   const [pagePlan, setPagePlan] = useState<OrbPlan>('free');
   const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
@@ -31,6 +37,7 @@ export function usePageData({ pageSlug, initialCreator, initialPlanets, triggerT
   useEffect(() => {
     let cancelled = false;
     cloudLoadedRef.current = false;
+    savedContentRef.current = null;
     (async () => {
       let loadFailed = false;
       const [remotePage, remoteClicks] = await Promise.all([
@@ -47,14 +54,14 @@ export function usePageData({ pageSlug, initialCreator, initialPlanets, triggerT
         triggerToast('Chargement incomplet — recharge la page avant de la modifier.');
       }
       if (remotePage) {
+        const loadedPlanets = remotePage.planets.map((p) => ({
+          ...p,
+          clicks: remoteClicks[p.id] ?? p.clicks ?? 0,
+        }));
         setPageOwnerId(remotePage.owner_id ?? null);
         setCreator(remotePage.creator);
-        setPlanets(
-          remotePage.planets.map((p) => ({
-            ...p,
-            clicks: remoteClicks[p.id] ?? p.clicks ?? 0,
-          }))
-        );
+        setPlanets(loadedPlanets);
+        savedContentRef.current = pageContent(remotePage.creator, loadedPlanets);
         if (typeof remotePage.energy_count === 'number') {
           setEnergyCount(remotePage.energy_count);
         }
@@ -104,6 +111,7 @@ export function usePageData({ pageSlug, initialCreator, initialPlanets, triggerT
     saveStatus,
     setSaveStatus,
     cloudLoadedRef,
+    savedContentRef,
     isPageReady,
     setIsPageReady,
     pagePlan,
