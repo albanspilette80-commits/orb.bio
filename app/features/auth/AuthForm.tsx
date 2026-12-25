@@ -104,7 +104,6 @@ export function AuthForm({ auth }: AuthFormProps) {
           Mot de passe oublié ?
         </button>
       )}
-      {authMode === 'signup' && <SignupFields auth={auth} />}
       {authMode !== 'reset' && (
         <button
           type="button"

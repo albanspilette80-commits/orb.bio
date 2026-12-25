@@ -1,7 +1,4 @@
 import type { CreatorProfile } from '../../lib/types';
-import type { PageAccessState } from '../auth/usePageAccess';
-import { CrewSignup } from '../crew/CrewSignup';
-import type { CrewState } from '../crew/useCrew';
 import type { PageDataState } from '../page/usePageData';
 import type { ShareState } from '../share/useShare';
 import type { PanelsState } from '../shell/usePanels';
@@ -9,17 +6,14 @@ import type { PanelsState } from '../shell/usePanels';
 interface ContactModalProps {
   panels: PanelsState;
   page: PageDataState;
-  access: PageAccessState;
-  crew: CrewState;
   share: ShareState;
 }
 
-export function ContactModal({ panels, page, access, crew, share }: ContactModalProps) {
+export function ContactModal({ panels, page, share }: ContactModalProps) {
   const { setShowVCardModal } = panels;
   const { creator, setCreator } = page;
   const updateContact = (patch: CreatorProfile['vcard']) =>
     setCreator((prev) => ({ ...prev, vcard: { ...prev.vcard, ...patch } }));
-  const { isOwnPage } = access;
   const { handleDownloadVCard } = share;
 
   return (
@@ -60,7 +54,6 @@ export function ContactModal({ panels, page, access, crew, share }: ContactModal
             placeholder="Nom complet ou nom de scène"
             className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/30 text-xs text-white focus:outline-none focus:border-emerald-400"
           />
-          {!isOwnPage ? <CrewSignup page={page} crew={crew} /> : null}
 
           <div className="grid grid-cols-2 gap-2">
             <input

@@ -210,7 +210,7 @@ export function OrbPage({
 
       {/* MODALE FICHE CONTACT (.VCF) — ÉDITION & TÉLÉCHARGEMENT */}
       {panels.showVCardModal && (
-        <ContactModal panels={panels} page={page} access={access} crew={crew} share={share} />
+        <ContactModal panels={panels} page={page} share={share} />
       )}
 
       {/* PASSE VIP QR CODE PLEIN ÉCRAN (MODE NUIT / CONCERT) */}
@@ -261,7 +261,6 @@ export function OrbPage({
           modes={modes}
           panels={panels}
           page={page}
-          access={access}
           pro={pro}
           booking={booking}
           follows={follows}

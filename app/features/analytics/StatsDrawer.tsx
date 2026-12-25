@@ -1,7 +1,5 @@
-import type { PageAccessState } from '../auth/usePageAccess';
 import { BookingRequests } from '../booking/BookingRequests';
 import type { BookingState } from '../booking/useBooking';
-import { CrewSignup } from '../crew/CrewSignup';
 import type { CrewState } from '../crew/useCrew';
 import { FollowersList } from '../follows/FollowersList';
 import type { FollowsState } from '../follows/useFollows';
@@ -26,7 +24,6 @@ interface StatsDrawerProps {
   modes: PageModesState;
   panels: PanelsState;
   page: PageDataState;
-  access: PageAccessState;
   pro: ProState;
   booking: BookingState;
   follows: FollowsState;
@@ -40,7 +37,6 @@ export function StatsDrawer({
   modes,
   panels,
   page,
-  access,
   pro,
   booking,
   follows,
@@ -50,7 +46,6 @@ export function StatsDrawer({
   const { isFromAbout } = modes;
   const { setDrawerMode } = panels;
   const { pagePlan } = page;
-  const { isOwnPage } = access;
   const { hasProAccess, trialDaysLeft, openProUpgrade } = pro;
   const { missionSubscribers, handleExportMissionCsv } = crew;
 
@@ -103,7 +98,6 @@ export function StatsDrawer({
         <WeeklyReport modes={modes} page={page} pro={pro} crew={crew} analytics={analytics} />
 
         {/* 4 KPI CARDS */}
-        {!isOwnPage ? <CrewSignup page={page} crew={crew} /> : null}
 
         <KeyFigures page={page} analytics={analytics} />
 
