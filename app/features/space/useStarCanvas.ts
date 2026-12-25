@@ -24,7 +24,7 @@ export function useStarCanvas({ warp }: StarCanvasParams) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     let animId = 0;
@@ -93,14 +93,16 @@ export function useStarCanvas({ warp }: StarCanvasParams) {
     const renderStars = () => {
       const now = performance.now();
       const isAnimated = warpRef.current > 0 || shootingStar || constellationRef.current.length > 0;
-      // Ciel calme : les étoiles bougent de moins d'un pixel, inutile de redessiner tout l'écran à chaque image
-      if (!document.hidden && (isAnimated || now - lastDrawAt >= CALM_FRAME_MS)) {
+      // Ciel calme : les étoiles bougent de moins d'un pixel, inutile de redessiner tout l'écran à chaque image.
+      // Pas de test `document.hidden` : s'il reste à vrai sur une page visible, les traînées du warp se figent.
+      // requestAnimationFrame s'arrête déjà en arrière-plan.
+      if (isAnimated || now - lastDrawAt >= CALM_FRAME_MS) {
         const steps = (now - lastDrawAt) / FRAME_MS;
         lastDrawAt = now;
         ctx.clearRect(0, 0, width, height);
         const warp = reducedMotion ? 0 : warpRef.current;
         if (warp > 0.01) {
-          warpRef.current = warp * 0.89;
+          warpRef.current = warp * 0.89 ** steps;
         } else {
           warpRef.current = 0;
         }
