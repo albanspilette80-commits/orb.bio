@@ -52,7 +52,7 @@ export function SolarSystem({
   const { activeNote } = notes;
   const { avatarAuraColor } = avatar;
   const { activePlanets, boutiquePlanets, handleOpenPlanet, isPlanetLocked, getPlanetName } = planetView;
-  const { isListView, setIsListView, parallaxRef, solarSystemRef, orbitsReady, hoveredHud } = orbit;
+  const { isListView, setIsListView, parallaxRef, solarSystemRef, hoveredHud } = orbit;
   const { spaceStyle, accentColor } = look;
 
   return (
@@ -99,9 +99,7 @@ export function SolarSystem({
             >
               <div
                 ref={solarSystemRef}
-                className={`relative flex items-center justify-center w-[20rem] h-[20rem] sm:w-[clamp(24rem,62vw,38rem)] sm:h-[clamp(17.5rem,48dvh,26.5rem)] shrink-0 transition-opacity duration-200 ${
-                  orbitsReady ? 'opacity-100' : 'opacity-0'
-                } ${
+                className={`relative flex items-center justify-center w-[20rem] h-[20rem] sm:w-[clamp(24rem,62vw,38rem)] sm:h-[clamp(17.5rem,48dvh,26.5rem)] shrink-0 ${
                   onboardingStep === 1 || onboardingStep === 2 || onboardingStep === 8
                     ? 'rounded-full ring-2 ring-cyan-300/80 shadow-[0_0_45px_rgba(34,211,238,0.35)]'
                     : proTourStep === 4

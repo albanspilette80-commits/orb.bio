@@ -19,7 +19,7 @@ interface PlanetButtonProps {
 export function PlanetButton({ planet, pIdx, clock, planetView, orbit }: PlanetButtonProps) {
   const { nowMs } = clock;
   const { isPlanetLocked, getPlanetName, handleOpenPlanet } = planetView;
-  const { setPlanetElement, hoverPlanet } = orbit;
+  const { setPlanetElement, hoverPlanet, orbitsReady } = orbit;
 
   const style = THEME_STYLES[planet.theme];
   const isLocked = isPlanetLocked(planet);
@@ -44,7 +44,9 @@ export function PlanetButton({ planet, pIdx, clock, planetView, orbit }: PlanetB
         top: '50%',
         willChange: 'transform',
       }}
-      className="planet-orb-btn absolute w-9 h-9 sm:w-10 sm:h-10 z-20 group cursor-pointer focus:outline-none touch-manipulation opacity-100"
+      className={`planet-orb-btn absolute w-9 h-9 sm:w-10 sm:h-10 z-20 group cursor-pointer focus:outline-none touch-manipulation ${
+        orbitsReady ? 'opacity-100' : 'opacity-0'
+      }`}
     >
       <div
         style={

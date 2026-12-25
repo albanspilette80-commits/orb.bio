@@ -37,7 +37,7 @@ export function WelcomeNote({ pageSlug, tours, auth, notes, look }: WelcomeNoteP
           }}
           className={`${
             notesList.length === 1 ? 'capsule-breath' : ''
-          } ${pageSlug === 'home' ? 'hidden sm:flex' : 'flex'} pointer-events-auto max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-xs text-cyan-100/90 shadow-sm items-center gap-1.5`}
+          } ${pageSlug === 'home' ? 'hidden sm:flex' : 'flex'} pointer-events-auto max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 border text-xs text-cyan-100/90 shadow-sm items-center gap-1.5`}
         >
           <span className="shrink-0">💭</span>
           <span className="truncate">{activeNote}</span>
@@ -50,7 +50,7 @@ export function WelcomeNote({ pageSlug, tours, auth, notes, look }: WelcomeNoteP
         !dismissedHomeWelcome &&
         onboardingStep === null &&
         !showAuthModal && (
-          <div className="pointer-events-auto flex items-center gap-2 max-w-xs sm:max-w-lg rounded-2xl bg-slate-950/88 backdrop-blur-xl border border-cyan-400/45 px-3 py-1.5 shadow-[0_0_24px_rgba(34,211,238,0.2)]">
+          <div className="pointer-events-auto flex items-center gap-2 max-w-xs sm:max-w-lg rounded-2xl bg-slate-950/88 border border-cyan-400/45 px-3 py-1.5 shadow-[0_0_24px_rgba(34,211,238,0.2)]">
             <div className="min-w-0 flex-1">
               <span className="text-xs font-extrabold text-white">{ui.welcome}</span>
               <span className="text-xs text-cyan-200/85 ml-1.5 hidden sm:inline">
