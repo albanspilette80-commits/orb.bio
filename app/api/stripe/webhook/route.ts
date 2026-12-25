@@ -57,6 +57,20 @@ async function updateOrbPlanInSupabase(slug: string, plan: 'pro' | 'free') {
   return res.ok;
 }
 
+/**
+ * Formule de la page après un événement, ou `null` s'il ne la change pas.
+ * Un prélèvement refusé garde le PRO : Stripe réessaie, puis annule l'abonnement ou le passe en `unpaid`.
+ */
+function planAfter(type: string, subscriptionStatus?: string): 'pro' | 'free' | null {
+  if (type === 'checkout.session.completed') return 'pro';
+  if (type === 'customer.subscription.deleted') return 'free';
+  if (type === 'customer.subscription.updated') {
+    if (subscriptionStatus === 'active') return 'pro';
+    if (subscriptionStatus === 'unpaid') return 'free';
+  }
+  return null;
+}
+
 export async function POST(request: Request) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!webhookSecret) {
@@ -72,28 +86,13 @@ export async function POST(request: Request) {
   try {
     const event = JSON.parse(rawBody) as {
       type: string;
-      data?: {
-        object?: {
-          metadata?: { orb_slug?: string };
-          subscription_details?: { metadata?: { orb_slug?: string } };
-        };
-      };
+      data?: { object?: { status?: string; metadata?: { orb_slug?: string } } };
     };
 
     const obj = event.data?.object;
-    const slug =
-      obj?.metadata?.orb_slug || obj?.subscription_details?.metadata?.orb_slug || '';
-
-    let updated = true;
-    if (event.type === 'checkout.session.completed' && slug) {
-      updated = await updateOrbPlanInSupabase(slug, 'pro');
-    } else if (
-      (event.type === 'customer.subscription.deleted' ||
-        event.type === 'invoice.payment_failed') &&
-      slug
-    ) {
-      updated = await updateOrbPlanInSupabase(slug, 'free');
-    }
+    const slug = obj?.metadata?.orb_slug || '';
+    const plan = planAfter(event.type, obj?.status);
+    const updated = plan && slug ? await updateOrbPlanInSupabase(slug, plan) : true;
 
     if (!updated) {
       // Une réponse en erreur demande à Stripe de renvoyer l'événement plus tard

@@ -19,7 +19,7 @@ export function LockedStats({ pro }: LockedStatsProps) {
         l’export CSV. Tes statistiques restent enregistrées.
       </p>
       <p className="text-[11px] font-semibold text-amber-200">
-        6 € / mois ou 49 € / an (2 mois offerts)
+        6 € / mois ou 49 € / an (presque 4 mois offerts)
         {hasUsedTrial ? ' · Sans engagement' : ' · Essai 30j sans carte de paiement'}
       </p>
       <button

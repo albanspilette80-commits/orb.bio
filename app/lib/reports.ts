@@ -1,3 +1,4 @@
+import { pageAddress } from './site';
 import type { Planet } from './types';
 
 const cell = (value: string | number) => `"${String(value ?? '').replace(/"/g, '""')}"`;
@@ -27,7 +28,7 @@ export function buildStatsCsv(report: StatsReport): string {
 
   const rows: Array<Array<string | number>> = [
     [cell('RAPPORT ANALYTICS ORB'), cell(handle), cell(`Généré le ${date}`)],
-    [cell('URL de la page'), cell(`https://orb-bio.vercel.app/${slug === 'home' ? '' : slug}`)],
+    [cell('URL de la page'), cell(`https://${pageAddress(slug)}`)],
     [],
     [cell('RÉSUMÉ GLOBAL'), cell('Valeur')],
     [cell('Vues totales'), pageViews],

@@ -1,10 +1,28 @@
 import { harmonizeOrbits } from './orbits';
 import { getPlanetLinks } from './planets';
+import { SITE_URL } from './site';
 import { THEME_STYLES } from './themes';
 import type { OrbitShape, Planet, PlanetLink, PlanetTheme, TourDate } from './types';
 
 export const FREE_PLANET_LIMIT = 4;
 export const FREE_LINK_LIMIT = 3;
+
+/** Planètes d'une page dont le PRO est en veille : celles et les outils de la version gratuite, sans rien supprimer. */
+export function withoutProTools(planets: Planet[]): Planet[] {
+  return planets
+    .filter((planet) => planet.active && !planet.secretCode)
+    .slice(0, FREE_PLANET_LIMIT)
+    .map((planet) => ({
+      ...planet,
+      links: getPlanetLinks(planet).slice(0, FREE_LINK_LIMIT),
+      releaseDate: undefined,
+      preSaveUrl: undefined,
+      galleryImages: undefined,
+      embedUrl: undefined,
+      isFeatured: false,
+      isBooking: false,
+    }));
+}
 
 /** Copie de la liste avec un élément échangé avec son voisin (inchangée au bord). */
 export function moveItem<T>(list: T[], index: number, step: -1 | 1): T[] {
@@ -32,9 +50,9 @@ export function addPlanet(planets: Planet[], rawLabel: string, theme: PlanetThem
     angle: Math.random() * Math.PI * 2,
     speed: orbitShape === 'electron' ? 0.0024 : 0.0019,
     theme,
-    url: 'https://orb.bio',
+    url: SITE_URL,
     ctaText: 'Ouvrir le lien',
-    links: [{ id: `link-${Date.now()}`, label: 'Ouvrir le lien', url: 'https://orb.bio' }],
+    links: [{ id: `link-${Date.now()}`, label: 'Ouvrir le lien', url: SITE_URL }],
     clicks: 0,
     active: true,
     previewTitle: `${label} — Destination active`,
@@ -77,7 +95,7 @@ export function addTourDate(planet: Planet): Planet {
     date: '15 Mai',
     city: 'Bruxelles',
     venue: 'Salle / Lieu',
-    ticketUrl: planet.url || 'https://orb.bio',
+    ticketUrl: planet.url || SITE_URL,
     soldOut: false,
   };
   return { ...planet, tourDates: [...(planet.tourDates || []), created] };

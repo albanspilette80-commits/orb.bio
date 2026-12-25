@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test';
-import type { OrbPageRow } from '../app/lib/data/pages';
 import { NOW, USERS } from './fixtures.mjs';
-import { expect, open, signIn, supabaseUrl, test } from './helpers';
+import { expect, open, patchDemoPage, signIn, supabaseUrl, test } from './helpers';
 
 /** Corps de toutes les écritures envoyées à une table ou RPC Supabase. */
 function recordWrites(page: Page, path: string) {
@@ -10,17 +9,6 @@ function recordWrites(page: Page, path: string) {
     if (req.url().startsWith(supabaseUrl(path)) && ['POST', 'PATCH'].includes(req.method())) writes.push(req.postDataJSON());
   });
   return writes;
-}
-
-/** Modifie la page de démo renvoyée par le faux Supabase. */
-async function patchDemoPage(page: Page, patch: (row: Pick<OrbPageRow, 'creator' | 'planets'>) => void) {
-  await page.route(`${supabaseUrl('orb_pages')}*slug=eq.demo*`, async (route) => {
-    if (route.request().method() !== 'GET') return route.continue();
-    const response = await route.fetch();
-    const body = await response.json();
-    for (const row of [body].flat()) patch(row);
-    await route.fulfill({ response, json: body });
-  });
 }
 
 test('auto-save leaves the energy counter alone', async ({ page }) => {
@@ -121,21 +109,21 @@ test('signing up keeps the page customised in the demo', async ({ page }) => {
     return route.fulfill({ json: stored ? [stored] : [] });
   });
 
+  const trials = recordWrites(page, 'rpc/activate_pro_trial');
   await open(page, '/');
   await page.getByRole('button', { name: 'Éditer' }).click();
   await page.locator('.orb-editor-drawer form button[type="submit"]').last().click();
-  await page.getByRole('button', { name: '✦ Garder (gratuit)' }).click();
+  await page.getByRole('button', { name: 'Connecter pour sauver' }).click();
   const form = page.locator('form').filter({ has: page.locator('input[type="email"]') }).last();
-  const [name, initials] = await form.locator('input:not([type="email"]):not([type="password"])').all();
-  await name.fill('Nouveau');
-  await initials.fill('NEW');
+  await form.getByPlaceholder('Nom du compte').fill('Nouveau');
   await form.locator('input[type="email"]').fill(USERS.fan.email);
-  for (const password of await form.locator('input[type="password"]').all()) await password.fill('secret123');
+  await form.locator('input[type="password"]').fill('secret123');
   await form.locator('button[type="submit"]').click();
   await page.waitForURL('**/nouveau**');
   await page.waitForLoadState('networkidle');
   expect(stored).toMatchObject({ slug: 'nouveau' });
   expect(stored!.planets.map((p) => p.label)).toContain('Nouveau Lien');
+  expect(trials).toHaveLength(1);
 });
 
 test('a failed upload keeps the previous image and track', async ({ page }) => {

@@ -3,7 +3,8 @@ import { buildReminderIcs, buildVCard } from '../app/lib/contact';
 import { CREATOR, INITIAL_PLANETS } from '../app/lib/defaults';
 import { parseAudioTracks, parseAvatarUrls } from '../app/lib/media';
 import { buildStatsCsv } from '../app/lib/reports';
-import { slugify } from '../app/lib/slug';
+import { pageAddress } from '../app/lib/site';
+import { slugify, toInitials } from '../app/lib/slug';
 
 it('builds the stats report', () => {
   const planets = INITIAL_PLANETS.slice(0, 2).map((p, i) => ({ ...p, clicks: i * 3 + 1 }));
@@ -34,9 +35,9 @@ it('builds a contact card with escaped fields', () => {
 
 it('builds a release reminder only for a valid date', () => {
   const planet = { ...INITIAL_PLANETS[0], releaseDate: '2026-06-20T18:00:00.000Z' };
-  expect(buildReminderIcs(planet, CREATOR)).toContain('DTSTART:20260620T180000Z\r\nDTEND:20260620T183000Z');
-  expect(buildReminderIcs(planet, { ...CREATOR, profileUrl: 'https://orb.bio/zoe' })).toContain('\r\nURL:https://orb.bio/zoe\r\n');
-  expect(buildReminderIcs(INITIAL_PLANETS[0], CREATOR)).toBeNull();
+  expect(buildReminderIcs(planet, CREATOR, 'zoe')).toContain('DTSTART:20260620T180000Z\r\nDTEND:20260620T183000Z');
+  expect(buildReminderIcs(planet, CREATOR, 'zoe')).toContain(`\r\nURL:https://${pageAddress('zoe')}\r\n`);
+  expect(buildReminderIcs(INITIAL_PLANETS[0], CREATOR, 'zoe')).toBeNull();
 });
 
 it('reads one track or image per line', () => {
@@ -53,4 +54,9 @@ it('derives page addresses from account names', () => {
   expect(slugify(' Éléonore & Co ')).toBe('eleonore-co');
   expect(slugify('About')).toBeNull();
   expect(slugify('✨')).toBeNull();
+});
+
+it('derives star initials from account names', () => {
+  expect(toInitials('Éléonore du Borgo')).toBe('ÉDB');
+  expect(toInitials('@nova')).toBe('NOV');
 });

@@ -19,6 +19,10 @@ export function PlanetProTools({ planet, idx, triggerToast, page, auth }: Planet
 
   return (
     <>
+      <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-200">
+        <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">PRO</span>
+        {auth.authUser ? 'Outils ORB PRO' : 'Outils ORB PRO · offerts 30 jours à l’inscription'}
+      </div>
       <div className="rounded-xl bg-slate-950/75 border border-amber-400/35 p-2 space-y-1.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-bold tracking-wide text-white">{ui.countdown}</span>

@@ -18,7 +18,7 @@ export function AccountActions({ panels, page, auth, pro, share }: AccountAction
   const { setShowCreatorModal } = panels;
   const { pagePlan } = page;
   const { authUser, handleDeleteAccount, handleSignOut } = auth;
-  const { isLifetimePro, handleDowngradeToFree } = pro;
+  const { isLifetimePro, handleManagePlan } = pro;
   const { handleCopyUrl } = share;
 
   return (
@@ -47,10 +47,10 @@ export function AccountActions({ panels, page, auth, pro, share }: AccountAction
           {!isLifetimePro && (pagePlan === 'pro' || pagePlan === 'trial') ? (
             <button
               type="button"
-              onClick={handleDowngradeToFree}
+              onClick={handleManagePlan}
               className="py-1 text-xs text-amber-300/85 hover:text-amber-200 hover:underline cursor-pointer transition"
             >
-              Revenir en version Gratuite
+              {pagePlan === 'pro' ? 'Gérer ou résilier mon abonnement' : 'Revenir en version Gratuite'}
             </button>
           ) : isLifetimePro ? (
             <span className="text-xs text-amber-300/80 font-semibold">✦ Abonnement PRO à vie</span>

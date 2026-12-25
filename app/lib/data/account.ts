@@ -1,7 +1,11 @@
+import { postAsCreator } from './api';
 import { supabase } from './client';
 
 export async function deleteMyOrbAccount(): Promise<{ ok: boolean; error?: string }> {
   if (!supabase) return { ok: false, error: 'Supabase non configuré' };
+  // Un abonnement encore actif continuerait d'être débité après la suppression
+  const { error: billingError } = await postAsCreator('/api/stripe/cancel');
+  if (billingError) return { ok: false, error: billingError };
   try {
     const { data, error } = await supabase.rpc('delete_my_orb_account');
     if (error) {

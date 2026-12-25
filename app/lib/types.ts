@@ -92,7 +92,6 @@ export interface CreatorProfile {
   shortName: string;
   handle: string;
   bio: string;
-  profileUrl: string;
   avatarUrl?: string;
   audioPreviewUrl?: string;
   audioTitle?: string;

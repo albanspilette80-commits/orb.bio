@@ -1,4 +1,5 @@
 import { CACHE_TTL_MS, supabase } from './client';
+import { toSlug } from '../slug';
 import type { CreatorProfile, OrbPlan, Planet } from '../types';
 
 const orbPageCache = new Map<string, { data: OrbPageRow; ts: number }>();
@@ -179,7 +180,7 @@ export async function recordPageView(slug: string): Promise<number | null> {
   }
 }
 
-export async function isSlugAvailable(slug: string): Promise<boolean> {
+async function isSlugAvailable(slug: string): Promise<boolean> {
   if (!supabase) return true;
   try {
     const { data, error } = await supabase
@@ -192,6 +193,14 @@ export async function isSlugAvailable(slug: string): Promise<boolean> {
   } catch {
     return true;
   }
+}
+
+/** Adresse libre la plus proche d'un nom : `nom`, puis `nom-2`, `nom-3`… */
+export async function findFreeSlug(name: string): Promise<string> {
+  const base = toSlug(name);
+  let slug = base;
+  for (let suffix = 2; suffix <= 99 && !(await isSlugAvailable(slug)); suffix++) slug = `${base}-${suffix}`;
+  return slug;
 }
 
 /** À appeler quand le serveur modifie la page hors de `saveOrbPage`. */

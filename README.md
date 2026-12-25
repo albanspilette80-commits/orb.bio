@@ -34,6 +34,15 @@ and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are set.
 After an intended design change, refresh the reference screenshots with
 `npm run test:e2e -- --update-snapshots`.
 
+## Environment
+
+| Variable | Use |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_HOST` | Public domain shown to creators, `orb-bio.vercel.app` by default. Set it once a custom domain answers over HTTPS. |
+| `NEXT_PUBLIC_GOOGLE_LOGIN` | `1` shows « Continuer avec Google », once the provider is enabled in Supabase. |
+| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` | Checkout, customer portal and cancellation. |
+| `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` | Plan updates sent by Stripe: `checkout.session.completed`, `customer.subscription.updated` and `customer.subscription.deleted`. |
+
 ## Structure
 
 - `app/page.tsx` and `app/[slug]`: routes, both rendering `app/features/OrbPage.tsx`

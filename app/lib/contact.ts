@@ -1,4 +1,4 @@
-import { ensureSafeUrl } from './media';
+import { pageAddress } from './site';
 import type { CreatorProfile, Planet } from './types';
 
 const escapeVCard = (value: string) =>
@@ -8,12 +8,11 @@ export function buildVCard(creator: CreatorProfile, slug: string) {
   const { vcard } = creator;
   const fileName = `${creator.handle.replace(/^@/, '').toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'orb'}.vcf`;
   const fullName = (vcard?.fullName || creator.handle).trim();
-  const email = (vcard?.email || creator.epk?.bookingEmail || 'contact@orb.bio').trim();
+  const email = (vcard?.email || creator.epk?.bookingEmail || '').trim();
   const phone = (vcard?.phone || '').trim();
   const org = (vcard?.organization || 'ORB').trim();
   const city = (vcard?.city || '').trim();
   const note = (vcard?.note || creator.bio || '').replace(/\r?\n/g, ' ').trim();
-  const url = (creator.profileUrl || `orb.bio/${slug}`).trim();
 
   const content = [
     'BEGIN:VCARD',
@@ -24,7 +23,7 @@ export function buildVCard(creator: CreatorProfile, slug: string) {
     phone && `TEL;TYPE=CELL,VOICE:${phone}`,
     email && `EMAIL;TYPE=INTERNET:${email}`,
     city && `ADR;TYPE=WORK:;;;${escapeVCard(city)};;;`,
-    `URL:${/^https?:\/\//i.test(url) ? url : `https://${url}`}`,
+    `URL:https://${pageAddress(slug)}`,
     note && `NOTE:${escapeVCard(note)}`,
     'END:VCARD',
   ]
@@ -34,7 +33,7 @@ export function buildVCard(creator: CreatorProfile, slug: string) {
 }
 
 /** Rappel de 30 minutes à la date de sortie de la planète, ou `null` si la date est absente ou invalide. */
-export function buildReminderIcs(planet: Planet, creator: CreatorProfile): string | null {
+export function buildReminderIcs(planet: Planet, creator: CreatorProfile, slug: string): string | null {
   const start = new Date(planet.releaseDate || '');
   if (Number.isNaN(start.getTime())) return null;
   const end = new Date(start.getTime() + 30 * 60_000);
@@ -46,8 +45,8 @@ export function buildReminderIcs(planet: Planet, creator: CreatorProfile): strin
     `DTSTART:${format(start)}`,
     `DTEND:${format(end)}`,
     `SUMMARY:Drop ${planet.label} — ${creator.handle}`,
-    `DESCRIPTION:${planet.subtitle} (${creator.profileUrl})`,
-    `URL:${ensureSafeUrl(creator.profileUrl)}`,
+    `DESCRIPTION:${planet.subtitle} (${pageAddress(slug)})`,
+    `URL:https://${pageAddress(slug)}`,
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');

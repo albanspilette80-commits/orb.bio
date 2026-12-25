@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { postAsCreator } from '../../lib/data/api';
 import { activateProTrial, dismissProBanner, downgradeMyOrbPlan, trackCreatorLogin } from '../../lib/data/plan';
 import { localStore, sessionStore, storageKeys } from '../../lib/storage';
 import type { AuthState } from '../auth/useAuth';
@@ -8,6 +9,8 @@ import type { PageDataState } from '../page/usePageData';
 import type { ClockState } from '../shell/useClock';
 import type { PanelsState } from '../shell/usePanels';
 import type { ShowToast } from '../shell/useToast';
+
+const PRO_GRACE_MS = 7 * 86_400_000;
 
 const LIFETIME_PRO_SLUGS = new Set(['home', '2ken', 'el', 'loupbellem', 'yume']);
 
@@ -32,10 +35,22 @@ export function usePro({ pageSlug, triggerToast, panels, tours, page, auth, acce
 
   const [proModalMode, setProModalMode] = useState<'none' | 'trial-offer' | 'upgrade'>('none');
   const [proModalReason, setProModalReason] = useState<string>('');
-  const [proBillingCycle, setProBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const [proBillingCycle, setProBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [proActionLoading, setProActionLoading] = useState(false);
 
-  const handleDowngradeToFree = async () => {
+  /** Un abonnement payé se gère et se résilie chez Stripe ; un essai ou un PRO offert s'arrête ici. */
+  const handleManagePlan = async () => {
+    if (pagePlan === 'pro') {
+      const { url, error } = await postAsCreator<{ url?: string }>('/api/stripe/portal');
+      if (url) {
+        window.location.assign(url);
+        return;
+      }
+      if (error) {
+        triggerToast(error);
+        return;
+      }
+    }
     if (
       typeof window !== 'undefined' &&
       !window.confirm(
@@ -61,6 +76,11 @@ export function usePro({ pageSlug, triggerToast, panels, tours, page, auth, acce
     isLifetimePro ||
     pagePlan === 'pro' ||
     (pagePlan === 'trial' && (!trialEndsAt || nowMs === 0 || nowMs < new Date(trialEndsAt).getTime()));
+
+  // Après l'essai, les outils PRO restent visibles une semaine puis passent en veille pour les visiteurs
+  const graceEndsAt = !hasProAccess && trialEndsAt ? new Date(trialEndsAt).getTime() + PRO_GRACE_MS : 0;
+  const isProAsleep = graceEndsAt > 0 && nowMs > graceEndsAt;
+  const graceDaysLeft = graceEndsAt > 0 && nowMs > 0 && !isProAsleep ? Math.ceil((graceEndsAt - nowMs) / 86_400_000) : 0;
 
   const trialDaysLeft =
     pagePlan === 'trial' && trialEndsAt && nowMs > 0
@@ -94,7 +114,7 @@ export function usePro({ pageSlug, triggerToast, panels, tours, page, auth, acce
         (res.plan === 'free' && Boolean(res.trial_started_at) && !res.trial_expired_shown)
       ) {
         setProModalReason(
-          'Ton mois PRO gratuit est arrivé à son terme. Toutes tes données, planètes et statistiques sont conservées en sécurité.'
+          'Ton mois PRO gratuit est terminé. Tes outils PRO restent visibles encore 7 jours, puis passent en veille : rien n’est supprimé.'
         );
         setProModalMode('upgrade');
       }
@@ -171,7 +191,7 @@ export function usePro({ pageSlug, triggerToast, panels, tours, page, auth, acce
       } else {
         localStore.set(storageKeys.deviceTrialUsed, '1');
         setProModalReason(
-          'Tu as déjà bénéficié de ton essai gratuit de 30 jours. Passe à ORB PRO dès 49 € / an (2 mois offerts).'
+          'Tu as déjà bénéficié de ton essai gratuit de 30 jours. Passe à ORB PRO dès 49 € / an (presque 4 mois offerts).'
         );
         setProModalMode('upgrade');
       }
@@ -187,10 +207,13 @@ export function usePro({ pageSlug, triggerToast, panels, tours, page, auth, acce
     proBillingCycle,
     setProBillingCycle,
     proActionLoading,
-    handleDowngradeToFree,
+    handleManagePlan,
     isLifetimePro,
     hasProAccess,
     trialDaysLeft,
+    trialEndsAt,
+    graceDaysLeft,
+    isProAsleep,
     hasUsedTrial,
     openProUpgrade,
     closeProModal,

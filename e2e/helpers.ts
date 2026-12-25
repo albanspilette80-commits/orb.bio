@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import type { OrbPageRow } from '../app/lib/data/pages';
 import { NOW, SUPABASE_PORT, USERS } from './fixtures.mjs';
 
 /** Requêtes tierces (favicons, embeds) coupées ; hasard et horloge figés. */
@@ -51,3 +52,14 @@ export async function open(page: Page, path: string) {
 }
 
 export const supabaseUrl = (path: string) => `http://localhost:${SUPABASE_PORT}/rest/v1/${path}`;
+
+/** Modifie la page de démo renvoyée par le faux Supabase. */
+export async function patchDemoPage(page: Page, patch: (row: Pick<OrbPageRow, 'creator' | 'planets'>) => void) {
+  await page.route(`${supabaseUrl('orb_pages')}*slug=eq.demo*`, async (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const response = await route.fetch();
+    const body = await response.json();
+    for (const row of [body].flat()) patch(row);
+    await route.fulfill({ response, json: body });
+  });
+}

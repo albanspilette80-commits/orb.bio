@@ -18,7 +18,7 @@ interface EntryLinkParams {
 export function useEntryLink({ pageSlug, triggerToast, tours, page, auth, pro }: EntryLinkParams) {
   const { setProTourStep, setOnboardingStep } = tours;
   const { setPagePlan } = page;
-  const { setEmailJustConfirmed, setAuthMode, setShowAuthModal } = auth;
+  const { openSignup, setEmailJustConfirmed, setAuthMode, setShowAuthModal } = auth;
   const { setProModalMode } = pro;
 
   // Paramètres à usage unique des liens d'entrée (?signup=1, ?upgrade=1, ?welcome=1…)
@@ -37,8 +37,7 @@ export function useEntryLink({ pageSlug, triggerToast, tours, page, auth, pro }:
       setAuthMode('login');
       setShowAuthModal(true);
     } else if (consume('signup')) {
-      setAuthMode('signup');
-      setShowAuthModal(true);
+      openSignup();
     } else if (consume('start_trial')) {
       setProModalMode('trial-offer');
     } else if (consume('upgrade')) {
@@ -56,7 +55,7 @@ export function useEntryLink({ pageSlug, triggerToast, tours, page, auth, pro }:
       setOnboardingStep(0);
     }
   }, [
-    pageSlug, setAuthMode, setEmailJustConfirmed, setOnboardingStep, setPagePlan, setProModalMode, setProTourStep,
+    openSignup, pageSlug, setAuthMode, setEmailJustConfirmed, setOnboardingStep, setPagePlan, setProModalMode, setProTourStep,
     setShowAuthModal, triggerToast,
   ]);
 }

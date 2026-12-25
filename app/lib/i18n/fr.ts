@@ -62,7 +62,7 @@ export const fr = {
   poweredBy: 'Propulsé par',
   welcome: '✦ Bienvenue sur ORB',
   welcomeHint: 'Crée ton système solaire gratuitement.',
-  signIn: 'Se connecter',
+  createMyOrb: 'Créer mon ORB',
   closeWelcome: 'Fermer le message de bienvenue',
   previewOnly: 'Mode aperçu — lecture seule.',
 

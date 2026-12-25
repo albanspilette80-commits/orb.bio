@@ -55,7 +55,8 @@ export function EditorDrawer({
   const ui = useUi();
   const { planets } = page;
   const { authUser } = auth;
-  const { hasProAccess } = pro;
+  const { hasProAccess, trialDaysLeft } = pro;
+  const isTrialEnding = trialDaysLeft > 0 && trialDaysLeft <= 7;
   const { speedMultiplier, setSpeedMultiplier } = orbit;
 
   return (
@@ -70,10 +71,10 @@ export function EditorDrawer({
         auth={auth}
       />
       <div className="flex-1 overflow-y-auto py-3 space-y-4 pr-1">
-        {pageSlug === 'home' && !authUser && <SaveReminder page={page} auth={auth} />}
+        {pageSlug === 'home' && !authUser && <SaveReminder auth={auth} />}
 
         {/* FICHE ORB PRO (6 €/MOIS OU 49 €/AN · 2 MOIS OFFERTS SANS CARTE) */}
-        {!hasProAccess && <ProCard pro={pro} />}
+        {(!hasProAccess || isTrialEnding) && <ProCard pro={pro} />}
 
         {/* 4 MODÈLES PRÊTS À L'EMPLOI EN 1 CLIC */}
         <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3 space-y-2">

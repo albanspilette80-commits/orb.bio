@@ -3,6 +3,9 @@ import { useUi } from '../../lib/i18n/useUi';
 import { SignupFields } from './SignupFields';
 import type { AuthState } from './useAuth';
 
+/** À activer une fois Google configuré dans Supabase (Authentication → Providers). */
+const GOOGLE_LOGIN = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === '1';
+
 interface AuthFormProps {
   auth: AuthState;
 }
@@ -11,14 +14,13 @@ export function AuthForm({ auth }: AuthFormProps) {
   const ui = useUi();
   const {
     handleAuthSubmit,
+    handleGoogleSignIn,
     emailJustConfirmed,
     authMode,
     authEmail,
     setAuthEmail,
     authPassword,
     setAuthPassword,
-    authPasswordConfirm,
-    setAuthPasswordConfirm,
     authLoading,
     setAuthMode,
     setShowAuthModal,
@@ -36,10 +38,21 @@ export function AuthForm({ auth }: AuthFormProps) {
           ? 'Entre ton email pour recevoir un lien de réinitialisation de mot de passe.'
           : authMode === 'reset'
             ? 'Choisis ton nouveau mot de passe (6 caractères minimum).'
-            : 'Connecte-toi pour sauvegarder automatiquement tes planètes, liens et statistiques de clics.'}
+            : authMode === 'login'
+              ? 'Connecte-toi pour retrouver ta page et tes statistiques.'
+              : 'Ta page est en ligne tout de suite, avec 30 jours PRO offerts, sans carte.'}
       </p>
-      {authMode === 'signup' && <SignupFields auth={auth} />}
-      {authMode !== 'reset' && (
+      {GOOGLE_LOGIN && (authMode === 'login' || authMode === 'signup') && (
+        <button
+          type="button"
+          onClick={handleGoogleSignIn}
+          className="w-full py-2.5 rounded-xl bg-white text-slate-900 font-bold text-xs cursor-pointer hover:bg-slate-200 transition"
+        >
+          Continuer avec Google
+        </button>
+      )}
+      {(authMode === 'signup' || authMode === 'name') && <SignupFields auth={auth} />}
+      {authMode !== 'reset' && authMode !== 'name' && (
         <input
           type="email"
           required
@@ -49,7 +62,7 @@ export function AuthForm({ auth }: AuthFormProps) {
           className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
         />
       )}
-      {authMode !== 'forgot' && (
+      {authMode !== 'forgot' && authMode !== 'name' && (
         <input
           type="password"
           required
@@ -61,26 +74,6 @@ export function AuthForm({ auth }: AuthFormProps) {
           }
           className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
         />
-      )}
-      {authMode === 'signup' && (
-        <div className="space-y-1">
-          <input
-            type="password"
-            required
-            minLength={6}
-            value={authPasswordConfirm}
-            onChange={(e) => setAuthPasswordConfirm(e.target.value)}
-            placeholder="Confirmer le mot de passe"
-            className={`w-full px-3 py-2 rounded-xl bg-slate-900 border text-xs text-white focus:outline-none ${
-              authPasswordConfirm && authPassword !== authPasswordConfirm
-                ? 'border-rose-400 focus:border-rose-400'
-                : 'border-cyan-500/30 focus:border-cyan-400'
-            }`}
-          />
-          {authPasswordConfirm && authPassword !== authPasswordConfirm && (
-            <p className="text-xs text-rose-300 px-1">Les mots de passe ne correspondent pas.</p>
-          )}
-        </div>
       )}
       <button
         type="submit"
@@ -95,7 +88,7 @@ export function AuthForm({ auth }: AuthFormProps) {
               ? 'Envoyer le lien'
               : authMode === 'reset'
                 ? 'Enregistrer le mot de passe'
-                : 'Créer mon compte'}
+                : 'Créer mon ORB'}
       </button>
       {authMode === 'login' && (
         <button
@@ -106,13 +99,13 @@ export function AuthForm({ auth }: AuthFormProps) {
           Mot de passe oublié ?
         </button>
       )}
-      {authMode !== 'reset' && (
+      {authMode !== 'reset' && authMode !== 'name' && (
         <button
           type="button"
           onClick={() => setAuthMode((m) => (m === 'login' ? 'signup' : 'login'))}
           className="w-full py-1 text-center text-xs text-cyan-300 hover:underline cursor-pointer"
         >
-          {authMode === 'login' ? 'Pas encore de compte ? Créer un compte' : 'Retour à la connexion'}
+          {authMode === 'login' ? 'Pas encore de compte ? Créer mon ORB' : 'Déjà un compte ? Se connecter'}
         </button>
       )}
       <div className="pt-1 text-center">

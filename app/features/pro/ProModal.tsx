@@ -17,7 +17,14 @@ export function ProModal({ pro }: ProModalProps) {
     proBillingCycle,
     handleStartProCheckout,
     closeProModal,
+    trialDaysLeft,
+    trialEndsAt,
   } = pro;
+  // Même seuil que la page de paiement, qui ne reporte le premier paiement qu'au-delà de 48 h
+  const firstPaymentDate =
+    trialDaysLeft > 2 && trialEndsAt
+      ? new Date(trialEndsAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
+      : null;
   const title = proModalMode === 'trial-offer' ? ui.tryProTitle : ui.upgradeToProTitle;
 
   return (
@@ -49,7 +56,7 @@ export function ProModal({ pro }: ProModalProps) {
         </button>
       </div>
 
-      {proModalReason && proModalMode === 'upgrade' && (
+      {proModalReason && (
         <div className="rounded-2xl bg-cyan-500/10 border border-cyan-400/35 px-3 py-2 text-xs text-cyan-100 leading-relaxed">
           {proModalReason}
         </div>
@@ -138,6 +145,11 @@ export function ProModal({ pro }: ProModalProps) {
                 ? 'Commencer ORB PRO — 49 € / an'
                 : 'Commencer ORB PRO — 6 € / mois'}
           </button>
+          {firstPaymentDate && (
+            <p className="text-xs text-center text-emerald-300/90 font-semibold">
+              ✓ Tu gardes tes {trialDaysLeft} jours gratuits : premier paiement le {firstPaymentDate}.
+            </p>
+          )}
           <p className="text-xs text-center text-slate-400">
             0 % de commission · Sans engagement · Données &amp; stats toujours conservées.
           </p>
