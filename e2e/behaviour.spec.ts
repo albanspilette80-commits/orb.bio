@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, open, signIn, supabaseUrl, test } from './helpers';
 
 const waitForSave = (page: Page) =>
-  page.waitForRequest((req) => req.url().startsWith(supabaseUrl('orb_pages')) && req.method() === 'POST');
+  page.waitForRequest((req) => req.url().startsWith(supabaseUrl('orb_pages?slug=eq.demo')) && req.method() === 'PATCH');
 
 const openPlanet = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).first().dispatchEvent('click');
@@ -64,7 +64,7 @@ test('owner edits are auto-saved', async ({ page }) => {
   const save = waitForSave(page);
   await page.clock.runFor(1000);
   const body = (await save).postDataJSON();
-  expect(body).toMatchObject({ slug: 'demo', creator: { handle: '@renomme' } });
+  expect(body).toMatchObject({ creator: { handle: '@renomme' } });
   expect(body.planets).toHaveLength(5);
 });
 

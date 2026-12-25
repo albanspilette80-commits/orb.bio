@@ -76,27 +76,22 @@ export async function getUserOwnedSlug(userId: string): Promise<string | null> {
   }
 }
 
+/** Met à jour la page, ou la crée. Le compteur d'énergie appartient à `send_page_energy` : on n'y touche pas. */
 export async function saveOrbPage(
   slug: string,
   ownerId: string | null,
   creator: CreatorProfile,
-  planets: Planet[],
-  energyCount: number
+  planets: Planet[]
 ): Promise<{ ok: boolean; error?: string }> {
   if (!supabase) return { ok: false, error: 'Supabase non configuré' };
 
+  const values = { owner_id: ownerId, creator, planets, updated_at: new Date().toISOString() };
   try {
-    const { error } = await supabase.from('orb_pages').upsert(
-      {
-        slug,
-        owner_id: ownerId,
-        creator,
-        planets,
-        energy_count: energyCount,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'slug' }
-    );
+    const updated = await supabase.from('orb_pages').update(values).eq('slug', slug).select('slug');
+    let error = updated.error;
+    if (!error && updated.data?.length === 0) {
+      ({ error } = await supabase.from('orb_pages').insert({ slug, energy_count: 0, ...values }));
+    }
 
     if (error) return { ok: false, error: error.message };
     orbPageCache.delete(slug.toLowerCase());

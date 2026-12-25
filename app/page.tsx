@@ -1002,7 +1002,7 @@ export default function OrbitBioPage({
           bio: `Univers créatif de ${meta.account_name}`,
           profileUrl: `https://orb.bio/${meta.slug}`,
         };
-        const res = await saveOrbPage(meta.slug, authUser.id, newCreator, INITIAL_PLANETS, 0);
+        const res = await saveOrbPage(meta.slug, authUser.id, newCreator, INITIAL_PLANETS);
         if (res.ok) {
           setUserOwnedSlug(meta.slug);
           setShowAuthModal(false);
@@ -1108,7 +1108,7 @@ export default function OrbitBioPage({
             : creator.audioPreviewUrl,
       };
       const targetOwnerId = isPageOwner ? authUser.id : pageOwnerId;
-      const res = await saveOrbPage(pageSlug, targetOwnerId, cleanCreator, planets, energyCount);
+      const res = await saveOrbPage(pageSlug, targetOwnerId, cleanCreator, planets);
       if (res.ok) {
         if (isPageOwner) {
           setPageOwnerId(authUser.id);
@@ -1123,7 +1123,7 @@ export default function OrbitBioPage({
       }
     }, 900);
     return () => window.clearTimeout(saveTimerRef.current);
-  }, [authUser, isPageOwner, isSuperAdmin, pageOwnerId, creator, planets, energyCount, pageSlug]);
+  }, [authUser, isPageOwner, isSuperAdmin, pageOwnerId, creator, planets, pageSlug]);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1288,7 +1288,7 @@ export default function OrbitBioPage({
               bio: `Univers créatif de ${cleanName}`,
               profileUrl: `https://orb.bio/${finalSlug}`,
             };
-            await saveOrbPage(finalSlug, activeUser.id, newCreator, draftPlanets, 0);
+            await saveOrbPage(finalSlug, activeUser.id, newCreator, draftPlanets);
             setUserOwnedSlug(finalSlug);
             triggerToast(
               slugAutoDisambiguated
@@ -2358,7 +2358,7 @@ export default function OrbitBioPage({
           ? ''
           : creator.audioPreviewUrl,
     };
-    const res = await saveOrbPage(pageSlug, authUser.id, cleanCreator, planets, energyCount);
+    const res = await saveOrbPage(pageSlug, authUser.id, cleanCreator, planets);
     setSaveStatus(res.ok ? 'saved' : 'error');
     triggerToast(res.ok ? 'Page sauvegardée sur Supabase !' : 'Erreur de sauvegarde');
   };

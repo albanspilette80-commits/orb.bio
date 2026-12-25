@@ -61,6 +61,7 @@ const server = http.createServer((req, res) => {
     return handler ? send(200, handler()) : send(404, { message: 'unknown rpc' });
   }
   if (url.pathname.startsWith('/rest/v1/')) {
+    if (req.method === 'PATCH') return send(200, selectRows(url.pathname.split('/').pop(), url.searchParams));
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(201);
     const rows = selectRows(url.pathname.split('/').pop(), url.searchParams);
     const range = { 'Content-Range': `0-${Math.max(0, rows.length - 1)}/${rows.length}` };
