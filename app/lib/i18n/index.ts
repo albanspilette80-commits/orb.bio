@@ -26,7 +26,8 @@ export function getUiStrings(lang: SupportedLang): UiStrings {
 const GENERATED_NAMES = ['shop', 'music', 'video', 'socials', 'links', 'gallery', 'openLink'] as const;
 
 /** Traduit les noms que l'app donne elle-même (« Boutique », « Ouvrir … ») ; le reste vient du créateur. */
-export function translateContent(text: string, ui: UiStrings): string {
+export function translateContent(text: string | undefined, ui: UiStrings): string {
+  if (!text) return ''; // les pages enregistrées ne sont pas validées
   const name = GENERATED_NAMES.find((key) => fr[key] === text);
   if (name) return ui[name];
   for (const key of ['open', 'importedFrom'] as const) {

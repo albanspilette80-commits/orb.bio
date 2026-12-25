@@ -13,4 +13,5 @@ it('translates names given by the app and leaves the creator’s own words alone
   expect(translateContent('Ouvrir Deezer', es)).toBe('Open Deezer');
   expect(translateContent('Ma Boutique à moi', es)).toBe('Ma Boutique à moi');
   expect(translateContent('Ouvrir Deezer', getUiStrings('fr'))).toBe('Ouvrir Deezer');
+  expect(translateContent(undefined, es)).toBe('');
 });
