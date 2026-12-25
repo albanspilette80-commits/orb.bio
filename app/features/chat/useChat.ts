@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { deleteRemoteChatMessage, loadRemoteChatMessages, postRemoteChatMessage } from '../../lib/data/chat';
+import { useUi } from '../../lib/i18n/useUi';
 import { localStore, storageKeys } from '../../lib/storage';
 import type { ChatMessage } from '../../lib/types';
 import type { PageAccessState } from '../auth/usePageAccess';
@@ -16,6 +17,7 @@ interface ChatParams {
 }
 
 export function useChat({ pageSlug, triggerToast, modes, page, access }: ChatParams) {
+  const ui = useUi();
   const { isFromAbout } = modes;
   const { creator } = page;
   const { canEdit, isPageOwner, isSuperAdmin } = access;
@@ -52,7 +54,7 @@ export function useChat({ pageSlug, triggerToast, modes, page, access }: ChatPar
     const isCreator = canEdit && (isPageOwner || isSuperAdmin);
     const nowMsVal = Date.now();
     if (!isCreator && nowMsVal - lastChatSentRef.current < 2000) {
-      triggerToast('Attends 2 secondes avant le prochain message');
+      triggerToast(ui.chatTooFast);
       return;
     }
     lastChatSentRef.current = nowMsVal;

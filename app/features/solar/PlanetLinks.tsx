@@ -40,17 +40,17 @@ export function PlanetLinks({ planet, warp }: PlanetLinksProps) {
                   <span className="truncate leading-tight tracking-tight text-white">
                     {lnk.label ? translateContent(lnk.label, ui) : ui.openLink}
                   </span>
-                  {platform && (
+                  {platform && platform.name !== lnk.label && (
                     <span
                       style={{ backgroundColor: platform.color }}
-                      className="px-1.5 py-0.5 rounded-md text-[9px] font-black text-slate-950 shrink-0 shadow-xs"
+                      className="px-1.5 py-0.5 rounded-md text-xs font-black text-slate-950 shrink-0 shadow-xs"
                     >
                       {platform.name}
                     </span>
                   )}
                 </div>
                 {domain && (
-                  <div className="text-[10px] font-mono truncate mt-0.5 text-cyan-100/85">{domain}</div>
+                  <div className="text-xs font-mono truncate mt-0.5 text-cyan-100/85">{domain}</div>
                 )}
               </div>
             </div>

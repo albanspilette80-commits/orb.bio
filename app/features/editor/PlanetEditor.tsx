@@ -59,6 +59,7 @@ export function PlanetEditor({ planet, idx, triggerToast, page, auth, pro, edito
           type="text"
           value={planet.label}
           maxLength={18}
+          aria-label="Nom de la planète"
           onChange={(e) => patchPlanet(idx, { label: e.target.value })}
           className="bg-transparent text-sm font-bold text-white focus:outline-none border-b border-transparent focus:border-cyan-400 w-full min-w-0"
         />
@@ -184,7 +185,7 @@ export function PlanetEditor({ planet, idx, triggerToast, page, auth, pro, edito
               className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-950 border border-cyan-500/30 hover:border-rose-400/60 text-[11px] text-cyan-100 cursor-pointer transition"
             >
               <span>{em}</span>
-              <span className="text-[9px] text-rose-300/80">✕</span>
+              <span className="text-[10px] text-rose-300/80">✕</span>
             </button>
           ))}
         </div>

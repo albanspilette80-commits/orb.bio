@@ -44,7 +44,7 @@ export function isBoutiquePlanet(planet: Planet): boolean {
   );
 }
 
-export function formatCountdown(releaseDate: string, nowMs: number): { label: string; isLive: boolean } | null {
+export function formatCountdown(releaseDate: string, nowMs: number, dayPrefix = 'J-'): { label: string; isLive: boolean } | null {
   if (!nowMs) return null;
   const target = Date.parse(releaseDate);
   if (Number.isNaN(target)) return null;
@@ -57,7 +57,7 @@ export function formatCountdown(releaseDate: string, nowMs: number): { label: st
   const secs = totalSec % 60;
   const pad = (n: number) => String(n).padStart(2, '0');
   return {
-    label: days > 0 ? `J-${days} ${pad(hours)}:${pad(mins)}:${pad(secs)}` : `${pad(hours)}:${pad(mins)}:${pad(secs)}`,
+    label: days > 0 ? `${dayPrefix}${days} ${pad(hours)}:${pad(mins)}:${pad(secs)}` : `${pad(hours)}:${pad(mins)}:${pad(secs)}`,
     isLive: false,
   };
 }

@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/i18n/useUi';
 import type { AvatarState } from '../avatar/useAvatar';
 import type { PageLook } from '../page/pageLook';
 import type { PageDataState } from '../page/usePageData';
@@ -14,6 +15,7 @@ interface CentralStarProps {
 }
 
 export function CentralStar({ panels, page, avatar, orbit, look }: CentralStarProps) {
+  const ui = useUi();
   const { setShowCreatorModal } = panels;
   const { creator } = page;
   const { hasValidAvatar, normalizedAvatarUrl, setAvatarError } = avatar;
@@ -26,7 +28,7 @@ export function CentralStar({ panels, page, avatar, orbit, look }: CentralStarPr
       onClick={() => {
         setShowCreatorModal(true);
       }}
-      aria-label={`Profil de ${creator.handle}`}
+      aria-label={ui.profileOf(creator.handle)}
       className="relative z-30 w-[70px] h-[70px] sm:w-[88px] sm:h-[88px] flex items-center justify-center cursor-pointer group focus:outline-none"
     >
       {/* HALO CORONAL AMBIANT (COMMUN À TOUTES LES FORMES) */}
@@ -133,7 +135,7 @@ export function CentralStar({ panels, page, avatar, orbit, look }: CentralStarPr
 
       {/* PILULE NOM DU CRÉATEUR (TOUJOURS BIEN DROITE ET CENTRÉE) */}
       <span
-        className={`absolute top-full left-1/2 -translate-x-1/2 mt-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/92 backdrop-blur-md border ${spaceStyle.starBorder} group-hover:border-white/60 text-[10px] sm:text-xs font-bold text-white whitespace-nowrap shadow-[0_4px_16px_rgba(0,0,0,0.65)] max-w-[160px] sm:max-w-[210px] flex items-center gap-1.5 transition-colors pointer-events-none`}
+        className={`absolute top-full left-1/2 -translate-x-1/2 mt-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/92 backdrop-blur-md border ${spaceStyle.starBorder} group-hover:border-white/60 text-xs font-bold text-white whitespace-nowrap shadow-[0_4px_16px_rgba(0,0,0,0.65)] max-w-[160px] sm:max-w-[210px] flex items-center gap-1.5 transition-colors pointer-events-none`}
       >
         <span className="truncate">{creator.handle}</span>
       </span>

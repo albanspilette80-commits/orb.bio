@@ -25,12 +25,12 @@ export function AccountActions({ panels, page, auth, pro, share }: AccountAction
     <div className="pt-3 border-t border-white/10 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-[10px] text-emerald-300/90 font-semibold truncate">● {authUser?.email}</div>
+          <div className="text-xs text-emerald-300/90 font-semibold truncate">● {authUser?.email}</div>
         </div>
         <button
           type="button"
           onClick={handleCopyUrl}
-          className="px-2.5 py-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold text-[11px] cursor-pointer transition shrink-0"
+          className="px-2.5 py-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold text-xs cursor-pointer transition shrink-0"
         >
           {ui.copyLink}
         </button>
@@ -40,7 +40,7 @@ export function AccountActions({ panels, page, auth, pro, share }: AccountAction
           <button
             type="button"
             onClick={handleDeleteAccount}
-            className="text-[10px] text-slate-400 hover:text-rose-300 hover:underline cursor-pointer transition"
+            className="py-1 text-xs text-slate-400 hover:text-rose-300 hover:underline cursor-pointer transition"
           >
             {ui.deleteAccount}
           </button>
@@ -48,12 +48,12 @@ export function AccountActions({ panels, page, auth, pro, share }: AccountAction
             <button
               type="button"
               onClick={handleDowngradeToFree}
-              className="text-[10px] text-amber-300/85 hover:text-amber-200 hover:underline cursor-pointer transition"
+              className="py-1 text-xs text-amber-300/85 hover:text-amber-200 hover:underline cursor-pointer transition"
             >
               Revenir en version Gratuite
             </button>
           ) : isLifetimePro ? (
-            <span className="text-[10px] text-amber-300/80 font-semibold">✦ Abonnement PRO à vie</span>
+            <span className="text-xs text-amber-300/80 font-semibold">✦ Abonnement PRO à vie</span>
           ) : null}
         </div>
         <button
@@ -62,7 +62,7 @@ export function AccountActions({ panels, page, auth, pro, share }: AccountAction
             handleSignOut();
             setShowCreatorModal(false);
           }}
-          className="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 font-bold text-[11px] cursor-pointer transition shrink-0"
+          className="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 font-bold text-xs cursor-pointer transition shrink-0"
         >
           Se déconnecter
         </button>

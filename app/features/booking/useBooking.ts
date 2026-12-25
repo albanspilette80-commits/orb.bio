@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { openInNewTab } from '../../lib/browser';
 import { deleteRemoteBooking, loadRemoteBookings, postRemoteBooking } from '../../lib/data/bookings';
+import { useUi } from '../../lib/i18n/useUi';
 import { localStore, storageKeys } from '../../lib/storage';
 import type { BookingChannel, BookingRequest, Planet } from '../../lib/types';
 import type { AuthState } from '../auth/useAuth';
@@ -19,6 +20,7 @@ interface BookingParams {
 }
 
 export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }: BookingParams) {
+  const ui = useUi();
   const { isFromAbout } = modes;
   const { creator } = page;
   const { authUser } = auth;
@@ -42,7 +44,7 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
     const contactInfo = bookingContact.trim();
     const msg = bookingMessage.trim();
     if (!senderName || !contactInfo || !msg) {
-      triggerToast('Renseigne ton nom, ton moyen de contact et ton message');
+      triggerToast(ui.requestIncomplete);
       return;
     }
     const sender = `${senderName} · ${contactInfo}`;
@@ -57,7 +59,7 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
       time,
     };
     if (isFromAbout) {
-      triggerToast('Mode aperçu — formulaire Booking désactivé.');
+      triggerToast(ui.previewOnly);
       return;
     }
     postRemoteBooking(pageSlug, planet.label, sender, bookingType, msg).catch(() => {});
@@ -82,7 +84,7 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
         const subject = encodeURIComponent(`[ORB] ${bookingType} — ${sender}`);
         const body = encodeURIComponent(formattedBody);
         window.location.href = `mailto:${rawTarget}?subject=${subject}&body=${body}`;
-        triggerToast(`Ouverture de l'e-mail vers ${rawTarget} !`);
+        triggerToast(ui.openingEmail(rawTarget));
       } else if (channel === 'whatsapp') {
         let digits = rawTarget.replace(/[^0-9]/g, '');
         if (digits.length === 10 && digits.startsWith('0')) {
@@ -94,7 +96,7 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
             '_blank',
             'noopener,noreferrer'
           );
-          triggerToast('Redirection vers WhatsApp avec ton message prêt !');
+          triggerToast(ui.openingWhatsApp);
         }
       } else if (channel === 'instagram') {
         const igHandle = rawTarget
@@ -110,17 +112,17 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
             navigator.clipboard.writeText(formattedBody).catch(() => {});
           }
           openInNewTab(`https://ig.me/m/${encodeURIComponent(igHandle)}`);
-          triggerToast(`Message copié — colle-le dans le DM @${igHandle} !`);
+          triggerToast(ui.copiedForInstagram(igHandle));
         }
       } else {
         if (typeof navigator !== 'undefined' && navigator.clipboard) {
           navigator.clipboard.writeText(formattedBody).catch(() => {});
         }
         openInNewTab(/^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`);
-        triggerToast('Message copié & messagerie ouverte !');
+        triggerToast(ui.copiedForOther);
       }
     } else {
-      triggerToast(`Demande enregistrée pour ${creator.handle} !`);
+      triggerToast(ui.requestSaved(creator.handle));
     }
   };
 

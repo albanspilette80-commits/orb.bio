@@ -109,6 +109,7 @@ export function EditorDrawer({
             min="0.2"
             max="2.5"
             step="0.1"
+            aria-label={ui.orbitSpeed}
             value={speedMultiplier}
             onChange={(e) => setSpeedMultiplier(parseFloat(e.target.value))}
             className="w-full accent-cyan-400 cursor-pointer"

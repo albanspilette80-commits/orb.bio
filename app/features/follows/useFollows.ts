@@ -5,6 +5,7 @@ import {
   loadFollowerCount,
   toggleFollowSlug,
 } from '../../lib/data/follows';
+import { useUi } from '../../lib/i18n/useUi';
 import { localStore, storageKeys } from '../../lib/storage';
 import type { AuthState } from '../auth/useAuth';
 import type { PageDataState } from '../page/usePageData';
@@ -18,6 +19,7 @@ interface FollowsParams {
 }
 
 export function useFollows({ pageSlug, triggerToast, page, auth }: FollowsParams) {
+  const ui = useUi();
   const { creator } = page;
   const { authUser } = auth;
 
@@ -91,8 +93,8 @@ export function useFollows({ pageSlug, triggerToast, page, auth }: FollowsParams
     }
     triggerToast(
       willFollow
-        ? `Tu gravites maintenant autour de ${creator.handle} !`
-        : `Tu as quitté l’orbite de ${creator.handle}.`
+        ? ui.followed(creator.handle)
+        : ui.unfollowed(creator.handle)
     );
   };
 

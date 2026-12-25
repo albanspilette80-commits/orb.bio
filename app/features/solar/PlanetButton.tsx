@@ -1,4 +1,3 @@
-import { translateContent } from '../../lib/i18n';
 import { useUi } from '../../lib/i18n/useUi';
 import { formatCountdown, getPlanetOrbitEmojis, isBoutiquePlanet } from '../../lib/planets';
 import { THEME_STYLES } from '../../lib/themes';
@@ -18,15 +17,15 @@ interface PlanetButtonProps {
 }
 
 export function PlanetButton({ planet, pIdx, clock, planetView, orbit }: PlanetButtonProps) {
-  const ui = useUi();
   const { nowMs } = clock;
-  const { unlockedIds, handleOpenPlanet } = planetView;
+  const { isPlanetLocked, getPlanetName, handleOpenPlanet } = planetView;
   const { setPlanetElement, hoverPlanet } = orbit;
 
   const style = THEME_STYLES[planet.theme];
-  const isLocked = Boolean(planet.secretCode && !unlockedIds[planet.id]);
+  const isLocked = isPlanetLocked(planet);
   const emojis = getPlanetOrbitEmojis(planet);
-  const countdown = planet.releaseDate ? formatCountdown(planet.releaseDate, nowMs) : null;
+  const ui = useUi();
+  const countdown = planet.releaseDate ? formatCountdown(planet.releaseDate, nowMs, ui.dayPrefix) : null;
   const highlight = () => hoverPlanet(planet.id, `ORB-0${pIdx + 1} • ${planet.orbitPercent} UA`);
   const unhighlight = () => hoverPlanet(null);
 
@@ -39,7 +38,7 @@ export function PlanetButton({ planet, pIdx, clock, planetView, orbit }: PlanetB
       onPointerLeave={unhighlight}
       onTouchStart={highlight}
       onTouchEnd={unhighlight}
-      aria-label={isLocked ? 'Planète secrète' : planet.label}
+      aria-label={getPlanetName(planet)}
       style={{
         left: '50%',
         top: '50%',
@@ -162,18 +161,18 @@ export function PlanetButton({ planet, pIdx, clock, planetView, orbit }: PlanetB
       <span
         className={`absolute top-full left-1/2 -translate-x-1/2 mt-1 px-1.5 py-0.5 rounded-full bg-slate-950/90 border ${
           isLocked ? 'border-purple-400/60' : style.borderClass
-        } text-[10px] sm:text-[11px] font-semibold text-white whitespace-nowrap max-w-[96px] truncate shadow-md flex items-center gap-1 pointer-events-none`}
+        } text-xs font-semibold text-white whitespace-nowrap max-w-[96px] truncate shadow-md flex items-center gap-1`}
       >
         <span
           className="w-1.5 h-1.5 rounded-full shrink-0"
           style={{ backgroundColor: isLocked ? '#a855f7' : planet.badgeColor }}
         />
-        <span className="truncate">{isLocked ? '???' : translateContent(planet.label, ui)}</span>
+        <span className="truncate">{isLocked ? '???' : getPlanetName(planet)}</span>
       </span>
 
       {countdown && (
         <span
-          className={`absolute top-full left-1/2 -translate-x-1/2 mt-7 px-1.5 py-0.5 rounded-full font-mono text-[9px] font-bold whitespace-nowrap pointer-events-none shadow-md border ${
+          className={`absolute top-full left-1/2 -translate-x-1/2 mt-7 px-1.5 py-0.5 rounded-full font-mono text-xs font-bold whitespace-nowrap shadow-md border ${
             countdown.isLive
               ? 'bg-emerald-500/25 border-emerald-400/70 text-emerald-200'
               : 'bg-amber-500/20 border-amber-400/60 text-amber-200'

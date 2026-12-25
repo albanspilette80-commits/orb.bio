@@ -24,7 +24,7 @@ export function WeekChart({ analytics }: WeekChartProps) {
               className="flex-1 flex flex-col items-center justify-end gap-1 h-full"
               title={`${d.label} : ${d.count} clic(s)`}
             >
-              <span className="text-[9px] font-mono text-cyan-200/80">{d.count > 0 ? d.count : ''}</span>
+              <span className="text-[10px] font-mono text-cyan-200/80">{d.count > 0 ? d.count : ''}</span>
               <div className="w-full flex-1 flex items-end">
                 <div
                   style={{ height: `${hPct}%` }}
@@ -35,7 +35,7 @@ export function WeekChart({ analytics }: WeekChartProps) {
                   }`}
                 />
               </div>
-              <span className="text-[9px] text-slate-400 font-semibold">{d.label}</span>
+              <span className="text-[10px] text-slate-400 font-semibold">{d.label}</span>
             </div>
           );
         })}

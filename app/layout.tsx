@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Chakra_Petch, Geist_Mono } from "next/font/google";
 import { ExpandedText } from "./components/ui/ExpandedText";
 import { HtmlLang } from "./components/ui/HtmlLang";
@@ -28,6 +28,10 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
     title: "ORB",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#020617",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -17,7 +17,7 @@ export function AccountSummary({ pageSlug, auth, access }: AccountSummaryProps) 
       <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/35 p-3 text-xs space-y-1">
         <div className="text-emerald-300 font-bold">✓ Connecté (1 page max / compte)</div>
         <div className="text-slate-200 truncate">{authUser?.email}</div>
-        <div className="text-[11px] text-cyan-200/75">
+        <div className="text-xs text-cyan-200/75">
           {isPageOwner ? (
             <>
               Page synchronisée : <span className="font-mono text-cyan-300">/{pageSlug}</span>

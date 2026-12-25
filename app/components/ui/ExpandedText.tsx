@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useUi } from '../../lib/i18n/useUi';
+import { Dialog } from './Dialog';
 
 /** Affiche en entier un texte tronqué (...) quand on clique dessus. */
 export function ExpandedText() {
@@ -27,23 +28,20 @@ export function ExpandedText() {
   if (!expandedText) return null;
 
   return (
-    <div
-      onClick={() => setExpandedText(null)}
-      className="fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+    <Dialog
+      label={expandedText}
+      onClose={() => setExpandedText(null)}
+      overlayClassName="z-[80] bg-slate-950/60 backdrop-blur-sm"
+      className="max-w-sm rounded-2xl bg-slate-950/95 border border-cyan-400/50 p-4 shadow-[0_0_40px_rgba(34,211,238,0.22)] space-y-3"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl bg-slate-950/95 border border-cyan-400/50 p-4 shadow-[0_0_40px_rgba(34,211,238,0.22)] space-y-3"
+      <p className="text-sm text-white leading-relaxed break-words">{expandedText}</p>
+      <button
+        type="button"
+        onClick={() => setExpandedText(null)}
+        className="w-full py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-100 text-xs font-bold cursor-pointer"
       >
-        <p className="text-sm text-white leading-relaxed break-words">{expandedText}</p>
-        <button
-          type="button"
-          onClick={() => setExpandedText(null)}
-          className="w-full py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-100 text-xs font-bold cursor-pointer"
-        >
-          {ui.closeX}
-        </button>
-      </div>
-    </div>
+        {ui.closeX}
+      </button>
+    </Dialog>
   );
 }

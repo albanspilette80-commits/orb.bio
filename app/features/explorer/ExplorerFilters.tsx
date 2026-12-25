@@ -29,7 +29,7 @@ export function ExplorerFilters({ page, follows, explorer }: ExplorerFiltersProp
               setConstellationDomain('all');
               setConstellationSubdomain(null);
             }}
-            className="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border border-cyan-400/60 bg-cyan-500/20 text-cyan-100 hover:bg-cyan-500/30 transition cursor-pointer flex items-center gap-1"
+            className="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border border-cyan-400/60 bg-cyan-500/20 text-cyan-100 hover:bg-cyan-500/30 transition cursor-pointer flex items-center gap-1"
             title="Revenir à tous les domaines"
           >
             <span>←</span>
@@ -38,7 +38,7 @@ export function ExplorerFilters({ page, follows, explorer }: ExplorerFiltersProp
           <button
             type="button"
             onClick={() => setConstellationSubdomain(null)}
-            className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+            className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
               constellationSubdomain === null
                 ? 'bg-white/15 text-white border-white/40'
                 : 'bg-slate-900/80 text-slate-300 border-white/10 hover:border-cyan-400/50'
@@ -63,7 +63,7 @@ export function ExplorerFilters({ page, follows, explorer }: ExplorerFiltersProp
                 key={sub.id}
                 type="button"
                 onClick={() => setConstellationSubdomain((cur) => (cur === sub.id ? null : sub.id))}
-                className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
                   active
                     ? 'bg-cyan-500/25 text-cyan-100 border-cyan-400'
                     : 'bg-slate-900/80 text-slate-300 border-white/10 hover:border-cyan-400/50'
@@ -108,7 +108,7 @@ export function ExplorerFilters({ page, follows, explorer }: ExplorerFiltersProp
                 );
                 setConstellationSubdomain(null);
               }}
-              className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+              className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
                 active
                   ? tab.id === 'following'
                     ? 'bg-emerald-500/25 text-emerald-100 border-emerald-400'

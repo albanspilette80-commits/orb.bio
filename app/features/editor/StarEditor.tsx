@@ -115,6 +115,7 @@ export function StarEditor({
             maxLength={32}
             onChange={(e) => setCreator((prev) => ({ ...prev, handle: e.target.value }))}
             placeholder="@monpseudo"
+            aria-label={ui.accountName}
             className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
           />
         </div>
@@ -131,6 +132,7 @@ export function StarEditor({
               }))
             }
             placeholder="ORB"
+            aria-label={ui.initials}
             title="Initiales dans l'étoile (4 caractères max)"
             className="w-full px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-center font-mono font-bold uppercase text-cyan-200 focus:outline-none focus:border-cyan-400"
           />
@@ -175,7 +177,7 @@ export function StarEditor({
                 onClick={() => setCreator((prev) => ({ ...prev, accentColor: col }))}
                 style={{ backgroundColor: col }}
                 aria-label={`Couleur ${col}`}
-                className={`w-4 h-4 rounded-full cursor-pointer transition ${
+                className={`w-6 h-6 rounded-full cursor-pointer transition ${
                   accentColor === col ? 'ring-2 ring-white scale-110' : 'opacity-75 hover:opacity-100'
                 }`}
               />
@@ -196,6 +198,7 @@ export function StarEditor({
           min="60"
           max="160"
           step="2"
+          aria-label="Tempo de l’étoile (BPM)"
           value={creator.bpm || 90}
           onChange={(e) => setCreator((prev) => ({ ...prev, bpm: parseInt(e.target.value, 10) }))}
           className="w-full accent-cyan-400 cursor-pointer"
@@ -220,6 +223,7 @@ export function StarEditor({
           }}
           maxLength={140}
           placeholder="Message de bienvenue dans le chat..."
+          aria-label="Message d’accueil du Chat"
           className="w-full px-2.5 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-white focus:outline-none focus:border-cyan-400"
         />
       </div>

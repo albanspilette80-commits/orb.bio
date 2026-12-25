@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { prefersReducedMotion } from '../../lib/browser';
 import { computeOrbitOffset } from '../../lib/orbits';
 import type { Planet } from '../../lib/types';
 import type { PageDataState } from '../page/usePageData';
 import type { PanelsState } from '../shell/usePanels';
 import type { WarpState } from '../space/useWarp';
+
+const noSubscription = () => () => {};
 
 interface OrbitAnimationParams {
   panels: PanelsState;
@@ -16,7 +19,9 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
   const { introStartRef } = warp;
   const { planets, isPageReady } = page;
 
-  const [isPaused, setIsPaused] = useState(false);
+  const reducedMotion = useSyncExternalStore(noSubscription, prefersReducedMotion, () => false);
+  const [pauseChoice, setPauseChoice] = useState<boolean | null>(null);
+  const isPaused = pauseChoice ?? reducedMotion;
   const [isListView, setIsListView] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
@@ -124,6 +129,7 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
       setOrbitsReady(true);
       applyPositions(0, false);
     };
+    if (isPaused) introStartRef.current = null;
     syncSize();
 
     const resizeObs =
@@ -176,7 +182,7 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
 
   return {
     isPaused,
-    setIsPaused,
+    togglePause: () => setPauseChoice(!isPaused),
     isListView,
     setIsListView,
     speedMultiplier,

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { recordPageEnergy } from '../../lib/data/pages';
+import { useUi } from '../../lib/i18n/useUi';
 import { localStore, storageKeys } from '../../lib/storage';
 import type { AuthState } from '../auth/useAuth';
 import type { PageDataState } from '../page/usePageData';
@@ -15,6 +16,7 @@ interface EnergyParams {
 }
 
 export function useEnergy({ pageSlug, triggerToast, modes, page, auth }: EnergyParams) {
+  const ui = useUi();
   const { isFromAbout } = modes;
   const { creator, setEnergyCount } = page;
   const { authUser } = auth;
@@ -39,11 +41,11 @@ export function useEnergy({ pageSlug, triggerToast, modes, page, auth }: EnergyP
 
   const handleSendForce = async (e: React.MouseEvent<HTMLButtonElement>) => {
     if (isFromAbout) {
-      triggerToast('Mode aperçu — interaction désactivée.');
+      triggerToast(ui.previewOnly);
       return;
     }
     if (hasSentEnergy || energySendingRef.current) {
-      triggerToast(`Tu as déjà envoyé de la force à ${creator.handle}.`);
+      triggerToast(ui.energyAlreadySent(creator.handle));
       return;
     }
 
@@ -54,7 +56,7 @@ export function useEnergy({ pageSlug, triggerToast, modes, page, auth }: EnergyP
       (typeof navigator !== 'undefined' && navigator.webdriver) ||
       (pageLoadedAtRef.current > 0 && Date.now() - pageLoadedAtRef.current < 1200)
     ) {
-      triggerToast('Action bloquée par la protection anti-bot.');
+      triggerToast(ui.energyBlocked);
       return;
     }
 
@@ -81,12 +83,12 @@ export function useEnergy({ pageSlug, triggerToast, modes, page, auth }: EnergyP
         if (typeof res.energyCount === 'number') {
           setEnergyCount(res.energyCount);
         }
-        triggerToast(`Tu as déjà envoyé de la force à ${creator.handle}.`);
+        triggerToast(ui.energyAlreadySent(creator.handle));
         return;
       }
 
       if (!res.ok) {
-        triggerToast('Envoi impossible — réessaie dans un instant.');
+        triggerToast(ui.energyFailed);
         return;
       }
 
@@ -97,7 +99,7 @@ export function useEnergy({ pageSlug, triggerToast, modes, page, auth }: EnergyP
       } else {
         setEnergyCount((prev) => prev + 1);
       }
-      triggerToast(`⚡ Force envoyée à ${creator.handle} !`);
+      triggerToast(ui.energySent(creator.handle));
     } finally {
       energySendingRef.current = false;
     }

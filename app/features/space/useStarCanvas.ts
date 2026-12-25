@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { prefersReducedMotion } from '../../lib/browser';
 import type { WarpState } from './useWarp';
 
 interface StarCanvasParams {
@@ -80,7 +81,8 @@ export function useStarCanvas({ warp }: StarCanvasParams) {
     window.addEventListener('resize', handleResize);
 
     let shootingStar: { x: number; y: number; vx: number; vy: number; life: number; maxLife: number } | null = null;
-    let nextShootAt = performance.now() + 5000 + Math.random() * 5000;
+    const reducedMotion = prefersReducedMotion();
+    let nextShootAt = reducedMotion ? Infinity : performance.now() + 5000 + Math.random() * 5000;
 
     const renderStars = () => {
       if (typeof document !== 'undefined' && document.hidden) {
@@ -90,7 +92,7 @@ export function useStarCanvas({ warp }: StarCanvasParams) {
       if (!document.hidden) {
         ctx.clearRect(0, 0, width, height);
         const now = performance.now();
-        const warp = warpRef.current;
+        const warp = reducedMotion ? 0 : warpRef.current;
         if (warp > 0.01) {
           warpRef.current = warp * 0.89;
         } else {

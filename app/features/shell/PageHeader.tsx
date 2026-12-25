@@ -39,7 +39,7 @@ export function PageHeader({ pageSlug, modes, panels, tours, page, auth, access,
   const { hasValidAvatar, normalizedAvatarUrl, setAvatarError } = avatar;
   const { handleToggleFollow, isFollowingCurrent } = follows;
   const { setShowConstellationModal } = explorer;
-  const { setIsListView, isListView, setIsPaused, isPaused } = orbit;
+  const { setIsListView, isListView, togglePause, isPaused } = orbit;
 
   return (
     <header className="relative z-30 w-full px-3 sm:px-6 pt-3">
@@ -60,9 +60,7 @@ export function PageHeader({ pageSlug, modes, panels, tours, page, auth, access,
               />
             </span>
             <span
-              className={`${
-                pageSlug !== 'home' ? 'hidden sm:inline' : 'inline'
-              } font-black tracking-[0.14em] text-xs sm:text-sm bg-clip-text text-transparent bg-linear-to-r from-white via-cyan-200 to-blue-400`}
+              className="hidden sm:inline font-black tracking-[0.14em] text-sm bg-clip-text text-transparent bg-linear-to-r from-white via-cyan-200 to-blue-400"
             >
               ORB
             </span>
@@ -74,8 +72,8 @@ export function PageHeader({ pageSlug, modes, panels, tours, page, auth, access,
           <button
             type="button"
             onClick={() => setShowCreatorModal(true)}
-            title="Ouvrir la fiche de l’étoile"
-            className={`inline-flex items-center gap-1.5 pl-1 pr-2 sm:pr-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold min-w-0 max-w-full sm:max-w-[210px] border transition cursor-pointer hover:brightness-110 active:scale-95 ${
+            title={ui.openProfile}
+            className={`inline-flex items-center gap-1.5 pl-1 pr-2 sm:pr-2.5 py-0.5 rounded-full text-xs font-semibold min-w-0 max-w-full sm:max-w-[210px] border transition cursor-pointer hover:brightness-110 active:scale-95 ${
               proTourStep === 0
                 ? 'bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold border-white ring-2 ring-amber-300 shadow-[0_0_24px_#f59e0b] scale-105'
                 : hasProAccess
@@ -157,13 +155,9 @@ export function PageHeader({ pageSlug, modes, panels, tours, page, auth, access,
                   ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/60 shadow-[0_0_12px_rgba(16,185,129,0.28)]'
                   : 'bg-slate-900/80 text-cyan-200 border-cyan-500/35 hover:border-emerald-400/60 hover:text-emerald-200'
               }`}
-              title={
-                isFollowingCurrent
-                  ? 'Tu gravites autour de ce créateur (cliquer pour quitter)'
-                  : 'Graviter autour de ce créateur pour le retrouver dans ta recherche'
-              }
+              title={isFollowingCurrent ? ui.unfollowHint : ui.followHint}
             >
-              {isFollowingCurrent ? '✦ ✓' : '+ Graviter'}
+              {isFollowingCurrent ? '✦ ✓' : ui.follow}
             </button>
           )}
 
@@ -171,8 +165,8 @@ export function PageHeader({ pageSlug, modes, panels, tours, page, auth, access,
             <Link
               href={userOwnedSlug === 'home' ? '/' : `/${userOwnedSlug}`}
               prefetch={true}
-              title={`Retourner sur mon système solaire (/${userOwnedSlug})`}
-              aria-label="Retourner sur mon système solaire"
+              title={`${ui.myPage} (/${userOwnedSlug})`}
+              aria-label={ui.myPage}
               className="relative w-8 h-8 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/55 text-emerald-200 flex items-center justify-center transition shadow-[0_0_10px_rgba(16,185,129,0.28)] shrink-0"
             >
               <span
@@ -203,7 +197,7 @@ export function PageHeader({ pageSlug, modes, panels, tours, page, auth, access,
               type="button"
               onClick={() => setShowAuthModal(true)}
               className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer bg-slate-900/80 text-cyan-200/90 border-cyan-500/30 hover:border-cyan-400"
-              title="Connexion créateur"
+              title={ui.loginHint}
             >
               {ui.login}
             </button>
@@ -221,25 +215,27 @@ export function PageHeader({ pageSlug, modes, panels, tours, page, auth, access,
       >
         <button
           type="button"
-          onClick={() => setIsPaused((p) => !p)}
-          className={`flex px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer items-center justify-center ${
+          onClick={togglePause}
+          className={`flex px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer items-center justify-center ${
             isPaused
               ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400'
               : 'bg-slate-950/80 text-cyan-200/85 border-cyan-500/25 hover:border-cyan-400'
           }`}
-          title={isPaused ? 'Reprendre la rotation' : 'Mettre en pause la rotation'}
-          aria-label={isPaused ? 'Reprendre' : 'Pause'}
+          title={isPaused ? ui.resumeOrbits : ui.pauseOrbits}
+          aria-label={isPaused ? ui.resume : ui.pause}
         >
-          <span>{isPaused ? '▶' : '⏸'}</span>
+          <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
+            <path d={isPaused ? 'M7 4.5v15l12-7.5z' : 'M6.5 5h4v14h-4zM13.5 5h4v14h-4z'} />
+          </svg>
         </button>
 
         {authUser && !isFromAbout && (
         <button
           type="button"
           onClick={() => setShowConstellationModal(true)}
-          className="flex px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer items-center justify-center bg-slate-950/80 text-cyan-200/80 border-cyan-500/25 hover:border-cyan-400"
-          title="Explorer la constellation et chercher un créateur (Ctrl+K)"
-          aria-label="Rechercher dans la constellation"
+          className="flex px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer items-center justify-center bg-slate-950/80 text-cyan-200/80 border-cyan-500/25 hover:border-cyan-400"
+          title={ui.searchCreatorsHint}
+          aria-label={ui.searchCreators}
         >
           <svg
             viewBox="0 0 24 24"

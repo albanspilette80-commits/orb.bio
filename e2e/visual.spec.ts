@@ -60,7 +60,7 @@ test.describe('visitor', () => {
 
   test('chat and sign in', async ({ page }) => {
     await open(page, '/demo');
-    await page.getByRole('button', { name: 'Ouvrir le canal de discussion' }).click();
+    await page.getByRole('button', { name: /^Chat/ }).click();
     await shot(page, 'chat');
     await page.getByRole('button', { name: 'Replier le chat' }).click();
     await page.getByTitle('Connexion créateur').click();

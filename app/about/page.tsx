@@ -84,7 +84,7 @@ export default function AboutPage() {
             <div className="text-4xl sm:text-6xl font-black tracking-[0.26em] pl-[0.26em] bg-linear-to-r from-white via-cyan-200 to-blue-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(34,211,238,0.35)]">
               ORB
             </div>
-            <span className="inline-block px-3.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-[11px] font-mono uppercase tracking-widest text-cyan-200">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-xs font-mono uppercase tracking-widest text-cyan-200">
               Fini les listes de liens banales
             </span>
           </div>
@@ -112,8 +112,8 @@ export default function AboutPage() {
               Explorer la démo en direct →
             </Link>
           </div>
-          <p className="text-[11px] font-semibold text-emerald-300/90">
-            ✓ Adopté par des musiciens, artistes visuels &amp; créateurs · 100 % gratuit, sans carte bancaire · Prêt en 60 secondes
+          <p className="text-xs font-semibold text-emerald-300/90">
+            ✓ Adopté par des musiciens, artistes visuels &amp; créateurs · 100 % gratuit, sans carte bancaire
           </p>
         </section>
 
@@ -121,7 +121,7 @@ export default function AboutPage() {
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="rounded-3xl bg-slate-950/85 border border-cyan-400/35 p-5 space-y-3 shadow-[0_0_24px_rgba(34,211,238,0.08)]">
             <div className="space-y-1">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-cyan-300">
+              <div className="text-xs font-mono uppercase tracking-wider text-cyan-300">
                 01 · Identité
               </div>
               <h2 className="text-base font-extrabold text-white">Un univers à ton image</h2>
@@ -148,7 +148,7 @@ export default function AboutPage() {
 
           <div className="rounded-3xl bg-slate-950/85 border border-amber-400/35 p-5 space-y-3 shadow-[0_0_24px_rgba(245,158,11,0.08)]">
             <div className="space-y-1">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-amber-300">
+              <div className="text-xs font-mono uppercase tracking-wider text-amber-300">
                 02 · Outils Pro
               </div>
               <h2 className="text-base font-extrabold text-white">Pensé pour convertir</h2>
@@ -175,7 +175,7 @@ export default function AboutPage() {
 
           <div className="rounded-3xl bg-slate-950/85 border border-purple-400/35 p-5 space-y-3 shadow-[0_0_24px_rgba(168,85,247,0.08)]">
             <div className="space-y-1">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-purple-300">
+              <div className="text-xs font-mono uppercase tracking-wider text-purple-300">
                 03 · Analytics
               </div>
               <h2 className="text-base font-extrabold text-white">Pilote ton audience</h2>
@@ -226,7 +226,7 @@ export default function AboutPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-bold text-white truncate">{c.name}</div>
-                  <div className="text-[11px] text-slate-300 truncate">{c.role}</div>
+                  <div className="text-xs text-slate-300 truncate">{c.role}</div>
                 </div>
                 <span className="text-cyan-300 text-xs">↗</span>
               </Link>
@@ -255,7 +255,7 @@ export default function AboutPage() {
             >
               Commencer gratuitement
             </Link>
-            <p className="text-[10px] text-center text-emerald-300/85 font-semibold">
+            <p className="text-xs text-center text-emerald-300/85 font-semibold">
               Aucune carte de paiement requise
             </p>
           </div>
@@ -267,11 +267,11 @@ export default function AboutPage() {
                 <div className="text-3xl font-black text-white mt-1">
                   6 € <span className="text-xs font-normal text-slate-300">/ mois</span>
                 </div>
-                <div className="text-[11px] font-semibold text-amber-200/90 mt-0.5">
+                <div className="text-xs font-semibold text-amber-200/90 mt-0.5">
                   ou <strong className="text-white">49 € / an</strong> (2 mois offerts · -32 %)
                 </div>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-[10px] font-bold text-amber-200">
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-xs font-bold text-amber-200">
                 1 mois offert
               </span>
             </div>
@@ -287,7 +287,7 @@ export default function AboutPage() {
         </section>
 
         {/* FOOTER */}
-        <footer className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <footer className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
           <span>© ORB — Ton univers créatif en orbite</span>
           <div className="flex flex-wrap items-center gap-3">
             <a

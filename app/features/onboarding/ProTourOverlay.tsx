@@ -63,13 +63,13 @@ export function ProTourOverlay({
           >
             <div className="pointer-events-auto w-full max-w-md rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-amber-400/65 p-4 sm:p-5 shadow-[0_0_45px_rgba(245,158,11,0.3)] space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-mono uppercase tracking-wider text-amber-200 font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-xs font-mono uppercase tracking-wider text-amber-200 font-bold">
                   {cur.badge}
                 </span>
                 <button
                   type="button"
                   onClick={() => setProTourStep(null)}
-                  className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                  className="text-xs text-slate-400 hover:text-white cursor-pointer"
                 >
                   {ui.closeX}
                 </button>

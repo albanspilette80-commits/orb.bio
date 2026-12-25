@@ -99,8 +99,6 @@ export function StatsDrawer({
         {/* BILAN HEBDOMADAIRE MOTIVANT */}
         <WeeklyReport modes={modes} page={page} pro={pro} crew={crew} analytics={analytics} />
 
-        {/* 4 KPI CARDS */}
-
         <KeyFigures page={page} analytics={analytics} />
 
         {hasProAccess ? (

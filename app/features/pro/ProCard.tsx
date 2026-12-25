@@ -12,7 +12,7 @@ export function ProCard({ pro }: ProCardProps) {
       <div className="min-w-0 space-y-0.5">
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-xs font-black tracking-wide text-amber-200">ORB PRO</span>
-          <span className="px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-[9px] font-black text-amber-100">
+          <span className="px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-[10px] font-black text-amber-100">
             2 mois offerts
           </span>
         </div>

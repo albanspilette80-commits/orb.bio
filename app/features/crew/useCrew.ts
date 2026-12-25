@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { downloadFile } from '../../lib/browser';
 import { joinCreatorMission } from '../../lib/data/mission';
+import { useUi } from '../../lib/i18n/useUi';
 import { buildCrewCsv } from '../../lib/reports';
 import type { PageAccessState } from '../auth/usePageAccess';
 import type { PageDataState } from '../page/usePageData';
@@ -16,6 +17,7 @@ interface CrewParams {
 }
 
 export function useCrew({ pageSlug, triggerToast, modes, page, access }: CrewParams) {
+  const ui = useUi();
   const { isFromAbout } = modes;
   const { creator } = page;
   const { isPageOwner } = access;
@@ -32,7 +34,7 @@ export function useCrew({ pageSlug, triggerToast, modes, page, access }: CrewPar
     if (isPageOwner || isFromAbout) return;
     const clean = missionEmail.trim();
     if (!clean || !clean.includes('@')) {
-      triggerToast('Entre une adresse email valide');
+      triggerToast(ui.invalidEmail);
       return;
     }
     setMissionLoading(true);
@@ -41,9 +43,9 @@ export function useCrew({ pageSlug, triggerToast, modes, page, access }: CrewPar
       if (res.ok) {
         setMissionJoined(true);
         setMissionEmail('');
-        triggerToast(`Bienvenue dans l’équipage de ${creator.handle} !`);
+        triggerToast(ui.crewWelcome(creator.handle));
       } else {
-        triggerToast(res.error || 'Inscription impossible');
+        triggerToast(res.error || ui.crewFailed);
       }
     } finally {
       setMissionLoading(false);

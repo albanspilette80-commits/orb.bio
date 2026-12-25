@@ -26,7 +26,7 @@ export function PlanetGalleryEditor({ planet, idx, triggerToast, page, auth }: P
           {ui.swipeableGallery} ({(planet.galleryImages || []).length}/10)
         </span>
         {(planet.galleryImages || []).length < 10 && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {authUser && (
               <label className="text-[10px] font-bold text-emerald-300 hover:underline cursor-pointer">
                 + Importer

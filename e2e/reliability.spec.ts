@@ -60,7 +60,7 @@ test('nothing is saved over a page that failed to load', async ({ page }) => {
 test('quick chat replies are sent to other visitors', async ({ page }) => {
   const messages = recordWrites(page, 'orb_chat_messages');
   await open(page, '/demo');
-  await page.getByRole('button', { name: 'Ouvrir le canal de discussion' }).click();
+  await page.getByRole('button', { name: /^Chat/ }).click();
   await page.getByRole('button', { name: '🤝 Collab ?' }).click();
   await expect.poll(() => messages).toMatchObject([{ author: 'Visiteur', text: '🤝 Collab ?', is_creator: false }]);
 });
@@ -68,7 +68,7 @@ test('quick chat replies are sent to other visitors', async ({ page }) => {
 test('a visitor of the home page does not chat as its creator', async ({ page }) => {
   const messages = recordWrites(page, 'orb_chat_messages');
   await open(page, '/');
-  await page.getByRole('button', { name: 'Ouvrir le canal de discussion' }).click();
+  await page.getByRole('button', { name: /^Chat/ }).click();
   await page.getByPlaceholder('Écrire un message...').fill('Bonjour');
   await page.keyboard.press('Enter');
   await expect.poll(() => messages).toMatchObject([{ author: 'Visiteur', is_creator: false }]);
@@ -94,7 +94,7 @@ test('a zoomed photo does not reopen with the next planet', async ({ page }) => 
   await open(page, '/demo');
   const openPlanet = (name: string) => page.getByRole('button', { name, exact: true }).first().dispatchEvent('click');
   await openPlanet('Streaming');
-  await page.getByTitle("Agrandir l'image").click();
+  await page.getByTitle("Agrandir l’image").click();
   await expect(page.getByText('1 / 1')).toBeVisible();
   await page.keyboard.press('Escape');
   await openPlanet('Clips');
