@@ -80,3 +80,13 @@ test('free plan stops at 4 planets', async ({ page }) => {
   await add.click();
   await expect(page.getByText('Essaie ORB PRO gratuitement pendant 1 mois')).toBeVisible();
 });
+
+test('owner downloads a story card', async ({ page }, testInfo) => {
+  await signIn(page, 'owner');
+  await open(page, '/demo');
+  await page.getByTitle('Ouvrir la fiche de l’étoile').click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: '✦ Carte Story' }).click();
+  expect((await download).suggestedFilename()).toBe('orb-bio-carte-story-demo.png');
+  await (await download).saveAs(testInfo.outputPath('story.png'));
+});
