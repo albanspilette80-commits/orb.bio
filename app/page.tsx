@@ -43,7 +43,7 @@ import {
 } from './lib/data/pages';
 import { activateProTrial, downgradeMyOrbPlan, trackCreatorLogin } from './lib/data/plan';
 import { uploadOrbMedia } from './lib/data/uploads';
-import { CREATOR, CREATORS_DB, INITIAL_PLANETS } from './lib/defaults';
+import { CREATOR, INITIAL_PLANETS } from './lib/defaults';
 import { ensureSafeUrl, resolveMediaEmbed } from './lib/media';
 import { computeOrbitOffset, harmonizeOrbits } from './lib/orbits';
 import { MAX_PLANET_LINKS, getPlanetLinks, isBoutiquePlanet } from './lib/planets';
@@ -1188,13 +1188,10 @@ export default function OrbitBioPage({
         }
         let finalSlug = newSlug;
         let slugAutoDisambiguated = false;
-        if (CREATORS_DB[finalSlug] || !(await isSlugAvailable(finalSlug))) {
+        if (!(await isSlugAvailable(finalSlug))) {
           slugAutoDisambiguated = true;
           let suffix = 2;
-          while (
-            suffix <= 99 &&
-            (CREATORS_DB[`${newSlug}-${suffix}`] || !(await isSlugAvailable(`${newSlug}-${suffix}`)))
-          ) {
+          while (suffix <= 99 && !(await isSlugAvailable(`${newSlug}-${suffix}`))) {
             suffix += 1;
           }
           finalSlug = `${newSlug}-${suffix}`;
@@ -3176,30 +3173,6 @@ export default function OrbitBioPage({
       }
       return d;
     };
-
-    Object.entries(CREATORS_DB).forEach(([slug, entry]) => {
-      const c = entry.creator;
-      const displayName = c.handle.replace(/^@/, '') || c.shortName;
-      const activePlanetsList =
-        slug.toLowerCase() === pageSlug.toLowerCase() ? planets : entry.planets;
-      const corpus = buildCorpus(`${displayName} ${c.handle} ${c.bio}`, activePlanetsList);
-      const spaceColor =
-        SPACE_THEMES[c.spaceTheme || 'cyber']?.starAccent || c.accentColor || '#38bdf8';
-      bySlug.set(slug.toLowerCase(), {
-        slug,
-        name: displayName,
-        shortName: c.shortName,
-        handle: c.handle,
-        bio: c.bio,
-        accent: c.accentColor || '#38bdf8',
-        spaceColor,
-        avatarUrl: c.avatarUrl,
-        isSatellite: satSlugs.has(slug.toLowerCase()),
-        isCurrent: slug.toLowerCase() === pageSlug.toLowerCase(),
-        domains: classifyDomains(corpus),
-        searchCorpus: corpus,
-      });
-    });
 
     remoteCreators.forEach(({ slug, creator: c, planets: remotePlanets }) => {
       const key = slug.toLowerCase();

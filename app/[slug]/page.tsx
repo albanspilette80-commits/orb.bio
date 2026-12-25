@@ -4,7 +4,6 @@ import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 import OrbitBioPage from '../page';
 import { loadOrbPage } from '../lib/data/pages';
-import { CREATORS_DB } from '../lib/defaults';
 
 export function generateStaticParams() {
   return [{ slug: 'home' }];
@@ -23,8 +22,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const normalizedSlug = slug.toLowerCase();
-  const entry = CREATORS_DB[normalizedSlug];
-  const creator = entry?.creator ?? (await getCachedRemoteOrbPage(normalizedSlug))?.creator;
+  const creator = (await getCachedRemoteOrbPage(normalizedSlug))?.creator;
 
   if (!creator) {
     return { title: 'ORB — Univers créatif en orbite' };
@@ -62,18 +60,6 @@ async function CreatorOrbitContent({
 }) {
   const { slug } = await params;
   const normalizedSlug = slug.toLowerCase();
-  const entry = CREATORS_DB[normalizedSlug];
-
-  if (entry) {
-    return (
-      <OrbitBioPage
-        pageSlug={normalizedSlug}
-        initialCreator={entry.creator}
-        initialPlanets={entry.planets}
-      />
-    );
-  }
-
   const remote = await loadOrbPage(normalizedSlug).catch(() => null);
   if (!remote) {
     notFound();

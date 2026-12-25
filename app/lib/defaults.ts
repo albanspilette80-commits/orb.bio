@@ -92,5 +92,3 @@ export const INITIAL_PLANETS: Planet[] = [
     badgeColor: '#fbbf24',
   },
 ];
-
-export const CREATORS_DB: Record<string, { creator: CreatorProfile; planets: Planet[] }> = {};
