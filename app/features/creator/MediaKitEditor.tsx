@@ -13,7 +13,7 @@ export function MediaKitEditor({ page }: MediaKitEditorProps) {
       ...prev,
       epk: {
         pressBio: prev.epk?.pressBio || prev.bio,
-        bookingEmail: prev.epk?.bookingEmail || 'contact@orb.bio',
+        bookingEmail: prev.epk?.bookingEmail || '',
         pressPhotosUrl: prev.epk?.pressPhotosUrl || '',
         keyStats: prev.epk?.keyStats || [],
         ...patch,

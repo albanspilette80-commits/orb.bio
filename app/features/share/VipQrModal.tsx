@@ -2,15 +2,14 @@
 
 import { Dialog } from '../../components/ui/Dialog';
 import { useUi } from '../../lib/i18n/useUi';
-import { ensureSafeUrl } from '../../lib/media';
 
 export function VipQrModal({
   handle,
-  profileUrl,
+  address,
   onClose,
 }: {
   handle: string;
-  profileUrl: string;
+  address: string;
   onClose: () => void;
 }) {
   const ui = useUi();
@@ -32,16 +31,16 @@ export function VipQrModal({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`https://api.qrserver.com/v1/create-qr-code/?size=260x260&color=020617&bgcolor=ffffff&margin=4&data=${encodeURIComponent(
-            ensureSafeUrl(profileUrl)
+            `https://${address}`
           )}`}
-          alt={`${ui.qrCard} ${profileUrl}`}
+          alt={`${ui.qrCard} ${address}`}
           width={240}
           height={240}
           className="rounded-xl block"
         />
       </div>
       <div className="font-mono text-sm text-cyan-200 font-semibold">
-        {profileUrl}
+        {address}
       </div>
       <button
         type="button"

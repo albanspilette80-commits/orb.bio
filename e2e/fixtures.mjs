@@ -55,7 +55,7 @@ const demoPlanets = [
 const page = (slug, ownerId, plan, creator, planets, patch = {}) => ({
   slug,
   owner_id: ownerId,
-  creator: { shortName: slug.slice(0, 3).toUpperCase(), handle: `@${slug}`, bio: `Bio de ${slug}`, profileUrl: `orb.bio/${slug}`, ...creator },
+  creator: { shortName: slug.slice(0, 3).toUpperCase(), handle: `@${slug}`, bio: `Bio de ${slug}`, ...creator },
   planets,
   energy_count: 12,
   page_views: 340,
@@ -78,7 +78,7 @@ export const PAGES = [
     epk: { pressBio: 'Bio presse', keyStats: ['1M streams'], bookingEmail: 'booking@example.test' },
     satellites: [{ id: 's1', label: '@libre', shortName: 'LIB', slug: 'libre', color: '#38bdf8' }],
   }, demoPlanets),
-  page('libre', FAN_ID, 'free', { bio: 'Beatmaker et DJ', profileUrl: 'https://orb.bio/libre' }, demoPlanets.slice(0, 2)),
+  page('libre', FAN_ID, 'free', { bio: 'Beatmaker et DJ' }, demoPlanets.slice(0, 2)),
 ];
 
 export const PLANET_CLICKS = { demo: { streaming: 40, clips: 25, secret: 10, booking: 5, merch: 20 } };

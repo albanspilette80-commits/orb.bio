@@ -223,7 +223,7 @@ export function PlanetEditor({ planet, idx, triggerToast, page, auth, pro, edito
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-amber-200">🔒 Outils avancés ORB PRO</span>
             <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">
-              2 mois offerts
+              Presque 4 mois offerts
             </span>
           </div>
           <p className="text-[10px] text-slate-300 leading-snug">

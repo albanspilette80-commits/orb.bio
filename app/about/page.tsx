@@ -268,7 +268,7 @@ export default function AboutPage() {
                   6 € <span className="text-xs font-normal text-slate-300">/ mois</span>
                 </div>
                 <div className="text-xs font-semibold text-amber-200/90 mt-0.5">
-                  ou <strong className="text-white">49 € / an</strong> (2 mois offerts · -32 %)
+                  ou <strong className="text-white">49 € / an</strong> (presque 4 mois offerts · -32 %)
                 </div>
               </div>
               <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-xs font-bold text-amber-200">

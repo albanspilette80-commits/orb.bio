@@ -15,7 +15,7 @@ interface WelcomeNoteProps {
 export function WelcomeNote({ pageSlug, tours, auth, notes, look }: WelcomeNoteProps) {
   const ui = useUi();
   const { dismissedHomeWelcome, onboardingStep, setDismissedHomeWelcome } = tours;
-  const { authChecked, authUser, showAuthModal, setShowAuthModal } = auth;
+  const { authChecked, authUser, showAuthModal, openSignup } = auth;
   const { activeNote, notesList, notePhase } = notes;
   const { accentColor } = look;
 
@@ -59,10 +59,10 @@ export function WelcomeNote({ pageSlug, tours, auth, notes, look }: WelcomeNoteP
             </div>
             <button
               type="button"
-              onClick={() => setShowAuthModal(true)}
+              onClick={openSignup}
               className="px-2.5 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-xs whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
             >
-              {ui.signIn}
+              {ui.createMyOrb}
             </button>
             <button
               type="button"

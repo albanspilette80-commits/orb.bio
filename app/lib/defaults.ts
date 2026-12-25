@@ -1,10 +1,10 @@
+import { SITE_URL } from './site';
 import type { CreatorProfile, Planet } from './types';
 
 export const CREATOR: CreatorProfile = {
   shortName: 'ORB',
   handle: 'ORB',
   bio: 'Ton univers créatif en orbite — musique, visuels & boutique',
-  profileUrl: 'orb.bio',
   audioTitle: '',
   audioPreviewUrl: '',
   dailyNote: '',
@@ -83,7 +83,7 @@ export const INITIAL_PLANETS: Planet[] = [
     angle: 5.2,
     speed: 0.0016,
     theme: 'amber',
-    url: 'https://orb.bio',
+    url: SITE_URL,
     ctaText: 'Accéder à la boutique',
     clicks: 0,
     active: true,

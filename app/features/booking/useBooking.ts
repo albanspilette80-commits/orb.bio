@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { openInNewTab } from '../../lib/browser';
 import { deleteRemoteBooking, loadRemoteBookings, postRemoteBooking } from '../../lib/data/bookings';
 import { useUi } from '../../lib/i18n/useUi';
+import { pageAddress } from '../../lib/site';
 import { localStore, storageKeys } from '../../lib/storage';
 import type { BookingChannel, BookingRequest, Planet } from '../../lib/types';
 import type { AuthState } from '../auth/useAuth';
@@ -77,7 +78,7 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
     // Envoi automatique vers le canal configuré par l'administrateur (Email, Instagram DM, WhatsApp, ou lien)
     const channel: BookingChannel = creator.bookingChannel || 'email';
     const rawTarget = (creator.bookingTarget || creator.epk?.bookingEmail || '').trim();
-    const formattedBody = `[${bookingType} • ${planet.label}]\nDe : ${sender}\nMessage : ${msg}\n— Envoyé via ${creator.profileUrl}`;
+    const formattedBody = `[${bookingType} • ${planet.label}]\nDe : ${sender}\nMessage : ${msg}\n— Envoyé via ${pageAddress(pageSlug)}`;
 
     if (rawTarget) {
       if (channel === 'email') {

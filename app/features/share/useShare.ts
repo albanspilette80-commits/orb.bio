@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { copyToClipboard, downloadFile } from '../../lib/browser';
 import { buildVCard } from '../../lib/contact';
 import { useUi } from '../../lib/i18n/useUi';
+import { pageAddress } from '../../lib/site';
 import { drawStoryCard } from '../../lib/storyCard';
 import type { PageDataState } from '../page/usePageData';
 import type { ShowToast } from '../shell/useToast';
@@ -22,6 +23,7 @@ export function useShare({ pageSlug, accentColor, triggerToast, page, planetView
 
   const [storyCardBusy, setStoryCardBusy] = useState(false);
   const [storyCardMsg, setStoryCardMsg] = useState<string | null>(null);
+  const pageUrl = `https://${pageAddress(pageSlug)}`;
 
   const handleDownloadVCard = () => {
     const { fileName, fullName, content } = buildVCard(creator, pageSlug);
@@ -30,13 +32,12 @@ export function useShare({ pageSlug, accentColor, triggerToast, page, planetView
   };
 
   const handleShareProfile = async () => {
-    const shareUrl = getCleanPublicUrl();
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
           title: `${creator.handle} — ORB`,
           text: creator.bio,
-          url: shareUrl,
+          url: pageUrl,
         });
         return;
       } catch {
@@ -46,19 +47,9 @@ export function useShare({ pageSlug, accentColor, triggerToast, page, planetView
     handleCopyUrl();
   };
 
-  const getCleanPublicUrl = () => {
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('admin');
-      return url.toString();
-    }
-    return `https://${creator.profileUrl}`;
-  };
-
   const handleCopyUrl = () => {
-    const cleanUrl = getCleanPublicUrl();
-    copyToClipboard(cleanUrl);
-    triggerToast(ui.linkCopied(cleanUrl.replace(/^https?:\/\//, '')));
+    copyToClipboard(pageUrl);
+    triggerToast(ui.linkCopied(pageAddress(pageSlug)));
   };
 
   const handleExportStoryCard = async () => {
@@ -66,7 +57,7 @@ export function useShare({ pageSlug, accentColor, triggerToast, page, planetView
     setStoryCardBusy(true);
     setStoryCardMsg(null);
     try {
-      const urlText = `orb.bio/${pageSlug === 'home' ? '' : pageSlug}`;
+      const urlText = pageAddress(pageSlug);
       const canvas = drawStoryCard({ creator, planets: activePlanets, accentColor, urlText });
       const fileName = `orb-bio-carte-story-${pageSlug}.png`;
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));

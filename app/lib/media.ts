@@ -1,6 +1,8 @@
+import { SITE_URL } from './site';
+
 export function ensureSafeUrl(rawUrl: string): string {
   const trimmed = (rawUrl || '').trim();
-  if (!trimmed) return 'https://orb.bio';
+  if (!trimmed) return SITE_URL;
   if (/^(https?:|mailto:|tel:)/i.test(trimmed)) return trimmed;
   return `https://${trimmed}`;
 }

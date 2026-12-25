@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test';
-import { expect, open, signIn, supabaseUrl, test } from './helpers';
+import { expect, open, patchDemoPage, signIn, supabaseUrl, test } from './helpers';
 
 const waitForSave = (page: Page) =>
   page.waitForRequest((req) => req.url().startsWith(supabaseUrl('orb_pages?slug=eq.demo')) && req.method() === 'PATCH');
@@ -178,7 +178,7 @@ test('the QR card opens the page of an account created by sign-up', async ({ pag
   await page.getByTitle('Ouvrir la fiche de l’étoile').click();
   await page.getByRole('button', { name: 'Code QR' }).click();
   const qrCode = new URL((await page.getByAltText(/^Carte QR/).getAttribute('src'))!);
-  expect(qrCode.searchParams.get('data')).toBe('https://orb.bio/libre');
+  expect(qrCode.searchParams.get('data')).toBe('https://orb-bio.vercel.app/libre');
 });
 
 test('a planet link opens a new tab and leaves the page open', async ({ page }) => {
@@ -235,4 +235,25 @@ test('the PRO trial link of /about reaches the creator’s own page', async ({ p
   await open(page, '/me?start_trial=1');
   await page.waitForURL('**/libre**');
   await expect(page.getByText('Essaie ORB PRO gratuitement pendant 1 mois')).toBeVisible();
+});
+
+test('PRO tools stay a week after the trial, then sleep for visitors', async ({ page }) => {
+  const endTrial = (trial_ends_at: string) =>
+    patchDemoPage(page, (row) => Object.assign(row, { plan: 'free', trial_ends_at }));
+  await endTrial('2026-06-12T12:00:00.000Z');
+  await open(page, '/demo');
+  await expect(page.getByRole('button', { name: 'Boutique', exact: true }).first()).toBeAttached();
+  await endTrial('2026-06-01T12:00:00.000Z');
+  await open(page, '/demo');
+  await expect(page.getByRole('button', { name: 'Clips', exact: true }).first()).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Planète secrète', exact: true })).toHaveCount(0);
+});
+
+test('a paying creator manages the subscription at Stripe', async ({ page }) => {
+  await signIn(page, 'owner');
+  await page.route('**/api/stripe/portal', (route) => route.fulfill({ json: { url: '/about?portal=1' } }));
+  await open(page, '/demo');
+  await page.getByTitle('Ouvrir la fiche de l’étoile').click();
+  await page.getByRole('button', { name: 'Gérer ou résilier mon abonnement' }).click();
+  await page.waitForURL('**/about?portal=1');
 });

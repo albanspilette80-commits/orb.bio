@@ -1,33 +1,41 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import { deleteMyOrbAccount } from '../../lib/data/account';
 import { supabase } from '../../lib/data/client';
-import { createOrbPage, getUserOwnedSlug, isSlugAvailable } from '../../lib/data/pages';
+import { createOrbPage, findFreeSlug, getUserOwnedSlug } from '../../lib/data/pages';
+import { activateProTrial } from '../../lib/data/plan';
 import { CREATOR, INITIAL_PLANETS } from '../../lib/defaults';
-import { slugify } from '../../lib/slug';
-import { localStore, sessionStore, storageKeys } from '../../lib/storage';
+import { pageAddress } from '../../lib/site';
+import { slugify, toInitials } from '../../lib/slug';
+import { localStore, storageKeys } from '../../lib/storage';
 import type { CreatorProfile, Planet } from '../../lib/types';
-import type { ToursState } from '../onboarding/useTours';
-import type { PageDataState } from '../page/usePageData';
+import { type PageDataState, pageContent } from '../page/usePageData';
 import type { PanelsState } from '../shell/usePanels';
 import type { ShowToast } from '../shell/useToast';
 import type { WarpState } from '../space/useWarp';
+
+/** Page préparée par un visiteur dans la démo, reprise à son inscription. */
+interface DemoDraft {
+  planets: Planet[];
+  visuals: Partial<CreatorProfile>;
+}
+
+/** `name` : compte Google encore sans page, à qui il ne manque qu'un nom. */
+type AuthMode = 'login' | 'signup' | 'name' | 'forgot' | 'reset' | 'verify-email';
 
 interface AuthParams {
   pageSlug: string;
   triggerToast: ShowToast;
   panels: PanelsState;
   warp: WarpState;
-  tours: ToursState;
   page: PageDataState;
 }
 
-export function useAuth({ pageSlug, triggerToast, panels, warp, tours, page }: AuthParams) {
+export function useAuth({ pageSlug, triggerToast, panels, warp, page }: AuthParams) {
   const { setDrawerMode, setShowCreatorModal } = panels;
   const { setIsWarping } = warp;
-  const { setOnboardingStep } = tours;
-  const { setIsPageReady } = page;
+  const { creator, planets, savedContentRef, setIsPageReady } = page;
 
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -35,10 +43,8 @@ export function useAuth({ pageSlug, triggerToast, panels, warp, tours, page }: A
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
-  const [authPasswordConfirm, setAuthPasswordConfirm] = useState('');
   const [authAccountName, setAuthAccountName] = useState('');
-  const [authInitials, setAuthInitials] = useState('');
-  const [authMode, setAuthMode] = useState<'login' | 'signup' | 'forgot' | 'reset' | 'verify-email'>('login');
+  const [authMode, setAuthMode] = useState<AuthMode>('login');
   const [emailJustConfirmed, setEmailJustConfirmed] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const router = useRouter();
@@ -72,8 +78,45 @@ export function useAuth({ pageSlug, triggerToast, panels, warp, tours, page }: A
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  /** Reste vrai une fois la page créée : Supabase annonce plusieurs fois la même connexion. */
+  const isCreatingRef = useRef(false);
+
+  /** Met en ligne la page d'un nouveau compte, avec ce qu'il a préparé dans la démo et ses 30 jours PRO. */
+  const createMyPage = useCallback(
+    async (userId: string, accountName: string) => {
+      if (isCreatingRef.current) return;
+      isCreatingRef.current = true;
+      const slug = await findFreeSlug(accountName);
+      const draft = localStore.getJson<DemoDraft>(storageKeys.demoDraft);
+      const newCreator: CreatorProfile = {
+        ...CREATOR,
+        ...draft?.visuals,
+        shortName: toInitials(accountName),
+        handle: accountName.startsWith('@') ? accountName : `@${accountName.replace(/\s+/g, '')}`,
+        bio: `Univers créatif de ${accountName}`,
+      };
+      const res = await createOrbPage(slug, userId, newCreator, draft?.planets ?? INITIAL_PLANETS);
+      if (!res.ok) {
+        isCreatingRef.current = false;
+        triggerToast('Ta page n’a pas pu être créée — recharge pour réessayer.');
+        return;
+      }
+      localStore.remove(storageKeys.demoDraft);
+      const hasTrial = localStore.get(storageKeys.deviceTrialUsed) !== '1' && (await activateProTrial(slug)).ok;
+      if (hasTrial) localStore.set(storageKeys.deviceTrialUsed, '1');
+      setUserOwnedSlug(slug);
+      setShowAuthModal(false);
+      setAuthMode('login');
+      setIsPageReady(false);
+      triggerToast(`Ta page est en ligne : ${pageAddress(slug)}${hasTrial ? ' · 30 jours PRO offerts' : ''}`);
+      router.replace(`/${slug}?welcome=1`);
+    },
+    [router, setIsPageReady, triggerToast]
+  );
+
   useEffect(() => {
     if (!authUser) {
+      isCreatingRef.current = false;
       setUserOwnedSlug(null);
       return;
     }
@@ -86,36 +129,43 @@ export function useAuth({ pageSlug, triggerToast, panels, warp, tours, page }: A
         }
         return;
       }
-      const meta = authUser.user_metadata as
-        | { account_name?: string; initials?: string; slug?: string }
-        | undefined;
-      if (meta?.slug && meta?.account_name) {
-        const cleanInitials = (meta.initials || meta.account_name.slice(0, 3))
-          .toUpperCase()
-          .slice(0, 4);
-        const newCreator: CreatorProfile = {
-          ...CREATOR,
-          shortName: cleanInitials,
-          handle: meta.account_name.startsWith('@')
-            ? meta.account_name
-            : `@${meta.account_name.replace(/\s+/g, '')}`,
-          bio: `Univers créatif de ${meta.account_name}`,
-          profileUrl: `https://orb.bio/${meta.slug}`,
-        };
-        const res = await createOrbPage(meta.slug, authUser.id, newCreator, INITIAL_PLANETS);
-        if (res.ok) {
-          setUserOwnedSlug(meta.slug);
-          setShowAuthModal(false);
-          localStore.set(storageKeys.showOnboarding, '1');
-          if (pageSlug !== meta.slug) {
-            router.replace(`/${meta.slug}`);
-          } else {
-            setOnboardingStep(0);
-          }
-        }
+      const { account_name: accountName } = authUser.user_metadata as { account_name?: string };
+      if (accountName) {
+        await createMyPage(authUser.id, accountName);
+      } else if (authUser.app_metadata.provider === 'google') {
+        setAuthMode('name');
+        setShowAuthModal(true);
       }
     });
-  }, [authUser, pageSlug, router, emailJustConfirmed, setOnboardingStep]);
+  }, [authUser, pageSlug, router, emailJustConfirmed, createMyPage]);
+
+  /** Garde ce que le visiteur a préparé dans la démo : l'inscription peut quitter la page (Google, e-mail). */
+  const keepDemoDraft = () => {
+    if (pageSlug !== 'home' || pageContent(creator, planets) === savedContentRef.current) {
+      localStore.remove(storageKeys.demoDraft);
+      return;
+    }
+    const { spaceTheme, bpm, fontStyle, starShape, accentColor, dailyNote, rotatingNotes } = creator;
+    localStore.setJson(storageKeys.demoDraft, {
+      planets: planets.map((planet) => ({ ...planet, clicks: 0 })),
+      visuals: { spaceTheme, bpm, fontStyle, starShape, accentColor, dailyNote, rotatingNotes },
+    } satisfies DemoDraft);
+  };
+
+  const openSignup = useCallback(() => {
+    setAuthMode('signup');
+    setShowAuthModal(true);
+  }, []);
+
+  const handleGoogleSignIn = async () => {
+    if (!supabase) return;
+    keepDemoDraft();
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/me` },
+    });
+    if (error) triggerToast(error.message);
+  };
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -172,6 +222,19 @@ export function useAuth({ pageSlug, triggerToast, panels, warp, tours, page }: A
       return;
     }
 
+    const cleanName = authAccountName.trim();
+    if ((authMode === 'signup' || authMode === 'name') && !slugify(cleanName)) {
+      triggerToast('Ce nom ne peut pas servir d’adresse — choisis-en un autre.');
+      return;
+    }
+
+    if (authMode === 'name') {
+      setAuthLoading(true);
+      if (authUser) await createMyPage(authUser.id, cleanName);
+      setAuthLoading(false);
+      return;
+    }
+
     if (!email || password.length < 6) {
       triggerToast('Email valide et mot de passe (6+ car.) requis');
       return;
@@ -179,96 +242,21 @@ export function useAuth({ pageSlug, triggerToast, panels, warp, tours, page }: A
     setAuthLoading(true);
     try {
       if (authMode === 'signup') {
-        if (password !== authPasswordConfirm) {
-          triggerToast('Les mots de passe ne correspondent pas.');
-          return;
-        }
-        const cleanName = authAccountName.trim();
-        const cleanInitials = authInitials.trim().toUpperCase().slice(0, 4);
-        if (cleanName.length < 2) {
-          triggerToast('Choisis un nom de compte (2+ car.)');
-          return;
-        }
-        if (cleanInitials.length < 1 || cleanInitials.length > 4) {
-          triggerToast('Choisis tes initiales (1 à 4 car. max)');
-          return;
-        }
-        const newSlug = slugify(cleanName);
-        if (!newSlug) {
-          triggerToast('Nom de compte réservé ou invalide pour une URL');
-          return;
-        }
-        let finalSlug = newSlug;
-        let slugAutoDisambiguated = false;
-        if (!(await isSlugAvailable(finalSlug))) {
-          slugAutoDisambiguated = true;
-          let suffix = 2;
-          while (suffix <= 99 && !(await isSlugAvailable(`${newSlug}-${suffix}`))) {
-            suffix += 1;
-          }
-          finalSlug = `${newSlug}-${suffix}`;
-        }
-        localStore.set(storageKeys.showOnboarding, '1');
+        keepDemoDraft();
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo:
-              typeof window !== 'undefined' ? `${window.location.origin}/?confirmed=1` : undefined,
-            data: {
-              account_name: cleanName,
-              initials: cleanInitials,
-              slug: finalSlug,
-            },
+            emailRedirectTo: `${window.location.origin}/?confirmed=1`,
+            data: { account_name: cleanName },
           },
         });
         if (error) {
           triggerToast(error.message);
-        } else {
-          let activeUser = data.user;
-          let activeSession = data.session;
-          if (!activeSession) {
-            const signInRes = await supabase.auth.signInWithPassword({ email, password });
-            if (!signInRes.error && signInRes.data.session) {
-              activeUser = signInRes.data.user;
-              activeSession = signInRes.data.session;
-            }
-          }
-          if (activeUser && activeSession) {
-            const draft = sessionStore.getJson<{ planets?: Planet[]; visuals?: Partial<CreatorProfile> }>(
-              storageKeys.demoDraft
-            );
-            sessionStore.remove(storageKeys.demoDraft);
-            const draftPlanets =
-              Array.isArray(draft?.planets) && draft.planets.length > 0 ? draft.planets : INITIAL_PLANETS;
-            const newCreator: CreatorProfile = {
-              ...CREATOR,
-              ...draft?.visuals,
-              audioTitle: '',
-              audioPreviewUrl: '',
-              shortName: cleanInitials,
-              handle: cleanName.startsWith('@')
-                ? cleanName
-                : `@${cleanName.replace(/\s+/g, '')}`,
-              bio: `Univers créatif de ${cleanName}`,
-              profileUrl: `https://orb.bio/${finalSlug}`,
-            };
-            await createOrbPage(finalSlug, activeUser.id, newCreator, draftPlanets);
-            setUserOwnedSlug(finalSlug);
-            triggerToast(
-              slugAutoDisambiguated
-                ? `Nom « ${cleanName} » accepté ! Pour éviter tout malentendu, ton lien unique est /${finalSlug}.`
-                : `Bienvenue ${cleanName} ! Ton système solaire est prêt.`
-            );
-            setShowAuthModal(false);
-            setAuthPasswordConfirm('');
-            setIsPageReady(false);
-            router.replace(`/${finalSlug}?welcome=1`);
-          } else {
-            triggerToast('Compte créé ! Connecte-toi pour ouvrir ton univers.');
-            setAuthPasswordConfirm('');
-            setAuthMode('login');
-          }
+        } else if (!data.session) {
+          // Sans session, soit l'adresse reste à confirmer, soit le compte est déjà utilisable
+          const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+          if (signInError) setAuthMode('verify-email');
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -335,17 +323,15 @@ export function useAuth({ pageSlug, triggerToast, panels, warp, tours, page }: A
     setAuthEmail,
     authPassword,
     setAuthPassword,
-    authPasswordConfirm,
-    setAuthPasswordConfirm,
     authAccountName,
     setAuthAccountName,
-    authInitials,
-    setAuthInitials,
     authMode,
     setAuthMode,
     emailJustConfirmed,
     setEmailJustConfirmed,
     authLoading,
+    openSignup,
+    handleGoogleSignIn,
     handleAuthSubmit,
     handleSignOut,
     handleDeleteAccount,

@@ -33,7 +33,7 @@ export function PageHeader({ pageSlug, modes, panels, tours, page, auth, access,
   const ui = useUi();
   const { proTourStep, onboardingStep } = tours;
   const { creator } = page;
-  const { authChecked, authUser, userOwnedSlug, setShowAuthModal } = auth;
+  const { authChecked, authUser, userOwnedSlug, setShowAuthModal, openSignup } = auth;
   const { canEdit, canViewStats, isPageOwner } = access;
   const { hasProAccess } = pro;
   const { hasValidAvatar, normalizedAvatarUrl, setAvatarError } = avatar;
@@ -190,6 +190,16 @@ export function PageHeader({ pageSlug, modes, panels, tours, page, auth, access,
                 <path d="M5.5 9.5V20h13V9.5" />
               </svg>
             </Link>
+          )}
+
+          {pageSlug === 'home' && authChecked && !authUser && (
+            <button
+              type="button"
+              onClick={openSignup}
+              className="hidden sm:inline-flex px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 hover:brightness-110"
+            >
+              {ui.createMyOrb}
+            </button>
           )}
 
           {authChecked && !authUser && (

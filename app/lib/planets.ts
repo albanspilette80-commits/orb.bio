@@ -1,4 +1,5 @@
 import { MAX_ORBIT_EMOJIS } from './options';
+import { SITE_URL } from './site';
 import type { Planet, PlanetLink } from './types';
 
 export const MAX_PLANET_LINKS = 6;
@@ -21,7 +22,7 @@ export function getPlanetLinks(planet: Planet): PlanetLink[] {
     {
       id: `${planet.id}-main`,
       label: planet.ctaText || 'Ouvrir le lien',
-      url: planet.url || 'https://orb.bio',
+      url: planet.url || SITE_URL,
     },
   ];
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useLang } from '../../lib/i18n/useUi';
+import { pageAddress } from '../../lib/site';
 
 export function OnboardingTour({
   step,
@@ -76,7 +77,7 @@ export function OnboardingTour({
           pos: 'bottom',
           badge: 'Step 9 / 9 · Ready for liftoff',
           title: 'Share & install the ORB app!',
-          body: `Copy orb.bio/${pageSlug} into your bio and export your Story Card from your Star. Install the ORB app shortcut from your Star to jump straight back to your system in 1 tap.`,
+          body: `Copy ${pageAddress(pageSlug)} into your bio and export your Story Card from your Star. Install the ORB app shortcut from your Star to jump straight back to your system in 1 tap.`,
         },
       ]
     : [
@@ -138,7 +139,7 @@ export function OnboardingTour({
       pos: 'bottom',
       badge: 'Étape 9 / 9 · Prêt au décollage',
       title: 'Partage & installe l’appli ORB !',
-      body: `Copie orb.bio/${pageSlug} dans ta bio et exporte ta Carte Story depuis ton Étoile pour tous tes réseaux. Pour revenir sur ton compte en 1 clic sans passer par Insta, installe l’appli depuis ton Étoile (iPhone : Safari → Partager □↑ → Sur l’écran d’accueil ; Android : Chrome → ⋮ → Installer l’application).`,
+      body: `Copie ${pageAddress(pageSlug)} dans ta bio et exporte ta Carte Story depuis ton Étoile pour tous tes réseaux. Pour revenir sur ton compte en 1 clic sans passer par Insta, installe l’appli depuis ton Étoile (iPhone : Safari → Partager □↑ → Sur l’écran d’accueil ; Android : Chrome → ⋮ → Installer l’application).`,
     },
   ];
   const current = steps[step] || steps[0];

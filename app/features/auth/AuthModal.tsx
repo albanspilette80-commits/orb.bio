@@ -17,13 +17,15 @@ export function AuthModal({ pageSlug, auth, access }: AuthModalProps) {
       ? 'Nouveau mot de passe'
       : authMode === 'verify-email'
         ? 'Confirme ton adresse email'
+        : authMode === 'name'
+          ? 'Choisis le nom de ta page'
         : authUser
           ? 'Mon Compte Créateur'
           : authMode === 'login'
             ? 'Connexion Créateur'
             : authMode === 'forgot'
               ? 'Mot de passe oublié'
-              : 'Créer un Compte';
+              : 'Créer mon ORB';
 
   return (
     <Dialog
@@ -63,7 +65,7 @@ export function AuthModal({ pageSlug, auth, access }: AuthModalProps) {
             J’ai confirmé mon email → Me connecter
           </button>
         </div>
-      ) : authUser && authMode !== 'reset' ? (
+      ) : authUser && authMode !== 'reset' && authMode !== 'name' ? (
         <AccountSummary pageSlug={pageSlug} auth={auth} access={access} />
       ) : (
         <AuthForm auth={auth} />

@@ -19,7 +19,7 @@ export function EditorHeader({ pageSlug, triggerToast, modes, panels, page, auth
   const { setDrawerMode } = panels;
   const ui = useUi();
   const { saveStatus } = page;
-  const { authUser, setShowAuthModal } = auth;
+  const { authUser, openSignup } = auth;
 
   return (
     <div className="space-y-2 pb-2.5 border-b border-cyan-500/25">
@@ -41,7 +41,7 @@ export function EditorHeader({ pageSlug, triggerToast, modes, panels, page, auth
           ) : (
             <button
               type="button"
-              onClick={() => setShowAuthModal(true)}
+              onClick={openSignup}
               className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 text-[10px] font-semibold cursor-pointer shrink-0 hover:bg-cyan-500/30"
             >
               {ui.signInToSave}

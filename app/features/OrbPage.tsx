@@ -2,6 +2,7 @@
 
 import { CREATOR, INITIAL_PLANETS } from '../lib/defaults';
 import { useUi } from '../lib/i18n/useUi';
+import { pageAddress } from '../lib/site';
 import type { CreatorProfile, Planet } from '../lib/types';
 import { StatsDrawer } from './analytics/StatsDrawer';
 import { useAnalytics } from './analytics/useAnalytics';
@@ -75,7 +76,7 @@ export function OrbPage({
     useStarCanvas({ warp });
   const tours = useTours();
   const page = usePageData({ pageSlug, initialCreator, initialPlanets, triggerToast });
-  const auth = useAuth({ pageSlug, triggerToast, panels, warp, tours, page });
+  const auth = useAuth({ pageSlug, triggerToast, panels, warp, page });
   const access = usePageAccess({ pageSlug, modes, page, auth });
   useAutoSave({ pageSlug, triggerToast, modes, page, auth, access });
   const clock = useClock({ pageSlug, page });
@@ -111,7 +112,7 @@ export function OrbPage({
   const look = getPageLook(creator);
   const { accentColor } = look;
 
-  const planetView = usePlanetView({ pageSlug, triggerToast, modes, panels, page, booking });
+  const planetView = usePlanetView({ pageSlug, triggerToast, modes, panels, page, booking, pro });
   const orbit = useOrbitAnimation({ panels, warp, page });
   const share = useShare({ pageSlug, accentColor, triggerToast, page, planetView });
   useEscapeKey({ panels, auth, explorer, chat });
@@ -213,7 +214,7 @@ export function OrbPage({
       {panels.showVipQrPass && (
         <VipQrModal
           handle={creator.handle}
-          profileUrl={creator.profileUrl}
+          address={pageAddress(pageSlug)}
           onClose={() => panels.setShowVipQrPass(false)}
         />
       )}

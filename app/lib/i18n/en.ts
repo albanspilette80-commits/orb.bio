@@ -63,7 +63,7 @@ export const en: typeof fr = {
   poweredBy: 'Powered by',
   welcome: '✦ Welcome to ORB',
   welcomeHint: 'Create your solar system for free.',
-  signIn: 'Sign in',
+  createMyOrb: 'Create my ORB',
   closeWelcome: 'Close the welcome message',
   previewOnly: 'Preview mode — read only.',
 

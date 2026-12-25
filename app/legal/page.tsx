@@ -57,7 +57,7 @@ export default function LegalPage() {
             Chaque créateur bénéficie gratuitement d’une page ORB (sans carte bancaire requise). L’offre <strong>ORB PRO</strong> est proposée à <strong>6 € / mois</strong> ou <strong>49 € / an</strong> (0 % de commission, sans engagement, avec 30 jours d’essai gratuit) et débloque les outils avancés (planètes illimitées, 6 liens/planète, Boutique XXL, Analytics 7 jours, export CSV, EPK, Booking, Contact .vcf, Code QR et médias).
           </p>
           <p className="text-xs text-slate-300 leading-relaxed">
-            L’abonnement peut être résilié à tout moment en 1 clic. À l’expiration de l’essai ou d’un abonnement, la page repasse automatiquement en version gratuite tout en conservant l’intégralité des données et statistiques.
+            L’abonnement peut être résilié à tout moment depuis la fiche de ton étoile (« Gérer ou résilier mon abonnement ») ; il reste actif jusqu’à la fin de la période payée. À l’expiration de l’essai ou d’un abonnement, la page repasse automatiquement en version gratuite. Les outils PRO et les planètes au-delà de la quatrième cessent alors d’être visibles par les visiteurs, au plus tôt 7 jours après la fin de l’essai. L’intégralité des données et statistiques est conservée et réapparaît en repassant en PRO.
           </p>
         </section>
 

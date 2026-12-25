@@ -111,12 +111,14 @@ export function MediaKitModal({ triggerToast, modes, panels, page, access }: Med
                 {ui.pressPhotos}
               </a>
             )}
-            <a
-              href={`mailto:${creator.epk?.bookingEmail || 'contact@orb.bio'}?subject=Booking%20${encodeURIComponent(creator.handle)}`}
-              className="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/40 text-cyan-200 font-bold text-xs text-center transition"
-            >
-              {ui.proContact}
-            </a>
+            {creator.epk?.bookingEmail && (
+              <a
+                href={`mailto:${creator.epk.bookingEmail}?subject=Booking%20${encodeURIComponent(creator.handle)}`}
+                className="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/40 text-cyan-200 font-bold text-xs text-center transition"
+              >
+                {ui.proContact}
+              </a>
+            )}
           </div>
         </>
       )}
