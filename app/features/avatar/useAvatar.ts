@@ -73,15 +73,9 @@ export function useAvatar({ triggerToast, page, auth }: AvatarParams) {
       triggerToast('Image/GIF trop lourd (max 8 Mo)');
       return;
     }
-    const uploadSeq = ++avatarUploadSeqRef.current;
-    if (avatarBlobUrlRef.current) {
-      URL.revokeObjectURL(avatarBlobUrlRef.current);
-    }
-    const objUrl = URL.createObjectURL(file);
-    avatarBlobUrlRef.current = objUrl;
-    setAvatarError(false);
-    setCreator((prev) => ({ ...prev, avatarUrl: objUrl }));
     if (authUser) {
+      // L'image actuelle reste en place tant que la nouvelle n'est pas envoyée
+      const uploadSeq = ++avatarUploadSeqRef.current;
       triggerToast('Upload image vers le cloud…');
       uploadOrbMedia(authUser.id, file, 'avatars').then((res) => {
         if (uploadSeq !== avatarUploadSeqRef.current) return;
@@ -93,7 +87,15 @@ export function useAvatar({ triggerToast, page, auth }: AvatarParams) {
           triggerToast(res.error || 'Échec de sauvegarde image (réessaie).');
         }
       });
+      return;
     }
+    if (avatarBlobUrlRef.current) {
+      URL.revokeObjectURL(avatarBlobUrlRef.current);
+    }
+    const objUrl = URL.createObjectURL(file);
+    avatarBlobUrlRef.current = objUrl;
+    setAvatarError(false);
+    setCreator((prev) => ({ ...prev, avatarUrl: objUrl }));
     triggerToast(file.type === 'image/gif' ? 'GIF animé chargé sur l’étoile !' : 'Avatar de l’étoile mis à jour !');
   };
 

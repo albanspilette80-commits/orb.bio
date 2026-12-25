@@ -59,16 +59,13 @@ export function useAudio({ triggerToast, page, auth }: AudioParams) {
       triggerToast('Fichier audio trop lourd (max 15 Mo)');
       return;
     }
-    if (audioBlobUrlRef.current) {
-      URL.revokeObjectURL(audioBlobUrlRef.current);
-    }
-    const objUrl = URL.createObjectURL(file);
-    audioBlobUrlRef.current = objUrl;
     const cleanName = file.name.replace(/\.[^/.]+$/, '');
     if (authUser) {
+      // La piste actuelle reste en place tant que la nouvelle n'est pas envoyée
       triggerToast('Upload audio vers le cloud…');
       uploadOrbMedia(authUser.id, file, 'audio').then((res) => {
         if (res.url) {
+          setIsPlayingAudio(false);
           setCreator((prev) => ({
             ...prev,
             audioPreviewUrl: `${cleanName} | ${res.url}`,
@@ -79,7 +76,13 @@ export function useAudio({ triggerToast, page, auth }: AudioParams) {
           triggerToast(res.error || 'Échec de sauvegarde audio (réessaie).');
         }
       });
+      return;
     }
+    if (audioBlobUrlRef.current) {
+      URL.revokeObjectURL(audioBlobUrlRef.current);
+    }
+    const objUrl = URL.createObjectURL(file);
+    audioBlobUrlRef.current = objUrl;
     setIsPlayingAudio(false);
     setCreator((prev) => ({
       ...prev,

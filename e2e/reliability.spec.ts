@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { OrbPageRow } from '../app/lib/data/pages';
 import { NOW, USERS } from './fixtures.mjs';
 import { expect, open, signIn, supabaseUrl, test } from './helpers';
 
@@ -9,6 +10,17 @@ function recordWrites(page: Page, path: string) {
     if (req.url().startsWith(supabaseUrl(path)) && ['POST', 'PATCH'].includes(req.method())) writes.push(req.postDataJSON());
   });
   return writes;
+}
+
+/** Modifie la page de démo renvoyée par le faux Supabase. */
+async function patchDemoPage(page: Page, patch: (row: Pick<OrbPageRow, 'creator' | 'planets'>) => void) {
+  await page.route(`${supabaseUrl('orb_pages')}*slug=eq.demo*`, async (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const response = await route.fetch();
+    const body = await response.json();
+    for (const row of [body].flat()) patch(row);
+    await route.fulfill({ response, json: body });
+  });
 }
 
 test('auto-save leaves the energy counter alone', async ({ page }) => {
@@ -73,13 +85,8 @@ test('a failed energy vote can be retried', async ({ page }) => {
 });
 
 test('a zoomed photo does not reopen with the next planet', async ({ page }) => {
-  await page.route(`${supabaseUrl('orb_pages')}*slug=eq.demo*`, async (route) => {
-    if (route.request().method() !== 'GET') return route.continue();
-    const response = await route.fetch();
-    const body = await response.json();
-    for (const row of [body].flat())
-      for (const planet of row.planets) planet.galleryImages = ['https://example.test/photo.png'];
-    await route.fulfill({ response, json: body });
+  await patchDemoPage(page, (row) => {
+    for (const planet of row.planets) planet.galleryImages = ['https://example.test/photo.png'];
   });
   await open(page, '/demo');
   const openPlanet = (name: string) => page.getByRole('button', { name, exact: true }).first().dispatchEvent('click');
@@ -126,4 +133,20 @@ test('signing up keeps the page customised in the demo', async ({ page }) => {
   await page.waitForLoadState('networkidle');
   expect(stored).toMatchObject({ slug: 'nouveau' });
   expect(stored!.planets.map((p) => p.label)).toContain('Nouveau Lien');
+});
+
+test('a failed upload keeps the previous image and track', async ({ page }) => {
+  await signIn(page, 'owner');
+  const media = { avatarUrl: 'https://example.test/avatar.png', audioPreviewUrl: 'Intro | https://example.test/intro.mp3' };
+  await patchDemoPage(page, (row) => Object.assign(row.creator, media));
+  const saves = recordWrites(page, 'orb_pages');
+  await open(page, '/demo');
+  await page.getByRole('button', { name: 'Éditer' }).click();
+  // Le faux Supabase refuse tout envoi de fichier
+  await page.locator('input[accept^="image"]').first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('a') });
+  await page.locator('input[accept^="audio"]').setInputFiles({ name: 'a.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('a') });
+  await page.waitForLoadState('networkidle');
+  await page.locator('input[value="@demo"]').fill('@renomme');
+  await page.clock.runFor(1000);
+  await expect.poll(() => saves.at(-1)).toMatchObject({ creator: { handle: '@renomme', ...media } });
 });
