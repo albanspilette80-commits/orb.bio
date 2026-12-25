@@ -1,19 +1,18 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
 import Link from 'next/link';
-import { detectBrowserLang, getUiStrings, type SupportedLang } from './lib/i18n';
-import { CosmicSelect } from './components/ui/CosmicSelect';
-import { VipQrModal } from './components/modals/VipQrModal';
-import { OnboardingTour } from './components/onboarding/OnboardingTour';
-import { PlanetIcon } from './components/solar/PlanetIcon';
-import { SolarCanvasView } from './components/solar/SolarCanvasView';
-import { PlanetModal } from './components/solar/PlanetModal';
-import { CreatorModals } from './components/modals/CreatorModals';
-import { EditorDrawer } from './components/drawers/EditorDrawer';
+import { useRouter } from 'next/navigation';
 import { AnalyticsDrawer } from './components/drawers/AnalyticsDrawer';
+import { EditorDrawer } from './components/drawers/EditorDrawer';
 import { AuthAndExplorerModals } from './components/modals/AuthAndExplorerModals';
+import { CreatorModals } from './components/modals/CreatorModals';
 import { ProTourOverlay } from './components/onboarding/ProTourOverlay';
+import { PlanetModal } from './components/solar/PlanetModal';
+import { SolarCanvasView } from './components/solar/SolarCanvasView';
+import { copyToClipboard, downloadFile } from './lib/browser';
+import { buildReminderIcs, buildVCard } from './lib/contact';
 import { deleteMyOrbAccount } from './lib/data/account';
 import { deleteRemoteBooking, loadRemoteBookings, postRemoteBooking } from './lib/data/bookings';
 import { deleteRemoteChatMessage, loadRemoteChatMessages, postRemoteChatMessage } from './lib/data/chat';
@@ -44,9 +43,27 @@ import {
 import { activateProTrial, downgradeMyOrbPlan, trackCreatorLogin } from './lib/data/plan';
 import { uploadOrbMedia } from './lib/data/uploads';
 import { CREATOR, INITIAL_PLANETS } from './lib/defaults';
-import { ensureSafeUrl, resolveMediaEmbed } from './lib/media';
+import { buildDemoStats } from './lib/demoStats';
+import { buildExplorerEntries, type ExplorerDomain, filterExplorerEntries, SUBDOMAINS_BY_DOMAIN } from './lib/explorer';
+import { detectBrowserLang, getUiStrings, type SupportedLang } from './lib/i18n';
+import { ensureSafeUrl, resolveMediaEmbed, parseAudioTracks, parseAvatarUrls } from './lib/media';
 import { computeOrbitOffset, harmonizeOrbits } from './lib/orbits';
+import {
+  addLink,
+  addPlanet,
+  addTourDate,
+  FREE_LINK_LIMIT,
+  FREE_PLANET_LIMIT,
+  removeLink,
+  removeTourDate,
+  updateLink,
+  updateTourDate,
+} from './lib/planetEditing';
 import { MAX_PLANET_LINKS, getPlanetLinks, isBoutiquePlanet } from './lib/planets';
+import { buildCrewCsv, buildStatsCsv } from './lib/reports';
+import { slugify } from './lib/slug';
+import { localStore, sessionStore, storageKeys } from './lib/storage';
+import { drawStoryCard } from './lib/storyCard';
 import { SPACE_THEMES, THEME_STYLES } from './lib/themes';
 import type {
   BookingChannel,
@@ -56,12 +73,10 @@ import type {
   OrbPlan,
   OrbitShape,
   Planet,
-  PlanetLink,
   PlanetTheme,
   SpaceTheme,
+  TourDate,
 } from './lib/types';
-import { useRouter } from 'next/navigation';
-import type { User } from '@supabase/supabase-js';
 
 interface OrbitBioPageProps {
   pageSlug?: string;
@@ -79,43 +94,18 @@ const SPACE_THEME_ENTRIES = Object.entries(SPACE_THEMES) as [
   (typeof SPACE_THEMES)[SpaceTheme]
 ][];
 
+/** Page ouverte depuis la vitrine /about : lecture seule, avec des statistiques fictives. */
+const isAboutPreview = () =>
+  new URLSearchParams(window.location.search).get('from') === 'about' || document.referrer.includes('/about');
+
 export default function OrbitBioPage({
   pageSlug = 'home',
   initialCreator = CREATOR,
   initialPlanets = INITIAL_PLANETS,
 }: OrbitBioPageProps) {
-  const [creator, setCreator] = useState<CreatorProfile>(() => {
-    if (initialCreator) return initialCreator;
-    if (typeof window !== 'undefined') {
-      try {
-        const cached = window.sessionStorage.getItem(`orb-page-cache-${pageSlug}`);
-        if (cached) {
-          const parsed = JSON.parse(cached) as { creator?: CreatorProfile };
-          if (parsed.creator) return parsed.creator;
-        }
-      } catch {
-        // ignore
-      }
-    }
-    return CREATOR;
-  });
+  const [creator, setCreator] = useState<CreatorProfile>(initialCreator);
   const [avatarError, setAvatarError] = useState(false);
-  const [planets, setPlanets] = useState<Planet[]>(() => {
-    if (initialPlanets) return initialPlanets;
-    if (typeof window !== 'undefined') {
-      try {
-        const cached = window.sessionStorage.getItem(`orb-page-cache-${pageSlug}`);
-        if (cached) {
-          const parsed = JSON.parse(cached) as { planets?: Planet[] };
-          if (Array.isArray(parsed.planets) && parsed.planets.length > 0) return parsed.planets;
-        }
-      } catch {
-        // ignore
-      }
-    }
-    return INITIAL_PLANETS;
-  });
-  const patchCreator = (patch: Partial<CreatorProfile>): void => setCreator((prev) => ({ ...prev, ...patch }));
+  const [planets, setPlanets] = useState<Planet[]>(initialPlanets);
   const patchPlanet = (idx: number, patch: Partial<Planet> | ((item: Planet) => Partial<Planet>)): void =>
     setPlanets((prev) => prev.map((item, i) => (i === idx ? { ...item, ...(typeof patch === 'function' ? patch(item) : patch) } : item)));
   const [authUser, setAuthUser] = useState<User | null>(null);
@@ -139,9 +129,7 @@ export default function OrbitBioPage({
   const router = useRouter();
   const [showConstellationModal, setShowConstellationModal] = useState(false);
   const [constellationQuery, setConstellationQuery] = useState('');
-  const [constellationDomain, setConstellationDomain] = useState<
-    'all' | 'following' | 'constellation' | 'music' | 'stage' | 'visual' | 'video' | 'business' | 'shop'
-  >('all');
+  const [constellationDomain, setConstellationDomain] = useState<ExplorerDomain>('all');
   const [followedSlugs, setFollowedSlugs] = useState<string[]>([]);
   const [followerCount, setFollowerCount] = useState<number>(0);
   const [followersList, setFollowersList] = useState<OrbFollowerEntry[]>([]);
@@ -167,27 +155,9 @@ export default function OrbitBioPage({
   }, [userOwnedSlug, router]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (
-      new URLSearchParams(window.location.search).get('from') === 'about' ||
-      document.referrer.includes('/about')
-    ) {
-      setIsFromAbout(true);
-    } else {
-      setIsFromAbout(false);
-    }
+    setIsFromAbout(isAboutPreview());
   }, [pageSlug]);
-  const [isPageReady, setIsPageReady] = useState(() => {
-    if (initialCreator) return true;
-    if (typeof window !== 'undefined') {
-      try {
-        return Boolean(window.sessionStorage.getItem(`orb-page-cache-${pageSlug}`));
-      } catch {
-        return false;
-      }
-    }
-    return false;
-  });
+  const [isPageReady, setIsPageReady] = useState(true);
   const [missionEmail, setMissionEmail] = useState('');
   const [missionJoined, setMissionJoined] = useState(false);
   const [missionLoading, setMissionLoading] = useState(false);
@@ -247,7 +217,6 @@ export default function OrbitBioPage({
   const [bookingMessage, setBookingMessage] = useState('');
   const [bookingSent, setBookingSent] = useState(false);
   const [bookings, setBookings] = useState<BookingRequest[]>([]);
-  const [gyroEnabled, setGyroEnabled] = useState(false);
   const [unlockedIds, setUnlockedIds] = useState<Record<string, boolean>>({});
   const [secretInput, setSecretInput] = useState('');
   const [showEpkModal, setShowEpkModal] = useState(false);
@@ -263,24 +232,18 @@ export default function OrbitBioPage({
   const [noteIndex, setNoteIndex] = useState<number>(0);
   const [notePhase, setNotePhase] = useState<'visible' | 'leaving'>('visible');
   const [starFlash, setStarFlash] = useState<boolean>(false);
-  const lastAlignFlashRef = useRef<number>(0);
   const warpRef = useRef<number>(1.35);
   const introStartRef = useRef<number | null>(null);
-  const echoLineRef = useRef<SVGLineElement | null>(null);
   const slowMoActiveRef = useRef<boolean>(false);
   const slowMoFactorRef = useRef<number>(1);
   const hoveredPlanetIdRef = useRef<string | null>(null);
   const [hoveredPlanetId, setHoveredPlanetId] = useState<string | null>(null);
   const gravityLineRef = useRef<SVGLineElement | null>(null);
-  const particlesRef = useRef<
-    Array<{ x: number; y: number; vx: number; vy: number; color: string; alpha: number; r: number }>
-  >([]);
   const constellationRef = useRef<
     Array<{ x: number; y: number; alpha: number; color: string; r: number; linkPrev: boolean }>
   >([]);
   const isDrawingRef = useRef<boolean>(false);
   const lastDrawPosRef = useRef<{ x: number; y: number } | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
   const toastTimerRef = useRef<number>(0);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [chatAuthor, setChatAuthor] = useState('');
@@ -298,18 +261,8 @@ export default function OrbitBioPage({
   const lastChatSentRef = useRef<number>(0);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const saved = window.localStorage.getItem(`orbit-chat-${creator.handle}`);
-      if (saved) {
-        const parsed = JSON.parse(saved) as ChatMessage[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setChatMessages(parsed);
-        }
-      }
-    } catch {
-      // Ignore storage errors
-    }
+    const saved = localStore.getJson<ChatMessage[]>(storageKeys.chat(creator.handle));
+    if (Array.isArray(saved) && saved.length > 0) setChatMessages(saved);
   }, [creator.handle]);
 
   useEffect(() => {
@@ -335,11 +288,7 @@ export default function OrbitBioPage({
     const nextMsg: ChatMessage = { id: `msg-${nowMsVal}`, author, text: cleanText, time, isCreator };
     setChatMessages((prev) => {
       const updated = [...prev.slice(-39), nextMsg];
-      try {
-        window.localStorage.setItem(`orbit-chat-${creator.handle}`, JSON.stringify(updated));
-      } catch {
-        // Ignore storage errors
-      }
+      localStore.setJson(storageKeys.chat(creator.handle), updated);
       return updated;
     });
     setChatInput('');
@@ -354,11 +303,7 @@ export default function OrbitBioPage({
     deleteRemoteChatMessage(msgId).catch(() => {});
     setChatMessages((prev) => {
       const updated = prev.filter((m) => m.id !== msgId);
-      try {
-        window.localStorage.setItem(`orbit-chat-${creator.handle}`, JSON.stringify(updated));
-      } catch {
-        // Ignore storage errors
-      }
+      localStore.setJson(storageKeys.chat(creator.handle), updated);
       return updated;
     });
   };
@@ -372,11 +317,7 @@ export default function OrbitBioPage({
       isCreator: true,
     };
     setChatMessages([welcome]);
-    try {
-      window.localStorage.setItem(`orbit-chat-${creator.handle}`, JSON.stringify([welcome]));
-    } catch {
-      // Ignore storage errors
-    }
+    localStore.setJson(storageKeys.chat(creator.handle), [welcome]);
     triggerToast('Chat réinitialisé');
   };
 
@@ -386,7 +327,6 @@ export default function OrbitBioPage({
   const [orbitsReady, setOrbitsReady] = useState(false);
   const speedMultiplierRef = useRef<number>(speedMultiplier);
   speedMultiplierRef.current = speedMultiplier;
-  const echoVisibleRef = useRef<boolean>(false);
   const gravityVisibleRef = useRef<boolean>(false);
   const planetRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const anglesRef = useRef<Record<string, number>>({});
@@ -422,27 +362,6 @@ export default function OrbitBioPage({
     if (typeof window !== 'undefined') {
       window.clearTimeout(toastTimerRef.current);
       toastTimerRef.current = window.setTimeout(() => setToast(null), 2400);
-    }
-  };
-
-  const copyToClipboard = (text: string): boolean => {
-    if (typeof window === 'undefined') return false;
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).catch(() => {});
-        return true;
-      }
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    } catch {
-      return false;
     }
   };
 
@@ -765,21 +684,10 @@ export default function OrbitBioPage({
   }, [isPaused, isListView, selectedPlanetId, showCreatorModal, planets, isPageReady]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const savedBookings = window.localStorage.getItem(`orbit-bookings-${creator.handle}`);
-      if (savedBookings) {
-        const parsed = JSON.parse(savedBookings) as BookingRequest[];
-        if (Array.isArray(parsed)) setBookings(parsed);
-      }
-      const savedEnergy = window.localStorage.getItem(`orbit-energy-${creator.handle}`);
-      if (savedEnergy) {
-        const num = parseInt(savedEnergy, 10);
-        if (!Number.isNaN(num) && num > 0) setEnergyCount(num);
-      }
-    } catch {
-      // Ignore storage errors
-    }
+    const savedBookings = localStore.getJson<BookingRequest[]>(storageKeys.bookings(creator.handle));
+    if (Array.isArray(savedBookings)) setBookings(savedBookings);
+    const savedEnergy = parseInt(localStore.get(storageKeys.energy(creator.handle)) || '0', 10);
+    if (savedEnergy > 0) setEnergyCount(savedEnergy);
   }, [creator.handle]);
 
   const handleSubmitBooking = (e: React.FormEvent, planet: Planet) => {
@@ -809,11 +717,7 @@ export default function OrbitBioPage({
     postRemoteBooking(pageSlug, planet.label, sender, bookingType, msg).catch(() => {});
     setBookings((prev) => {
       const updated = [entry, ...prev].slice(0, 20);
-      try {
-        window.localStorage.setItem(`orbit-bookings-${creator.handle}`, JSON.stringify(updated));
-      } catch {
-        // Ignore storage errors
-      }
+      localStore.setJson(storageKeys.bookings(creator.handle), updated);
       return updated;
     });
     setBookingSender('');
@@ -908,10 +812,6 @@ export default function OrbitBioPage({
     }, 320);
   };
 
-  const spawnBurst = (_x: number, _y: number, _color: string, _count = 12) => {
-    // Effet poussière colorée désactivé pour garder un rendu épuré et fluide
-  };
-
   // 1. Suivre la session Supabase Auth (connexion créateur)
   useEffect(() => {
     if (!supabase) return;
@@ -970,11 +870,7 @@ export default function OrbitBioPage({
         if (res.ok) {
           setUserOwnedSlug(meta.slug);
           setShowAuthModal(false);
-          try {
-            window.localStorage.setItem('orb-show-onboarding', '1');
-          } catch {
-            // Ignore storage errors
-          }
+          localStore.set(storageKeys.showOnboarding, '1');
           if (pageSlug !== meta.slug) {
             router.replace(`/${meta.slug}`);
           } else {
@@ -1035,16 +931,6 @@ export default function OrbitBioPage({
       }
       cloudLoadedRef.current = !loadFailed;
       setIsPageReady(true);
-      try {
-        if (remotePage?.creator && Array.isArray(remotePage?.planets)) {
-          window.sessionStorage.setItem(
-            `orb-page-cache-${pageSlug}`,
-            JSON.stringify({ creator: remotePage.creator, planets: remotePage.planets })
-          );
-        }
-      } catch {
-        // Ignore storage errors
-      }
     })();
     return () => {
       cancelled = true;
@@ -1175,14 +1061,8 @@ export default function OrbitBioPage({
           triggerToast('Choisis tes initiales (1 à 4 car. max)');
           return;
         }
-        const newSlug = cleanName
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-+|-+$/g, '')
-          .slice(0, 32);
-        if (!newSlug || newSlug === 'home' || newSlug === 'about' || newSlug === 'legal' || newSlug === 'me') {
+        const newSlug = slugify(cleanName);
+        if (!newSlug) {
           triggerToast('Nom de compte réservé ou invalide pour une URL');
           return;
         }
@@ -1196,11 +1076,7 @@ export default function OrbitBioPage({
           }
           finalSlug = `${newSlug}-${suffix}`;
         }
-        try {
-          window.localStorage.setItem('orb-show-onboarding', '1');
-        } catch {
-          // Ignore storage errors
-        }
+        localStore.set(storageKeys.showOnboarding, '1');
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -1227,29 +1103,15 @@ export default function OrbitBioPage({
             }
           }
           if (activeUser && activeSession) {
-            let draftPlanets: Planet[] = INITIAL_PLANETS;
-            let draftVisuals: Partial<CreatorProfile> = {};
-            try {
-              const rawDraft = window.sessionStorage.getItem('orb-demo-draft');
-              if (rawDraft) {
-                const parsed = JSON.parse(rawDraft) as {
-                  planets?: Planet[];
-                  visuals?: Partial<CreatorProfile>;
-                };
-                if (Array.isArray(parsed.planets) && parsed.planets.length > 0) {
-                  draftPlanets = parsed.planets;
-                }
-                if (parsed.visuals && typeof parsed.visuals === 'object') {
-                  draftVisuals = parsed.visuals;
-                }
-                window.sessionStorage.removeItem('orb-demo-draft');
-              }
-            } catch {
-              // Ignore malformed draft
-            }
+            const draft = sessionStore.getJson<{ planets?: Planet[]; visuals?: Partial<CreatorProfile> }>(
+              storageKeys.demoDraft
+            );
+            sessionStore.remove(storageKeys.demoDraft);
+            const draftPlanets =
+              Array.isArray(draft?.planets) && draft.planets.length > 0 ? draft.planets : INITIAL_PLANETS;
             const newCreator: CreatorProfile = {
               ...CREATOR,
-              ...draftVisuals,
+              ...draft?.visuals,
               audioTitle: '',
               audioPreviewUrl: '',
               shortName: cleanInitials,
@@ -1332,14 +1194,8 @@ export default function OrbitBioPage({
       setDrawerMode('none');
       setIsWarping(true);
       setIsPageReady(false);
-      try {
-        window.sessionStorage.removeItem(`orb-page-cache-${pageSlug}`);
-        window.localStorage.removeItem('orb-draft-page');
-        window.localStorage.removeItem('orb-following-slugs');
-        window.localStorage.setItem('orb-show-onboarding', '1');
-      } catch {
-        // Ignore storage errors
-      }
+      localStore.remove(storageKeys.followedSlugs);
+      localStore.set(storageKeys.showOnboarding, '1');
       if (supabase) {
         try {
           await supabase.auth.signOut({ scope: 'local' });
@@ -1373,15 +1229,7 @@ export default function OrbitBioPage({
       ? Math.max(0, Math.ceil((new Date(trialEndsAt).getTime() - nowMs) / 86_400_000))
       : 0;
 
-  const deviceTrialUsed =
-    typeof window !== 'undefined' &&
-    (() => {
-      try {
-        return window.localStorage.getItem('orb-device-trial-used') === '1';
-      } catch {
-        return false;
-      }
-    })();
+  const deviceTrialUsed = localStore.get(storageKeys.deviceTrialUsed) === '1';
   const hasUsedTrial = Boolean(trialEndsAt) || deviceTrialUsed;
 
   const openProUpgrade = (reason = '') => {
@@ -1398,75 +1246,53 @@ export default function OrbitBioPage({
     pageLoadedAtRef.current = now;
     setNowMs(now);
     setUiLang(detectBrowserLang());
-    try {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('confirmed') === '1') {
-        setEmailJustConfirmed(true);
-        setAuthMode('login');
-        setShowAuthModal(true);
-        params.delete('confirmed');
-        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
-        window.history.replaceState({}, '', nextUrl);
-      } else if (params.get('signup') === '1') {
-        setAuthMode('signup');
-        setShowAuthModal(true);
-        params.delete('signup');
-        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
-        window.history.replaceState({}, '', nextUrl);
-      } else if (params.get('start_trial') === '1') {
-        setProModalMode('trial-offer');
-        params.delete('start_trial');
-        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
-        window.history.replaceState({}, '', nextUrl);
-      } else if (params.get('upgrade') === '1') {
-        setProModalMode('upgrade');
-        params.delete('upgrade');
-        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
-        window.history.replaceState({}, '', nextUrl);
-      } else if (params.get('pro_success') === '1') {
-        setPagePlan('pro');
-        setProModalMode('none');
-        setProTourStep(0);
-        triggerToast('Bienvenue dans ORB PRO ! Toutes les options sont débloquées.');
-        params.delete('pro_success');
-        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
-        window.history.replaceState({}, '', nextUrl);
-      } else if (params.get('welcome') === '1') {
-        setOnboardingStep(0);
-        window.localStorage.removeItem('orb-show-onboarding');
-        params.delete('welcome');
-        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
-        window.history.replaceState({}, '', nextUrl);
-      }
-      if (pageSlug !== 'home' && window.localStorage.getItem('orb-show-onboarding') === '1') {
-        setOnboardingStep(0);
-      }
-      const viewKey = `orb-viewed-${pageSlug}`;
-      const fromAboutNow =
-        isFromAbout ||
-        new URLSearchParams(window.location.search).get('from') === 'about' ||
-        document.referrer.includes('/about');
-      if (!fromAboutNow && !window.sessionStorage.getItem(viewKey)) {
-        window.sessionStorage.setItem(viewKey, '1');
-        recordPageView(pageSlug).then((v) => {
-          if (typeof v === 'number' && v > 0) setPageViews(v);
-        });
-      }
-    } catch {
-      // Ignore storage errors
+    const params = new URLSearchParams(window.location.search);
+    /** Lit un paramètre à usage unique et le retire de l'adresse. */
+    const consume = (name: string) => {
+      if (params.get(name) !== '1') return false;
+      params.delete(name);
+      const query = params.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+      return true;
+    };
+    if (consume('confirmed')) {
+      setEmailJustConfirmed(true);
+      setAuthMode('login');
+      setShowAuthModal(true);
+    } else if (consume('signup')) {
+      setAuthMode('signup');
+      setShowAuthModal(true);
+    } else if (consume('start_trial')) {
+      setProModalMode('trial-offer');
+    } else if (consume('upgrade')) {
+      setProModalMode('upgrade');
+    } else if (consume('pro_success')) {
+      setPagePlan('pro');
+      setProModalMode('none');
+      setProTourStep(0);
+      triggerToast('Bienvenue dans ORB PRO ! Toutes les options sont débloquées.');
+    } else if (consume('welcome')) {
+      setOnboardingStep(0);
+      localStore.remove(storageKeys.showOnboarding);
+    }
+    if (pageSlug !== 'home' && localStore.get(storageKeys.showOnboarding) === '1') {
+      setOnboardingStep(0);
+    }
+    const viewKey = storageKeys.pageViewed(pageSlug);
+    if (!isFromAbout && !isAboutPreview() && !sessionStore.get(viewKey)) {
+      sessionStore.set(viewKey, '1');
+      recordPageView(pageSlug).then((v) => {
+        if (typeof v === 'number' && v > 0) setPageViews(v);
+      });
     }
   }, [pageSlug]);
 
   // Suivi du statut PRO / expiration à la connexion
   useEffect(() => {
     if (!authUser || !isPageOwner) return;
-    const trackKey = `orb-login-tracked-${pageSlug}-${authUser.id}`;
-    try {
-      if (window.sessionStorage.getItem(trackKey)) return;
-      window.sessionStorage.setItem(trackKey, '1');
-    } catch {
-      // Ignore storage errors
-    }
+    const trackKey = storageKeys.loginTracked(pageSlug, authUser.id);
+    if (sessionStore.get(trackKey)) return;
+    sessionStore.set(trackKey, '1');
     trackCreatorLogin(pageSlug).then((res) => {
       if (!res || !res.found) return;
       if (res.plan) setPagePlan(res.plan);
@@ -1486,20 +1312,15 @@ export default function OrbitBioPage({
   // Proposition automatique du mois PRO gratuit après 30 minutes (1800s) d'utilisation depuis la connexion
   useEffect(() => {
     if (!authUser || !isPageOwner || hasProAccess || pagePlan !== 'free') return;
-    const secKey = `orb-site-seconds-${pageSlug}`;
+    const secondsKey = storageKeys.siteSeconds(pageSlug);
+    const offeredKey = storageKeys.trialOffered(pageSlug);
     const timer = window.setInterval(() => {
-      if (document.hidden) return;
-      try {
-        if (window.localStorage.getItem(`orb-trial-offered-${pageSlug}`) === '1') return;
-        const prevSec = parseInt(window.localStorage.getItem(secKey) || '0', 10) || 0;
-        const nextSec = prevSec + 15;
-        window.localStorage.setItem(secKey, String(nextSec));
-        if (nextSec >= 1800) {
-          window.localStorage.setItem(`orb-trial-offered-${pageSlug}`, '1');
-          setProModalMode('trial-offer');
-        }
-      } catch {
-        // Ignore storage errors
+      if (document.hidden || localStore.get(offeredKey) === '1') return;
+      const seconds = (parseInt(localStore.get(secondsKey) || '0', 10) || 0) + 15;
+      localStore.set(secondsKey, String(seconds));
+      if (seconds >= 1800) {
+        localStore.set(offeredKey, '1');
+        setProModalMode('trial-offer');
       }
     }, 15_000);
     return () => window.clearInterval(timer);
@@ -1577,22 +1398,14 @@ export default function OrbitBioPage({
     try {
       const res = await activateProTrial(pageSlug);
       if (res.ok) {
-        try {
-          window.localStorage.setItem('orb-device-trial-used', '1');
-        } catch {
-          // Ignore
-        }
+        localStore.set(storageKeys.deviceTrialUsed, '1');
         setPagePlan('trial');
         setTrialEndsAt(res.trial_ends_at ?? null);
         setProModalMode('none');
         setProTourStep(0);
         triggerToast('Mois ORB PRO gratuit activé pour 30 jours !');
       } else {
-        try {
-          window.localStorage.setItem('orb-device-trial-used', '1');
-        } catch {
-          // Ignore
-        }
+        localStore.set(storageKeys.deviceTrialUsed, '1');
         setProModalReason(
           'Tu as déjà bénéficié de ton essai gratuit de 30 jours. Passe à ORB PRO dès 49 € / an (2 mois offerts).'
         );
@@ -1604,15 +1417,8 @@ export default function OrbitBioPage({
   };
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem('orb-following-slugs');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) setFollowedSlugs(parsed.map((s) => String(s).toLowerCase()));
-      }
-    } catch {
-      // Ignore storage errors
-    }
+    const saved = localStore.getJson<unknown[]>(storageKeys.followedSlugs);
+    if (Array.isArray(saved)) setFollowedSlugs(saved.map((slug) => String(slug).toLowerCase()));
   }, []);
 
   useEffect(() => {
@@ -1621,11 +1427,7 @@ export default function OrbitBioPage({
       if (remoteList.length === 0) return;
       setFollowedSlugs((prev) => {
         const merged = Array.from(new Set([...prev, ...remoteList]));
-        try {
-          window.localStorage.setItem('orb-following-slugs', JSON.stringify(merged));
-        } catch {
-          // Ignore storage errors
-        }
+        localStore.setJson(storageKeys.followedSlugs, merged);
         return merged;
       });
     });
@@ -1650,13 +1452,11 @@ export default function OrbitBioPage({
     }
     const standaloneMedia = window.matchMedia('(display-mode: standalone)');
     const navStandalone = (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
-    const savedInstalled = (() => {
-      try { return window.localStorage.getItem('orb-pwa-installed') === '1'; } catch { return false; }
-    })();
+    const savedInstalled = localStore.get(storageKeys.pwaInstalled) === '1';
     if (standaloneMedia.matches || navStandalone || savedInstalled) {
       setIsPwaInstalled(true);
       if (standaloneMedia.matches || navStandalone) {
-        try { window.localStorage.setItem('orb-pwa-installed', '1'); } catch { /* ignore */ }
+        localStore.set(storageKeys.pwaInstalled, '1');
       }
     }
     const navRelated = navigator as Navigator & { getInstalledRelatedApps?: () => Promise<unknown[]> };
@@ -1664,7 +1464,7 @@ export default function OrbitBioPage({
       navRelated.getInstalledRelatedApps().then((apps) => {
         if (Array.isArray(apps) && apps.length > 0) {
           setIsPwaInstalled(true);
-          try { window.localStorage.setItem('orb-pwa-installed', '1'); } catch { /* ignore */ }
+          localStore.set(storageKeys.pwaInstalled, '1');
         }
       }).catch(() => {});
     }
@@ -1672,7 +1472,7 @@ export default function OrbitBioPage({
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setIsPwaInstalled(false);
-      try { window.localStorage.removeItem('orb-pwa-installed'); } catch { /* ignore */ }
+      localStore.remove(storageKeys.pwaInstalled);
       setDeferredInstallPrompt(
         e as unknown as {
           prompt: () => Promise<void>;
@@ -1682,7 +1482,7 @@ export default function OrbitBioPage({
     };
     const onAppInstalled = () => {
       setIsPwaInstalled(true);
-      try { window.localStorage.setItem('orb-pwa-installed', '1'); } catch { /* ignore */ }
+      localStore.set(storageKeys.pwaInstalled, '1');
       setDeferredInstallPrompt(null);
       setShowPwaGuide(false);
       triggerToast('Appli ORB installée ✓');
@@ -1690,7 +1490,7 @@ export default function OrbitBioPage({
     const onDisplayModeChange = (ev: MediaQueryListEvent) => {
       if (ev.matches) {
         setIsPwaInstalled(true);
-        try { window.localStorage.setItem('orb-pwa-installed', '1'); } catch { /* ignore */ }
+        localStore.set(storageKeys.pwaInstalled, '1');
       }
     };
 
@@ -1724,96 +1524,23 @@ export default function OrbitBioPage({
 
   useEffect(() => {
     if (!authUser || !isPageOwner || pageSlug === 'home' || isFromAbout) return;
-    try {
-      const doneKey = `orb-onboarding-completed-${authUser.id}`;
-      if (window.localStorage.getItem(doneKey) !== '1') {
-        setOnboardingStep((prev) => (prev === null ? 0 : prev));
-      }
-    } catch {
-      // Ignore storage errors
+    if (localStore.get(storageKeys.onboardingDone(authUser.id)) !== '1') {
+      setOnboardingStep((prev) => (prev === null ? 0 : prev));
     }
   }, [authUser, isPageOwner, pageSlug, isFromAbout]);
 
   useEffect(() => {
     if (drawerMode !== 'analytics' || !canViewStats) return;
     if (isFromAbout) {
-      // Données de démonstration plausibles par système solaire (aucun accès à la base privée)
-      const seed = pageSlug.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-      const rand = (min: number, max: number, offset = 0) =>
-        min + (((seed * 31 + offset * 17) % (max - min + 1)) + (max - min + 1)) % (max - min + 1);
-
-      const d0 = rand(24, 52, 1);
-      const d1 = rand(28, 58, 2);
-      const d2 = rand(22, 49, 3);
-      const d3 = rand(35, 66, 4);
-      const d4 = rand(30, 60, 5);
-      const d5 = rand(38, 72, 6);
-      const d6 = rand(48, 88, 7);
-      const curr7 = d0 + d1 + d2 + d3 + d4 + d5 + d6;
-      const prev7 = Math.max(80, Math.round(curr7 * (0.72 + (seed % 15) / 100)));
-      const trend = Math.round(((curr7 - prev7) / prev7) * 100);
-      const views = curr7 * rand(3, 4, 8) + rand(40, 180, 9);
-
-      setPageViews(views);
-      setEnergyCount(rand(42, 165, 10));
-      setFollowerCount(rand(14, 58, 11));
-      setFollowersList([
-        { followerId: 'demo-1', slug: null, handle: '@nova.studio' },
-        { followerId: 'demo-2', slug: null, handle: '@kairo.beats' },
-        { followerId: 'demo-3', slug: null, handle: '@lune.visuals' },
-      ]);
-      setMissionSubscribers(
-        Array.from({ length: rand(8, 22, 12) }, (_, i) => ({
-          email: `fan${i + 1}@exemple.orb`,
-          created_at: new Date(Date.now() - i * 86_400_000).toISOString(),
-        }))
-      );
-      setBookings([
-        {
-          id: 'demo-bk-1',
-          planetLabel: 'Booking / Collab',
-          sender: 'contact@festival-nebula.fr',
-          type: 'Date / Concert',
-          message: 'Intéressés pour une date en juin — dispo pour en discuter ?',
-          time: 'Hier',
-        },
-        {
-          id: 'demo-bk-2',
-          planetLabel: 'Booking / Collab',
-          sender: '@studio.eclipse',
-          type: 'Collaboration',
-          message: 'Super univers visuel, partant pour un projet commun ?',
-          time: 'Il y a 3j',
-        },
-      ]);
-      setPlanets((prev) =>
-        prev.map((p, idx) => ({
-          ...p,
-          clicks: rand(18, 125, 20 + idx * 5),
-        }))
-      );
-      setDetailedAnalytics({
-        curr7Total: curr7,
-        prev7Total: prev7,
-        trendPct: trend,
-        avgPerDay: Number((curr7 / 7).toFixed(1)),
-        bestDayLabel: 'Sam',
-        days7: [
-          { dayKey: '2026-12-13', label: 'Dim', count: d0 },
-          { dayKey: '2026-12-14', label: 'Lun', count: d1 },
-          { dayKey: '2026-12-15', label: 'Mar', count: d2 },
-          { dayKey: '2026-12-16', label: 'Mer', count: d3 },
-          { dayKey: '2026-12-17', label: 'Jeu', count: d4 },
-          { dayKey: '2026-12-18', label: 'Ven', count: d5 },
-          { dayKey: '2026-12-19', label: 'Sam', count: d6 },
-        ],
-        timeSlots: [
-          { id: 'night', label: 'Nuit (00h-06h)', count: Math.round(curr7 * 0.08) },
-          { id: 'morning', label: 'Matin (06h-12h)', count: Math.round(curr7 * 0.17) },
-          { id: 'afternoon', label: 'Après-midi (12h-18h)', count: Math.round(curr7 * 0.34) },
-          { id: 'evening', label: 'Soir (18h-00h)', count: Math.round(curr7 * 0.41) },
-        ],
-      });
+      const demo = buildDemoStats(pageSlug, planets.length);
+      setPageViews(demo.pageViews);
+      setEnergyCount(demo.energyCount);
+      setFollowerCount(demo.followerCount);
+      setFollowersList(demo.followers);
+      setMissionSubscribers(demo.subscribers);
+      setBookings(demo.bookings);
+      setPlanets((prev) => prev.map((p, idx) => ({ ...p, clicks: demo.planetClicks[idx] })));
+      setDetailedAnalytics(demo.analytics);
       return;
     }
     let active = true;
@@ -1835,11 +1562,7 @@ export default function OrbitBioPage({
       const next = willFollow
         ? Array.from(new Set([...prev, slug]))
         : prev.filter((s) => s !== slug);
-      try {
-        window.localStorage.setItem('orb-following-slugs', JSON.stringify(next));
-      } catch {
-        // Ignore storage errors
-      }
+      localStore.setJson(storageKeys.followedSlugs, next);
       return next;
     });
     if (authUser) {
@@ -1861,11 +1584,7 @@ export default function OrbitBioPage({
       const next = willFollow
         ? Array.from(new Set([...prev, slug]))
         : prev.filter((s) => s !== slug);
-      try {
-        window.localStorage.setItem('orb-following-slugs', JSON.stringify(next));
-      } catch {
-        // Ignore storage errors
-      }
+      localStore.setJson(storageKeys.followedSlugs, next);
       return next;
     });
     if (authUser) {
@@ -1902,18 +1621,7 @@ export default function OrbitBioPage({
   };
 
   const handleExportMissionCsv = () => {
-    const header = ['Email', 'Date inscription'];
-    const rows = missionSubscribers.map((s) => `"${s.email}","${s.created_at}"`);
-    const csv = [header.join(','), ...rows].join('\r\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `orb-equipage-${pageSlug}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadFile(buildCrewCsv(missionSubscribers), `orb-equipage-${pageSlug}.csv`, 'text/csv;charset=utf-8;');
     triggerToast('Liste d’équipage exportée en CSV !');
   };
 
@@ -1921,90 +1629,31 @@ export default function OrbitBioPage({
     deleteRemoteBooking(bookingId).catch(() => {});
     setBookings((prev) => {
       const updated = prev.filter((b) => b.id !== bookingId);
-      try {
-        window.localStorage.setItem(`orbit-bookings-${creator.handle}`, JSON.stringify(updated));
-      } catch {
-        // Ignore storage errors
-      }
+      localStore.setJson(storageKeys.bookings(creator.handle), updated);
       return updated;
     });
     triggerToast('Demande supprimée');
   };
 
   const handleExportStatsCsv = () => {
-    const esc = (v: string | number) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const nowDate = new Date().toLocaleDateString('fr-FR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
+    const now = new Date();
+    const csv = buildStatsCsv({
+      slug: pageSlug,
+      handle: creator.handle,
+      planets,
+      pageViews,
+      followerCount,
+      energyCount,
+      bookingCount: bookings.length,
+      days: clickHistory7d,
+      now,
     });
-    const ctr = pageViews > 0 ? ((totalClicks / pageViews) * 100).toFixed(1) : '0.0';
-    const sorted = [...planets].sort((a, b) => b.clicks - a.clicks);
-
-    const lines: string[] = [
-      [esc('RAPPORT ANALYTICS ORB'), esc(creator.handle), esc(`Généré le ${nowDate}`)].join(';'),
-      [esc('URL de la page'), esc(`https://orb-bio.vercel.app/${pageSlug === 'home' ? '' : pageSlug}`)].join(';'),
-      '',
-      [esc('RÉSUMÉ GLOBAL'), esc('Valeur')].join(';'),
-      [esc('Vues totales'), pageViews].join(';'),
-      [esc('Clics totaux'), totalClicks].join(';'),
-      [esc('Taux de clic (CTR)'), esc(`${ctr} %`)].join(';'),
-      [esc('Abonnés (En orbite)'), followerCount].join(';'),
-      [esc('Force reçue'), energyCount].join(';'),
-      [esc('Demandes Booking reçues'), bookings.length].join(';'),
-      '',
-      [esc('CLASSEMENT DES PLANÈTES')].join(';'),
-      [
-        esc('Rang'),
-        esc('Planète'),
-        esc('Catégorie'),
-        esc('Clics'),
-        esc('Part des clics (%)'),
-        esc('Statut'),
-        esc('Lien principal'),
-      ].join(';'),
-      ...sorted.map((p, idx) => {
-        const pct = totalClicks > 0 ? ((p.clicks / totalClicks) * 100).toFixed(1) : '0.0';
-        return [
-          idx + 1,
-          esc(p.label),
-          esc(p.category || 'Général'),
-          p.clicks,
-          esc(`${pct} %`),
-          esc(p.active ? 'Active' : 'Masquée'),
-          esc(p.url || ''),
-        ].join(';');
-      }),
-    ];
-
-    if (clickHistory7d && clickHistory7d.length > 0) {
-      lines.push('', [esc('ACTIVITÉ DES 7 DERNIERS JOURS')].join(';'), [esc('Jour'), esc('Clics')].join(';'));
-      for (const d of clickHistory7d) {
-        lines.push([esc(d.label), d.count].join(';'));
-      }
-    }
-
-    const csv = '\uFEFF' + lines.join('\r\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `ORB-Rapport-${pageSlug}-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadFile(csv, `ORB-Rapport-${pageSlug}-${now.toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
     triggerToast('Rapport CSV Excel exporté ✓');
   };
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const storageKey = `orb-energy-sent-${pageSlug}-${authUser ? authUser.id : 'anon'}`;
-      setHasSentEnergy(window.localStorage.getItem(storageKey) === '1');
-    } catch {
-      setHasSentEnergy(false);
-    }
+    setHasSentEnergy(localStore.get(storageKeys.energySent(pageSlug, authUser?.id)) === '1');
   }, [pageSlug, authUser]);
 
   const handleSendForce = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -2033,32 +1682,21 @@ export default function OrbitBioPage({
       let voterKey = '';
       if (authUser) {
         voterKey = `user:${authUser.id}`;
-      } else if (typeof window !== 'undefined') {
-        try {
-          let anonId = window.localStorage.getItem('orb-voter-id');
-          if (!anonId || anonId.length < 12) {
-            anonId =
-              typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-                ? crypto.randomUUID()
-                : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
-            window.localStorage.setItem('orb-voter-id', anonId);
-          }
-          voterKey = `anon:${anonId}`;
-        } catch {
-          voterKey = `anon:session-${pageLoadedAtRef.current}`;
+      } else {
+        let anonId = localStore.get(storageKeys.voterId);
+        if (!anonId || anonId.length < 12) {
+          anonId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+          localStore.set(storageKeys.voterId, anonId);
         }
+        voterKey = `anon:${anonId}`;
       }
 
-      const storageKey = `orb-energy-sent-${pageSlug}-${authUser ? authUser.id : 'anon'}`;
+      const storageKey = storageKeys.energySent(pageSlug, authUser?.id);
       const res = await recordPageEnergy(pageSlug, voterKey);
 
       if (res.alreadyVoted) {
         setHasSentEnergy(true);
-        try {
-          window.localStorage.setItem(storageKey, '1');
-        } catch {
-          // Ignore storage errors
-        }
+        localStore.set(storageKey, '1');
         if (typeof res.energyCount === 'number') {
           setEnergyCount(res.energyCount);
         }
@@ -2072,40 +1710,23 @@ export default function OrbitBioPage({
       }
 
       setHasSentEnergy(true);
-      try {
-        window.localStorage.setItem(storageKey, '1');
-      } catch {
-        // Ignore storage errors
-      }
+      localStore.set(storageKey, '1');
       if (typeof res.energyCount === 'number') {
         setEnergyCount(res.energyCount);
       } else {
         setEnergyCount((prev) => prev + 1);
       }
-      if (typeof window !== 'undefined') {
-        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, spaceStyle.starAccent, 14);
-      }
-      
       triggerToast(`⚡ Force envoyée à ${creator.handle} !`);
     } finally {
       energySendingRef.current = false;
     }
   };
 
-  const handleOpenPlanet = (planetId: string, e?: React.MouseEvent) => {
-    const target = planets.find((p) => p.id === planetId);
-    if (target && e) {
-      spawnBurst(e.clientX, e.clientY, target.badgeColor, 12);
-    }
+  const handleOpenPlanet = (planetId: string) => {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       try { navigator.vibrate(6); } catch { /* ignore */ }
     }
-    const fromAboutNow =
-      isFromAbout ||
-      (typeof window !== 'undefined' &&
-        (new URLSearchParams(window.location.search).get('from') === 'about' ||
-          document.referrer.includes('/about')));
-    if (!fromAboutNow) {
+    if (!isFromAbout && !isAboutPreview()) {
       setPlanets((prev) =>
         prev.map((p) => (p.id === planetId ? { ...p, clicks: p.clicks + 1 } : p))
       );
@@ -2197,39 +1818,7 @@ export default function OrbitBioPage({
     return () => window.clearInterval(id);
   }, [hasCountdownPlanet]);
 
-  const normalizeAudioUrl = (raw?: string): string => {
-    if (!raw) return '';
-    const trimmed = raw.trim();
-    const gdriveMatch = trimmed.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i) || trimmed.match(/drive\.google\.com\/open\?id=([^&]+)/i);
-    if (gdriveMatch && gdriveMatch[1]) {
-      return `https://docs.google.com/uc?export=open&id=${gdriveMatch[1]}`;
-    }
-    return trimmed
-      .replace('www.dropbox.com', 'dl.dropboxusercontent.com')
-      .replace('?dl=0', '?raw=1');
-  };
-
-  const audioTrackList = (creator.audioPreviewUrl || '')
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line, i) => {
-      const pipeIdx = line.indexOf('|');
-      if (pipeIdx > 0) {
-        const title = line.slice(0, pipeIdx).trim();
-        const rawUrl = line.slice(pipeIdx + 1).trim();
-        return { title: title || `Piste ${i + 1}`, url: normalizeAudioUrl(rawUrl) };
-      }
-      return {
-        title:
-          i === 0 && creator.audioTitle
-            ? creator.audioTitle
-            : creator.audioTitle
-            ? `${creator.audioTitle} #${i + 1}`
-            : `Extrait #${i + 1}`,
-        url: normalizeAudioUrl(line),
-      };
-    });
+  const audioTrackList = parseAudioTracks(creator.audioPreviewUrl, creator.audioTitle);
 
   const activeTrack =
     audioTrackList.length > 0 ? audioTrackList[trackIdx % audioTrackList.length] : null;
@@ -2282,7 +1871,6 @@ export default function OrbitBioPage({
             audioPreviewUrl: `${cleanName} | ${res.url}`,
             audioTitle: cleanName,
           }));
-          try { window.sessionStorage.removeItem(`orb-page-cache-${pageSlug}`); } catch { /* ignore */ }
           triggerToast('Audio sauvegardé dans le cloud ✓');
         } else {
           triggerToast(res.error || 'Échec de sauvegarde audio (réessaie).');
@@ -2317,95 +1905,16 @@ export default function OrbitBioPage({
     }
   };
 
-  const handleManualSave = async () => {
-    if (!authUser) {
-      setShowAuthModal(true);
-      return;
-    }
-    setSaveStatus('saving');
-    const cleanCreator: CreatorProfile = {
-      ...creator,
-      avatarUrl:
-        creator.avatarUrl?.startsWith('data:') || creator.avatarUrl?.startsWith('blob:')
-          ? ''
-          : creator.avatarUrl,
-      audioPreviewUrl:
-        creator.audioPreviewUrl?.startsWith('data:') || creator.audioPreviewUrl?.startsWith('blob:')
-          ? ''
-          : creator.audioPreviewUrl,
-    };
-    const res = await saveOrbPage(pageSlug, authUser.id, cleanCreator, planets);
-    setSaveStatus(res.ok ? 'saved' : 'error');
-    triggerToast(res.ok ? 'Page sauvegardée sur Supabase !' : 'Erreur de sauvegarde');
-  };
-
   const handleSetReminder = (planet: Planet) => {
     setRemindedIds((prev) => ({ ...prev, [planet.id]: true }));
-    if (planet.releaseDate) {
-      const start = new Date(planet.releaseDate);
-      if (!Number.isNaN(start.getTime())) {
-        const end = new Date(start.getTime() + 30 * 60000);
-        const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-        const ics = [
-          'BEGIN:VCALENDAR',
-          'VERSION:2.0',
-          'BEGIN:VEVENT',
-          `DTSTART:${fmt(start)}`,
-          `DTEND:${fmt(end)}`,
-          `SUMMARY:Drop ${planet.label} — ${creator.handle}`,
-          `DESCRIPTION:${planet.subtitle} (${creator.profileUrl})`,
-          `URL:https://${creator.profileUrl}`,
-          'END:VEVENT',
-          'END:VCALENDAR',
-        ].join('\r\n');
-        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `drop-${planet.id}.ics`;
-        a.click();
-        URL.revokeObjectURL(url);
-      }
-    }
+    const ics = buildReminderIcs(planet, creator);
+    if (ics) downloadFile(ics, `drop-${planet.id}.ics`, 'text/calendar;charset=utf-8');
     triggerToast(`Rappel activé pour "${planet.label}" !`);
   };
 
   const handleDownloadVCard = () => {
-    const esc = (v: string) =>
-      v.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
-    const slug = creator.handle.replace(/^@/, '').toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'orb';
-    const fullName = (creator.vcard?.fullName || creator.handle).trim();
-    const email = (creator.vcard?.email || creator.epk?.bookingEmail || 'contact@orb.bio').trim();
-    const phone = (creator.vcard?.phone || '').trim();
-    const org = (creator.vcard?.organization || 'ORB').trim();
-    const city = (creator.vcard?.city || '').trim();
-    const note = (creator.vcard?.note || creator.bio || '').replace(/\r?\n/g, ' ').trim();
-    const rawUrl = (creator.profileUrl || `orb.bio/${pageSlug}`).trim();
-    const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
-
-    const lines = [
-      'BEGIN:VCARD',
-      'VERSION:3.0',
-      `FN:${esc(fullName)}`,
-      `N:;${esc(fullName)};;;`,
-      org ? `ORG:${esc(org)}` : '',
-      phone ? `TEL;TYPE=CELL,VOICE:${phone}` : '',
-      email ? `EMAIL;TYPE=INTERNET:${email}` : '',
-      city ? `ADR;TYPE=WORK:;;;${esc(city)};;;` : '',
-      `URL:${safeUrl}`,
-      note ? `NOTE:${esc(note)}` : '',
-      'END:VCARD',
-    ].filter(Boolean);
-
-    const blob = new Blob([lines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${slug}.vcf`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const { fileName, fullName, content } = buildVCard(creator, pageSlug);
+    downloadFile(content, fileName, 'text/vcard;charset=utf-8');
     triggerToast(`Fiche contact ${fullName} enregistrée (.vcf) !`);
   };
 
@@ -2483,47 +1992,14 @@ export default function OrbitBioPage({
 
   const handleAddPlanet = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!hasProAccess && planets.length >= 4) {
+    if (!hasProAccess && planets.length >= FREE_PLANET_LIMIT) {
       openProUpgrade('La version gratuite est limitée à 4 planètes. Passe à ORB PRO pour des planètes illimitées.');
       return;
     }
-    const cleanLabel = newLabel.trim() || 'Nouveau Lien';
-    const nextOrbit = Math.min(96, 56 + (planets.length % 5) * 9);
-    const isShop = /boutique|merch|shop|store|vinyle|billetterie/i.test(cleanLabel);
-
-    const shapeCycle: OrbitShape[] = ['oval', 'electron', 'circle'];
-    const chosenShape: OrbitShape =
-      newOrbitChoice === 'auto'
-        ? shapeCycle[planets.length % shapeCycle.length]
-        : newOrbitChoice;
-
-    const tiltAngles = [-26, 34, 0, -34, 24];
-    const chosenTilt =
-      chosenShape === 'circle' ? 0 : tiltAngles[planets.length % tiltAngles.length];
-
-    const created: Planet = {
-      id: `custom-${Date.now()}`,
-      label: cleanLabel,
-      category: isShop ? 'Boutique / Merch' : 'Lien Créateur',
-      subtitle: 'Ajouté en direct depuis l’éditeur ORB',
-      orbitPercent: nextOrbit,
-      orbitShape: chosenShape,
-      orbitTilt: chosenTilt,
-      angle: Math.random() * Math.PI * 2,
-      speed: chosenShape === 'electron' ? 0.0024 : 0.0019,
-      theme: newTheme,
-      url: 'https://orb.bio',
-      ctaText: 'Ouvrir le lien',
-      links: [{ id: `link-${Date.now()}`, label: 'Ouvrir le lien', url: 'https://orb.bio' }],
-      clicks: 0,
-      active: true,
-      previewTitle: `${cleanLabel} — Destination active`,
-      previewStats: 'Créé à l’instant • Prêt à partager',
-      badgeColor: THEME_STYLES[newTheme].badgeColor,
-    };
-    setPlanets((prev) => harmonizeOrbits([...prev, created]));
+    const { planets: nextPlanets, label } = addPlanet(planets, newLabel, newTheme, newOrbitChoice);
+    setPlanets(nextPlanets);
     setNewLabel('');
-    triggerToast(`Planète "${cleanLabel}" mise en orbite !`);
+    triggerToast(`Planète "${label}" mise en orbite !`);
   };
 
   const handleDeletePlanet = (planetId: string, planetLabel: string) => {
@@ -2537,124 +2013,31 @@ export default function OrbitBioPage({
     triggerToast(`Planète "${planetLabel}" supprimée`);
   };
 
-  const handleUpdatePlanetLink = (
-    planetId: string,
-    linkId: string,
-    field: 'label' | 'url',
-    value: string
-  ) => {
-    setPlanets((prev) =>
-      prev.map((item) => {
-        if (item.id !== planetId) return item;
-        const currentLinks = getPlanetLinks(item);
-        const updatedLinks: PlanetLink[] = currentLinks.map((lnk) =>
-          lnk.id === linkId ? { ...lnk, [field]: value } : lnk
-        );
-        return {
-          ...item,
-          links: updatedLinks,
-          url: updatedLinks[0]?.url || item.url,
-          ctaText: updatedLinks[0]?.label || item.ctaText,
-        };
-      })
-    );
-  };
+  const editPlanet = (planetId: string, edit: (planet: Planet) => Planet) =>
+    setPlanets((prev) => prev.map((planet) => (planet.id === planetId ? edit(planet) : planet)));
+
+  const handleUpdatePlanetLink = (planetId: string, linkId: string, field: 'label' | 'url', value: string) =>
+    editPlanet(planetId, (planet) => updateLink(planet, linkId, field, value));
 
   const handleAddPlanetLink = (planetId: string) => {
     const target = planets.find((p) => p.id === planetId);
-    const limit = hasProAccess ? MAX_PLANET_LINKS : 3;
-    if (target && getPlanetLinks(target).length >= limit) {
-      if (!hasProAccess) {
-        openProUpgrade('La version gratuite est limitée à 3 liens par planète. Passe à ORB PRO pour aller jusqu’à 6 liens.');
-      }
+    if (!hasProAccess && target && getPlanetLinks(target).length >= FREE_LINK_LIMIT) {
+      openProUpgrade('La version gratuite est limitée à 3 liens par planète. Passe à ORB PRO pour aller jusqu’à 6 liens.');
       return;
     }
-    setPlanets((prev) =>
-      prev.map((item) => {
-        if (item.id !== planetId) return item;
-        const currentLinks = getPlanetLinks(item);
-        if (currentLinks.length >= limit) return item;
-        const nextNum = currentLinks.length + 1;
-        return {
-          ...item,
-          links: [
-            ...currentLinks,
-            { id: `link-${Date.now()}-${nextNum}`, label: `Lien ${nextNum}`, url: 'https://' },
-          ],
-        };
-      })
-    );
+    editPlanet(planetId, (planet) => addLink(planet, hasProAccess ? MAX_PLANET_LINKS : FREE_LINK_LIMIT));
   };
 
-  const handleRemovePlanetLink = (planetId: string, linkId: string) => {
-    setPlanets((prev) =>
-      prev.map((item) => {
-        if (item.id !== planetId) return item;
-        const currentLinks = getPlanetLinks(item);
-        if (currentLinks.length <= 1) return item;
-        const updatedLinks = currentLinks.filter((lnk) => lnk.id !== linkId);
-        return {
-          ...item,
-          links: updatedLinks,
-          url: updatedLinks[0]?.url || item.url,
-          ctaText: updatedLinks[0]?.label || item.ctaText,
-        };
-      })
-    );
-  };
+  const handleRemovePlanetLink = (planetId: string, linkId: string) =>
+    editPlanet(planetId, (planet) => removeLink(planet, linkId));
 
-  const handleAddTourDate = (planetId: string) => {
-    setPlanets((prev) =>
-      prev.map((item) => {
-        if (item.id !== planetId) return item;
-        const list = item.tourDates || [];
-        return {
-          ...item,
-          tourDates: [
-            ...list,
-            {
-              id: `td-${Date.now()}`,
-              date: '15 Mai',
-              city: 'Bruxelles',
-              venue: 'Salle / Lieu',
-              ticketUrl: item.url || 'https://orb.bio',
-              soldOut: false,
-            },
-          ],
-        };
-      })
-    );
-  };
+  const handleAddTourDate = (planetId: string) => editPlanet(planetId, addTourDate);
 
-  const handleUpdateTourDate = (
-    planetId: string,
-    dateId: string,
-    patch: Partial<{ date: string; city: string; venue: string; ticketUrl: string; soldOut: boolean }>
-  ) => {
-    setPlanets((prev) =>
-      prev.map((item) => {
-        if (item.id !== planetId) return item;
-        return {
-          ...item,
-          tourDates: (item.tourDates || []).map((td) =>
-            td.id === dateId ? { ...td, ...patch } : td
-          ),
-        };
-      })
-    );
-  };
+  const handleUpdateTourDate = (planetId: string, dateId: string, patch: Partial<TourDate>) =>
+    editPlanet(planetId, (planet) => updateTourDate(planet, dateId, patch));
 
-  const handleRemoveTourDate = (planetId: string, dateId: string) => {
-    setPlanets((prev) =>
-      prev.map((item) => {
-        if (item.id !== planetId) return item;
-        return {
-          ...item,
-          tourDates: (item.tourDates || []).filter((td) => td.id !== dateId),
-        };
-      })
-    );
-  };
+  const handleRemoveTourDate = (planetId: string, dateId: string) =>
+    editPlanet(planetId, (planet) => removeTourDate(planet, dateId));
 
   useEffect(() => {
     return () => {
@@ -2698,7 +2081,6 @@ export default function OrbitBioPage({
         if (res.url) {
           setAvatarError(false);
           setCreator((prev) => ({ ...prev, avatarUrl: res.url }));
-          try { window.sessionStorage.removeItem(`orb-page-cache-${pageSlug}`); } catch { /* ignore */ }
           triggerToast('Avatar sauvegardé dans le cloud ✓');
         } else {
           triggerToast(res.error || 'Échec de sauvegarde image (réessaie).');
@@ -2708,22 +2090,7 @@ export default function OrbitBioPage({
     triggerToast(file.type === 'image/gif' ? 'GIF animé chargé sur l’étoile !' : 'Avatar de l’étoile mis à jour !');
   };
 
-  const normalizeAvatarUrl = (raw?: string): string => {
-    if (!raw) return '';
-    const trimmed = raw.trim();
-    const gdriveMatch = trimmed.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i) || trimmed.match(/drive\.google\.com\/open\?id=([^&]+)/i);
-    if (gdriveMatch && gdriveMatch[1]) {
-      return `https://drive.google.com/thumbnail?id=${gdriveMatch[1]}&sz=w400`;
-    }
-    return trimmed
-      .replace('www.dropbox.com', 'dl.dropboxusercontent.com')
-      .replace('?dl=0', '?raw=1');
-  };
-
-  const avatarUrlList = (creator.avatarUrl || '')
-    .split(/\r?\n/)
-    .map((line) => normalizeAvatarUrl(line))
-    .filter(Boolean);
+  const avatarUrlList = parseAvatarUrls(creator.avatarUrl);
 
   useEffect(() => {
     if (avatarUrlList.length <= 1) {
@@ -2771,203 +2138,11 @@ export default function OrbitBioPage({
     setStoryCardBusy(true);
     setStoryCardMsg(null);
     try {
-      const W = 1080;
-      const H = 1920;
-      const canvas = document.createElement('canvas');
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Canvas indisponible');
-
-      // Deep space background
-      const bg = ctx.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, '#020617');
-      bg.addColorStop(0.5, '#070b24');
-      bg.addColorStop(1, '#020617');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
-
-      // Nebula tinted with creator accentColor
-      const neb = ctx.createRadialGradient(W / 2, H * 0.46, 40, W / 2, H * 0.46, 620);
-      neb.addColorStop(0, `${accentColor}55`);
-      neb.addColorStop(0.45, `${accentColor}22`);
-      neb.addColorStop(1, 'rgba(2,6,23,0)');
-      ctx.fillStyle = neb;
-      ctx.fillRect(0, 0, W, H);
-
-      // Starfield
-      for (let i = 0; i < 140; i++) {
-        const sx = ((i * 7919) % W);
-        const sy = ((i * 6271) % H);
-        const sr = (i % 3) * 0.9 + 0.8;
-        ctx.fillStyle = i % 5 === 0 ? accentColor : 'rgba(255,255,255,0.8)';
-        ctx.globalAlpha = 0.25 + ((i * 17) % 75) / 100;
-        ctx.beginPath();
-        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      // Top brand badge
-      ctx.font = '800 32px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#e0f2fe';
-      ctx.fillText('✦  ORB  ✦', W / 2, 160);
-
-      // Solar system center
-      const cx = W / 2;
-      const cy = H * 0.46;
-      const rings = [180, 290, 400];
-      rings.forEach((r, idx) => {
-        ctx.save();
-        ctx.strokeStyle = idx === 0 ? `${accentColor}66` : 'rgba(148,163,184,0.28)';
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([10, 14]);
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      // Central star glow
-      const starGlow = ctx.createRadialGradient(cx, cy, 12, cx, cy, 145);
-      starGlow.addColorStop(0, '#ffffff');
-      starGlow.addColorStop(0.35, accentColor);
-      starGlow.addColorStop(1, 'rgba(2,6,23,0)');
-      ctx.fillStyle = starGlow;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 145, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Central star core
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(cx, cy, 74, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 42px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText((creator.shortName || creator.handle.slice(0, 3)).toUpperCase(), cx, cy);
-
-      // Active planets on orbits
-      const STORY_THEME_HEX: Record<string, string> = {
-        emerald: '#34d399',
-        rose: '#fb7185',
-        amber: '#fbbf24',
-        violet: '#a78bfa',
-        cyan: '#22d3ee',
-        indigo: '#818cf8',
-        fuchsia: '#e879f9',
-        sky: '#38bdf8',
-      };
-      const displayPlanets = activePlanets.slice(0, 9);
-      displayPlanets.forEach((p, i) => {
-        const ringR = rings[i % rings.length];
-        const angle = (i / Math.max(1, displayPlanets.length)) * Math.PI * 2 - Math.PI / 2;
-        const px = cx + Math.cos(angle) * ringR;
-        const py = cy + Math.sin(angle) * ringR;
-        const pCol = STORY_THEME_HEX[p.theme] || '#38bdf8';
-
-        // Planet glow
-        const pg = ctx.createRadialGradient(px, py, 6, px, py, 56);
-        pg.addColorStop(0, '#ffffff');
-        pg.addColorStop(0.45, pCol);
-        pg.addColorStop(1, 'rgba(2,6,23,0)');
-        ctx.fillStyle = pg;
-        ctx.beginPath();
-        ctx.arc(px, py, 56, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Planet sphere
-        ctx.fillStyle = pCol;
-        ctx.beginPath();
-        ctx.arc(px, py, 26, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        // Planet label
-        ctx.font = '700 24px system-ui, -apple-system, sans-serif';
-        ctx.fillStyle = '#f8fafc';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
-        ctx.fillText(p.label.slice(0, 14), px, py + 34);
-      });
-
-      // Creator Name & Bio
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 68px system-ui, -apple-system, sans-serif';
-      ctx.fillText(creator.handle.slice(0, 22), W / 2, H * 0.77);
-
-      if (creator.bio) {
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '500 32px system-ui, -apple-system, sans-serif';
-        const bioShort = creator.bio.length > 48 ? `${creator.bio.slice(0, 48)}…` : creator.bio;
-        ctx.fillText(bioShort, W / 2, H * 0.815);
-      }
-
-      // Bottom URL Pill (safe rounded rect for all mobile browsers / WebViews)
       const urlText = `orb.bio/${pageSlug === 'home' ? '' : pageSlug}`;
-      const pillW = 680;
-      const pillH = 104;
-      const pillX = (W - pillW) / 2;
-      const pillY = H * 0.855;
-      const pillR = 52;
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(pillX + pillR, pillY);
-      ctx.lineTo(pillX + pillW - pillR, pillY);
-      ctx.quadraticCurveTo(pillX + pillW, pillY, pillX + pillW, pillY + pillR);
-      ctx.lineTo(pillX + pillW, pillY + pillH - pillR);
-      ctx.quadraticCurveTo(pillX + pillW, pillY + pillH, pillX + pillW - pillR, pillY + pillH);
-      ctx.lineTo(pillX + pillR, pillY + pillH);
-      ctx.quadraticCurveTo(pillX, pillY + pillH, pillX, pillY + pillH - pillR);
-      ctx.lineTo(pillX, pillY + pillR);
-      ctx.quadraticCurveTo(pillX, pillY, pillX + pillR, pillY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 38px ui-monospace, SFMono-Regular, monospace';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(urlText, W / 2, pillY + pillH / 2);
-
+      const canvas = drawStoryCard({ creator, planets: activePlanets, accentColor, urlText });
       const fileName = `orb-bio-carte-story-${pageSlug}.png`;
-      const downloadDataUrl = (href: string, revokeAfter = false) => {
-        const a = document.createElement('a');
-        a.href = href;
-        a.download = fileName;
-        a.rel = 'noopener';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        if (revokeAfter) setTimeout(() => URL.revokeObjectURL(href), 2000);
-      };
-
-      const blob = await new Promise<Blob | null>((resolve) => {
-        try {
-          canvas.toBlob((b) => resolve(b), 'image/png', 0.96);
-        } catch {
-          resolve(null);
-        }
-      });
-
-      if (!blob) {
-        downloadDataUrl(canvas.toDataURL('image/png'));
-        setStoryCardMsg('Carte Story téléchargée ✓');
-        setTimeout(() => setStoryCardMsg(null), 3500);
-        return;
-      }
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('Canvas indisponible');
 
       const file = new File([blob], fileName, { type: 'image/png' });
       const canNativeShare =
@@ -2990,12 +2165,12 @@ export default function OrbitBioPage({
           if (errName === 'AbortError' || errName === 'NotAllowedError') {
             setStoryCardMsg(null);
           } else {
-            downloadDataUrl(URL.createObjectURL(blob), true);
+            downloadFile(blob, fileName, 'image/png');
             setStoryCardMsg('Carte Story prête ✓');
           }
         }
       } else {
-        downloadDataUrl(URL.createObjectURL(blob), true);
+        downloadFile(blob, fileName, 'image/png');
         setStoryCardMsg('Carte Story téléchargée ✓');
       }
       setTimeout(() => setStoryCardMsg(null), 3500);
@@ -3006,11 +2181,6 @@ export default function OrbitBioPage({
       setStoryCardBusy(false);
     }
   };
-  const hasFeaturedPlanet = useMemo(() => activePlanets.some((p) => p.isFeatured), [activePlanets]);
-  const standardPlanets = useMemo(
-    () => activePlanets.filter((p) => !isBoutiquePlanet(p)),
-    [activePlanets]
-  );
   const boutiquePlanets = useMemo(
     () => activePlanets.filter((p) => isBoutiquePlanet(p)),
     [activePlanets]
@@ -3052,216 +2222,20 @@ export default function OrbitBioPage({
     });
   }, [showConstellationModal]);
 
-  type MainDomain = 'music' | 'stage' | 'visual' | 'video' | 'business' | 'shop';
-
-  const SUBDOMAINS_BY_DOMAIN: Record<
-    MainDomain,
-    Array<{ id: string; label: string; pattern: RegExp }>
-  > = {
-    music: [
-      { id: 'rap', label: 'Rap / Hip-Hop', pattern: /rap|hip-?hop|trap|drill|mixtape|freestyle|2k/i },
-      { id: 'pop', label: 'Pop / Chanson', pattern: /pop|chanteu|vocal|voix|soul|r&b|rnb|variété/i },
-      { id: 'electro', label: 'Électro / DJ', pattern: /dj|électro|electro|techno|house|synth|club/i },
-      { id: 'rock', label: 'Indie / Rock', pattern: /rock|indie|post-?punk|dream|guitare|band/i },
-      { id: 'beat', label: 'Beatmaker / Prod', pattern: /beat|prod|instru|studio|mix|master/i },
-    ],
-    stage: [
-      { id: 'live', label: 'Concerts / Live', pattern: /concert|live|tournée|tournee|scène|scene|festival/i },
-      { id: 'clip', label: 'Clips / Vidéo', pattern: /clip|youtube|youtu\.be|vimeo|vidéo|video|réalisat/i },
-      { id: 'cinema', label: 'Théâtre / Cinéma', pattern: /actr|théâtre|theatre|ciné|cine|film|comédien/i },
-      { id: 'perf', label: 'Performance', pattern: /performance|spectacle|danse|show/i },
-    ],
-    visual: [
-      { id: 'graff', label: 'Graffiti / Mural', pattern: /graff|mural|street|fresque|tag|urbain/i },
-      { id: 'illus', label: 'Illustration', pattern: /illustr|dessin|bd|croquis|peint|art/i },
-      { id: 'photo', label: 'Photo / DA', pattern: /photo|direction art|shoot|portrait|visuel/i },
-      { id: 'design', label: 'Design / 3D', pattern: /design|graphis|3d|motion|typo|logo|behance|dribbble/i },
-    ],
-    video: [
-      { id: 'youtube', label: 'YouTube / Vlog', pattern: /youtube\.com|youtu\.be|vlog|chaîne|chaine|vidéaste/i },
-      { id: 'stream', label: 'Twitch / Gaming', pattern: /twitch\.tv|stream|gaming|esport|kick\.com|discord/i },
-      { id: 'short', label: 'TikTok / Reels', pattern: /tiktok\.com|reels|shorts|créateur de contenu/i },
-      { id: 'podcast', label: 'Podcast / Radio', pattern: /podcast|radio|interview|émission/i },
-    ],
-    business: [
-      { id: 'tech', label: 'Dev / Tech / SaaS', pattern: /github\.com|dev|code|tech|saas|app|ia\b|ai\b|web/i },
-      { id: 'agency', label: 'Agence / Studio', pattern: /agence|studio|collectif|label|production|management/i },
-      { id: 'coach', label: 'Coach / Conseil', pattern: /coach|consult|formation|mentor|freelance|linkedin\.com/i },
-    ],
-    shop: [
-      { id: 'merch', label: 'Merch / Streetwear', pattern: /merch|streetwear|t-?shirt|hoodie|mode|vêtement/i },
-      { id: 'craft', label: 'Artisanal / Prints', pattern: /etsy\.com|print|tirage|vinyle|vinyl|création|boutique/i },
-      { id: 'tickets', label: 'Billetterie', pattern: /billet|ticket|shotgun\.live|dice\.fm|eventbrite/i },
-    ],
-  };
-
-  const constellationEntries = useMemo(() => {
-    const satSlugs = new Set((creator.satellites || []).map((s) => s.slug.toLowerCase()));
-    const bySlug = new Map<
-      string,
-      {
-        slug: string;
-        name: string;
-        shortName: string;
-        handle: string;
-        bio: string;
-        accent: string;
-        spaceColor: string;
-        avatarUrl?: string;
-        isSatellite: boolean;
-        isCurrent: boolean;
-        domains: Array<MainDomain>;
-        searchCorpus: string;
-      }
-    >();
-
-    const buildCorpus = (text: string, entryPlanets: Planet[] = []) => {
-      const planetCorpus = entryPlanets
-        .map((p) => {
-          const linksText = getPlanetLinks(p)
-            .map((l) => `${l.label} ${l.url}`)
-            .join(' ');
-          return `${p.label} ${p.category || ''} ${p.subtitle || ''} ${p.previewTitle || ''} ${p.url || ''} ${linksText}`;
-        })
-        .join(' ');
-      return `${text} ${planetCorpus}`.toLowerCase();
-    };
-
-    const classifyDomains = (corpus: string): Array<MainDomain> => {
-      const d: Array<MainDomain> = [];
-      if (
-        /spotify\.com|soundcloud\.com|music\.apple|deezer\.com|bandcamp\.com|tidal\.com|rap|musi|son|chanteu|dj|beat|mixtape|album|audio|single|ep\b|discograph/.test(
-          corpus
-        )
-      ) {
-        d.push('music');
-      }
-      if (
-        /scène|scene|actr|théâtre|theatre|clip|ciné|cine|spectacle|concert|live|tournée|tournee|performance|film/.test(
-          corpus
-        )
-      ) {
-        d.push('stage');
-      }
-      if (
-        /behance\.net|dribbble\.com|artstation\.com|deviantart\.com|pinterest\.|graff|mural|illustr|visuel|design|photo|street|dessin|peint|galerie|expo|art\b|tatoo|tattoo|3d|graphis/.test(
-          corpus
-        )
-      ) {
-        d.push('visual');
-      }
-      if (
-        /youtube\.com|youtu\.be|vimeo\.com|twitch\.tv|tiktok\.com|stream|podcast|vlog|vidéo|video|gaming|reels/.test(
-          corpus
-        )
-      ) {
-        d.push('video');
-      }
-      if (
-        /linkedin\.com|github\.com|portfolio|agence|freelance|coach|consult|saas|startup|tech|dev|studio|management/.test(
-          corpus
-        )
-      ) {
-        d.push('business');
-      }
-      if (
-        /\b(boutique|merch|shop|store|billetterie|vente|acheter|commande)\b|shopify\.com|etsy\.com|gumroad\.com|vinted\.|depop\.com|bigcartel\.com|shotgun\.live|dice\.fm/.test(
-          corpus
-        )
-      ) {
-        d.push('shop');
-      }
-      return d;
-    };
-
-    remoteCreators.forEach(({ slug, creator: c, planets: remotePlanets }) => {
-      const key = slug.toLowerCase();
-      if (key === 'home') return;
-      const activePlanetsList = key === pageSlug.toLowerCase() ? planets : remotePlanets;
-      const displayName = (c.handle || '').replace(/^@/, '') || c.shortName || slug;
-      const corpus = buildCorpus(`${displayName} ${c.handle} ${c.bio}`, activePlanetsList);
-      const spaceColor =
-        SPACE_THEMES[c.spaceTheme || 'cyber']?.starAccent || c.accentColor || '#38bdf8';
-      bySlug.set(key, {
-        slug,
-        name: displayName,
-        shortName: c.shortName || slug.slice(0, 3).toUpperCase(),
-        handle: c.handle || `@${slug}`,
-        bio: c.bio || 'Créateur ORB',
-        accent: c.accentColor || '#38bdf8',
-        spaceColor,
-        avatarUrl: c.avatarUrl,
-        isSatellite: satSlugs.has(key),
-        isCurrent: key === pageSlug.toLowerCase(),
-        domains: classifyDomains(corpus),
-        searchCorpus: corpus,
-      });
-    });
-
-    (creator.satellites || []).forEach((sat) => {
-      const key = sat.slug.toLowerCase();
-      if (!bySlug.has(key)) {
-        bySlug.set(key, {
-          slug: sat.slug,
-          name: sat.label,
-          shortName: sat.shortName,
-          handle: sat.label.startsWith('@') ? sat.label : `@${sat.slug}`,
-          bio: 'Membre de la constellation',
-          accent: sat.color || '#38bdf8',
-          spaceColor: sat.color || '#38bdf8',
-          isSatellite: true,
-          isCurrent: key === pageSlug.toLowerCase(),
-          domains: [],
-          searchCorpus: `${sat.label} ${sat.slug}`.toLowerCase(),
-        });
-      }
-    });
-
-    const activeSubdef =
-      constellationSubdomain &&
-      constellationDomain !== 'all' &&
-      constellationDomain !== 'following' &&
-      constellationDomain !== 'constellation'
-        ? SUBDOMAINS_BY_DOMAIN[constellationDomain].find((s) => s.id === constellationSubdomain)
-        : null;
-
-    const q = constellationQuery.trim().toLowerCase();
-    return Array.from(bySlug.values())
-      .filter((item) => {
-        if (constellationDomain === 'following' && !followedSlugs.includes(item.slug.toLowerCase())) {
-          return false;
-        }
-        if (constellationDomain === 'constellation' && !item.isSatellite) return false;
-        if (
-          constellationDomain !== 'all' &&
-          constellationDomain !== 'following' &&
-          constellationDomain !== 'constellation' &&
-          !item.domains.includes(constellationDomain)
-        ) {
-          return false;
-        }
-        if (activeSubdef && !activeSubdef.pattern.test(item.searchCorpus)) {
-          return false;
-        }
-        if (!q) return true;
-        return (
-          item.name.toLowerCase().includes(q) ||
-          item.handle.toLowerCase().includes(q) ||
-          item.bio.toLowerCase().includes(q) ||
-          item.slug.toLowerCase().includes(q)
-        );
-      })
-      .sort((a, b) => Number(b.isSatellite) - Number(a.isSatellite));
-  }, [
-    creator.satellites,
-    remoteCreators,
-    planets,
-    pageSlug,
-    followedSlugs,
-    constellationDomain,
-    constellationSubdomain,
-    constellationQuery,
-  ]);
+  const allExplorerEntries = useMemo(
+    () => buildExplorerEntries({ pageSlug, planets, satellites: creator.satellites || [], pages: remoteCreators }),
+    [pageSlug, planets, creator.satellites, remoteCreators]
+  );
+  const constellationEntries = useMemo(
+    () =>
+      filterExplorerEntries(allExplorerEntries, {
+        domain: constellationDomain,
+        subdomain: constellationSubdomain,
+        query: constellationQuery,
+        followedSlugs,
+      }),
+    [allExplorerEntries, constellationDomain, constellationSubdomain, constellationQuery, followedSlugs]
+  );
 
   const handleRandomCreator = () => {
     const candidates = constellationEntries.filter((e) => !e.isCurrent);

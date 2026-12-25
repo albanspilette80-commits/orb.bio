@@ -5,6 +5,7 @@ import React from 'react';
 import Link from 'next/link';
 import { OnboardingTour } from '../onboarding/OnboardingTour';
 import { dismissProBanner } from '../../lib/data/plan';
+import { localStore, storageKeys } from '../../lib/storage';
 
 export function AuthAndExplorerModals({ ctx }: { ctx: Record<string, unknown> }) {
   const {
@@ -898,14 +899,8 @@ export function AuthAndExplorerModals({ ctx }: { ctx: Record<string, unknown> })
           lang={uiLang}
           onChangeStep={setOnboardingStep}
           onComplete={() => {
-            try {
-              if (authUser) {
-                window.localStorage.setItem(`orb-onboarding-completed-${authUser.id}`, '1');
-              }
-              window.localStorage.removeItem('orb-show-onboarding');
-            } catch {
-              // Ignore storage errors
-            }
+            if (authUser) localStore.set(storageKeys.onboardingDone(authUser.id), '1');
+            localStore.remove(storageKeys.showOnboarding);
             setOnboardingStep(null);
           }}
         />

@@ -14,6 +14,7 @@ import {
 } from '../../lib/options';
 import { harmonizeOrbits } from '../../lib/orbits';
 import { MAX_PLANET_LINKS, getPlanetLinks, getPlanetOrbitEmojis } from '../../lib/planets';
+import { localStore, sessionStore, storageKeys } from '../../lib/storage';
 import { THEME_STYLES } from '../../lib/themes';
 import type {
   BookingChannel,
@@ -180,24 +181,17 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                 <button
                   type="button"
                   onClick={() => {
-                    try {
-                      window.sessionStorage.setItem(
-                        'orb-demo-draft',
-                        JSON.stringify({
-                          planets,
-                          visuals: {
-                            spaceTheme: creator.spaceTheme,
-                            bpm: creator.bpm,
-                            fontStyle: creator.fontStyle,
-                            starShape: creator.starShape,
-                            dailyNote: creator.dailyNote,
-                            rotatingNotes: creator.rotatingNotes,
-                          },
-                        })
-                      );
-                    } catch {
-                      // Ignore storage errors
-                    }
+                    sessionStore.setJson(storageKeys.demoDraft, {
+                      planets,
+                      visuals: {
+                        spaceTheme: creator.spaceTheme,
+                        bpm: creator.bpm,
+                        fontStyle: creator.fontStyle,
+                        starShape: creator.starShape,
+                        dailyNote: creator.dailyNote,
+                        rotatingNotes: creator.rotatingNotes,
+                      },
+                    });
                     setAuthMode('signup');
                     setShowAuthModal(true);
                   }}
@@ -770,11 +764,7 @@ export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
                           ? { ...m, text: nextWelcome || 'Bienvenue !' }
                           : m
                       );
-                      try {
-                        window.localStorage.setItem(`orbit-chat-${creator.handle}`, JSON.stringify(updated));
-                      } catch {
-                        // Ignore storage errors
-                      }
+                      localStore.setJson(storageKeys.chat(creator.handle), updated);
                       return updated;
                     });
                   }}

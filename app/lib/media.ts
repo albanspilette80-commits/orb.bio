@@ -89,3 +89,42 @@ export function detectMusicPlatform(url: string): { name: string; color: string 
   if (u.includes('bandcamp.com')) return { name: 'Bandcamp', color: '#629aa9' };
   return null;
 }
+
+const googleDriveId = (url: string) =>
+  (url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i) || url.match(/drive\.google\.com\/open\?id=([^&]+)/i))?.[1];
+
+const directDropboxUrl = (url: string) =>
+  url.replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace('?dl=0', '?raw=1');
+
+const nonEmptyLines = (raw?: string) =>
+  (raw || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+/** Une image par ligne. */
+export function parseAvatarUrls(raw?: string): string[] {
+  return nonEmptyLines(raw).map((url) => {
+    const driveId = googleDriveId(url);
+    return driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w400` : directDropboxUrl(url);
+  });
+}
+
+/** Une piste par ligne : `Titre | url`, ou l'url seule. */
+export function parseAudioTracks(raw?: string, defaultTitle?: string): Array<{ title: string; url: string }> {
+  const directUrl = (url: string) => {
+    const driveId = googleDriveId(url);
+    return driveId ? `https://docs.google.com/uc?export=open&id=${driveId}` : directDropboxUrl(url);
+  };
+  return nonEmptyLines(raw).map((line, i) => {
+    const pipeIdx = line.indexOf('|');
+    if (pipeIdx > 0) {
+      return {
+        title: line.slice(0, pipeIdx).trim() || `Piste ${i + 1}`,
+        url: directUrl(line.slice(pipeIdx + 1).trim()),
+      };
+    }
+    const numbered = `${defaultTitle || 'Extrait'} #${i + 1}`;
+    return { title: i === 0 && defaultTitle ? defaultTitle : numbered, url: directUrl(line) };
+  });
+}

@@ -250,7 +250,7 @@ export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
                       planetRefs.current[planet.id] = el;
                     }}
                     type="button"
-                    onClick={(e) => handleOpenPlanet(planet.id, e)}
+                    onClick={() => handleOpenPlanet(planet.id)}
                     onPointerEnter={() => {
                       slowMoActiveRef.current = true;
                       hoveredPlanetIdRef.current = planet.id;
