@@ -13,8 +13,8 @@ export function CrewSignup({ page, crew }: CrewSignupProps) {
   return (
     <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/25 p-3 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold text-cyan-200">Alertes Orbitales</span>
-        <span className="text-[10px] text-slate-400">Sorties &amp; dates par e-mail</span>
+        <span className="text-xs font-bold text-cyan-200">Alertes Orbitales</span>
+        <span className="text-xs text-slate-400">Sorties &amp; dates par e-mail</span>
       </div>
       {missionJoined ? (
         <div className="text-xs font-semibold text-emerald-300">

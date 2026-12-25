@@ -31,6 +31,7 @@ export function AddPlanetForm({ editor }: AddPlanetFormProps) {
         <select
           value={newTheme}
           onChange={(e) => setNewTheme(e.target.value as PlanetTheme)}
+          aria-label="Thème"
           className="flex-1 min-w-0 px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs text-white"
         >
           {PLANET_THEMES.map((key) => (

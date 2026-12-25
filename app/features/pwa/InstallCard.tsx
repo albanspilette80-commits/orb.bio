@@ -13,10 +13,10 @@ export function InstallCard({ pwa }: InstallCardProps) {
     <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/25 p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
+          <div className="text-xs uppercase tracking-wider text-cyan-300 font-semibold">
             APPLI RACCOURCI TÉLÉPHONE/ORDINATEUR
           </div>
-          <p className="text-[11px] text-slate-300 truncate">
+          <p className="text-xs text-slate-300 truncate">
             {isPwaInstalled ? 'Installée sur ton écran d’accueil' : 'Ouvre ton système solaire en 1 clic'}
           </p>
         </div>
@@ -34,7 +34,7 @@ export function InstallCard({ pwa }: InstallCardProps) {
         </button>
       </div>
       {showPwaGuide && !isPwaInstalled && (
-        <div className="rounded-xl bg-slate-950/90 border border-cyan-400/25 p-2.5 text-[11px] text-slate-200 space-y-1 leading-snug">
+        <div className="rounded-xl bg-slate-950/90 border border-cyan-400/25 p-2.5 text-xs text-slate-200 space-y-1 leading-snug">
           <p>
             <strong className="text-cyan-200">iPhone (Safari) :</strong> appuie sur{' '}
             <span className="font-mono text-white">Partager (□↑)</span> → <em>« Sur l’écran d’accueil »</em> →{' '}

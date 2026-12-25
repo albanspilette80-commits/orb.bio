@@ -20,9 +20,8 @@ export function WeeklyReport({ modes, page, pro, crew, analytics }: WeeklyReport
   const { planets, pageViews, pagePlan } = page;
   const { isLifetimePro, openProUpgrade } = pro;
   const { missionSubscribers } = crew;
-  const { detailedAnalytics, totalClicks } = analytics;
+  const { detailedAnalytics, clicksLast7dTotal } = analytics;
   const topP = [...planets].sort((a, b) => b.clicks - a.clicks)[0];
-  const clicks7 = detailedAnalytics?.curr7Total ?? totalClicks;
 
   return (
     <div className="rounded-2xl bg-linear-to-r from-cyan-500/12 via-slate-900/95 to-indigo-500/12 border border-cyan-400/35 p-3 space-y-1.5">
@@ -43,8 +42,8 @@ export function WeeklyReport({ modes, page, pro, crew, analytics }: WeeklyReport
         )}
       </div>
       <p className="text-[11px] text-slate-200 leading-snug">
-        <strong className="text-white">{pageViews}</strong> visite{pageViews > 1 ? 's' : ''} et{' '}
-        <strong className="text-cyan-200">{clicks7}</strong> clic{clicks7 > 1 ? 's' : ''} sur 7 jours
+        <strong className="text-cyan-200">{clicksLast7dTotal}</strong> clic{clicksLast7dTotal > 1 ? 's' : ''} sur 7 jours
+        {' '}· <strong className="text-white">{pageViews}</strong> visite{pageViews > 1 ? 's' : ''} au total
         {topP && topP.clicks > 0 ? (
           <>
             {' '}

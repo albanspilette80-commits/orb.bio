@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { downloadFile } from '../../lib/browser';
 import { buildReminderIcs } from '../../lib/contact';
 import { recordPlanetClick } from '../../lib/data/clicks';
+import { translateContent } from '../../lib/i18n';
+import { useUi } from '../../lib/i18n/useUi';
 import { isBoutiquePlanet } from '../../lib/planets';
 import type { Planet } from '../../lib/types';
 import type { BookingState } from '../booking/useBooking';
@@ -20,6 +22,7 @@ interface PlanetViewParams {
 }
 
 export function usePlanetView({ pageSlug, triggerToast, modes, panels, page, booking }: PlanetViewParams) {
+  const ui = useUi();
   const { isFromAbout } = modes;
   const { selectedPlanetId, setSelectedPlanetId } = panels;
   const { planets, isPageReady, setPlanets, creator } = page;
@@ -41,6 +44,11 @@ export function usePlanetView({ pageSlug, triggerToast, modes, panels, page, boo
     () => planets.find((p) => p.id === selectedPlanetId) || null,
     [planets, selectedPlanetId]
   );
+
+  const isPlanetLocked = (planet: Planet) => Boolean(planet.secretCode && !unlockedIds[planet.id]);
+  /** Nom affiché aux visiteurs : celui d'une planète verrouillée reste secret. */
+  const getPlanetName = (planet: Planet) =>
+    isPlanetLocked(planet) ? ui.secretPlanet : translateContent(planet.label, ui);
 
   // Ouverture directe d'une planète via lien partagé (?planet=<id>)
   const deepLinkHandledRef = useRef(false);
@@ -100,7 +108,8 @@ export function usePlanetView({ pageSlug, triggerToast, modes, panels, page, boo
 
   return {
     remindedIds,
-    unlockedIds,
+    isPlanetLocked,
+    getPlanetName,
     secretInput,
     setSecretInput,
     activePlanets,

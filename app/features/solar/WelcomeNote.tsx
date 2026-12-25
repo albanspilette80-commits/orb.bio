@@ -18,7 +18,7 @@ export function WelcomeNote({ pageSlug, tours, auth, notes, look }: WelcomeNoteP
   const { accentColor } = look;
 
   return (
-    <div className="absolute top-4 sm:top-8 inset-x-0 z-20 pointer-events-none flex flex-col items-center justify-center gap-1.5 px-3">
+    <div className="relative z-20 pointer-events-none flex flex-col items-center justify-center gap-1.5 px-3">
       {activeNote ? (
         <div
           style={{
@@ -35,7 +35,7 @@ export function WelcomeNote({ pageSlug, tours, auth, notes, look }: WelcomeNoteP
           }}
           className={`${
             notesList.length === 1 ? 'capsule-breath' : ''
-          } ${pageSlug === 'home' ? 'hidden sm:flex' : 'flex'} pointer-events-auto max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-[11px] text-cyan-100/90 shadow-sm items-center gap-1.5`}
+          } ${pageSlug === 'home' ? 'hidden sm:flex' : 'flex'} pointer-events-auto max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border text-xs text-cyan-100/90 shadow-sm items-center gap-1.5`}
         >
           <span className="shrink-0">💭</span>
           <span className="truncate">{activeNote}</span>
@@ -48,17 +48,17 @@ export function WelcomeNote({ pageSlug, tours, auth, notes, look }: WelcomeNoteP
         !dismissedHomeWelcome &&
         onboardingStep === null &&
         !showAuthModal && (
-          <div className="pointer-events-auto flex items-center gap-2 max-w-xs sm:max-w-md rounded-2xl bg-slate-950/88 backdrop-blur-xl border border-cyan-400/45 px-3 py-1.5 shadow-[0_0_24px_rgba(34,211,238,0.2)]">
+          <div className="pointer-events-auto flex items-center gap-2 max-w-xs sm:max-w-lg rounded-2xl bg-slate-950/88 backdrop-blur-xl border border-cyan-400/45 px-3 py-1.5 shadow-[0_0_24px_rgba(34,211,238,0.2)]">
             <div className="min-w-0 flex-1">
-              <span className="text-[11px] font-extrabold text-white">✦ Bienvenue sur ORB</span>
-              <span className="text-[10px] text-cyan-200/85 ml-1.5 hidden sm:inline">
+              <span className="text-xs font-extrabold text-white">✦ Bienvenue sur ORB</span>
+              <span className="text-xs text-cyan-200/85 ml-1.5 hidden sm:inline">
                 Crée ton système solaire gratuitement.
               </span>
             </div>
             <button
               type="button"
               onClick={() => setShowAuthModal(true)}
-              className="px-2.5 py-1 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-[10px] whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
+              className="px-2.5 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-xs whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
             >
               Se connecter
             </button>
@@ -66,7 +66,7 @@ export function WelcomeNote({ pageSlug, tours, auth, notes, look }: WelcomeNoteP
               type="button"
               onClick={() => setDismissedHomeWelcome(true)}
               aria-label="Fermer le message de bienvenue"
-              className="text-slate-400 hover:text-white text-[11px] px-0.5 cursor-pointer shrink-0"
+              className="text-slate-400 hover:text-white text-xs px-2 py-1.5 cursor-pointer shrink-0"
             >
               ✕
             </button>

@@ -21,6 +21,47 @@ test('planets orbit, and pause stops them', async ({ page }) => {
   expect(await position()).toBe(paused);
 });
 
+test('planets stay still for a visitor who asked for less motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, '/');
+  const planet = page.getByRole('button', { name: 'Spotify', exact: true });
+  const position = () => planet.evaluate((el) => el.style.transform);
+  const start = await position();
+  await page.clock.runFor(1000);
+  expect(await position()).toBe(start);
+  await page.getByRole('button', { name: 'Reprendre' }).click();
+  await page.clock.runFor(1000);
+  expect(await position()).not.toBe(start);
+});
+
+test('a planet opens from its name', async ({ page }) => {
+  await open(page, '/demo');
+  await page.getByText('Streaming', { exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Streaming' })).toBeVisible();
+});
+
+test('a short screen scrolls down to the shop', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await open(page, '/demo');
+  await page.mouse.move(100, 200);
+  await page.mouse.wheel(0, 600);
+  await expect(page.getByRole('button', { name: 'Boutique' }).last()).toBeInViewport({ ratio: 1 });
+});
+
+test('a dialog keeps the keyboard focus and gives it back', async ({ page }) => {
+  await open(page, '/demo');
+  const planet = page.getByRole('button', { name: 'Streaming', exact: true });
+  await planet.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Streaming' });
+  await page.keyboard.press('Shift+Tab');
+  await expect(dialog.getByRole('button', { name: 'Fermer' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByRole('button', { name: 'Partager' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(planet).toBeFocused();
+});
+
 test('opening a planet records a click', async ({ page }) => {
   await open(page, '/demo');
   const click = page.waitForRequest(supabaseUrl('rpc/increment_planet_click'));
@@ -32,7 +73,9 @@ test('opening a planet records a click', async ({ page }) => {
 
 test('secret planet unlocks with its code only', async ({ page }) => {
   await open(page, '/demo');
-  await openPlanet(page, 'Planète secrète');
+  await page.getByRole('button', { name: 'Liste' }).click();
+  await page.getByRole('button', { name: 'Planète secrète' }).click();
+  await expect(page.getByText('Bonus')).toHaveCount(0);
   const code = page.getByPlaceholder('Code secret...');
   await code.fill('soleil');
   await page.getByRole('button', { name: 'Déverrouiller' }).click();
@@ -121,6 +164,10 @@ test('Escape closes the front window only', async ({ page }) => {
   await expect(search).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(search).toBeHidden();
+  await expect(drawer).toBeVisible();
+  await page.getByRole('button', { name: /^Forme de l’étoile/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(drawer).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();

@@ -122,7 +122,7 @@ export function OrbPage({
       onPointerMove={handleCanvasPointerMove}
       onPointerUp={handleCanvasPointerUp}
       onPointerCancel={handleCanvasPointerUp}
-      className="font-sans min-h-dvh sm:h-dvh sm:overflow-hidden w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none"
+      className="font-sans min-h-dvh w-full text-slate-100 flex flex-col justify-between relative overflow-x-hidden select-none"
       style={{ background: look.spaceStyle.pageBg }}
     >
       <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0" />
@@ -295,8 +295,11 @@ export function OrbPage({
       <ProTourOverlay proTourStep={tours.proTourStep} setProTourStep={tours.setProTourStep} />
 
       {toast && (
-        <div className="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 border border-cyan-400/50 text-xs font-medium text-white shadow-lg">
-          ✓ {toast}
+        <div
+          role="status"
+          className="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 border border-cyan-400/50 text-xs font-medium text-white shadow-lg"
+        >
+          {toast}
         </div>
       )}
     </main>

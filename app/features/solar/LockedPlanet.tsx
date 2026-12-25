@@ -30,7 +30,7 @@ export function LockedPlanet({ planet, planetView }: LockedPlanetProps) {
         />
         <button
           type="submit"
-          className="px-3.5 py-2 rounded-xl bg-linear-to-r from-purple-500 to-pink-500 text-white font-bold text-xs cursor-pointer shrink-0 hover:brightness-110 transition"
+          className="px-3.5 py-2 rounded-xl bg-linear-to-r from-purple-600 to-pink-600 text-white font-bold text-xs cursor-pointer shrink-0 hover:brightness-110 transition"
         >
           {ui.unlock}
         </button>

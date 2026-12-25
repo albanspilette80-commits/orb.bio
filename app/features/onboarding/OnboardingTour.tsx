@@ -152,13 +152,13 @@ export function OnboardingTour({
     >
       <div className="pointer-events-auto w-full max-w-md rounded-3xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/60 p-4 sm:p-5 shadow-[0_0_40px_rgba(34,211,238,0.28)] space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-[10px] font-mono uppercase tracking-wider text-cyan-200">
+          <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-xs font-mono uppercase tracking-wider text-cyan-200">
             {current.badge}
           </span>
           <button
             type="button"
             onClick={onComplete}
-            className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+            className="text-xs text-slate-400 hover:text-white cursor-pointer"
           >
             {isEn ? 'Skip ✕' : 'Passer ✕'}
           </button>

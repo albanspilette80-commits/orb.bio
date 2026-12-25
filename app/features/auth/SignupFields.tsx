@@ -36,7 +36,7 @@ export function SignupFields({ auth }: SignupFieldsProps) {
         />
       </div>
       {authAccountName.trim().length >= 2 && (
-        <div className="text-[10px] font-mono text-cyan-300/80 px-1 truncate">
+        <div className="text-xs font-mono text-cyan-300/80 px-1 truncate">
           Ta page : orb.bio/
           {toSlug(authAccountName)}
         </div>

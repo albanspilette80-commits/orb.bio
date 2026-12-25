@@ -25,7 +25,7 @@ export function GalaxyMap({ follows, explorer }: GalaxyMapProps) {
     return (
       <div className="py-10 text-center space-y-2">
         <p className="text-xs text-slate-300 font-semibold">Ta Galaxie est encore vide.</p>
-        <p className="text-[11px] text-slate-400">
+        <p className="text-xs text-slate-400">
           Clique sur « + Graviter » sur d’autres systèmes solaires pour voir leurs étoiles orbiter dans ta
           galaxie.
         </p>
@@ -74,16 +74,16 @@ export function GalaxyMap({ follows, explorer }: GalaxyMapProps) {
         <button
           type="button"
           onClick={() => setGalaxyZoom((z) => Math.max(0.65, Number((z - 0.25).toFixed(2))))}
-          className="w-5 h-5 rounded-full hover:bg-white/10 text-cyan-200 text-xs font-bold cursor-pointer"
+          className="w-6 h-6 rounded-full hover:bg-white/10 text-cyan-200 text-xs font-bold cursor-pointer"
           title="Dézoomer"
         >
           −
         </button>
-        <span className="text-[9px] font-mono text-cyan-100/90 px-1">{Math.round(galaxyZoom * 100)}%</span>
+        <span className="text-xs font-mono text-cyan-100/90 px-1">{Math.round(galaxyZoom * 100)}%</span>
         <button
           type="button"
           onClick={() => setGalaxyZoom((z) => Math.min(2.4, Number((z + 0.25).toFixed(2))))}
-          className="w-5 h-5 rounded-full hover:bg-white/10 text-cyan-200 text-xs font-bold cursor-pointer"
+          className="w-6 h-6 rounded-full hover:bg-white/10 text-cyan-200 text-xs font-bold cursor-pointer"
           title="Zoomer"
         >
           +
@@ -94,14 +94,14 @@ export function GalaxyMap({ follows, explorer }: GalaxyMapProps) {
             setGalaxyZoom(1);
             setGalaxyPan({ x: 0, y: 0 });
           }}
-          className="w-5 h-5 rounded-full hover:bg-white/10 text-cyan-300 text-[10px] font-bold cursor-pointer"
+          className="w-6 h-6 rounded-full hover:bg-white/10 text-cyan-300 text-xs font-bold cursor-pointer"
           title="Recentrer la galaxie"
         >
           ⌖
         </button>
       </div>
 
-      <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-20 text-[9px] text-slate-400/80 font-mono">
+      <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-20 text-xs text-slate-400/80 font-mono">
         {orbitCreators.length} étoile{orbitCreators.length > 1 ? 's' : ''} · glisser / zoomer
       </span>
 
@@ -169,7 +169,7 @@ export function GalaxyMap({ follows, explorer }: GalaxyMapProps) {
                       background: `radial-gradient(circle at 35% 35%, #ffffff 0%, ${p.spaceColor} 58%, #0f172a 100%)`,
                       boxShadow: `0 0 18px ${p.spaceColor}, 0 0 34px ${p.spaceColor}90`,
                     }}
-                    className="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-black text-slate-950 border-2 border-white/85 group-hover:scale-125 transition overflow-hidden"
+                    className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-black text-slate-950 border-2 border-white/85 group-hover:scale-125 transition overflow-hidden"
                   >
                     {p.avatarUrl ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
@@ -178,7 +178,7 @@ export function GalaxyMap({ follows, explorer }: GalaxyMapProps) {
                       p.shortName
                     )}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-slate-950/90 border border-cyan-300/35 text-[9px] font-extrabold text-white whitespace-nowrap shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
+                  <span className="px-2 py-0.5 rounded-full bg-slate-950/90 border border-cyan-300/35 text-xs font-extrabold text-white whitespace-nowrap shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
                     {p.name}
                   </span>
                 </Link>

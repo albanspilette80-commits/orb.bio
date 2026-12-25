@@ -30,7 +30,7 @@ export function PlanetRanking({ page, analytics }: PlanetRankingProps) {
                 <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: pColor }} />
                 <span className="truncate">{translateContent(p.label, ui)}</span>
                 {rank === 0 && p.clicks > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[9px] font-bold shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[10px] font-bold shrink-0">
                     TOP
                   </span>
                 )}

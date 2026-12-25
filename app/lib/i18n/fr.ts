@@ -39,6 +39,7 @@ export const fr = {
   importedFrom: 'Importé depuis',
   openLink: 'Ouvrir le lien',
   lockedPlanet: 'Planète Éclipse Verrouillée',
+  secretPlanet: 'Planète secrète',
   unlock: 'Déverrouiller',
   install: 'Installer',
 

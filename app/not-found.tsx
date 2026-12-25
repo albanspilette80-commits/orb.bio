@@ -10,7 +10,7 @@ export default function NotFound() {
       }}
     >
       <div className="max-w-md rounded-3xl bg-slate-950/90 border border-cyan-400/35 p-7 space-y-4 shadow-[0_0_50px_rgba(34,211,238,0.16)]">
-        <div className="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-mono uppercase tracking-widest text-cyan-300">
+        <div className="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-xs font-mono uppercase tracking-widest text-cyan-300">
           404 · Hors de la galaxie
         </div>
         <h1 className="text-2xl font-black text-white">Système solaire introuvable</h1>

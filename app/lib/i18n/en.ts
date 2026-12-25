@@ -40,6 +40,7 @@ export const en: typeof fr = {
   importedFrom: 'Imported from',
   openLink: 'Open link',
   lockedPlanet: 'Locked Eclipse Planet',
+  secretPlanet: 'Secret planet',
   unlock: 'Unlock',
   install: 'Install',
 

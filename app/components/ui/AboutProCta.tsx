@@ -55,7 +55,7 @@ export function AboutProCta() {
         >
           Passer à ORB PRO — 6 € / mois ou 49 € / an
         </Link>
-        <p className="text-[10px] text-center text-slate-300 font-semibold">
+        <p className="text-xs text-center text-slate-300 font-semibold">
           0 % de commission · Sans engagement · Données &amp; stats conservées
         </p>
       </>
@@ -70,7 +70,7 @@ export function AboutProCta() {
       >
         {state === 'eligible' ? 'Activer mes 30 jours PRO gratuits' : ui.try30Days}
       </Link>
-      <p className="text-[10px] text-center text-emerald-300/90 font-semibold">
+      <p className="text-xs text-center text-emerald-300/90 font-semibold">
         Aucune carte de paiement requise pour la version gratuite et l’essai de 30 jours
       </p>
     </>

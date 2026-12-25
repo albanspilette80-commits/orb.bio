@@ -1,5 +1,4 @@
 import { copyToClipboard } from '../../lib/browser';
-import { translateContent } from '../../lib/i18n';
 import { useUi } from '../../lib/i18n/useUi';
 import type { Planet } from '../../lib/types';
 import type { PageDataState } from '../page/usePageData';
@@ -20,7 +19,8 @@ export function PlanetHeader({ planet, triggerToast, panels, page, planetView }:
   const ui = useUi();
   const { setSelectedPlanetId } = panels;
   const { creator } = page;
-  const { unlockedIds } = planetView;
+  const { isPlanetLocked, getPlanetName } = planetView;
+  const name = getPlanetName(planet);
 
   return (
     <div className="flex items-start justify-between gap-3">
@@ -28,10 +28,10 @@ export function PlanetHeader({ planet, triggerToast, panels, page, planetView }:
         <PlanetOrbAvatar
           planet={planet}
           size="lg"
-          isLocked={Boolean(planet.secretCode && !unlockedIds[planet.id])}
+          isLocked={isPlanetLocked(planet)}
         />
         <div>
-          <h2 className="font-bold text-lg text-white leading-tight">{translateContent(planet.label, ui)}</h2>
+          <h2 className="font-bold text-lg text-white leading-tight">{name}</h2>
         </div>
       </div>
       <div className="flex items-center gap-1.5">
@@ -42,7 +42,7 @@ export function PlanetHeader({ planet, triggerToast, panels, page, planetView }:
             try {
               if (navigator.share) {
                 await navigator.share({
-                  title: `${creator.handle} — ${planet.label}`,
+                  title: `${creator.handle} — ${name}`,
                   url: shareUrl,
                 });
                 return;
@@ -51,7 +51,7 @@ export function PlanetHeader({ planet, triggerToast, panels, page, planetView }:
               /* utilisateur a annulé le partage natif */
             }
             copyToClipboard(shareUrl);
-            triggerToast(`Lien direct vers « ${planet.label} » copié !`);
+            triggerToast(`Lien direct vers « ${name} » copié !`);
           }}
           title="Partager un lien direct vers cette planète"
           className="px-2.5 py-1 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-semibold cursor-pointer"

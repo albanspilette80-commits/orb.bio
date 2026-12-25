@@ -20,7 +20,7 @@ export function PlanetCountdown({ planet, clock, planetView }: PlanetCountdownPr
   return (
     <div className="rounded-2xl bg-amber-500/10 border border-amber-400/40 p-3 flex items-center justify-between gap-2">
       <div>
-        <div className="text-[10px] uppercase tracking-wider font-bold text-amber-300">
+        <div className="text-xs uppercase tracking-wider font-bold text-amber-300">
           {cd.isLive ? 'Drop disponible maintenant' : 'Drop imminent'}
         </div>
         <div className="font-mono text-sm font-black text-white">{cd.isLive ? '● LIVE' : cd.label}</div>

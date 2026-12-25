@@ -15,7 +15,7 @@ export function EnergyGauge({ page, energy }: EnergyGaugeProps) {
   return (
     <div className="rounded-2xl bg-slate-900/85 border border-cyan-500/30 p-3 flex items-center justify-between gap-3">
       <div>
-        <div className="text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
+        <div className="text-xs uppercase tracking-wider text-cyan-300 font-semibold">
           Énergie du système
         </div>
         <div className="font-mono text-sm font-black text-white">⚡ {energyCount}</div>

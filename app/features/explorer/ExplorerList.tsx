@@ -39,7 +39,7 @@ export function ExplorerList({ follows, explorer }: ExplorerListProps) {
               />
             ) : (
               <span
-                className="w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-black text-slate-950 shrink-0"
+                className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-black text-slate-950 shrink-0"
                 style={{ backgroundColor: entry.accent }}
               >
                 {entry.shortName}
@@ -48,30 +48,30 @@ export function ExplorerList({ follows, explorer }: ExplorerListProps) {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-xs text-white truncate">{entry.name}</span>
-                <span className="text-[10px] font-mono text-cyan-300/80 truncate">{entry.handle}</span>
+                <span className="text-xs font-mono text-cyan-300/80 truncate">{entry.handle}</span>
                 {followedSlugs.includes(entry.slug.toLowerCase()) && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[9px] font-bold text-emerald-200 shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-xs font-bold text-emerald-200 shrink-0">
                     ✦ En orbite
                   </span>
                 )}
                 {entry.isSatellite && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[9px] font-semibold text-cyan-200 shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-xs font-semibold text-cyan-200 shrink-0">
                     ✦ Lié
                   </span>
                 )}
                 {entry.isCurrent && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[9px] font-semibold text-emerald-200 shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-xs font-semibold text-emerald-200 shrink-0">
                     Actuel
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-400 truncate mt-0.5">{entry.bio}</p>
+              <p className="text-xs text-slate-400 truncate mt-0.5">{entry.bio}</p>
               {entry.domains.length > 0 && (
-                <div className="flex items-center gap-1 mt-1">
+                <div className="flex flex-wrap items-center gap-1 mt-1">
                   {entry.domains.map((dom) => (
                     <span
                       key={dom}
-                      className="px-1.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[9px] text-slate-300"
+                      className="px-1.5 py-0.5 rounded-full whitespace-nowrap bg-white/5 border border-white/10 text-xs text-slate-300"
                     >
                       {dom === 'music'
                         ? '🎵 Musique'

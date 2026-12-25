@@ -6,7 +6,7 @@ interface WarpOverlayProps {
 export function WarpOverlay({ accentColor }: WarpOverlayProps) {
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-50 flex items-center justify-center overflow-hidden">
+    <div className="motion-reduce:hidden fixed inset-0 pointer-events-none z-50 flex items-center justify-center overflow-hidden">
       {/* Rayons hyperespace radiaux */}
       <div
         style={{

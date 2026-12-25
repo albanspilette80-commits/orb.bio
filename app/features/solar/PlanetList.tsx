@@ -16,7 +16,7 @@ export function PlanetList({ page, avatar, planetView }: PlanetListProps) {
   const ui = useUi();
   const { creator } = page;
   const { hasValidAvatar, normalizedAvatarUrl, setAvatarError } = avatar;
-  const { activePlanets, handleOpenPlanet, unlockedIds } = planetView;
+  const { activePlanets, handleOpenPlanet, isPlanetLocked, getPlanetName } = planetView;
 
   return (
     <div
@@ -50,6 +50,7 @@ export function PlanetList({ page, avatar, planetView }: PlanetListProps) {
         {activePlanets.map((planet) => {
           const style = THEME_STYLES[planet.theme];
           const pColor = style.badgeColor;
+          const isLocked = isPlanetLocked(planet);
           return (
             <button
               key={`list-${planet.id}`}
@@ -66,15 +67,17 @@ export function PlanetList({ page, avatar, planetView }: PlanetListProps) {
                 <PlanetOrbAvatar
                   planet={planet}
                   size="md"
-                  isLocked={Boolean(planet.secretCode && !unlockedIds[planet.id])}
+                  isLocked={isLocked}
                 />
                 <div className="min-w-0">
                   <div className="font-semibold text-sm text-white truncate">
-                    {translateContent(planet.label, ui)}
+                    {getPlanetName(planet)}
                   </div>
-                  <div className="text-xs text-cyan-200/70 truncate">
-                    {translateContent(planet.subtitle, ui)}
-                  </div>
+                  {!isLocked && (
+                    <div className="text-xs text-cyan-200/70 truncate">
+                      {translateContent(planet.subtitle, ui)}
+                    </div>
+                  )}
                 </div>
               </div>
               <span className="text-cyan-300 text-sm shrink-0">→</span>

@@ -25,7 +25,7 @@ export function PageFooter({ pageSlug, pro, chat }: PageFooterProps) {
         >
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
           <span>{ui.chat}</span>
-          <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px]">
+          <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-xs">
             {chatMessages.length}
           </span>
         </button>
@@ -33,7 +33,7 @@ export function PageFooter({ pageSlug, pro, chat }: PageFooterProps) {
         {(!hasProAccess || pageSlug === 'home') && (
           <Link
             href="/about"
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/35 text-[10px] sm:text-[11px] font-semibold text-cyan-200/90 hover:text-white transition shadow-md whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/35 text-xs font-semibold text-cyan-200/90 hover:text-white transition shadow-md whitespace-nowrap"
           >
             <span className="w-4 h-4 rounded-md overflow-hidden shrink-0 inline-flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}

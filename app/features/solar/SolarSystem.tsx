@@ -1,5 +1,3 @@
-import { translateContent } from '../../lib/i18n';
-import { useUi } from '../../lib/i18n/useUi';
 import type { AuthState } from '../auth/useAuth';
 import type { AvatarState } from '../avatar/useAvatar';
 import type { ToursState } from '../onboarding/useTours';
@@ -47,14 +45,13 @@ export function SolarSystem({
   orbit,
   look,
 }: SolarSystemProps) {
-  const ui = useUi();
   const { dismissedHomeWelcome, onboardingStep, proTourStep } = tours;
   const { isPageReady } = page;
   const { authUser, showAuthModal } = auth;
   const { hasProAccess } = pro;
   const { activeNote } = notes;
   const { avatarAuraColor } = avatar;
-  const { activePlanets, boutiquePlanets, handleOpenPlanet } = planetView;
+  const { activePlanets, boutiquePlanets, handleOpenPlanet, isPlanetLocked, getPlanetName } = planetView;
   const { isListView, setIsListView, parallaxRef, solarSystemRef, orbitsReady, hoveredHud } = orbit;
   const { spaceStyle, accentColor } = look;
 
@@ -65,7 +62,9 @@ export function SolarSystem({
         onClick={() => {
           if (isListView) setIsListView(false);
         }}
-        className="relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-1 gap-3 sm:gap-2 min-h-0"
+        className={`relative z-10 flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-2 sm:py-1 gap-3 sm:gap-2 min-h-0 ${
+          panels.drawerMode === 'none' ? '' : 'xl:pr-[464px]'
+        }`}
       >
         {!isPageReady ? (
           <div className="flex flex-col items-center justify-center gap-3 py-20">
@@ -83,6 +82,7 @@ export function SolarSystem({
           </div>
         ) : !isListView ? (
           <>
+            <h1 className="sr-only">{page.creator.handle}</h1>
             {(activeNote ||
               (pageSlug === 'home' &&
                 !authUser &&
@@ -117,7 +117,7 @@ export function SolarSystem({
                 />
 
                 {hoveredHud && (
-                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-30 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-cyan-400/45 font-mono text-[10px] font-bold text-cyan-200 whitespace-nowrap shadow-md pointer-events-none">
+                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-30 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-cyan-400/45 font-mono text-xs font-bold text-cyan-200 whitespace-nowrap shadow-md pointer-events-none">
                     {hoveredHud}
                   </div>
                 )}
@@ -144,7 +144,7 @@ export function SolarSystem({
 
             {/* BOUTIQUE XXL UNIQUEMENT (SI DÉTECTÉE + ACCÈS PRO) */}
             {hasProAccess && boutiquePlanets.length > 0 && (
-              <div className="w-full max-w-4xl mx-auto mt-5 sm:mt-8 flex flex-wrap justify-center gap-2 sm:gap-2.5">
+              <div className="w-full max-w-4xl mx-auto mt-13 sm:mt-14 flex flex-wrap justify-center gap-2 sm:gap-2.5">
                 {boutiquePlanets.map((planet) => {
                   const boutiqueWidth = boutiquePlanets.length > 1 ? 'w-[47%] sm:w-80' : 'w-[82%] sm:w-96';
 
@@ -164,8 +164,8 @@ export function SolarSystem({
                         className="holo-shimmer absolute inset-y-0 w-16 bg-linear-to-r from-transparent via-white/35 to-transparent pointer-events-none"
                         aria-hidden="true"
                       />
-                      <PlanetOrbAvatar planet={planet} size="sm" />
-                      <span className="truncate">{translateContent(planet.label, ui)}</span>
+                      <PlanetOrbAvatar planet={planet} size="sm" isLocked={isPlanetLocked(planet)} />
+                      <span className="truncate">{getPlanetName(planet)}</span>
                     </button>
                   );
                 })}

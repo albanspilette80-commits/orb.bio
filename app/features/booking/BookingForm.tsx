@@ -27,7 +27,7 @@ export function BookingForm({ planet, page, booking }: BookingFormProps) {
     <div className="rounded-2xl bg-slate-900/90 border border-cyan-400/35 p-3 space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold text-white">Booking / Collab directe</span>
-        <span className="text-[10px] font-mono text-cyan-300">Réponse rapide</span>
+        <span className="text-xs font-mono text-cyan-300">Réponse rapide</span>
       </div>
       {bookingSent ? (
         <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-3 py-2.5 text-xs text-emerald-200 font-semibold text-center">
@@ -49,7 +49,7 @@ export function BookingForm({ planet, page, booking }: BookingFormProps) {
               value={bookingType}
               onChange={(e) => setBookingType(e.target.value)}
               aria-label="Type de demande"
-              className="w-32 px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-200 shrink-0"
+              className="w-40 px-2 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-200 shrink-0"
             >
               <option value="Concert / Live">Concert / Live</option>
               <option value="Collab / Feat">Collab / Feat</option>

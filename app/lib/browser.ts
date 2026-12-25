@@ -36,3 +36,8 @@ function copyWithSelection(text: string) {
   document.execCommand('copy');
   textarea.remove();
 }
+
+/** Le visiteur a demandé à son système de limiter les animations. */
+export function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}

@@ -36,7 +36,7 @@ export function AuthForm({ auth }: AuthFormProps) {
           ? 'Entre ton email pour recevoir un lien de réinitialisation de mot de passe.'
           : authMode === 'reset'
             ? 'Choisis ton nouveau mot de passe (6 caractères minimum).'
-            : 'Connecte-toi pour sauvegarder automatiquement tes planètes, liens et statistiques de clics sur Supabase.'}
+            : 'Connecte-toi pour sauvegarder automatiquement tes planètes, liens et statistiques de clics.'}
       </p>
       {authMode === 'signup' && <SignupFields auth={auth} />}
       {authMode !== 'reset' && (
@@ -78,7 +78,7 @@ export function AuthForm({ auth }: AuthFormProps) {
             }`}
           />
           {authPasswordConfirm && authPassword !== authPasswordConfirm && (
-            <p className="text-[11px] text-rose-300 px-1">Les mots de passe ne correspondent pas.</p>
+            <p className="text-xs text-rose-300 px-1">Les mots de passe ne correspondent pas.</p>
           )}
         </div>
       )}
@@ -101,7 +101,7 @@ export function AuthForm({ auth }: AuthFormProps) {
         <button
           type="button"
           onClick={() => setAuthMode('forgot')}
-          className="w-full text-center text-[11px] text-slate-300 hover:text-cyan-200 hover:underline cursor-pointer"
+          className="w-full py-1 text-center text-xs text-slate-300 hover:text-cyan-200 hover:underline cursor-pointer"
         >
           Mot de passe oublié ?
         </button>
@@ -110,7 +110,7 @@ export function AuthForm({ auth }: AuthFormProps) {
         <button
           type="button"
           onClick={() => setAuthMode((m) => (m === 'login' ? 'signup' : 'login'))}
-          className="w-full text-center text-[11px] text-cyan-300 hover:underline cursor-pointer"
+          className="w-full py-1 text-center text-xs text-cyan-300 hover:underline cursor-pointer"
         >
           {authMode === 'login' ? 'Pas encore de compte ? Créer un compte' : 'Retour à la connexion'}
         </button>
@@ -119,7 +119,7 @@ export function AuthForm({ auth }: AuthFormProps) {
         <Link
           href="/legal"
           onClick={() => setShowAuthModal(false)}
-          className="text-[10px] text-slate-400 hover:text-cyan-200 hover:underline"
+          className="inline-block py-1 text-xs text-slate-400 hover:text-cyan-200 hover:underline"
         >
           {ui.legal}
         </Link>

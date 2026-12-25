@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #020617;
+  --foreground: #ededed;
 }
 
 @theme inline {
@@ -10,13 +11,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-chakra-petch), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body,
@@ -76,6 +70,19 @@ a:active,
 label.cursor-pointer:active {
   transform: scale(0.975);
   transition-duration: 60ms;
+}
+
+::placeholder {
+  color: #94a3b8;
+}
+
+/* En dessous de 16px, Safari iOS zoome sur le champ touché */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 button:focus-visible,
@@ -198,8 +205,8 @@ a:focus-visible {
   100% { transform: translateX(240%) skewX(-20deg); opacity: 0; }
 }
 @keyframes capsuleBreath {
-  0%, 100% { transform: scale(1); opacity: 1; filter: blur(0px); }
-  50% { transform: scale(0.965); opacity: 0.72; filter: blur(0.8px); }
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.98); opacity: 0.85; }
 }
 @keyframes audioMarquee {
   0% { transform: translateX(0%); }
@@ -242,8 +249,10 @@ a:focus-visible {
 .meteor-shockwave { animation: meteorShockwave 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
 .meteor-corona { animation: meteorCorona 3.2s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .nebula-breath, .bpm-star, .star-core, .meteor-shockwave, .meteor-corona, .holo-shimmer, .capsule-breath {
-    animation: none !important;
+  *, *::before, *::after {
+    animation-play-state: paused !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 .capsule-breath { animation: capsuleBreath 6s ease-in-out infinite; }
