@@ -4,7 +4,7 @@
  */
 import { spawn } from 'node:child_process';
 import http from 'node:http';
-import { APP_PORT, PAGES, PLANET_CLICKS, SUPABASE_PORT, TABLES, USERS } from './fixtures.mjs';
+import { APP_PORT, PAGES, PLANET_CLICKS, STATS, SUPABASE_PORT, TABLES, USERS } from './fixtures.mjs';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -19,6 +19,9 @@ const RPC = {
   send_page_energy: () => ({ ok: true, already_voted: false, energy_count: 13 }),
   track_creator_login: () => ({ found: false }),
   activate_pro_trial: () => ({ ok: true, plan: 'trial', trial_ends_at: '2026-07-15T12:00:00.000Z' }),
+  track_orb_event: () => null,
+  orb_stats: () => STATS,
+  set_orb_booking_status: () => null,
   join_creator_mission: () => ({ ok: true }),
   dismiss_pro_banner: () => null,
 };

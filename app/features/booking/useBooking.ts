@@ -1,15 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { openInNewTab } from '../../lib/browser';
-import { deleteRemoteBooking, loadRemoteBookings, postRemoteBooking } from '../../lib/data/bookings';
+import { deleteRemoteBooking, loadRemoteBookings, setRemoteBookingStatus } from '../../lib/data/bookings';
+import { trackEvent } from '../../lib/data/events';
 import { useUi } from '../../lib/i18n/useUi';
 import { pageAddress } from '../../lib/site';
-import { localStore, storageKeys } from '../../lib/storage';
 import type { BookingChannel, BookingRequest, Planet } from '../../lib/types';
 import type { AuthState } from '../auth/useAuth';
 import type { PageAccessState } from '../auth/usePageAccess';
 import type { PageDataState } from '../page/usePageData';
 import type { PageModesState } from '../shell/usePageModes';
 import type { ShowToast } from '../shell/useToast';
+
+async function sendBooking(booking: Record<string, string>): Promise<{ ok?: boolean; notified?: boolean }> {
+  try {
+    const res = await fetch('/api/booking', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(booking),
+    });
+    return await res.json();
+  } catch {
+    return {};
+  }
+}
 
 interface BookingParams {
   pageSlug: string;
@@ -32,14 +45,13 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
   const [bookingType, setBookingType] = useState('Concert / Live');
   const [bookingMessage, setBookingMessage] = useState('');
   const [bookingSent, setBookingSent] = useState(false);
+  const [bookingDate, setBookingDate] = useState('');
+  const [bookingCity, setBookingCity] = useState('');
+  const [bookingBudget, setBookingBudget] = useState('');
+  const [isSendingBooking, setIsSendingBooking] = useState(false);
   const [bookings, setBookings] = useState<BookingRequest[]>([]);
 
-  useEffect(() => {
-    const savedBookings = localStore.getJson<BookingRequest[]>(storageKeys.bookings(creator.handle));
-    if (Array.isArray(savedBookings)) setBookings(savedBookings);
-  }, [creator.handle]);
-
-  const handleSubmitBooking = (e: React.FormEvent, planet: Planet) => {
+  const handleSubmitBooking = async (e: React.FormEvent, planet: Planet) => {
     e.preventDefault();
     const senderName = bookingSender.trim();
     const contactInfo = bookingContact.trim();
@@ -49,29 +61,34 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
       return;
     }
     const sender = `${senderName} · ${contactInfo}`;
-    const now = new Date();
-    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const entry: BookingRequest = {
-      id: `bk-${Date.now()}`,
-      planetLabel: planet.label,
-      sender,
-      type: bookingType,
-      message: msg,
-      time,
-    };
     if (isFromAbout) {
       triggerToast(ui.previewOnly);
       return;
     }
-    postRemoteBooking(pageSlug, planet.label, sender, bookingType, msg).catch(() => {});
-    setBookings((prev) => {
-      const updated = [entry, ...prev].slice(0, 20);
-      localStore.setJson(storageKeys.bookings(creator.handle), updated);
-      return updated;
+    setIsSendingBooking(true);
+    const saved = await sendBooking({
+      slug: pageSlug,
+      planetLabel: planet.label,
+      name: senderName,
+      contact: contactInfo,
+      type: bookingType,
+      message: msg,
+      eventDate: bookingDate,
+      city: bookingCity,
+      budget: bookingBudget,
     });
+    setIsSendingBooking(false);
+    if (!saved.ok) {
+      triggerToast(ui.requestFailed);
+      return;
+    }
+    trackEvent(pageSlug, 'contact', { planetId: planet.id, linkId: 'booking' });
     setBookingSender('');
     setBookingContact('');
     setBookingMessage('');
+    setBookingDate('');
+    setBookingCity('');
+    setBookingBudget('');
     setBookingSent(true);
     window.setTimeout(() => setBookingSent(false), 4500);
 
@@ -80,7 +97,8 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
     const rawTarget = (creator.bookingTarget || creator.epk?.bookingEmail || '').trim();
     const formattedBody = `[${bookingType} • ${planet.label}]\nDe : ${sender}\nMessage : ${msg}\n— Envoyé via ${pageAddress(pageSlug)}`;
 
-    if (rawTarget) {
+    // Déjà prévenu par ORB : inutile d'ouvrir la messagerie du visiteur
+    if (rawTarget && !(channel === 'email' && saved.notified)) {
       if (channel === 'email') {
         const subject = encodeURIComponent(`[ORB] ${bookingType} — ${sender}`);
         const body = encodeURIComponent(formattedBody);
@@ -139,12 +157,16 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
 
   const handleDeleteBooking = (bookingId: string) => {
     deleteRemoteBooking(bookingId).catch(() => {});
-    setBookings((prev) => {
-      const updated = prev.filter((b) => b.id !== bookingId);
-      localStore.setJson(storageKeys.bookings(creator.handle), updated);
-      return updated;
-    });
+    setBookings((prev) => prev.filter((b) => b.id !== bookingId));
     triggerToast('Demande supprimée');
+  };
+
+  const handleSetBookingStatus = async (bookingId: string, status: BookingRequest['status']) => {
+    if (!isFromAbout && !(await setRemoteBookingStatus(bookingId, status))) {
+      triggerToast('Modification impossible, réessaie dans un instant');
+      return;
+    }
+    setBookings((prev) => prev.map((b) => (b.id === bookingId ? { ...b, status } : b)));
   };
 
   return {
@@ -158,10 +180,18 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
     setBookingMessage,
     bookingSent,
     setBookingSent,
+    bookingDate,
+    setBookingDate,
+    bookingCity,
+    setBookingCity,
+    bookingBudget,
+    setBookingBudget,
+    isSendingBooking,
     bookings,
     setBookings,
     handleSubmitBooking,
     handleDeleteBooking,
+    handleSetBookingStatus,
   };
 }
 

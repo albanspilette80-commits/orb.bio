@@ -32,7 +32,7 @@ export default function LegalPage() {
             Contact : <a href="mailto:binos.spilette@gmail.com" className="font-mono text-cyan-200 hover:underline">binos.spilette@gmail.com</a>.
           </p>
           <p className="text-xs text-slate-300 leading-relaxed">
-            L’application est hébergée par <strong>Vercel Inc.</strong> (San Francisco, CA, USA) et les bases de données ainsi que les médias sont stockés via <strong>Supabase</strong> (région Europe — <span className="font-mono">eu-west-3</span>, Paris). Les paiements sont traités de manière sécurisée par <strong>Stripe</strong>.
+            L’application est hébergée par <strong>Vercel Inc.</strong> (San Francisco, CA, USA) et les bases de données ainsi que les médias sont stockés via <strong>Supabase</strong> (région Europe — <span className="font-mono">eu-west-3</span>, Paris). Les paiements sont traités de manière sécurisée par <strong>Stripe</strong> et les e-mails envoyés par <strong>Resend</strong>.
           </p>
         </section>
 
@@ -41,7 +41,10 @@ export default function LegalPage() {
             2. Protection des données personnelles (RGPD)
           </h2>
           <p className="text-xs text-slate-200 leading-relaxed">
-            Les données collectées (adresse email lors de la création de compte, inscription à la liste d’un créateur, demandes de booking, médias uploadés et statistiques anonymisées de clics) sont utilisées exclusivement pour fournir le service ORB. Aucune donnée personnelle n’est vendue ni cédée à des tiers.
+            Les données collectées (adresse email lors de la création de compte, inscription à la liste d’un créateur, demandes de booking, médias uploadés et statistiques de visite) sont utilisées exclusivement pour fournir le service ORB. Aucune donnée personnelle n’est vendue ni cédée à des tiers.
+          </p>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            Les visites sont mesurées sans cookie publicitaire ni adresse IP : un numéro au hasard, oublié à la fermeture de l’onglet, relie les actions d’une même visite. Ces mesures sont effacées après 13 mois. Chaque e-mail d’un créateur à son équipage et chaque bilan hebdomadaire contient un lien de désinscription.
           </p>
           <p className="text-xs text-slate-300 leading-relaxed">
             Conformément au RGPD, tu peux supprimer définitivement ton compte, ta page, tes médias et toutes tes données en <strong>1 clic depuis le menu de ton Étoile</strong>, ou exercer tes droits d’accès et de rectification en écrivant à{' '}
@@ -54,7 +57,7 @@ export default function LegalPage() {
             3. Conditions d’utilisation &amp; Abonnement ORB PRO (CGU / CGV)
           </h2>
           <p className="text-xs text-slate-200 leading-relaxed">
-            Chaque créateur bénéficie gratuitement d’une page ORB (sans carte bancaire requise). L’offre <strong>ORB PRO</strong> est proposée à <strong>6 € / mois</strong> ou <strong>49 € / an</strong> (0 % de commission, sans engagement, avec 30 jours d’essai gratuit) et débloque les outils avancés (planètes illimitées, 6 liens/planète, Boutique XXL, Analytics 7 jours, export CSV, EPK, Booking, Contact .vcf, Code QR et médias).
+            Chaque créateur bénéficie gratuitement d’une page ORB (sans carte bancaire requise). L’offre <strong>ORB PRO</strong> est proposée à <strong>6 € / mois</strong> ou <strong>49 € / an</strong> (0 % de commission, sans engagement, avec 30 jours d’essai gratuit) et débloque les outils avancés (planètes illimitées, 6 liens/planète, Boutique XXL, statistiques sur 90 jours, export CSV, EPK, Booking, campagnes e-mail, Contact .vcf, Code QR et médias).
           </p>
           <p className="text-xs text-slate-300 leading-relaxed">
             L’abonnement peut être résilié à tout moment depuis la fiche de ton étoile (« Gérer ou résilier mon abonnement ») ; il reste actif jusqu’à la fin de la période payée. À l’expiration de l’essai ou d’un abonnement, la page repasse automatiquement en version gratuite. Les outils PRO et les planètes au-delà de la quatrième cessent alors d’être visibles par les visiteurs, au plus tôt 7 jours après la fin de l’essai. L’intégralité des données et statistiques est conservée et réapparaît en repassant en PRO.

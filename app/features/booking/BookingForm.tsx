@@ -23,6 +23,13 @@ export function BookingForm({ planet, page, booking }: BookingFormProps) {
     setBookingContact,
     bookingMessage,
     setBookingMessage,
+    bookingDate,
+    setBookingDate,
+    bookingCity,
+    setBookingCity,
+    bookingBudget,
+    setBookingBudget,
+    isSendingBooking,
   } = booking;
 
   return (
@@ -69,6 +76,33 @@ export function BookingForm({ planet, page, booking }: BookingFormProps) {
             maxLength={64}
             className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
           />
+          <label className="flex items-center gap-2 text-xs text-slate-300">
+            <span className="shrink-0">{ui.eventDate}</span>
+            <input
+              type="date"
+              value={bookingDate}
+              onChange={(e) => setBookingDate(e.target.value)}
+              className="w-full min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
+            />
+          </label>
+          <div className="grid grid-cols-2 gap-1.5">
+            <input
+              type="text"
+              value={bookingCity}
+              onChange={(e) => setBookingCity(e.target.value)}
+              placeholder={ui.eventCity}
+              maxLength={60}
+              className="w-full min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
+            />
+            <input
+              type="text"
+              value={bookingBudget}
+              onChange={(e) => setBookingBudget(e.target.value)}
+              placeholder={ui.eventBudget}
+              maxLength={40}
+              className="w-full min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/25 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
+            />
+          </div>
           <textarea
             value={bookingMessage}
             onChange={(e) => setBookingMessage(e.target.value)}
@@ -79,7 +113,8 @@ export function BookingForm({ planet, page, booking }: BookingFormProps) {
           />
           <button
             type="submit"
-            className="w-full py-2 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-bold text-xs cursor-pointer hover:brightness-110 transition"
+            disabled={isSendingBooking}
+            className="w-full py-2 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-bold text-xs cursor-pointer hover:brightness-110 transition disabled:opacity-50"
           >
             {ui.sendRequest}
           </button>

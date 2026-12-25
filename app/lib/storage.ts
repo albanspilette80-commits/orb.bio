@@ -23,7 +23,6 @@ export const sessionStore = safeStorage(() => window.sessionStorage);
 
 /** Clés déjà présentes chez les visiteurs : ne pas les renommer. */
 export const storageKeys = {
-  bookings: (handle: string) => `orbit-bookings-${handle}`,
   chat: (handle: string) => `orbit-chat-${handle}`,
   demoDraft: 'orb-demo-draft',
   deviceTrialUsed: 'orb-device-trial-used',
@@ -36,6 +35,7 @@ export const storageKeys = {
   pwaInstalled: 'orb-pwa-installed',
   showOnboarding: 'orb-show-onboarding',
   siteSeconds: (slug: string) => `orb-site-seconds-${slug}`,
+  visit: (slug: string) => `orb-visit-${slug}`,
   trialOffered: (slug: string) => `orb-trial-offered-${slug}`,
   voterId: 'orb-voter-id',
 };

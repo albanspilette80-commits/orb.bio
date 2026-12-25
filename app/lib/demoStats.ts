@@ -1,76 +1,90 @@
-import type { DetailedClickAnalytics } from './data/clicks';
 import type { OrbFollowerEntry } from './data/follows';
-import type { BookingRequest } from './types';
+import type { PageStats, StatsPeriod } from './data/stats';
+import type { BookingRequest, Planet } from './types';
+
+/** Part des visites selon l'heure, avec un pic en soirée. */
+const HOUR_WEIGHTS = [2, 1, 0, 0, 0, 0, 1, 2, 4, 4, 3, 4, 7, 6, 4, 4, 5, 7, 9, 12, 14, 13, 9, 5];
 
 /** Statistiques inventées mais stables par page, pour l'aperçu ouvert depuis /about. */
-export function buildDemoStats(slug: string, planetCount: number) {
+export function buildDemoStats(slug: string, planets: Planet[], days: number) {
   const seed = slug.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  const rand = (min: number, max: number, offset = 0) =>
-    min + (((seed * 31 + offset * 17) % (max - min + 1)) + (max - min + 1)) % (max - min + 1);
+  const rand = (min: number, max: number, offset = 0) => min + ((seed * 31 + offset * 17) % (max - min + 1));
 
-  const d0 = rand(24, 52, 1);
-  const d1 = rand(28, 58, 2);
-  const d2 = rand(22, 49, 3);
-  const d3 = rand(35, 66, 4);
-  const d4 = rand(30, 60, 5);
-  const d5 = rand(38, 72, 6);
-  const d6 = rand(48, 88, 7);
-  const curr7 = d0 + d1 + d2 + d3 + d4 + d5 + d6;
-  const prev7 = Math.max(80, Math.round(curr7 * (0.72 + (seed % 15) / 100)));
-  const trend = Math.round(((curr7 - prev7) / prev7) * 100);
-  const pageViews = curr7 * rand(3, 4, 8) + rand(40, 180, 9);
+  const daily = Array.from({ length: days }, (_, i) => {
+    const visits = rand(48, 110, i * 7);
+    const day = new Date(Date.now() - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10);
+    return { day, visits, clicks: Math.round(visits * 0.46) };
+  });
+  const visits = daily.reduce((sum, d) => sum + d.visits, 0);
+  const share = (ratio: number) => Math.round(visits * ratio);
+  const current: StatsPeriod = {
+    visits,
+    planetVisits: share(0.71),
+    linkVisits: share(0.38),
+    contacts: share(0.03),
+    clicks: daily.reduce((sum, d) => sum + d.clicks, 0),
+  };
+  const stats: PageStats = {
+    days,
+    current,
+    previous: { ...current, visits: share(0.82), clicks: share(0.35), contacts: share(0.02) },
+    since: daily[0].day,
+    weeklyReport: true,
+    sources: [
+      { source: 'instagram', visits: share(0.46), contacts: share(0.012) },
+      { source: 'tiktok', visits: share(0.27), contacts: share(0.004) },
+      { source: 'qr', visits: share(0.15), contacts: share(0.013) },
+      { source: 'direct', visits: share(0.12), contacts: share(0.001) },
+    ],
+    planets: Object.fromEntries(
+      planets.map(({ id }, idx) => {
+        const opens = share(0.5 / (idx + 1.4));
+        return [id, { opens, clicks: Math.round(opens * 0.55) }];
+      })
+    ),
+    daily,
+    hours: HOUR_WEIGHTS.map((weight) => share(weight / 116)),
+  };
 
-  const energyCount = rand(42, 165, 10);
-  const followerCount = rand(14, 58, 11);
   const followers: OrbFollowerEntry[] = [
     { followerId: 'demo-1', slug: null, handle: '@nova.studio' },
     { followerId: 'demo-2', slug: null, handle: '@kairo.beats' },
     { followerId: 'demo-3', slug: null, handle: '@lune.visuals' },
   ];
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
   const subscribers = Array.from({ length: rand(8, 22, 12) }, (_, i) => ({
     email: `fan${i + 1}@exemple.orb`,
-    created_at: new Date(Date.now() - i * 86_400_000).toISOString(),
+    created_at: daysAgo(i),
   }));
   const bookings: BookingRequest[] = [
     {
       id: 'demo-bk-1',
       planetLabel: 'Booking / Collab',
-      sender: 'contact@festival-nebula.fr',
-      type: 'Date / Concert',
+      sender: 'Festival Nebula · contact@festival-nebula.example',
+      type: 'Concert / Live',
       message: 'Intéressés pour une date en juin — dispo pour en discuter ?',
-      time: 'Hier',
+      createdAt: daysAgo(1),
+      city: 'Bruxelles',
+      budget: '1 500 €',
+      status: 'new',
     },
     {
       id: 'demo-bk-2',
       planetLabel: 'Booking / Collab',
-      sender: '@studio.eclipse',
-      type: 'Collaboration',
+      sender: 'Studio Éclipse · @studio.eclipse',
+      type: 'Collab / Feat',
       message: 'Super univers visuel, partant pour un projet commun ?',
-      time: 'Il y a 3j',
+      createdAt: daysAgo(3),
+      status: 'done',
     },
   ];
-  const planetClicks = Array.from({ length: planetCount }, (_, idx) => rand(18, 125, 20 + idx * 5));
-  const analytics: DetailedClickAnalytics = {
-    curr7Total: curr7,
-    prev7Total: prev7,
-    trendPct: trend,
-    avgPerDay: Number((curr7 / 7).toFixed(1)),
-    bestDayLabel: 'Sam',
-    days7: [
-      { dayKey: '2026-12-13', label: 'Dim', count: d0 },
-      { dayKey: '2026-12-14', label: 'Lun', count: d1 },
-      { dayKey: '2026-12-15', label: 'Mar', count: d2 },
-      { dayKey: '2026-12-16', label: 'Mer', count: d3 },
-      { dayKey: '2026-12-17', label: 'Jeu', count: d4 },
-      { dayKey: '2026-12-18', label: 'Ven', count: d5 },
-      { dayKey: '2026-12-19', label: 'Sam', count: d6 },
-    ],
-    timeSlots: [
-      { id: 'night', label: 'Nuit (00h-06h)', count: Math.round(curr7 * 0.08) },
-      { id: 'morning', label: 'Matin (06h-12h)', count: Math.round(curr7 * 0.17) },
-      { id: 'afternoon', label: 'Après-midi (12h-18h)', count: Math.round(curr7 * 0.34) },
-      { id: 'evening', label: 'Soir (18h-00h)', count: Math.round(curr7 * 0.41) },
-    ],
+  return {
+    stats,
+    pageViews: visits * 4,
+    energyCount: rand(42, 165, 10),
+    followerCount: rand(14, 58, 11),
+    followers,
+    subscribers,
+    bookings,
   };
-  return { pageViews, energyCount, followerCount, followers, subscribers, bookings, planetClicks, analytics };
 }

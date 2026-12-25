@@ -23,7 +23,7 @@ export function buildVCard(creator: CreatorProfile, slug: string) {
     phone && `TEL;TYPE=CELL,VOICE:${phone}`,
     email && `EMAIL;TYPE=INTERNET:${email}`,
     city && `ADR;TYPE=WORK:;;;${escapeVCard(city)};;;`,
-    `URL:https://${pageAddress(slug)}`,
+    `URL:https://${pageAddress(slug)}?s=contact`,
     note && `NOTE:${escapeVCard(note)}`,
     'END:VCARD',
   ]
@@ -50,4 +50,13 @@ export function buildReminderIcs(planet: Planet, creator: CreatorProfile, slug: 
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');
+}
+
+/** Lien pour répondre à une demande (« Nom · contact »), ou `null` si le contact n'est pas reconnu. */
+export function buildReplyUrl(sender: string, type: string): string | null {
+  const contact = sender.split(' · ').at(-1)!.trim();
+  if (/^\S+@\S+\.\S+$/.test(contact)) return `mailto:${contact}?subject=${encodeURIComponent(`Re : ${type}`)}`;
+  if (/^@[\w.]+$/.test(contact)) return `https://ig.me/m/${contact.slice(1)}`;
+  const phone = contact.replace(/[\s.()-]/g, '');
+  return /^\+?\d{8,15}$/.test(phone) ? `tel:${phone}` : null;
 }

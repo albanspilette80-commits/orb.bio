@@ -59,6 +59,30 @@ export function PlanetProTools({ planet, idx, triggerToast, page, auth }: Planet
         />
       </div>
 
+      <div className="rounded-xl bg-slate-950/75 border border-amber-400/35 p-2 space-y-1.5">
+        <span className="block text-xs font-bold tracking-wide text-white">Mode lancement</span>
+        <p className="text-[10px] text-slate-400 leading-snug">
+          La planète apparaît toute seule à la date choisie. À la sortie, le lien d’écoute remplace le
+          pré-enregistrement.
+        </p>
+        <input
+          type="datetime-local"
+          value={planet.visibleFrom ?? ''}
+          onChange={(e) => patchPlanet(idx, { visibleFrom: e.target.value || undefined })}
+          aria-label={`Date d’apparition de ${planet.label}`}
+          title="Cachée aux visiteurs jusqu’à cette date (optionnel)"
+          className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-amber-400/30 text-[11px] text-amber-200 focus:outline-none focus:border-amber-300"
+        />
+        <input
+          type="url"
+          value={planet.releaseUrl ?? ''}
+          onChange={(e) => patchPlanet(idx, { releaseUrl: e.target.value || undefined })}
+          placeholder="https://... (lien d’écoute le jour J)"
+          aria-label={`Lien d’écoute de ${planet.label} à la sortie`}
+          className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-amber-400/30 text-[11px] text-amber-100 focus:outline-none focus:border-amber-300"
+        />
+      </div>
+
       <div className="rounded-xl bg-slate-950/75 border border-emerald-400/30 p-2 space-y-1.5">
         <span className="block text-xs font-bold tracking-wide text-white">{ui.preSave}</span>
         <p className="text-[10px] text-slate-400 leading-snug">

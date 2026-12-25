@@ -81,7 +81,7 @@ export function OrbPage({
   useAutoSave({ pageSlug, triggerToast, modes, page, auth, access });
   const clock = useClock({ pageSlug, page });
   const pro = usePro({ pageSlug, triggerToast, panels, tours, page, auth, access, clock });
-  useEntryLink({ pageSlug, triggerToast, tours, page, auth, pro });
+  useEntryLink({ pageSlug, triggerToast, panels, tours, page, auth, pro });
   const { finishOnboarding } = useFirstTour({ pageSlug, modes, tours, auth, access });
 
   const notes = useRotatingNotes({ page });
@@ -112,7 +112,7 @@ export function OrbPage({
   const look = getPageLook(creator);
   const { accentColor } = look;
 
-  const planetView = usePlanetView({ pageSlug, triggerToast, modes, panels, page, booking, pro });
+  const planetView = usePlanetView({ pageSlug, triggerToast, modes, panels, page, access, clock, booking, pro });
   const orbit = useOrbitAnimation({ panels, warp, page });
   const share = useShare({ pageSlug, accentColor, triggerToast, page, planetView });
   useEscapeKey({ panels, auth, explorer, chat });
@@ -180,6 +180,7 @@ export function OrbPage({
       {/* MODALE CRÉATEUR */}
       {panels.showCreatorModal && (
         <CreatorCard
+          pageSlug={pageSlug}
           modes={modes}
           panels={panels}
           page={page}
@@ -204,6 +205,7 @@ export function OrbPage({
           panels={panels}
           page={page}
           access={access}
+          follows={follows}
         />
       )}
 

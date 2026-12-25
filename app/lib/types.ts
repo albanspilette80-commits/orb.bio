@@ -41,7 +41,12 @@ export interface BookingRequest {
   sender: string;
   type: string;
   message: string;
-  time: string;
+  createdAt: string;
+  /** Date de l'événement demandé, au format AAAA-MM-JJ. */
+  eventDate?: string;
+  city?: string;
+  budget?: string;
+  status: 'new' | 'done';
 }
 
 export interface SatelliteLink {
@@ -66,6 +71,8 @@ export interface CreatorEpk {
   pressPhotosUrl?: string;
   keyStats: string[];
   bookingEmail?: string;
+  /** Affiche aux visiteurs du dossier l'audience mesurée par ORB. */
+  showAudience?: boolean;
 }
 
 export type CreatorStatus = 'none' | 'tour' | 'drop' | 'studio' | 'booking';
@@ -106,6 +113,8 @@ export interface CreatorProfile {
   soundTone?: SoundTone;
   bookingChannel?: BookingChannel;
   bookingTarget?: string;
+  /** Page de paiement du créateur (Stripe, PayPal, Ko-fi…) : ORB ne touche pas à l'argent. */
+  supportUrl?: string;
   chatWelcome?: string;
   satellites?: SatelliteLink[];
   epk?: CreatorEpk;
@@ -147,6 +156,10 @@ export interface Planet {
   preSaveUrl?: string;
   galleryImages?: string[];
   releaseDate?: string;
+  /** Lien d'écoute qui remplace le pré-enregistrement une fois la sortie passée. */
+  releaseUrl?: string;
+  /** Planète cachée aux visiteurs jusqu'à cette date. */
+  visibleFrom?: string;
   isMeteor?: boolean;
   isBooking?: boolean;
   secretCode?: string;

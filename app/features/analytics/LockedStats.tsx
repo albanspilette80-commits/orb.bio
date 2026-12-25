@@ -10,21 +10,18 @@ export function LockedStats({ pro }: LockedStatsProps) {
   const { hasUsedTrial, openProUpgrade } = pro;
 
   return (
-    <div className="rounded-2xl bg-linear-to-br from-amber-500/15 via-slate-900/95 to-cyan-500/15 border border-amber-400/45 p-4 space-y-2.5 text-center">
-      <div className="text-xs font-extrabold text-amber-200 uppercase tracking-wider">
-        Analytics PRO verrouillés
-      </div>
-      <p className="text-xs text-slate-200 leading-relaxed">
-        Débloque le graphique d’activité sur 7 jours, le classement détaillé par planète, les insights et
-        l’export CSV. Tes statistiques restent enregistrées.
-      </p>
-      <p className="text-[11px] font-semibold text-amber-200">
-        6 € / mois ou 49 € / an (presque 4 mois offerts)
-        {hasUsedTrial ? ' · Sans engagement' : ' · Essai 30j sans carte de paiement'}
-      </p>
+    <div className="rounded-2xl bg-linear-to-br from-amber-500/15 via-slate-900/95 to-cyan-500/15 border border-amber-400/45 p-4 space-y-2.5">
+      <h3 className="text-xs font-extrabold text-amber-200">Va plus loin avec ORB PRO</h3>
+      <ul className="text-xs text-slate-200 leading-relaxed list-disc pl-4">
+        <li>30 et 90 jours d’historique, jour par jour</li>
+        <li>Toutes tes sources, et celles qui t’amènent des contacts</li>
+        <li>Résultats par planète et heures de tes visiteurs</li>
+        <li>Des conseils à appliquer en un clic</li>
+      </ul>
+      <p className="text-[11px] text-slate-300">Tes chiffres sont déjà enregistrés : tu les retrouves aussitôt.</p>
       <button
         type="button"
-        onClick={() => openProUpgrade('Débloque tes statistiques avancées et l’export CSV avec ORB PRO.')}
+        onClick={() => openProUpgrade('Débloque l’historique, toutes tes sources et les conseils avec ORB PRO.')}
         className="w-full py-2 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs cursor-pointer hover:brightness-110 transition"
       >
         {hasUsedTrial ? ui.upgradeToPro : 'Essayer ORB PRO gratuitement (30j)'}

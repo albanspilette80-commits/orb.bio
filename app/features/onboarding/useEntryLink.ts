@@ -3,20 +3,23 @@ import { localStore, storageKeys } from '../../lib/storage';
 import type { AuthState } from '../auth/useAuth';
 import type { PageDataState } from '../page/usePageData';
 import type { ProState } from '../pro/usePro';
+import type { PanelsState } from '../shell/usePanels';
 import type { ShowToast } from '../shell/useToast';
 import type { ToursState } from './useTours';
 
 interface EntryLinkParams {
   pageSlug: string;
   triggerToast: ShowToast;
+  panels: PanelsState;
   tours: ToursState;
   page: PageDataState;
   auth: AuthState;
   pro: ProState;
 }
 
-export function useEntryLink({ pageSlug, triggerToast, tours, page, auth, pro }: EntryLinkParams) {
+export function useEntryLink({ pageSlug, triggerToast, panels, tours, page, auth, pro }: EntryLinkParams) {
   const { setProTourStep, setOnboardingStep } = tours;
+  const { setDrawerMode } = panels;
   const { setPagePlan } = page;
   const { openSignup, setEmailJustConfirmed, setAuthMode, setShowAuthModal } = auth;
   const { setProModalMode } = pro;
@@ -40,6 +43,8 @@ export function useEntryLink({ pageSlug, triggerToast, tours, page, auth, pro }:
       openSignup();
     } else if (consume('start_trial')) {
       setProModalMode('trial-offer');
+    } else if (consume('stats')) {
+      setDrawerMode('analytics');
     } else if (consume('upgrade')) {
       setProModalMode('upgrade');
     } else if (consume('pro_success')) {
@@ -55,7 +60,7 @@ export function useEntryLink({ pageSlug, triggerToast, tours, page, auth, pro }:
       setOnboardingStep(0);
     }
   }, [
-    openSignup, pageSlug, setAuthMode, setEmailJustConfirmed, setOnboardingStep, setPagePlan, setProModalMode, setProTourStep,
+    openSignup, pageSlug, setAuthMode, setDrawerMode, setEmailJustConfirmed, setOnboardingStep, setPagePlan, setProModalMode, setProTourStep,
     setShowAuthModal, triggerToast,
   ]);
 }

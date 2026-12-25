@@ -16,6 +16,7 @@ export function withoutProTools(planets: Planet[]): Planet[] {
       ...planet,
       links: getPlanetLinks(planet).slice(0, FREE_LINK_LIMIT),
       releaseDate: undefined,
+      releaseUrl: undefined,
       preSaveUrl: undefined,
       galleryImages: undefined,
       embedUrl: undefined,

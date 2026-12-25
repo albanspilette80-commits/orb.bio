@@ -12,6 +12,7 @@ export function MediaKitEditor({ page }: MediaKitEditorProps) {
     setCreator((prev) => ({
       ...prev,
       epk: {
+        ...prev.epk,
         pressBio: prev.epk?.pressBio || prev.bio,
         bookingEmail: prev.epk?.bookingEmail || '',
         pressPhotosUrl: prev.epk?.pressPhotosUrl || '',
@@ -72,6 +73,15 @@ export function MediaKitEditor({ page }: MediaKitEditorProps) {
           className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-white focus:outline-none focus:border-cyan-400"
         />
       </div>
+      <label className="flex items-center justify-between gap-2 text-xs font-semibold text-cyan-200 cursor-pointer">
+        Montrer mon audience ORB, mise à jour en direct
+        <input
+          type="checkbox"
+          checked={Boolean(creator.epk?.showAudience)}
+          onChange={(e) => updateEpk({ showAudience: e.target.checked })}
+          className="accent-cyan-400"
+        />
+      </label>
       <p className="text-xs text-emerald-300/80">✓ Sauvegarde automatique activée sur ton compte.</p>
     </div>
   );

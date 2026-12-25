@@ -1,6 +1,7 @@
 import { Dialog } from '../../components/ui/Dialog';
 import { useUi } from '../../lib/i18n/useUi';
 import type { PageAccessState } from '../auth/usePageAccess';
+import type { FollowsState } from '../follows/useFollows';
 import type { PageDataState } from '../page/usePageData';
 import type { PageModesState } from '../shell/usePageModes';
 import type { PanelsState } from '../shell/usePanels';
@@ -13,14 +14,20 @@ interface MediaKitModalProps {
   panels: PanelsState;
   page: PageDataState;
   access: PageAccessState;
+  follows: FollowsState;
 }
 
-export function MediaKitModal({ triggerToast, modes, panels, page, access }: MediaKitModalProps) {
+export function MediaKitModal({ triggerToast, modes, panels, page, access, follows }: MediaKitModalProps) {
   const ui = useUi();
   const { isFanPreview } = modes;
   const { setShowEpkModal, setIsEditingEpk, isEditingEpk } = panels;
-  const { creator } = page;
+  const { creator, pageViews, energyCount } = page;
   const { canEdit } = access;
+  const audience: Array<[string, number]> = [
+    [ui.audienceViews, pageViews],
+    [ui.audienceFollowers, follows.followerCount],
+    [ui.audienceEnergy, energyCount],
+  ];
   const closeEpk = () => {
     setShowEpkModal(false);
     setIsEditingEpk(false);
@@ -97,6 +104,20 @@ export function MediaKitModal({ triggerToast, modes, panels, page, access }: Med
                   ✦ {stat}
                 </span>
               ))}
+            </div>
+          )}
+
+          {creator.epk?.showAudience && (
+            <div className="rounded-2xl bg-slate-900/90 border border-emerald-400/30 p-3 space-y-1.5">
+              <div className="grid grid-cols-3 gap-2 text-center">
+                {audience.map(([label, value]) => (
+                  <div key={label} className="min-w-0">
+                    <div className="text-base font-black text-white">{value.toLocaleString('fr-FR')}</div>
+                    <div className="text-xs text-slate-300">{label}</div>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-center text-emerald-300">{ui.audienceMeasured}</p>
             </div>
           )}
 

@@ -187,6 +187,21 @@ export function StarEditor({
       </div>
 
       {hasProAccess && <BookingChannelField page={page} />}
+      {hasProAccess && (
+        <div className="pt-1.5 border-t border-white/10 space-y-1">
+          <label htmlFor="support-url" className="text-xs font-bold tracking-wide text-white">
+            Lien de soutien (0 % de commission)
+          </label>
+          <input
+            id="support-url"
+            type="url"
+            value={creator.supportUrl ?? ''}
+            onChange={(e) => setCreator((prev) => ({ ...prev, supportUrl: e.target.value || undefined }))}
+            placeholder="Ton lien Stripe, PayPal ou Ko-fi"
+            className="w-full px-2 py-1 rounded-xl bg-slate-950 border border-cyan-500/25 text-[11px] text-cyan-100 focus:outline-none focus:border-cyan-400"
+          />
+        </div>
+      )}
 
       <div className="pt-1.5 border-t border-white/10 space-y-1">
         <div className="flex justify-between text-xs">

@@ -1,6 +1,7 @@
 import { useUi } from '../../lib/i18n/useUi';
 import { BookingRequests } from '../booking/BookingRequests';
 import type { BookingState } from '../booking/useBooking';
+import { CrewCampaign } from '../crew/CrewCampaign';
 import type { CrewState } from '../crew/useCrew';
 import { FollowersList } from '../follows/FollowersList';
 import type { FollowsState } from '../follows/useFollows';
@@ -9,15 +10,17 @@ import type { ProState } from '../pro/usePro';
 import type { PageModesState } from '../shell/usePageModes';
 import type { PanelsState } from '../shell/usePanels';
 import type { ShowToast } from '../shell/useToast';
-import { ClickSummary } from './ClickSummary';
-import { Insight } from './Insight';
-import { KeyFigures } from './KeyFigures';
+import { ActivityChart } from './ActivityChart';
+import { AdviceList } from './AdviceList';
+import { Funnel } from './Funnel';
 import { LockedStats } from './LockedStats';
 import { PeakHours } from './PeakHours';
 import { PlanetRanking } from './PlanetRanking';
-import { WeekChart } from './WeekChart';
-import { WeeklyReport } from './WeeklyReport';
+import { Results } from './Results';
+import { Sources } from './Sources';
 import type { AnalyticsState } from './useAnalytics';
+
+const PERIODS = [7, 30, 90];
 
 interface StatsDrawerProps {
   pageSlug: string;
@@ -47,9 +50,13 @@ export function StatsDrawer({
   const ui = useUi();
   const { isFromAbout } = modes;
   const { setDrawerMode } = panels;
-  const { pagePlan } = page;
+  const { pagePlan, pageViews, planets, energyCount } = page;
   const { hasProAccess, trialDaysLeft, openProUpgrade } = pro;
   const { missionSubscribers, handleExportMissionCsv } = crew;
+  const { stats, statsFailed, statsDays, setStatsDays, handleToggleWeeklyReport, handleExportStatsCsv } = analytics;
+  const hasPendingBooking = booking.bookings.some((bk) => bk.status === 'new');
+  const bookingRequests = <BookingRequests triggerToast={triggerToast} booking={booking} />;
+  const totalClicks = planets.reduce((sum, planet) => sum + planet.clicks, 0);
 
   return (
     <aside className="orb-editor-drawer fixed top-16 right-3 left-3 sm:left-auto sm:w-[440px] bottom-14 rounded-3xl bg-slate-950/95 backdrop-blur-md border border-cyan-400/35 p-4 z-40 flex flex-col justify-between overflow-hidden shadow-2xl">
@@ -79,7 +86,27 @@ export function StatsDrawer({
         </button>
       </div>
       <div className="flex-1 overflow-y-auto py-3 space-y-3 pr-0.5">
-        <ClickSummary page={page} analytics={analytics} />
+        <div role="group" aria-label="Période" className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-900/85">
+          {PERIODS.map((days) => (
+            <button
+              key={days}
+              type="button"
+              aria-pressed={statsDays === days}
+              onClick={() => {
+                if (days > 7 && !hasProAccess) openProUpgrade('Remonte jusqu’à 90 jours en arrière avec ORB PRO.');
+                else setStatsDays(days);
+              }}
+              className={`py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
+                statsDays === days ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              {days} jours{days > 7 && !hasProAccess ? ' 🔒' : ''}
+            </button>
+          ))}
+        </div>
+
+        {hasPendingBooking && bookingRequests}
+
         {pagePlan === 'trial' && trialDaysLeft > 0 && trialDaysLeft <= 3 && !isFromAbout && (
           <button
             type="button"
@@ -96,28 +123,54 @@ export function StatsDrawer({
             — garde tes outils dès <strong className="text-white">4,08 €/mois</strong> →
           </button>
         )}
-        {/* BILAN HEBDOMADAIRE MOTIVANT */}
-        <WeeklyReport modes={modes} page={page} pro={pro} crew={crew} analytics={analytics} />
-
-        <KeyFigures page={page} analytics={analytics} />
-
-        {hasProAccess ? (
-          <>
-            {/* GRAPHIQUE 7 DERNIERS JOURS */}
-            <WeekChart analytics={analytics} />
-
-            {/* CRÉNEAUX HORAIRES DE POINTE */}
-            <PeakHours analytics={analytics} />
-
-            {/* CLASSEMENT DES PLANÈTES */}
-            <PlanetRanking page={page} analytics={analytics} />
-
-            {/* INSIGHT AUTOMATIQUE + EXPORT CSV */}
-            <Insight analytics={analytics} />
-          </>
-        ) : (
-          <LockedStats pro={pro} />
+        {statsFailed && (
+          <p className="rounded-2xl bg-slate-900/85 border border-amber-400/40 p-3 text-xs text-amber-100">
+            Tes statistiques n’ont pas pu être chargées. Réessaie dans un instant.
+          </p>
         )}
+        {stats && (
+          <>
+            <Results stats={stats} />
+            {stats.planets && (
+              <AdviceList stats={stats} modes={modes} panels={panels} page={page} triggerToast={triggerToast} />
+            )}
+            <Funnel stats={stats} />
+            <Sources pageSlug={pageSlug} stats={stats} pro={pro} triggerToast={triggerToast} />
+            {stats.daily && <ActivityChart daily={stats.daily} />}
+            {stats.hours && <PeakHours hours={stats.hours} />}
+            {stats.planets && <PlanetRanking page={page} byPlanet={stats.planets} />}
+          </>
+        )}
+        {!hasProAccess && <LockedStats pro={pro} />}
+
+        <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3 space-y-2 text-[11px] text-slate-300">
+          <p>
+            Depuis le début : <strong className="text-white">{pageViews}</strong> vues,{' '}
+            <strong className="text-white">{totalClicks}</strong> ouvertures de planète,{' '}
+            <strong className="text-white">{energyCount}</strong> ⚡
+          </p>
+          {stats && (
+            <label className="flex items-center justify-between gap-2 cursor-pointer">
+              Recevoir mon bilan chaque lundi par e-mail
+              <input
+                type="checkbox"
+                checked={stats.weeklyReport}
+                onChange={(e) => handleToggleWeeklyReport(e.target.checked)}
+                className="accent-cyan-400"
+              />
+            </label>
+          )}
+          {hasProAccess && (
+            <button
+              type="button"
+              onClick={handleExportStatsCsv}
+              className="w-full py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/40 text-cyan-200 text-xs font-bold cursor-pointer transition"
+            >
+              Exporter le rapport (.CSV)
+            </button>
+          )}
+        </div>
+
         <FollowersList pageSlug={pageSlug} panels={panels} follows={follows} />
 
         <div className="rounded-2xl bg-slate-900/80 border border-cyan-500/25 p-3 space-y-2">
@@ -130,6 +183,8 @@ export function StatsDrawer({
               Aucun inscrit via « Rejoindre la mission » pour le moment.
             </p>
           ) : (
+            <>
+            <CrewCampaign modes={modes} pro={pro} crew={crew} triggerToast={triggerToast} />
             <button
               type="button"
               onClick={handleExportMissionCsv}
@@ -137,10 +192,11 @@ export function StatsDrawer({
             >
               Exporter l’équipage (.CSV)
             </button>
+            </>
           )}
         </div>
 
-        <BookingRequests triggerToast={triggerToast} booking={booking} />
+        {!hasPendingBooking && bookingRequests}
       </div>
     </aside>
   );

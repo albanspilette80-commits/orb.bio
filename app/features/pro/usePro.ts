@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { postAsCreator } from '../../lib/data/api';
 import { activateProTrial, dismissProBanner, downgradeMyOrbPlan, trackCreatorLogin } from '../../lib/data/plan';
+import { hasPro, isLifetimeProSlug } from '../../lib/plan';
 import { localStore, sessionStore, storageKeys } from '../../lib/storage';
 import type { AuthState } from '../auth/useAuth';
 import type { PageAccessState } from '../auth/usePageAccess';
@@ -11,8 +12,6 @@ import type { PanelsState } from '../shell/usePanels';
 import type { ShowToast } from '../shell/useToast';
 
 const PRO_GRACE_MS = 7 * 86_400_000;
-
-const LIFETIME_PRO_SLUGS = new Set(['home', '2ken', 'el', 'loupbellem', 'yume']);
 
 interface ProParams {
   pageSlug: string;
@@ -70,12 +69,9 @@ export function usePro({ pageSlug, triggerToast, panels, tours, page, auth, acce
     }
   };
 
-  const isLifetimePro = LIFETIME_PRO_SLUGS.has(pageSlug.toLowerCase());
+  const isLifetimePro = isLifetimeProSlug(pageSlug);
 
-  const hasProAccess =
-    isLifetimePro ||
-    pagePlan === 'pro' ||
-    (pagePlan === 'trial' && (!trialEndsAt || nowMs === 0 || nowMs < new Date(trialEndsAt).getTime()));
+  const hasProAccess = hasPro(pageSlug, pagePlan, trialEndsAt, nowMs);
 
   // Après l'essai, les outils PRO restent visibles une semaine puis passent en veille pour les visiteurs
   const graceEndsAt = !hasProAccess && trialEndsAt ? new Date(trialEndsAt).getTime() + PRO_GRACE_MS : 0;

@@ -1,4 +1,6 @@
 import { pageAddress } from './site';
+import { sourceLabel } from './source';
+import type { PageStats } from './data/stats';
 import type { Planet } from './types';
 
 const cell = (value: string | number) => `"${String(value ?? '').replace(/"/g, '""')}"`;
@@ -15,13 +17,13 @@ export interface StatsReport {
   followerCount: number;
   energyCount: number;
   bookingCount: number;
-  days: Array<{ label: string; count: number }>;
+  stats: PageStats | null;
   now: Date;
 }
 
 /** CSV séparé par des points-virgules avec BOM, pour s'ouvrir directement dans Excel en français. */
 export function buildStatsCsv(report: StatsReport): string {
-  const { slug, handle, planets, pageViews, days, now } = report;
+  const { slug, handle, planets, pageViews, stats, now } = report;
   const date = now.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const totalClicks = planets.reduce((sum, p) => sum + p.clicks, 0);
   const percent = (part: number, total: number) => (total > 0 ? ((part / total) * 100).toFixed(1) : '0.0');
@@ -52,9 +54,21 @@ export function buildStatsCsv(report: StatsReport): string {
         cell(p.url || ''),
       ]),
   ];
-  if (days.length > 0) {
-    rows.push([], [cell('ACTIVITÉ DES 7 DERNIERS JOURS')], [cell('Jour'), cell('Clics')]);
-    rows.push(...days.map((d) => [cell(d.label), d.count]));
+  if (stats) {
+    const { current, previous, sources, daily = [] } = stats;
+    rows.push(
+      [],
+      [cell(`${stats.days} DERNIERS JOURS`), cell('Période'), cell('Période précédente')],
+      [cell('Visites'), current.visits, previous.visits],
+      [cell('Clics sortants'), current.clicks, previous.clicks],
+      [cell('Contacts'), current.contacts, previous.contacts],
+      [],
+      ['Source', 'Visites', 'Contacts'].map(cell),
+      ...sources.map((s) => [cell(sourceLabel(s.source)), s.visits, s.contacts]),
+      [],
+      ['Jour', 'Visites', 'Clics sortants'].map(cell),
+      ...daily.map((d) => [cell(d.day), d.visits, d.clicks])
+    );
   }
   return '\uFEFF' + rows.map((row) => row.join(';')).join('\r\n');
 }

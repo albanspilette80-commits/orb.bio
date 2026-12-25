@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Dialog } from '../../components/ui/Dialog';
+import { trackEvent } from '../../lib/data/events';
 import { useUi } from '../../lib/i18n/useUi';
+import { ensureSafeUrl } from '../../lib/media';
 import type { AudioState } from '../audio/useAudio';
 import { AccountActions } from '../auth/AccountActions';
 import type { AuthState } from '../auth/useAuth';
@@ -21,6 +23,7 @@ import type { PanelsState } from '../shell/usePanels';
 import { CreatorCardActions } from './CreatorCardActions';
 
 interface CreatorCardProps {
+  pageSlug: string;
   modes: PageModesState;
   panels: PanelsState;
   page: PageDataState;
@@ -37,6 +40,7 @@ interface CreatorCardProps {
 }
 
 export function CreatorCard({
+  pageSlug,
   modes,
   panels,
   page,
@@ -60,6 +64,7 @@ export function CreatorCard({
   const { hasValidAvatar, normalizedAvatarUrl, setAvatarError } = avatar;
   const { handleToggleAudio, isPlayingAudio } = audio;
   const { followerCount } = follows;
+  const { isProAsleep } = pro;
   const { storyCardMsg, storyCardBusy, handleExportStoryCard } = share;
 
   return (
@@ -106,6 +111,17 @@ export function CreatorCard({
 
       {/* JAUGE D'ÉNERGIE & RÉACTION COUP DE CŒUR */}
       <EnergyGauge page={page} energy={energy} />
+      {creator.supportUrl && !isProAsleep && (
+        <a
+          href={ensureSafeUrl(creator.supportUrl)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackEvent(pageSlug, 'link', { linkId: 'support' })}
+          className="block w-full py-2.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs text-center hover:brightness-110 transition"
+        >
+          {ui.supportCreator(creator.handle)}
+        </a>
+      )}
 
       {/* RACCOURCI APPLI TÉLÉPHONE (PWA) */}
       <InstallCard pwa={pwa} />

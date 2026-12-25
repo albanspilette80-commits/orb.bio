@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { downloadFile } from '../../lib/browser';
+import { trackEvent } from '../../lib/data/events';
 import { joinCreatorMission } from '../../lib/data/mission';
 import { useUi } from '../../lib/i18n/useUi';
 import { buildCrewCsv } from '../../lib/reports';
@@ -41,6 +42,7 @@ export function useCrew({ pageSlug, triggerToast, modes, page, access }: CrewPar
     try {
       const res = await joinCreatorMission(pageSlug, clean);
       if (res.ok) {
+        trackEvent(pageSlug, 'contact', { linkId: 'crew' });
         setMissionJoined(true);
         setMissionEmail('');
         triggerToast(ui.crewWelcome(creator.handle));
