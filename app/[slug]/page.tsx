@@ -2,9 +2,8 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
-import OrbitBioPage from '../page';
-import { CREATORS_DB } from '../orbitData';
-import { loadOrbPage } from '../lib/supabase';
+import { OrbPage } from '../features/OrbPage';
+import { loadOrbPage } from '../lib/data/pages';
 
 export function generateStaticParams() {
   return [{ slug: 'home' }];
@@ -13,7 +12,7 @@ export function generateStaticParams() {
 async function getCachedRemoteOrbPage(normalizedSlug: string) {
   'use cache';
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return loadOrbPage(normalizedSlug);
+  return loadOrbPage(normalizedSlug).catch(() => null);
 }
 
 export async function generateMetadata({
@@ -23,8 +22,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const normalizedSlug = slug.toLowerCase();
-  const entry = CREATORS_DB[normalizedSlug];
-  const creator = entry?.creator ?? (await getCachedRemoteOrbPage(normalizedSlug))?.creator;
+  const creator = (await getCachedRemoteOrbPage(normalizedSlug))?.creator;
 
   if (!creator) {
     return { title: 'ORB — Univers créatif en orbite' };
@@ -62,25 +60,13 @@ async function CreatorOrbitContent({
 }) {
   const { slug } = await params;
   const normalizedSlug = slug.toLowerCase();
-  const entry = CREATORS_DB[normalizedSlug];
-
-  if (entry) {
-    return (
-      <OrbitBioPage
-        pageSlug={normalizedSlug}
-        initialCreator={entry.creator}
-        initialPlanets={entry.planets}
-      />
-    );
-  }
-
-  const remote = await loadOrbPage(normalizedSlug);
+  const remote = await loadOrbPage(normalizedSlug).catch(() => null);
   if (!remote) {
     notFound();
   }
 
   return (
-    <OrbitBioPage
+    <OrbPage
       pageSlug={normalizedSlug}
       initialCreator={remote.creator}
       initialPlanets={remote.planets}

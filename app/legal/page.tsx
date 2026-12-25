@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { UiText } from '../components/ui/UiText';
 
 export const metadata: Metadata = {
   title: 'Mentions légales, Confidentialité & CGV — ORB',
@@ -18,7 +19,7 @@ export default function LegalPage() {
             href="/about"
             className="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition shrink-0"
           >
-            ← Retour
+            <UiText id="backArrow" />
           </Link>
         </div>
 

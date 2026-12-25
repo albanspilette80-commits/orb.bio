@@ -1,15 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-const BLOCKED_HOST_PATTERNS = [
-  /^localhost$/i,
-  /^127\./,
-  /^10\./,
-  /^192\.168\./,
-  /^172\.(1[6-9]|2\d|3[01])\./,
-  /^0\./,
-  /^169\.254\./,
-  /\.local$/i,
-];
+import { fetchPublicUrl, ForbiddenUrlError } from '../../lib/server/publicFetch';
 
 const IGNORE_URL_PATTERNS = [
   /linktr\.ee\/(s\/|register|login|terms|privacy|help|blog|discover|marketplace|admin|about)/i,
@@ -72,17 +62,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'URL invalide.' }, { status: 400 });
     }
 
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-      return NextResponse.json({ error: 'Protocole non autorisé.' }, { status: 400 });
-    }
-    if (BLOCKED_HOST_PATTERNS.some((re) => re.test(parsed.hostname))) {
-      return NextResponse.json({ error: 'Domaine non autorisé.' }, { status: 400 });
-    }
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 9000);
-    const res = await fetch(parsed.toString(), {
-      signal: controller.signal,
+    const res = await fetchPublicUrl(parsed, {
+      signal: AbortSignal.timeout(9000),
       cache: 'no-store',
       headers: {
         'User-Agent':
@@ -90,9 +71,7 @@ export async function POST(req: NextRequest) {
         Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8',
       },
-      redirect: 'follow',
     });
-    clearTimeout(timer);
 
     if (!res.ok) {
       return NextResponse.json(
@@ -162,7 +141,10 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ links: results });
-  } catch {
+  } catch (err) {
+    if (err instanceof ForbiddenUrlError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
     return NextResponse.json(
       { error: 'Impossible d’importer cette page pour le moment.' },
       { status: 500 }

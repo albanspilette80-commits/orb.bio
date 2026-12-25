@@ -18,6 +18,32 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## Checks
+
+```bash
+npm run typecheck
+npm run lint
+npm test          # logic, with Vitest
+npm run test:e2e  # production build in Chrome, with Playwright
+```
+
+The browser tests start their own fake Supabase server and never touch real data.
+`npm run dev` connects to the live Supabase project unless `NEXT_PUBLIC_SUPABASE_URL`
+and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are set.
+
+After an intended design change, refresh the reference screenshots with
+`npm run test:e2e -- --update-snapshots`.
+
+## Structure
+
+- `app/page.tsx` and `app/[slug]`: routes, both rendering `app/features/OrbPage.tsx`
+- `app/features`: one folder per feature (auth, pro, chat, booking, editor, solar…). Its `use…` hook owns the state and
+  actions, its components draw it, and `OrbPage` wires the features together
+- `app/components/ui`: controls shared between features and the other pages
+- `app/lib`: logic without UI; database access is in `app/lib/data`
+- `app/lib/i18n`: interface texts, one file per language. Add a key to `fr.ts` and `en.ts`, then read it with `useUi()`;
+  the other languages fall back to English
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

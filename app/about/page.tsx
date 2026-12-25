@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { UiText } from '../components/ui/UiText';
 import { AboutProCta } from '../components/ui/AboutProCta';
 
 export const metadata: Metadata = {
@@ -297,7 +298,7 @@ export default function AboutPage() {
             </a>
             <span className="text-slate-600">·</span>
             <Link href="/legal" className="hover:text-cyan-200 hover:underline">
-              Mentions légales · Confidentialité (RGPD) · CGU
+              <UiText id="legal" />
             </Link>
           </div>
         </footer>

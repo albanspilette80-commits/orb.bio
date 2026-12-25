@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '../../lib/supabase';
+import { supabase } from '../../lib/data/client';
+import { useUi } from '../../lib/i18n/useUi';
 
 export function AboutProCta() {
+  const ui = useUi();
   const [state, setState] = useState<'guest' | 'eligible' | 'used' | 'pro'>('guest');
 
   useEffect(() => {
@@ -66,7 +68,7 @@ export function AboutProCta() {
         href={state === 'eligible' ? '/me?start_trial=1' : '/?signup=1'}
         className="block w-full py-2.5 rounded-xl bg-linear-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs text-center hover:brightness-110 transition"
       >
-        {state === 'eligible' ? 'Activer mes 30 jours PRO gratuits' : 'Essayer 30 jours gratuitement'}
+        {state === 'eligible' ? 'Activer mes 30 jours PRO gratuits' : ui.try30Days}
       </Link>
       <p className="text-[10px] text-center text-emerald-300/90 font-semibold">
         Aucune carte de paiement requise pour la version gratuite et l’essai de 30 jours

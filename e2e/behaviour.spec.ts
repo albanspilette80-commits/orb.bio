@@ -1,0 +1,191 @@
+import type { Page, Route } from '@playwright/test';
+import { expect, open, signIn, supabaseUrl, test } from './helpers';
+
+const waitForSave = (page: Page) =>
+  page.waitForRequest((req) => req.url().startsWith(supabaseUrl('orb_pages?slug=eq.demo')) && req.method() === 'PATCH');
+
+const openPlanet = (page: Page, name: string) =>
+  page.getByRole('button', { name, exact: true }).first().dispatchEvent('click');
+
+test('planets orbit, and pause stops them', async ({ page }) => {
+  await open(page, '/');
+  const planet = page.getByRole('button', { name: 'Spotify', exact: true });
+  const position = () => planet.evaluate((el) => el.style.transform);
+  const start = await position();
+  await page.clock.runFor(1000);
+  const moved = await position();
+  expect(moved).not.toBe(start);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  const paused = await position();
+  await page.clock.runFor(1000);
+  expect(await position()).toBe(paused);
+});
+
+test('opening a planet records a click', async ({ page }) => {
+  await open(page, '/demo');
+  const click = page.waitForRequest(supabaseUrl('rpc/increment_planet_click'));
+  await openPlanet(page, 'Streaming');
+  expect((await click).postDataJSON()).toEqual({ p_slug: 'demo', p_planet_id: 'streaming' });
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('Description Streaming')).toBeHidden();
+});
+
+test('secret planet unlocks with its code only', async ({ page }) => {
+  await open(page, '/demo');
+  await openPlanet(page, 'Planète secrète');
+  const code = page.getByPlaceholder('Code secret...');
+  await code.fill('soleil');
+  await page.getByRole('button', { name: 'Déverrouiller' }).click();
+  await expect(page.getByText('Code secret incorrect')).toBeVisible();
+  await code.fill('LUNE');
+  await page.getByRole('button', { name: 'Déverrouiller' }).click();
+  await expect(page.getByText('Ouvrir Bonus')).toBeVisible();
+});
+
+test('shared planet link opens the planet', async ({ page }) => {
+  await open(page, '/demo?planet=booking');
+  await expect(page.getByText('Booking / Collab directe')).toBeVisible();
+});
+
+test('typed chat message is sent to other visitors', async ({ page }) => {
+  await open(page, '/demo');
+  await page.getByRole('button', { name: 'Ouvrir le canal de discussion' }).click();
+  const post = page.waitForRequest((req) => req.url().startsWith(supabaseUrl('orb_chat_messages')) && req.method() === 'POST');
+  await page.getByPlaceholder('Écrire un message...').fill('Bonjour');
+  await page.keyboard.press('Enter');
+  expect((await post).postDataJSON()).toMatchObject({ slug: 'demo', author: 'Visiteur', text: 'Bonjour', is_creator: false });
+});
+
+test('owner edits are auto-saved', async ({ page }) => {
+  await signIn(page, 'owner');
+  await open(page, '/demo');
+  await page.getByRole('button', { name: 'Éditer' }).click();
+  await page.locator('input[value="@demo"]').fill('@renomme');
+  const save = waitForSave(page);
+  await page.clock.runFor(1000);
+  const body = (await save).postDataJSON();
+  expect(body).toMatchObject({ creator: { handle: '@renomme' } });
+  expect(body.planets).toHaveLength(5);
+});
+
+test('free plan stops at 4 planets', async ({ page }) => {
+  await signIn(page, 'fan');
+  await open(page, '/libre');
+  await page.getByRole('button', { name: 'Éditer' }).click();
+  const add = page.locator('.orb-editor-drawer form button[type="submit"]').last();
+  await add.click();
+  await page.clock.runFor(10); // les identifiants dérivent de l'horloge
+  await add.click();
+  await expect(page.getByRole('button', { name: 'Nouveau Lien', exact: true })).toHaveCount(2);
+  await add.click();
+  await expect(page.getByText('Essaie ORB PRO gratuitement pendant 1 mois')).toBeVisible();
+});
+
+test('owner downloads a story card', async ({ page }, testInfo) => {
+  await signIn(page, 'owner');
+  await open(page, '/demo');
+  await page.getByTitle('Ouvrir la fiche de l’étoile').click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: '✦ Carte Story' }).click();
+  expect((await download).suggestedFilename()).toBe('orb-bio-carte-story-demo.png');
+  await (await download).saveAs(testInfo.outputPath('story.png'));
+});
+
+test('booking request is sent to the creator', async ({ page }) => {
+  await open(page, '/demo?planet=booking');
+  await page.getByPlaceholder('Ton nom').fill('Lina');
+  await page.getByPlaceholder('Ton email, @Instagram ou téléphone').fill('@lina');
+  await page.getByPlaceholder('Décris ta date').fill('Concert en juillet');
+  const post = page.waitForRequest((req) => req.url().startsWith(supabaseUrl('orb_bookings')) && req.method() === 'POST');
+  await page.getByRole('button', { name: 'Envoyer la demande' }).click();
+  expect((await post).postDataJSON()).toMatchObject({ slug: 'demo', sender: 'Lina · @lina', message: 'Concert en juillet' });
+});
+
+test('a signed-in visitor leaves and rejoins an orbit', async ({ page }) => {
+  await signIn(page, 'fan');
+  await open(page, '/demo');
+  await page.getByRole('button', { name: '✦ ✓' }).click();
+  const follow = page.waitForRequest((req) => req.url().startsWith(supabaseUrl('orb_follows')) && req.method() === 'POST');
+  await page.getByRole('button', { name: '+ Graviter' }).click();
+  expect((await follow).postDataJSON()).toMatchObject({ target_slug: 'demo' });
+  await expect(page.getByRole('button', { name: '✦ ✓' })).toBeVisible();
+});
+
+test('Escape closes the front window only', async ({ page }) => {
+  await signIn(page, 'owner');
+  await open(page, '/demo');
+  const drawer = page.locator('.orb-editor-drawer');
+  const search = page.getByRole('button', { name: 'Fermer la recherche' });
+  await page.getByRole('button', { name: 'Éditer' }).click();
+  await page.keyboard.press('Control+k');
+  await expect(search).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(search).toBeHidden();
+  await expect(drawer).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+});
+
+test('the QR card opens the page of an account created by sign-up', async ({ page }) => {
+  await open(page, '/libre');
+  await page.getByTitle('Ouvrir la fiche de l’étoile').click();
+  await page.getByRole('button', { name: 'Code QR' }).click();
+  const qrCode = new URL((await page.getByAltText(/^Carte QR/).getAttribute('src'))!);
+  expect(qrCode.searchParams.get('data')).toBe('https://orb.bio/libre');
+});
+
+test('a planet link opens a new tab and leaves the page open', async ({ page }) => {
+  const answer = (route: Route) => route.fulfill({ contentType: 'text/html', body: 'ok' });
+  await page.context().route('https://example.test/**', answer);
+  await page.route('https://example.test/**', answer);
+  await open(page, '/demo');
+  await openPlanet(page, 'Clips');
+  const popup = page.waitForEvent('popup');
+  await page.getByRole('link', { name: 'Ouvrir Clips' }).click();
+  await page.clock.runFor(400);
+  await expect(await popup).toHaveURL('https://example.test/clips');
+  expect(await (await popup).evaluate(() => window.opener)).toBeNull();
+  await page.waitForLoadState('networkidle');
+  await expect(page).toHaveURL(/\/demo$/);
+});
+
+test('a busy chat shows its latest messages', async ({ page }) => {
+  await open(page, '/libre');
+  await page.getByRole('button', { name: 'Ouvrir le canal de discussion' }).click();
+  await expect(page.getByText('Message 61', { exact: true })).toBeVisible();
+  await expect(page.getByText('Message 1', { exact: true })).toHaveCount(0);
+});
+
+test('track titles and key figures can be typed with spaces and commas', async ({ page }) => {
+  await signIn(page, 'owner');
+  await open(page, '/demo');
+  await page.getByRole('button', { name: 'Éditer' }).click();
+  await page.getByRole('button', { name: /^Pistes MP3/ }).click();
+  await page.getByRole('button', { name: '+ Ajouter une piste MP3' }).click();
+  const title = page.getByPlaceholder('Titre du morceau');
+  await title.clear();
+  await title.pressSequentially('Mon | titre');
+  await title.blur();
+  await expect(title).toHaveValue('Mon titre');
+  await page.keyboard.press('Escape');
+
+  await page.getByTitle('Ouvrir la fiche de l’étoile').click();
+  await page.getByRole('button', { name: 'EPK / Pro' }).click();
+  await page.getByRole('button', { name: '✏️ Éditer' }).click();
+  const figures = page.getByPlaceholder('Ex : 120K+ streams, Belgique, Booking ouvert');
+  await figures.clear();
+  await figures.pressSequentially('120K+ streams, Belgique');
+  await expect(figures).toHaveValue('120K+ streams, Belgique');
+  const save = waitForSave(page);
+  await page.clock.runFor(1000);
+  expect((await save).postDataJSON()).toMatchObject({
+    creator: { audioPreviewUrl: 'Mon titre | https://', epk: { keyStats: ['120K+ streams', 'Belgique'] } },
+  });
+});
+
+test('the PRO trial link of /about reaches the creator’s own page', async ({ page }) => {
+  await signIn(page, 'fan');
+  await open(page, '/me?start_trial=1');
+  await page.waitForURL('**/libre**');
+  await expect(page.getByText('Essaie ORB PRO gratuitement pendant 1 mois')).toBeVisible();
+});
