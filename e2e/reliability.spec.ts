@@ -70,3 +70,23 @@ test('a failed energy vote can be retried', async ({ page }) => {
   await send.click();
   await expect(page.getByText('Force envoyée à @demo')).toBeVisible();
 });
+
+test('a zoomed photo does not reopen with the next planet', async ({ page }) => {
+  await page.route(`${supabaseUrl('orb_pages')}*slug=eq.demo*`, async (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const response = await route.fetch();
+    const body = await response.json();
+    for (const row of [body].flat())
+      for (const planet of row.planets) planet.galleryImages = ['https://example.test/photo.png'];
+    await route.fulfill({ response, json: body });
+  });
+  await open(page, '/demo');
+  const openPlanet = (name: string) => page.getByRole('button', { name, exact: true }).first().dispatchEvent('click');
+  await openPlanet('Streaming');
+  await page.getByTitle("Agrandir l'image").click();
+  await expect(page.getByText('1 / 1')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await openPlanet('Clips');
+  await expect(page.getByText('Description Clips')).toBeVisible();
+  await expect(page.getByText('1 / 1')).toBeHidden();
+});

@@ -174,7 +174,7 @@ export function OrbPage({
       <SolarCanvasView ctx={sharedUiCtx} />
       {!modes.isFocusMode && <PageFooter pageSlug={pageSlug} pro={pro} chat={chat} />}
 
-      <PlanetModal ctx={sharedUiCtx} />
+      <PlanetModal key={panels.selectedPlanetId} ctx={sharedUiCtx} />
       <CreatorModals ctx={sharedUiCtx} />
       <EditorDrawer ctx={sharedUiCtx} />
       <AnalyticsDrawer ctx={sharedUiCtx} />
