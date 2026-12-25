@@ -4,8 +4,10 @@
 import React from 'react';
 import { PlanetIcon } from '../solar/PlanetIcon';
 import { PlanetOrbAvatar } from '../solar/PlanetOrbAvatar';
-import { THEME_STYLES, getPlanetOrbitEmojis } from '../../orbitData';
-import { getSafeOrbitGeometry, formatCountdown, isBoutiquePlanet } from '../../lib/mediaEmbed';
+import { getSafeOrbitGeometry } from '../../lib/orbits';
+import { formatCountdown, getPlanetOrbitEmojis, isBoutiquePlanet } from '../../lib/planets';
+import { THEME_STYLES } from '../../lib/themes';
+
 export function SolarCanvasView({ ctx }: { ctx: Record<string, unknown> }) {
   const {
     pageSlug,

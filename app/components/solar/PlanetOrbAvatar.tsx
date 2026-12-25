@@ -1,17 +1,17 @@
-// @ts-nocheck
 'use client';
 
 import React from 'react';
 import { PlanetIcon } from './PlanetIcon';
-import { THEME_STYLES, type PlanetItem } from '../../orbitData';
-import { isBoutiquePlanet } from '../../lib/mediaEmbed';
+import { isBoutiquePlanet } from '../../lib/planets';
+import { THEME_STYLES } from '../../lib/themes';
+import type { Planet } from '../../lib/types';
 
 export const PlanetOrbAvatar = React.memo(function PlanetOrbAvatar({
   planet,
   size = 'md',
   isLocked = false,
 }: {
-  planet: PlanetItem;
+  planet: Planet;
   size?: 'sm' | 'md' | 'lg';
   isLocked?: boolean;
 }) {

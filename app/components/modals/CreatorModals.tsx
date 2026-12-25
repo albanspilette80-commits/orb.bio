@@ -4,6 +4,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { VipQrModal } from '../modals/VipQrModal';
+
 export function CreatorModals({ ctx }: { ctx: Record<string, unknown> }) {
   const {
     pageSlug,

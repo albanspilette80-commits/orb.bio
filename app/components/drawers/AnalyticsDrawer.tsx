@@ -3,7 +3,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { THEME_STYLES } from '../../orbitData';
+import { THEME_STYLES } from '../../lib/themes';
+
 export function AnalyticsDrawer({ ctx }: { ctx: Record<string, unknown> }) {
   const {
     pageSlug,

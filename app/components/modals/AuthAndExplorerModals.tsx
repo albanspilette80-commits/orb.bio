@@ -4,7 +4,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { OnboardingTour } from '../onboarding/OnboardingTour';
-import { dismissProBanner } from '../../lib/supabase';
+import { dismissProBanner } from '../../lib/data/plan';
+
 export function AuthAndExplorerModals({ ctx }: { ctx: Record<string, unknown> }) {
   const {
     pageSlug,

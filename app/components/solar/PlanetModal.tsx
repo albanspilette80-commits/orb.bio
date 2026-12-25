@@ -3,8 +3,8 @@
 
 import React from 'react';
 import { PlanetOrbAvatar } from '../solar/PlanetOrbAvatar';
-import { getPlanetLinks } from '../../orbitData';
-import { ensureSafeUrl, getDomainFromUrl, resolveMediaEmbed, formatCountdown, detectMusicPlatform } from '../../lib/mediaEmbed';
+import { detectMusicPlatform, ensureSafeUrl, getDomainFromUrl, resolveMediaEmbed } from '../../lib/media';
+import { formatCountdown, getPlanetLinks } from '../../lib/planets';
 
 function LinkBrandIcon({ domain }: { domain: string | null }) {
   const [fallbackLevel, setFallbackLevel] = React.useState<0 | 1 | 2>(0);

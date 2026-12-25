@@ -3,9 +3,28 @@
 
 import React from 'react';
 import { CosmicSelect } from '../ui/CosmicSelect';
-import { THEME_STYLES, STAR_SHAPE_OPTIONS, ACCENT_COLOR_PRESETS, MAX_PLANET_LINKS, MAX_ORBIT_EMOJIS, PLANET_ICON_OPTIONS, ORBIT_EMOJI_OPTIONS, INITIAL_PLANETS, getPlanetLinks, getPlanetOrbitEmojis } from '../../orbitData';
-import { harmonizeOrbits } from '../../lib/mediaEmbed';
-import { uploadOrbMedia } from '../../lib/supabase';
+import { uploadOrbMedia } from '../../lib/data/uploads';
+import { INITIAL_PLANETS } from '../../lib/defaults';
+import {
+  ACCENT_COLOR_PRESETS,
+  MAX_ORBIT_EMOJIS,
+  ORBIT_EMOJI_OPTIONS,
+  PLANET_ICON_OPTIONS,
+  STAR_SHAPE_OPTIONS,
+} from '../../lib/options';
+import { harmonizeOrbits } from '../../lib/orbits';
+import { MAX_PLANET_LINKS, getPlanetLinks, getPlanetOrbitEmojis } from '../../lib/planets';
+import { THEME_STYLES } from '../../lib/themes';
+import type {
+  BookingChannel,
+  OrbitShape,
+  Planet,
+  PlanetIconType,
+  PlanetTheme,
+  SpaceTheme,
+  StarShape,
+} from '../../lib/types';
+
 export function EditorDrawer({ ctx }: { ctx: Record<string, unknown> }) {
   const {
     pageSlug,

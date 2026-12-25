@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '../../lib/supabase';
+import { supabase } from '../../lib/data/client';
 
 export function AboutProCta() {
   const [state, setState] = useState<'guest' | 'eligible' | 'used' | 'pro'>('guest');

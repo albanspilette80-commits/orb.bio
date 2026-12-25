@@ -1,45 +1,3 @@
-import { getPlanetLinks, type OrbitShape, type Planet } from '../orbitData';
-
-export const ORBIT_VERTICAL_RATIO: Record<OrbitShape, number> = {
-  circle: 1,
-  oval: 0.72,
-  electron: 0.56,
-  comet: 0.66,
-};
-
-/** Rayon minimal garanti (en unités SVG 400×400) pour qu'aucune planète ne frôle ou ne passe derrière l'étoile */
-export const MIN_ORBIT_CLEARANCE = 96;
-
-export function getSafeOrbitGeometry(planet: Pick<Planet, 'orbitPercent' | 'orbitShape'>) {
-  const rx = Math.min(196, Math.max(MIN_ORBIT_CLEARANCE, (planet.orbitPercent / 100) * 200));
-  const ry = Math.min(196, Math.max(MIN_ORBIT_CLEARANCE, rx * ORBIT_VERTICAL_RATIO[planet.orbitShape]));
-  const cometShift =
-    planet.orbitShape === 'comet'
-      ? Math.max(0, Math.min(rx * 0.28, rx - MIN_ORBIT_CLEARANCE))
-      : 0;
-  return { rx, ry, cometShift };
-}
-
-export function computeOrbitOffset(
-  planet: Planet,
-  angle: number,
-  containerWidth: number,
-  containerHeight: number
-) {
-  const { rx, ry, cometShift } = getSafeOrbitGeometry(planet);
-  const localX = Math.cos(angle) * rx + cometShift;
-  const localY = Math.sin(angle) * ry;
-  const tiltRad = (planet.orbitTilt * Math.PI) / 180;
-  const rotX = localX * Math.cos(tiltRad) - localY * Math.sin(tiltRad);
-  const rotY = localX * Math.sin(tiltRad) + localY * Math.cos(tiltRad);
-  const x = (rotX / 400) * containerWidth;
-  const y = (rotY / 400) * containerHeight;
-  const depthFactor = planet.orbitShape === 'circle' ? 0 : Math.sin(angle);
-  const scale = 1 + depthFactor * 0.14;
-  const zIndex = depthFactor >= 0 ? 25 : 15;
-  return { x, y, scale, zIndex };
-}
-
 export function ensureSafeUrl(rawUrl: string): string {
   const trimmed = (rawUrl || '').trim();
   if (!trimmed) return 'https://orb.bio';
@@ -120,34 +78,6 @@ export function resolveMediaEmbed(rawUrl?: string): { kind: 'audio' | 'iframe'; 
   return { kind: 'iframe', src: full, height: 152 };
 }
 
-export function harmonizeOrbits(planets: Planet[]): Planet[] {
-  const n = planets.length;
-  if (n === 0) return planets;
-  const electronTilts = [-34, 34, 72, -72, 16, -16];
-  const ovalTilts = [-24, 24, -52, 52, 12, -12];
-  const cometTilts = [-30, 30, -58, 58];
-  let eIdx = 0;
-  let oIdx = 0;
-  let cIdx = 0;
-  return planets.map((p, idx) => {
-    const orbitPercent =
-      n === 1 ? 74 : Math.round(54 + (idx / Math.max(1, n - 1)) * 42);
-    let orbitTilt = 0;
-    if (p.orbitShape === 'electron') {
-      orbitTilt = electronTilts[eIdx % electronTilts.length];
-      eIdx += 1;
-    } else if (p.orbitShape === 'oval') {
-      orbitTilt = ovalTilts[oIdx % ovalTilts.length];
-      oIdx += 1;
-    } else if (p.orbitShape === 'comet') {
-      orbitTilt = cometTilts[cIdx % cometTilts.length];
-      cIdx += 1;
-    }
-    const speed = Math.abs(p.speed) || 0.0018;
-    return { ...p, orbitPercent, orbitTilt, speed };
-  });
-}
-
 export function detectMusicPlatform(url: string): { name: string; color: string } | null {
   const u = (url || '').toLowerCase();
   if (u.includes('spotify.com')) return { name: 'Spotify', color: '#1db954' };
@@ -158,40 +88,4 @@ export function detectMusicPlatform(url: string): { name: string; color: string 
   if (u.includes('tidal.com')) return { name: 'Tidal', color: '#38bdf8' };
   if (u.includes('bandcamp.com')) return { name: 'Bandcamp', color: '#629aa9' };
   return null;
-}
-
-export function isBoutiquePlanet(planet: Planet): boolean {
-  if (planet.id === 'merch') return true;
-  const linksText = getPlanetLinks(planet)
-    .map((l) => `${l.label} ${l.url}`)
-    .join(' ');
-  const corpus = `${planet.category || ''} ${planet.label || ''} ${planet.subtitle || ''} ${
-    planet.previewTitle || ''
-  } ${planet.url || ''} ${linksText}`;
-  return (
-    /\b(boutique|merch|merchandising|shop|store|e-shop|eshop|billetterie|billet|billets|tickets?|vente|ventes|vendre|acheter|achat|achats|commander|commande|panier|checkout|prix|tarifs?)\b/i.test(
-      corpus
-    ) ||
-    /shopify\.com|etsy\.com|gumroad\.com|vinted\.|depop\.com|bigcartel\.com|ko-fi\.com|buymeacoffee\.com|stripe\.com|paypal\.me|eventbrite\.|shotgun\.live|dice\.fm|ticketmaster\./i.test(
-      corpus
-    )
-  );
-}
-
-export function formatCountdown(releaseDate: string, nowMs: number): { label: string; isLive: boolean } | null {
-  if (!nowMs) return null;
-  const target = Date.parse(releaseDate);
-  if (Number.isNaN(target)) return null;
-  const diff = target - nowMs;
-  if (diff <= 0) return { label: 'LIVE', isLive: true };
-  const totalSec = Math.floor(diff / 1000);
-  const days = Math.floor(totalSec / 86400);
-  const hours = Math.floor((totalSec % 86400) / 3600);
-  const mins = Math.floor((totalSec % 3600) / 60);
-  const secs = totalSec % 60;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return {
-    label: days > 0 ? `J-${days} ${pad(hours)}:${pad(mins)}:${pad(secs)}` : `${pad(hours)}:${pad(mins)}:${pad(secs)}`,
-    isLive: false,
-  };
 }

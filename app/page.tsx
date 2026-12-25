@@ -14,79 +14,54 @@ import { EditorDrawer } from './components/drawers/EditorDrawer';
 import { AnalyticsDrawer } from './components/drawers/AnalyticsDrawer';
 import { AuthAndExplorerModals } from './components/modals/AuthAndExplorerModals';
 import { ProTourOverlay } from './components/onboarding/ProTourOverlay';
+import { deleteMyOrbAccount } from './lib/data/account';
+import { deleteRemoteBooking, loadRemoteBookings, postRemoteBooking } from './lib/data/bookings';
+import { deleteRemoteChatMessage, loadRemoteChatMessages, postRemoteChatMessage } from './lib/data/chat';
 import {
-  getSafeOrbitGeometry,
-  computeOrbitOffset,
-  ensureSafeUrl,
-  getDomainFromUrl,
-  resolveMediaEmbed,
-  formatCountdown,
-  harmonizeOrbits,
-  detectMusicPlatform,
-  isBoutiquePlanet,
-} from './lib/mediaEmbed';
-import { useRouter } from 'next/navigation';
-import type { User } from '@supabase/supabase-js';
-import {
-  supabase,
-  type OrbPlan,
-  loadOrbPage,
-  getUserOwnedSlug,
-  saveOrbPage,
+  type DetailedClickAnalytics,
+  loadDetailedClickAnalytics,
   loadPlanetClicks,
   recordPlanetClick,
-  recordPageEnergy,
-  listPublicOrbPages,
-  recordPageView,
-  trackCreatorLogin,
-  activateProTrial,
-  dismissProBanner,
-  loadDetailedClickAnalytics,
-  type DetailedClickAnalytics,
+} from './lib/data/clicks';
+import { supabase } from './lib/data/client';
+import {
+  type OrbFollowerEntry,
   loadFollowedSlugs,
-  toggleFollowSlug,
   loadFollowerCount,
   loadFollowersOfSlug,
-  type OrbFollowerEntry,
-  joinCreatorMission,
-  loadMissionSubscribers,
-  uploadOrbMedia,
-  loadRemoteChatMessages,
-  postRemoteChatMessage,
-  loadRemoteBookings,
-  postRemoteBooking,
-  deleteRemoteBooking,
-  isSlugAvailable,
-  deleteRemoteChatMessage,
-  deleteMyOrbAccount,
-  downgradeMyOrbPlan,
-} from './lib/supabase';
+  toggleFollowSlug,
+} from './lib/data/follows';
+import { joinCreatorMission, loadMissionSubscribers } from './lib/data/mission';
 import {
-  PlanetTheme,
-  OrbitShape,
-  SpaceTheme,
-  StarShape,
+  getUserOwnedSlug,
+  isSlugAvailable,
+  listPublicOrbPages,
+  loadOrbPage,
+  recordPageEnergy,
+  recordPageView,
+  saveOrbPage,
+} from './lib/data/pages';
+import { activateProTrial, downgradeMyOrbPlan, trackCreatorLogin } from './lib/data/plan';
+import { uploadOrbMedia } from './lib/data/uploads';
+import { CREATOR, CREATORS_DB, INITIAL_PLANETS } from './lib/defaults';
+import { ensureSafeUrl, resolveMediaEmbed } from './lib/media';
+import { computeOrbitOffset, harmonizeOrbits } from './lib/orbits';
+import { MAX_PLANET_LINKS, getPlanetLinks, isBoutiquePlanet } from './lib/planets';
+import { SPACE_THEMES, THEME_STYLES } from './lib/themes';
+import type {
   BookingChannel,
-  PlanetIconType,
+  BookingRequest,
+  ChatMessage,
+  CreatorProfile,
+  OrbPlan,
+  OrbitShape,
   Planet,
   PlanetLink,
-  CreatorProfile,
-  ChatMessage,
-  BookingRequest,
-  CREATOR,
-  CREATORS_DB,
-  INITIAL_PLANETS,
-  THEME_STYLES,
-  SPACE_THEMES,
-  STAR_SHAPE_OPTIONS,
-  ACCENT_COLOR_PRESETS,
-  MAX_PLANET_LINKS,
-  MAX_ORBIT_EMOJIS,
-  PLANET_ICON_OPTIONS,
-  ORBIT_EMOJI_OPTIONS,
-  getPlanetLinks,
-  getPlanetOrbitEmojis,
-} from './orbitData';
+  PlanetTheme,
+  SpaceTheme,
+} from './lib/types';
+import { useRouter } from 'next/navigation';
+import type { User } from '@supabase/supabase-js';
 
 interface OrbitBioPageProps {
   pageSlug?: string;

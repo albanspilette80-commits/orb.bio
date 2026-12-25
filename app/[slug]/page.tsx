@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 import OrbitBioPage from '../page';
-import { CREATORS_DB } from '../orbitData';
-import { loadOrbPage } from '../lib/supabase';
+import { loadOrbPage } from '../lib/data/pages';
+import { CREATORS_DB } from '../lib/defaults';
 
 export function generateStaticParams() {
   return [{ slug: 'home' }];

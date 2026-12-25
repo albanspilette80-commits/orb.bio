@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import type { PlanetIconType, PlanetTheme } from '../../orbitData';
+import type { PlanetIconType, PlanetTheme } from '../../lib/types';
 
 export const PlanetIcon = React.memo(function PlanetIcon({
   theme,

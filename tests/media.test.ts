@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  computeOrbitOffset,
-  ensureSafeUrl,
-  formatCountdown,
-  harmonizeOrbits,
-  isBoutiquePlanet,
-  resolveMediaEmbed,
-} from '../app/lib/mediaEmbed';
-import { getPlanetLinks, INITIAL_PLANETS } from '../app/orbitData';
+import { INITIAL_PLANETS } from '../app/lib/defaults';
+import { ensureSafeUrl, resolveMediaEmbed } from '../app/lib/media';
+import { computeOrbitOffset, harmonizeOrbits } from '../app/lib/orbits';
+import { formatCountdown, getPlanetLinks, isBoutiquePlanet } from '../app/lib/planets';
 
 const [spotify, youtube, , merch] = INITIAL_PLANETS;
 
