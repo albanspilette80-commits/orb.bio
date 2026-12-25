@@ -32,7 +32,6 @@ export const storageKeys = {
   followedSlugs: 'orb-following-slugs',
   loginTracked: (slug: string, userId: string) => `orb-login-tracked-${slug}-${userId}`,
   onboardingDone: (userId: string) => `orb-onboarding-completed-${userId}`,
-  pageCache: (slug: string) => `orb-page-cache-${slug}`,
   pageViewed: (slug: string) => `orb-viewed-${slug}`,
   pwaInstalled: 'orb-pwa-installed',
   showOnboarding: 'orb-show-onboarding',
