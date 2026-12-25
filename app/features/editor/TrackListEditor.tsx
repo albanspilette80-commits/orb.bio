@@ -1,3 +1,4 @@
+import { DraftInput } from '../../components/ui/DraftInput';
 import type { AudioState } from '../audio/useAudio';
 import type { PageDataState } from '../page/usePageData';
 import type { EditorState } from './useEditor';
@@ -35,7 +36,9 @@ export function TrackListEditor({ page, audio, editor }: TrackListEditorProps) {
   const saveTracks = (nextTracks: Array<{ title: string; url: string }>) => {
     setIsPlayingAudio(false);
     setTrackIdx(0);
-    const serialized = nextTracks.map((t) => `${t.title.trim() || 'Extrait'} | ${t.url.trim()}`).join('\n');
+    // « | » sépare le titre de l'adresse
+    const cleanTitle = (title: string) => title.replace(/\s*\|\s*/g, ' ').trim() || 'Extrait';
+    const serialized = nextTracks.map((t) => `${cleanTitle(t.title)} | ${t.url.trim()}`).join('\n');
     setCreator((prev) => ({
       ...prev,
       audioPreviewUrl: serialized,
@@ -66,12 +69,12 @@ export function TrackListEditor({ page, audio, editor }: TrackListEditorProps) {
             >
               <div className="flex items-center gap-1">
                 <span className="text-[10px] font-mono text-cyan-400/70 px-1 shrink-0">#{idx + 1}</span>
-                <input
+                <DraftInput
                   type="text"
                   value={tr.title}
-                  onChange={(e) => {
+                  onValueChange={(title) => {
                     const next = [...rawTracks];
-                    next[idx] = { ...tr, title: e.target.value };
+                    next[idx] = { ...tr, title };
                     saveTracks(next);
                   }}
                   placeholder="Titre du morceau"

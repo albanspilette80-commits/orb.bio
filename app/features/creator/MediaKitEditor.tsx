@@ -1,3 +1,4 @@
+import { DraftInput } from '../../components/ui/DraftInput';
 import type { CreatorEpk } from '../../lib/types';
 import type { PageDataState } from '../page/usePageData';
 
@@ -35,11 +36,11 @@ export function MediaKitEditor({ page }: MediaKitEditorProps) {
         <label className="text-[11px] font-semibold text-cyan-200">
           Chiffres clés / Badges (séparés par des virgules)
         </label>
-        <input
+        <DraftInput
           type="text"
           value={(creator.epk?.keyStats || []).join(', ')}
-          onChange={(e) => {
-            const stats = e.target.value
+          onValueChange={(text) => {
+            const stats = text
               .split(',')
               .map((s) => s.trim())
               .filter(Boolean);

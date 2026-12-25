@@ -155,3 +155,30 @@ test('a busy chat shows its latest messages', async ({ page }) => {
   await expect(page.getByText('Message 61', { exact: true })).toBeVisible();
   await expect(page.getByText('Message 1', { exact: true })).toHaveCount(0);
 });
+
+test('track titles and key figures can be typed with spaces and commas', async ({ page }) => {
+  await signIn(page, 'owner');
+  await open(page, '/demo');
+  await page.getByRole('button', { name: 'Éditer' }).click();
+  await page.getByRole('button', { name: /^Pistes MP3/ }).click();
+  await page.getByRole('button', { name: '+ Ajouter une piste MP3' }).click();
+  const title = page.getByPlaceholder('Titre du morceau');
+  await title.clear();
+  await title.pressSequentially('Mon | titre');
+  await title.blur();
+  await expect(title).toHaveValue('Mon titre');
+  await page.keyboard.press('Escape');
+
+  await page.getByTitle('Ouvrir la fiche de l’étoile').click();
+  await page.getByRole('button', { name: 'EPK / Pro' }).click();
+  await page.getByRole('button', { name: '✏️ Éditer' }).click();
+  const figures = page.getByPlaceholder('Ex : 120K+ streams, Belgique, Booking ouvert');
+  await figures.clear();
+  await figures.pressSequentially('120K+ streams, Belgique');
+  await expect(figures).toHaveValue('120K+ streams, Belgique');
+  const save = waitForSave(page);
+  await page.clock.runFor(1000);
+  expect((await save).postDataJSON()).toMatchObject({
+    creator: { audioPreviewUrl: 'Mon titre | https://', epk: { keyStats: ['120K+ streams', 'Belgique'] } },
+  });
+});
