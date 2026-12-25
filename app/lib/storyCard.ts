@@ -1,15 +1,5 @@
+import { THEME_STYLES } from './themes';
 import type { CreatorProfile, Planet } from './types';
-
-const STORY_THEME_HEX: Record<string, string> = {
-  emerald: '#34d399',
-  rose: '#fb7185',
-  amber: '#fbbf24',
-  violet: '#a78bfa',
-  cyan: '#22d3ee',
-  indigo: '#818cf8',
-  fuchsia: '#e879f9',
-  sky: '#38bdf8',
-};
 
 /** Dessine la carte « Story » (1080 × 1920) à partager sur les réseaux. */
 export function drawStoryCard({
@@ -113,7 +103,7 @@ export function drawStoryCard({
     const angle = (i / Math.max(1, displayPlanets.length)) * Math.PI * 2 - Math.PI / 2;
     const px = cx + Math.cos(angle) * ringR;
     const py = cy + Math.sin(angle) * ringR;
-    const pCol = STORY_THEME_HEX[p.theme] || '#38bdf8';
+    const pCol = THEME_STYLES[p.theme].badgeColor;
 
     // Planet glow
     const pg = ctx.createRadialGradient(px, py, 6, px, py, 56);
