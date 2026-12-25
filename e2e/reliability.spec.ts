@@ -28,3 +28,15 @@ test('demo stats are never saved', async ({ page }) => {
   await page.waitForLoadState('networkidle');
   expect(saves).toEqual([]);
 });
+
+test('nothing is saved over a page that failed to load', async ({ page }) => {
+  await signIn(page, 'admin');
+  await page.route(`${supabaseUrl('orb_pages')}?*creator*`, (route) => route.fulfill({ status: 403, json: { message: 'down' } }));
+  const saves = recordWrites(page, 'orb_pages');
+  await open(page, '/');
+  await page.getByRole('button', { name: 'Éditer' }).click();
+  await page.locator('input[value="ORB"]').first().fill('Écrasé');
+  await page.clock.runFor(2000);
+  await page.waitForLoadState('networkidle');
+  expect(saves).toEqual([]);
+});

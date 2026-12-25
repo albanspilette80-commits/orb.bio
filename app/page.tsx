@@ -1024,12 +1024,22 @@ export default function OrbitBioPage({
   // 2. Charger la config sauvegardée + les vrais compteurs de clics depuis Supabase
   useEffect(() => {
     let cancelled = false;
+    cloudLoadedRef.current = false;
     (async () => {
+      let loadFailed = false;
       const [remotePage, remoteClicks] = await Promise.all([
-        loadOrbPage(pageSlug),
+        loadOrbPage(pageSlug).catch(() => {
+          loadFailed = true;
+          return null;
+        }),
         loadPlanetClicks(pageSlug),
       ]);
       if (cancelled) return;
+      if (loadFailed) {
+        // Sans la version en ligne, une sauvegarde écraserait la vraie page
+        setSaveStatus('error');
+        triggerToast('Chargement incomplet — recharge la page avant de la modifier.');
+      }
       if (remotePage) {
         setPageOwnerId(remotePage.owner_id ?? null);
         setCreator(remotePage.creator);
@@ -1059,7 +1069,7 @@ export default function OrbitBioPage({
           }))
         );
       }
-      cloudLoadedRef.current = true;
+      cloudLoadedRef.current = !loadFailed;
       setIsPageReady(true);
       try {
         if (remotePage?.creator && Array.isArray(remotePage?.planets)) {

@@ -31,6 +31,7 @@ export interface OrbPageRow {
   updated_at: string;
 }
 
+/** Renvoie `null` si la page n'existe pas ; lève une erreur si elle n'a pas pu être lue. */
 export async function loadOrbPage(slug: string): Promise<OrbPageRow | null> {
   if (!supabase) return null;
   const key = slug.toLowerCase();
@@ -41,24 +42,21 @@ export async function loadOrbPage(slug: string): Promise<OrbPageRow | null> {
       return cached.data;
     }
   }
-  try {
-    const { data, error } = await supabase
-      .from('orb_pages')
-      .select(
-        'slug, owner_id, creator, planets, energy_count, page_views, plan, login_count, trial_started_at, trial_ends_at, trial_offer_shown, trial_expired_shown, updated_at'
-      )
-      .eq('slug', key)
-      .maybeSingle();
+  const { data, error } = await supabase
+    .from('orb_pages')
+    .select(
+      'slug, owner_id, creator, planets, energy_count, page_views, plan, login_count, trial_started_at, trial_ends_at, trial_offer_shown, trial_expired_shown, updated_at'
+    )
+    .eq('slug', key)
+    .maybeSingle();
 
-    if (error || !data) return null;
-    const row = data as OrbPageRow;
-    if (isBrowser) {
-      orbPageCache.set(key, { data: row, ts: Date.now() });
-    }
-    return row;
-  } catch {
-    return null;
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const row = data as OrbPageRow;
+  if (isBrowser) {
+    orbPageCache.set(key, { data: row, ts: Date.now() });
   }
+  return row;
 }
 
 export async function getUserOwnedSlug(userId: string): Promise<string | null> {

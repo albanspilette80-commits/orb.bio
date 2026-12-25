@@ -13,7 +13,7 @@ export function generateStaticParams() {
 async function getCachedRemoteOrbPage(normalizedSlug: string) {
   'use cache';
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return loadOrbPage(normalizedSlug);
+  return loadOrbPage(normalizedSlug).catch(() => null);
 }
 
 export async function generateMetadata({
@@ -74,7 +74,7 @@ async function CreatorOrbitContent({
     );
   }
 
-  const remote = await loadOrbPage(normalizedSlug);
+  const remote = await loadOrbPage(normalizedSlug).catch(() => null);
   if (!remote) {
     notFound();
   }
