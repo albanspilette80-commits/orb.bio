@@ -43,7 +43,7 @@ export function PageHeader({ pageSlug, modes, panels, tours, page, auth, access,
 
   return (
     <header className="relative z-30 w-full px-3 sm:px-6 pt-3">
-      <div className="max-w-4xl mx-auto rounded-2xl bg-slate-950/85 backdrop-blur-md border border-cyan-400/25 px-2.5 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-1.5 sm:gap-3 shadow-lg overflow-hidden">
+      <div className="max-w-4xl mx-auto rounded-2xl bg-slate-950/85 border border-cyan-400/25 px-2.5 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-1.5 sm:gap-3 shadow-lg overflow-hidden">
         <div className="flex items-center gap-1.5 sm:gap-2.5 flex-1 min-w-0 overflow-hidden">
           {/* MARQUE ORB (SYMBOLE HAUTE DÉFINITION + NOM) */}
           <Link

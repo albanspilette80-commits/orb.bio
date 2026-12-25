@@ -33,7 +33,7 @@ export function AudioWidget({ audio, look }: AudioWidgetProps) {
             boxShadow: isPlayingAudio ? `0 0 16px ${accentColor}45` : `0 0 12px ${accentColor}22`,
             animationDuration: `${bpmSeconds}s`,
           }}
-          className="bpm-star flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border text-xs font-semibold text-cyan-100 transition cursor-pointer"
+          className="bpm-star flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 border text-xs font-semibold text-cyan-100 transition cursor-pointer"
           aria-label={ui.openPlayer}
         >
           <span style={{ backgroundColor: accentColor }} className="w-2 h-2 rounded-full shrink-0" />
@@ -48,7 +48,7 @@ export function AudioWidget({ audio, look }: AudioWidgetProps) {
             borderColor: `${accentColor}70`,
             boxShadow: isPlayingAudio ? `0 0 20px ${accentColor}38` : '0 8px 24px rgba(0,0,0,0.6)',
           }}
-          className="w-72 sm:w-80 rounded-2xl bg-slate-950/95 backdrop-blur-xl border p-2.5 space-y-2"
+          className="w-72 sm:w-80 rounded-2xl bg-slate-950/95 border p-2.5 space-y-2"
         >
           <div className="flex items-center gap-2">
             {activeAudioMedia?.kind !== 'iframe' && (

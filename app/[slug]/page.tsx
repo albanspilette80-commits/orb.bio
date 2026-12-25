@@ -60,7 +60,9 @@ async function CreatorOrbitContent({
 }) {
   const { slug } = await params;
   const normalizedSlug = slug.toLowerCase();
-  const remote = await loadOrbPage(normalizedSlug).catch(() => null);
+  // Page absente du cache : relue en direct, pour qu'une page tout juste créée ne reste pas introuvable
+  const remote =
+    (await getCachedRemoteOrbPage(normalizedSlug)) ?? (await loadOrbPage(normalizedSlug).catch(() => null));
   if (!remote) {
     notFound();
   }

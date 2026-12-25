@@ -2,6 +2,10 @@ import React, { useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '../../lib/browser';
 import type { WarpState } from './useWarp';
 
+/** Durée d'une image à 60 i/s, sur laquelle les vitesses des étoiles sont réglées. */
+const FRAME_MS = 1000 / 60;
+const CALM_FRAME_MS = FRAME_MS * 4;
+
 interface StarCanvasParams {
   warp: WarpState;
 }
@@ -84,14 +88,16 @@ export function useStarCanvas({ warp }: StarCanvasParams) {
     const reducedMotion = prefersReducedMotion();
     let nextShootAt = reducedMotion ? Infinity : performance.now() + 5000 + Math.random() * 5000;
 
+    let lastDrawAt = performance.now();
+
     const renderStars = () => {
-      if (typeof document !== 'undefined' && document.hidden) {
-        animId = requestAnimationFrame(renderStars);
-        return;
-      }
-      if (!document.hidden) {
+      const now = performance.now();
+      const isAnimated = warpRef.current > 0 || shootingStar || constellationRef.current.length > 0;
+      // Ciel calme : les étoiles bougent de moins d'un pixel, inutile de redessiner tout l'écran à chaque image
+      if (!document.hidden && (isAnimated || now - lastDrawAt >= CALM_FRAME_MS)) {
+        const steps = (now - lastDrawAt) / FRAME_MS;
+        lastDrawAt = now;
         ctx.clearRect(0, 0, width, height);
-        const now = performance.now();
         const warp = reducedMotion ? 0 : warpRef.current;
         if (warp > 0.01) {
           warpRef.current = warp * 0.89;
@@ -101,9 +107,9 @@ export function useStarCanvas({ warp }: StarCanvasParams) {
         const cx = width / 2;
         const cy = height / 2;
         for (const st of stars) {
-          st.a += st.s;
-          st.x = (st.x + st.vx) % width;
-          st.y = (st.y + st.vy) % height;
+          st.a += st.s * steps;
+          st.x = (st.x + st.vx * steps) % width;
+          st.y = (st.y + st.vy * steps) % height;
           ctx.globalAlpha = ((Math.sin(st.a) + 1) / 2) * 0.78 + 0.14;
           if (warp > 0.02) {
             const dx = st.x - cx;
