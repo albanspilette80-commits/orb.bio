@@ -11,9 +11,14 @@ export function downloadFile(content: BlobPart, fileName: string, type: string) 
 
 export function copyToClipboard(text: string) {
   if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).catch(() => {});
+    navigator.clipboard.writeText(text).catch(() => copyWithSelection(text));
     return;
   }
+  copyWithSelection(text);
+}
+
+/** Pour les navigateurs intégrés aux applications, qui refusent souvent l'accès au presse-papiers. */
+function copyWithSelection(text: string) {
   const textarea = document.createElement('textarea');
   textarea.value = text;
   textarea.style.position = 'fixed';
