@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { openInNewTab } from '../../lib/browser';
 import { deleteRemoteBooking, loadRemoteBookings, postRemoteBooking } from '../../lib/data/bookings';
 import { localStore, storageKeys } from '../../lib/storage';
 import type { BookingChannel, BookingRequest, Planet } from '../../lib/types';
@@ -108,18 +109,14 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
           if (typeof navigator !== 'undefined' && navigator.clipboard) {
             navigator.clipboard.writeText(formattedBody).catch(() => {});
           }
-          const igUrl = `https://ig.me/m/${encodeURIComponent(igHandle)}`;
-          const opened = window.open(igUrl, '_blank', 'noopener,noreferrer');
-          if (!opened) window.location.assign(igUrl);
+          openInNewTab(`https://ig.me/m/${encodeURIComponent(igHandle)}`);
           triggerToast(`Message copié — colle-le dans le DM @${igHandle} !`);
         }
       } else {
         if (typeof navigator !== 'undefined' && navigator.clipboard) {
           navigator.clipboard.writeText(formattedBody).catch(() => {});
         }
-        const safeUrl = /^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`;
-        const opened = window.open(safeUrl, '_blank', 'noopener,noreferrer');
-        if (!opened) window.location.assign(safeUrl);
+        openInNewTab(/^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`);
         triggerToast('Message copié & messagerie ouverte !');
       }
     } else {

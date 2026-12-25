@@ -9,6 +9,14 @@ export function downloadFile(content: BlobPart, fileName: string, type: string) 
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Ouvre un lien dans un nouvel onglet, ou à la place de la page si le navigateur bloque l'ouverture. */
+export function openInNewTab(url: string) {
+  // Avec l'option « noopener », window.open renvoie null même quand l'onglet s'est ouvert
+  const opened = window.open(url, '_blank');
+  if (opened) opened.opener = null;
+  else window.location.assign(url);
+}
+
 export function copyToClipboard(text: string) {
   if (navigator.clipboard && window.isSecureContext) {
     navigator.clipboard.writeText(text).catch(() => copyWithSelection(text));

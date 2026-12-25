@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { openInNewTab } from '../../lib/browser';
 import { ensureSafeUrl } from '../../lib/media';
 
 export function useWarp(pageSlug: string) {
@@ -22,11 +23,7 @@ export function useWarp(pageSlug: string) {
 
     window.setTimeout(() => {
       setIsWarping(false);
-      const opened = window.open(safeUrl, '_blank', 'noopener,noreferrer');
-      // Fallback infaillible si Safari iOS / navigateur in-app bloque window.open après délai
-      if (!opened) {
-        window.location.assign(safeUrl);
-      }
+      openInNewTab(safeUrl);
     }, 320);
   };
 

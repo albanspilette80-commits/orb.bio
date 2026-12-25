@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 import { expect, open, signIn, supabaseUrl, test } from './helpers';
 
 const waitForSave = (page: Page) =>
@@ -132,4 +132,19 @@ test('the QR card opens the page of an account created by sign-up', async ({ pag
   await page.getByRole('button', { name: 'Code QR' }).click();
   const qrCode = new URL((await page.getByAltText(/^Carte QR/).getAttribute('src'))!);
   expect(qrCode.searchParams.get('data')).toBe('https://orb.bio/libre');
+});
+
+test('a planet link opens a new tab and leaves the page open', async ({ page }) => {
+  const answer = (route: Route) => route.fulfill({ contentType: 'text/html', body: 'ok' });
+  await page.context().route('https://example.test/**', answer);
+  await page.route('https://example.test/**', answer);
+  await open(page, '/demo');
+  await openPlanet(page, 'Clips');
+  const popup = page.waitForEvent('popup');
+  await page.getByRole('link', { name: 'Ouvrir Clips' }).click();
+  await page.clock.runFor(400);
+  await expect(await popup).toHaveURL('https://example.test/clips');
+  expect(await (await popup).evaluate(() => window.opener)).toBeNull();
+  await page.waitForLoadState('networkidle');
+  await expect(page).toHaveURL(/\/demo$/);
 });
