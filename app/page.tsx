@@ -345,24 +345,19 @@ export default function OrbitBioPage({
 
   const sendChatText = (rawText: string) => {
     const cleanText = rawText.trim();
-    if (!cleanText) return;
+    if (!cleanText || isFromAbout) return;
+    const isCreator = canEdit && (isPageOwner || isSuperAdmin);
     const nowMsVal = Date.now();
-    if (!isAdmin && nowMsVal - lastChatSentRef.current < 2000) {
+    if (!isCreator && nowMsVal - lastChatSentRef.current < 2000) {
       triggerToast('Attends 2 secondes avant le prochain message');
       return;
     }
     lastChatSentRef.current = nowMsVal;
+    const author = isCreator ? creator.handle : chatAuthor.trim() || 'Visiteur';
+    postRemoteChatMessage(pageSlug, author, cleanText, isCreator).catch(() => {});
     const now = new Date();
     const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const authorName =
-      chatAuthor.trim() || (isAdmin ? creator.handle : 'Visiteur');
-    const nextMsg: ChatMessage = {
-      id: `msg-${nowMsVal}`,
-      author: authorName,
-      text: cleanText,
-      time,
-      isCreator: isAdmin && !chatAuthor.trim(),
-    };
+    const nextMsg: ChatMessage = { id: `msg-${nowMsVal}`, author, text: cleanText, time, isCreator };
     setChatMessages((prev) => {
       const updated = [...prev.slice(-39), nextMsg];
       try {
@@ -377,12 +372,6 @@ export default function OrbitBioPage({
 
   const handleSendChat = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isFromAbout) return;
-    const trimmed = chatInput.trim();
-    if (trimmed) {
-      const author = canEdit ? creator.handle : chatAuthor.trim() || 'Visiteur';
-      postRemoteChatMessage(pageSlug, author, trimmed, canEdit).catch(() => {});
-    }
     sendChatText(chatInput);
   };
 
