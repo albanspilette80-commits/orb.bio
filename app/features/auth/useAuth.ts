@@ -3,7 +3,7 @@ import type { User } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import { deleteMyOrbAccount } from '../../lib/data/account';
 import { supabase } from '../../lib/data/client';
-import { getUserOwnedSlug, isSlugAvailable, saveOrbPage } from '../../lib/data/pages';
+import { createOrbPage, getUserOwnedSlug, isSlugAvailable } from '../../lib/data/pages';
 import { CREATOR, INITIAL_PLANETS } from '../../lib/defaults';
 import { slugify } from '../../lib/slug';
 import { localStore, sessionStore, storageKeys } from '../../lib/storage';
@@ -102,7 +102,7 @@ export function useAuth({ pageSlug, triggerToast, panels, warp, tours, page }: A
           bio: `Univers créatif de ${meta.account_name}`,
           profileUrl: `https://orb.bio/${meta.slug}`,
         };
-        const res = await saveOrbPage(meta.slug, authUser.id, newCreator, INITIAL_PLANETS);
+        const res = await createOrbPage(meta.slug, authUser.id, newCreator, INITIAL_PLANETS);
         if (res.ok) {
           setUserOwnedSlug(meta.slug);
           setShowAuthModal(false);
@@ -253,7 +253,7 @@ export function useAuth({ pageSlug, triggerToast, panels, warp, tours, page }: A
               bio: `Univers créatif de ${cleanName}`,
               profileUrl: `https://orb.bio/${finalSlug}`,
             };
-            await saveOrbPage(finalSlug, activeUser.id, newCreator, draftPlanets);
+            await createOrbPage(finalSlug, activeUser.id, newCreator, draftPlanets);
             setUserOwnedSlug(finalSlug);
             triggerToast(
               slugAutoDisambiguated

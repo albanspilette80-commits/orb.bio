@@ -62,6 +62,24 @@ export async function getUserOwnedSlug(userId: string): Promise<string | null> {
   }
 }
 
+/** Crée une page ; échoue si l'adresse est déjà prise, pour ne jamais écraser une page existante. */
+export async function createOrbPage(
+  slug: string,
+  ownerId: string | null,
+  creator: CreatorProfile,
+  planets: Planet[]
+): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase) return { ok: false, error: 'Supabase non configuré' };
+  try {
+    const { error } = await supabase
+      .from('orb_pages')
+      .insert({ slug, owner_id: ownerId, creator, planets, energy_count: 0, updated_at: new Date().toISOString() });
+    return error ? { ok: false, error: error.message } : { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Erreur réseau' };
+  }
+}
+
 /** Met à jour la page, ou la crée. Le compteur d'énergie appartient à `send_page_energy` : on n'y touche pas. */
 export async function saveOrbPage(
   slug: string,
@@ -71,15 +89,15 @@ export async function saveOrbPage(
 ): Promise<{ ok: boolean; error?: string }> {
   if (!supabase) return { ok: false, error: 'Supabase non configuré' };
 
-  const values = { owner_id: ownerId, creator, planets, updated_at: new Date().toISOString() };
   try {
-    const updated = await supabase.from('orb_pages').update(values).eq('slug', slug).select('slug');
-    let error = updated.error;
-    if (!error && updated.data?.length === 0) {
-      ({ error } = await supabase.from('orb_pages').insert({ slug, energy_count: 0, ...values }));
-    }
+    const { data, error } = await supabase
+      .from('orb_pages')
+      .update({ owner_id: ownerId, creator, planets, updated_at: new Date().toISOString() })
+      .eq('slug', slug)
+      .select('slug');
 
     if (error) return { ok: false, error: error.message };
+    if (data.length === 0) return createOrbPage(slug, ownerId, creator, planets);
     orbPageCache.delete(slug.toLowerCase());
     return { ok: true };
   } catch (err) {

@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { NOW, USERS } from './fixtures.mjs';
 import { expect, open, signIn, supabaseUrl, test } from './helpers';
 
 /** Corps de toutes les écritures envoyées à une table ou RPC Supabase. */
@@ -89,4 +90,40 @@ test('a zoomed photo does not reopen with the next planet', async ({ page }) => 
   await openPlanet('Clips');
   await expect(page.getByText('Description Clips')).toBeVisible();
   await expect(page.getByText('1 / 1')).toBeHidden();
+});
+
+test('signing up keeps the page customised in the demo', async ({ page }) => {
+  let stored: { slug: string; planets: Array<{ label: string }> } | null = null;
+  await page.route('**/auth/v1/signup*', (route) => {
+    const user = { ...USERS.fan, aud: 'authenticated', app_metadata: {}, user_metadata: route.request().postDataJSON().data, created_at: NOW };
+    return route.fulfill({
+      json: { access_token: 'x.y.fan', refresh_token: 'refresh', token_type: 'bearer', expires_in: 86_400, expires_at: Date.parse(NOW) / 1000 + 86_400, user },
+    });
+  });
+  await page.route(`${supabaseUrl('orb_pages')}*`, (route) => {
+    const req = route.request();
+    if (req.method() === 'POST') {
+      if (stored) return route.fulfill({ status: 409, json: { code: '23505', message: 'duplicate key value' } });
+      stored = req.postDataJSON();
+      return route.fulfill({ status: 201 });
+    }
+    if (req.method() === 'PATCH' && stored) stored = { ...stored, ...req.postDataJSON() };
+    return route.fulfill({ json: stored ? [stored] : [] });
+  });
+
+  await open(page, '/');
+  await page.getByRole('button', { name: 'Éditer' }).click();
+  await page.locator('.orb-editor-drawer form button[type="submit"]').last().click();
+  await page.getByRole('button', { name: '✦ Garder (gratuit)' }).click();
+  const form = page.locator('form').filter({ has: page.locator('input[type="email"]') }).last();
+  const [name, initials] = await form.locator('input:not([type="email"]):not([type="password"])').all();
+  await name.fill('Nouveau');
+  await initials.fill('NEW');
+  await form.locator('input[type="email"]').fill(USERS.fan.email);
+  for (const password of await form.locator('input[type="password"]').all()) await password.fill('secret123');
+  await form.locator('button[type="submit"]').click();
+  await page.waitForURL('**/nouveau**');
+  await page.waitForLoadState('networkidle');
+  expect(stored).toMatchObject({ slug: 'nouveau' });
+  expect(stored!.planets.map((p) => p.label)).toContain('Nouveau Lien');
 });
