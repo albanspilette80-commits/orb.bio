@@ -160,7 +160,14 @@ export function PlanetButton({ planet, pIdx, clock, planetView, orbit }: PlanetB
           </span>
         )}
 
-        <span className="absolute inset-0 m-auto z-10 w-5 h-5 rounded-full bg-slate-950/80 border border-white/25">
+        <span
+          style={{
+            background:
+              'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.2) 0%, rgba(15,23,42,0.86) 55%, rgba(2,6,23,0.96) 100%)',
+            boxShadow: 'inset 0 1px 1.5px rgba(255,255,255,0.28), 0 2px 6px rgba(0,0,0,0.6)',
+          }}
+          className="absolute inset-0 m-auto z-10 w-5 h-5 rounded-full border border-white/30"
+        >
           {isLocked ? (
             <span className="absolute inset-0 m-auto w-3 h-3 flex items-center justify-center text-[10px] leading-none">
               🔒

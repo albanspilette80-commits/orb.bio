@@ -1,3 +1,4 @@
+import React from 'react';
 import { CosmicSelect } from '../../components/ui/CosmicSelect';
 import { useUi } from '../../lib/i18n/useUi';
 import {
@@ -30,39 +31,73 @@ interface PlanetEditorProps {
   editor: EditorState;
 }
 
-export function PlanetEditor({ planet, idx, triggerToast, page, auth, pro, editor }: PlanetEditorProps) {
+export const PlanetEditor = React.memo(function PlanetEditor({
+  planet,
+  idx,
+  triggerToast,
+  page,
+  auth,
+  pro,
+  editor,
+}: PlanetEditorProps) {
   const ui = useUi();
   const { patchPlanet, setPlanets } = page;
   const { hasProAccess, openProUpgrade, hasUsedTrial } = pro;
-  const { handleDeletePlanet } = editor;
+  const { handleDeletePlanet, expandedPlanetId, setExpandedPlanetId } = editor;
 
-  const pColor = THEME_STYLES[planet.theme].badgeColor;
+  const isExpanded = expandedPlanetId === planet.id;
+  const style = THEME_STYLES[planet.theme];
+  const pColor = style.badgeColor;
   const currentEmojis = getPlanetOrbitEmojis(planet);
   return (
     <div
       style={{
-        borderColor: `${pColor}75`,
+        borderColor: `${pColor}${isExpanded ? '95' : '60'}`,
         background: `linear-gradient(145deg, ${pColor}24 0%, rgba(15, 23, 42, 0.92) 58%, ${pColor}12 100%)`,
-        boxShadow: `0 0 18px ${pColor}28, inset 0 0 16px ${pColor}14`,
+        boxShadow: isExpanded ? `0 0 22px ${pColor}32, inset 0 0 18px ${pColor}18` : `0 0 12px ${pColor}18`,
       }}
-      className="rounded-2xl border p-3 space-y-2.5"
+      className="rounded-2xl border p-3 space-y-2.5 transition-shadow"
     >
       <div className="flex items-center justify-between gap-2">
-        <span
+        <button
+          type="button"
+          onClick={() => setExpandedPlanetId((cur) => (cur === planet.id ? null : planet.id))}
+          aria-expanded={isExpanded}
+          aria-label={isExpanded ? `Replier ${planet.label}` : `Déplier ${planet.label}`}
+          className="relative w-6 h-6 rounded-full shrink-0 overflow-hidden cursor-pointer ring-1 ring-white/30"
           style={{
-            background: THEME_STYLES[planet.theme].sphereBg,
-            boxShadow: THEME_STYLES[planet.theme].glow,
+            background: style.sphereBg,
+            boxShadow: style.glow,
           }}
-          className="w-5 h-5 rounded-full shrink-0"
-        />
+        >
+          <span
+            aria-hidden="true"
+            style={{ background: style.textureBg }}
+            className="pointer-events-none absolute inset-0 rounded-full"
+          />
+        </button>
         <input
           type="text"
           value={planet.label}
           maxLength={18}
           aria-label="Nom de la planète"
+          onFocus={() => setExpandedPlanetId(planet.id)}
           onChange={(e) => patchPlanet(idx, { label: e.target.value })}
           className="bg-transparent text-sm font-bold text-white focus:outline-none border-b border-transparent focus:border-cyan-400 w-full min-w-0"
         />
+        <button
+          type="button"
+          onClick={() => setExpandedPlanetId((cur) => (cur === planet.id ? null : planet.id))}
+          aria-expanded={isExpanded}
+          title={isExpanded ? 'Replier les réglages' : 'Modifier cette planète'}
+          className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer shrink-0 border transition ${
+            isExpanded
+              ? 'bg-white/15 text-white border-white/35'
+              : 'bg-slate-950/70 text-cyan-200 border-cyan-500/30 hover:border-cyan-400'
+          }`}
+        >
+          {isExpanded ? '▲' : '✎'}
+        </button>
         <button
           type="button"
           onClick={() => patchPlanet(idx, (item) => ({ active: !item.active }))}
@@ -84,6 +119,9 @@ export function PlanetEditor({ planet, idx, triggerToast, page, auth, pro, edito
           ✕
         </button>
       </div>
+
+      {isExpanded && (
+        <div className="space-y-2.5 pt-1 border-t border-white/10">
 
       <div className="flex gap-1.5">
         <CosmicSelect
@@ -233,6 +271,8 @@ export function PlanetEditor({ planet, idx, triggerToast, page, auth, pro, edito
           </p>
         </button>
       )}
+        </div>
+      )}
     </div>
   );
-}
+});

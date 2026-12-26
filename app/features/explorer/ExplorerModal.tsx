@@ -27,7 +27,10 @@ export function ExplorerModal({ page, follows, explorer }: ExplorerModalProps) {
   } = explorer;
 
   const isGalaxy = constellationTab === 'galaxy';
-  const displayedCount = isGalaxy ? allExplorerEntries.length : constellationEntries.length;
+  const followedInGalaxy = allExplorerEntries.filter((e) =>
+    follows.followedSlugs.includes(e.slug.toLowerCase())
+  ).length;
+  const displayedCount = isGalaxy ? followedInGalaxy : constellationEntries.length;
 
   return (
     <Dialog

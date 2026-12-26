@@ -31,27 +31,53 @@ export function PlanetEffects({ isLocked, planet, style }: PlanetEffectsProps) {
             style={{
               background: `linear-gradient(90deg, transparent, ${style.badgeColor}, #ffffff, ${style.badgeColor}, transparent)`,
             }}
-            className="star-flare-beam absolute w-[210%] h-[1.5px] rounded-full pointer-events-none"
+            className="star-flare-beam absolute w-[220%] h-[1.5px] rounded-full pointer-events-none"
           />
           <span
             aria-hidden="true"
             style={{
               background: `linear-gradient(180deg, transparent, ${style.badgeColor}, #ffffff, ${style.badgeColor}, transparent)`,
             }}
-            className="star-flare-beam absolute h-[210%] w-[1.5px] rounded-full pointer-events-none"
+            className="star-flare-beam absolute h-[220%] w-[1.5px] rounded-full pointer-events-none"
+          />
+          <span
+            aria-hidden="true"
+            style={{
+              background: `linear-gradient(90deg, transparent, ${style.badgeColor}cc, #ffffff, ${style.badgeColor}cc, transparent)`,
+              transform: 'rotate(45deg)',
+            }}
+            className="star-flare-beam absolute w-[155%] h-px rounded-full opacity-75 pointer-events-none"
+          />
+          <span
+            aria-hidden="true"
+            style={{
+              background: `linear-gradient(90deg, transparent, ${style.badgeColor}cc, #ffffff, ${style.badgeColor}cc, transparent)`,
+              transform: 'rotate(-45deg)',
+            }}
+            className="star-flare-beam absolute w-[155%] h-px rounded-full opacity-75 pointer-events-none"
           />
         </>
       )}
       {!isLocked && planet.planetEffect === 'saturn' && (
-        <span
-          aria-hidden="true"
-          style={{
-            transform: 'rotate(-22deg) scaleY(0.32)',
-            borderColor: `${style.badgeColor}cc`,
-            boxShadow: `0 0 12px ${style.badgeColor}77`,
-          }}
-          className="absolute -inset-4 rounded-full border-2 pointer-events-none"
-        />
+        <>
+          <span
+            aria-hidden="true"
+            style={{
+              transform: 'rotate(-22deg) scaleY(0.32)',
+              borderColor: `${style.badgeColor}dd`,
+              boxShadow: `0 0 14px ${style.badgeColor}88, inset 0 0 8px rgba(255,255,255,0.45)`,
+            }}
+            className="absolute -inset-4 rounded-full border-[2.5px] pointer-events-none"
+          />
+          <span
+            aria-hidden="true"
+            style={{
+              transform: 'rotate(-22deg) scaleY(0.32)',
+              borderColor: 'rgba(255,255,255,0.45)',
+            }}
+            className="absolute -inset-5 rounded-full border pointer-events-none"
+          />
+        </>
       )}
       {!isLocked && planet.planetEffect === 'gyroscope' && (
         <>
@@ -171,18 +197,28 @@ export function PlanetEffects({ isLocked, planet, style }: PlanetEffectsProps) {
           )}
 
           {planet.theme === 'vinyl' && (
-            <span
-              aria-hidden="true"
-              style={{
-                borderTopColor: '#fbbf24',
-                borderBottomColor: '#f97316',
-                borderLeftColor: 'rgba(251, 191, 36, 0.2)',
-                borderRightColor: 'rgba(249, 115, 22, 0.2)',
-                boxShadow: '0 0 12px rgba(249, 115, 22, 0.55)',
-                animationDuration: '6.5s',
-              }}
-              className="absolute -inset-2 rounded-full border-2 animate-spin pointer-events-none"
-            />
+            <>
+              <span
+                aria-hidden="true"
+                style={{
+                  borderTopColor: '#fde047',
+                  borderBottomColor: '#f97316',
+                  borderLeftColor: 'rgba(251, 191, 36, 0.16)',
+                  borderRightColor: 'rgba(249, 115, 22, 0.16)',
+                  boxShadow: '0 0 14px rgba(249, 115, 22, 0.65), inset 0 0 6px rgba(253, 224, 71, 0.35)',
+                  animationDuration: '6.5s',
+                }}
+                className="absolute -inset-2 rounded-full border-2 animate-spin pointer-events-none"
+              />
+              <span
+                aria-hidden="true"
+                style={{
+                  borderColor: 'rgba(251, 191, 36, 0.28)',
+                  animationDuration: '11s',
+                }}
+                className="absolute -inset-3 rounded-full border animate-spin pointer-events-none"
+              />
+            </>
           )}
 
           {planet.theme === 'eclipse' && (

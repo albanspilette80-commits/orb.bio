@@ -33,6 +33,15 @@ export interface ChatMessage {
   isCreator?: boolean;
 }
 
+export interface PrivateThreadSummary {
+  id: number;
+  visitorName: string;
+  isClosed: boolean;
+  updatedAt: string;
+  messageCount: number;
+  lastMessage: string;
+}
+
 export type SpaceTheme = 'cyber' | 'supernova' | 'nebula' | 'blackhole' | 'emerald';
 
 export interface BookingRequest {
@@ -116,6 +125,8 @@ export interface CreatorProfile {
   /** Page de paiement du créateur (Stripe, PayPal, Ko-fi…) : ORB ne touche pas à l'argent. */
   supportUrl?: string;
   chatWelcome?: string;
+  /** Ferme la réception de nouvelles discussions privées dans le chat. */
+  privateChatClosed?: boolean;
   satellites?: SatelliteLink[];
   epk?: CreatorEpk;
   vcard?: {

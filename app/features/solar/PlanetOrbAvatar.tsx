@@ -297,9 +297,14 @@ export const PlanetOrbAvatar = React.memo(function PlanetOrbAvatar({
           </>
         )}
 
-        {/* Pastille centrale sombre givrée identique aux planètes en orbite */}
+        {/* Pastille centrale sombre cristalline identique aux planètes en orbite */}
         <span
-          className={`absolute inset-0 m-auto z-10 ${dims.badge} rounded-full bg-slate-950/80 border border-white/25 shadow-sm`}
+          style={{
+            background:
+              'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.2) 0%, rgba(15,23,42,0.86) 55%, rgba(2,6,23,0.96) 100%)',
+            boxShadow: 'inset 0 1px 1.5px rgba(255,255,255,0.28), 0 2px 6px rgba(0,0,0,0.6)',
+          }}
+          className={`absolute inset-0 m-auto z-10 ${dims.badge} rounded-full border border-white/30`}
         >
           {isLocked ? (
             <span className="absolute inset-0 m-auto w-3 h-3 flex items-center justify-center text-[10px] leading-none">🔒</span>

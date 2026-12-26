@@ -24,6 +24,7 @@ export const sessionStore = safeStorage(() => window.sessionStorage);
 /** Clés déjà présentes chez les visiteurs : ne pas les renommer. */
 export const storageKeys = {
   chat: (handle: string) => `orbit-chat-${handle}`,
+  privateChatToken: (slug: string) => `orb-dm-token-${slug}`,
   demoDraft: 'orb-demo-draft',
   deviceTrialUsed: 'orb-device-trial-used',
   energy: (handle: string) => `orbit-energy-${handle}`,

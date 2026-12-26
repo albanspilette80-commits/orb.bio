@@ -2,9 +2,9 @@ import type { OrbitShape, Planet } from './types';
 
 export const ORBIT_VERTICAL_RATIO: Record<OrbitShape, number> = {
   circle: 1,
-  oval: 0.72,
-  electron: 0.56,
-  comet: 0.66,
+  oval: 0.74,
+  electron: 0.54,
+  comet: 0.64,
 };
 
 /** Rayon minimal garanti (en unités SVG 400×400) pour qu'aucune planète ne frôle ou ne passe derrière l'étoile */
@@ -43,9 +43,9 @@ export function computeOrbitOffset(
 export function harmonizeOrbits(planets: Planet[]): Planet[] {
   const n = planets.length;
   if (n === 0) return planets;
-  const electronTilts = [-34, 34, 72, -72, 16, -16];
-  const ovalTilts = [-24, 24, -52, 52, 12, -12];
-  const cometTilts = [-30, 30, -58, 58];
+  const electronTilts = [-32, 32, -64, 64, 16, -16];
+  const ovalTilts = [-22, 22, -48, 48, 12, -12];
+  const cometTilts = [-28, 28, -54, 54];
   let eIdx = 0;
   let oIdx = 0;
   let cIdx = 0;
@@ -63,7 +63,10 @@ export function harmonizeOrbits(planets: Planet[]): Planet[] {
       orbitTilt = cometTilts[cIdx % cometTilts.length];
       cIdx += 1;
     }
-    const speed = Math.abs(p.speed) || 0.0018;
+    // Harmonie képlérienne douce : orbites internes légèrement plus vives, externes plus majestueuses
+    const harmonicSpeed =
+      n === 1 ? 0.0018 : Number((0.0022 - (idx / Math.max(1, n - 1)) * 0.0009).toFixed(4));
+    const speed = Math.abs(p.speed) > 0 ? harmonicSpeed : 0;
     return { ...p, orbitPercent, orbitTilt, speed };
   });
 }

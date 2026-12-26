@@ -28,7 +28,7 @@ export function StarShapeEffects({ page, look }: StarShapeEffectsProps) {
         </>
       )}
 
-      {/* EFFET SUPERNOVA : CROIX DE RAYONS LUMINEUX */}
+      {/* EFFET SUPERNOVA : ÉTOILE À 8 BRANCHES LUMINEUSES */}
       {creator.starShape === 'supernova' && (
         <>
           <span
@@ -36,14 +36,30 @@ export function StarShapeEffects({ page, look }: StarShapeEffectsProps) {
             style={{
               background: `linear-gradient(90deg, transparent, ${accentColor}, #ffffff, ${accentColor}, transparent)`,
             }}
-            className="star-flare-beam absolute w-[215%] h-[2px] rounded-full blur-[0.5px] pointer-events-none"
+            className="star-flare-beam absolute w-[225%] h-[2px] rounded-full blur-[0.5px] pointer-events-none"
           />
           <span
             aria-hidden="true"
             style={{
               background: `linear-gradient(180deg, transparent, ${accentColor}, #ffffff, ${accentColor}, transparent)`,
             }}
-            className="star-flare-beam absolute h-[215%] w-[2px] rounded-full blur-[0.5px] pointer-events-none"
+            className="star-flare-beam absolute h-[225%] w-[2px] rounded-full blur-[0.5px] pointer-events-none"
+          />
+          <span
+            aria-hidden="true"
+            style={{
+              background: `linear-gradient(90deg, transparent, ${accentColor}cc, #ffffff, ${accentColor}cc, transparent)`,
+              transform: 'rotate(45deg)',
+            }}
+            className="star-flare-beam absolute w-[160%] h-px rounded-full opacity-75 pointer-events-none"
+          />
+          <span
+            aria-hidden="true"
+            style={{
+              background: `linear-gradient(90deg, transparent, ${accentColor}cc, #ffffff, ${accentColor}cc, transparent)`,
+              transform: 'rotate(-45deg)',
+            }}
+            className="star-flare-beam absolute w-[160%] h-px rounded-full opacity-75 pointer-events-none"
           />
         </>
       )}
@@ -60,17 +76,27 @@ export function StarShapeEffects({ page, look }: StarShapeEffectsProps) {
         />
       )}
 
-      {/* EFFET ANNEAU SATURNE : ANNEAU 3D INCLINÉ */}
+      {/* EFFET ANNEAU SATURNE : DOUBLE ANNEAU 3D INCLINÉ */}
       {creator.starShape === 'saturn' && (
-        <span
-          aria-hidden="true"
-          style={{
-            borderColor: `${accentColor}bb`,
-            boxShadow: `0 0 16px ${accentColor}77, inset 0 0 8px ${accentColor}44`,
-            transform: 'rotate(-20deg) scaleY(0.32)',
-          }}
-          className="absolute -inset-6 rounded-full border-2 pointer-events-none z-20"
-        />
+        <>
+          <span
+            aria-hidden="true"
+            style={{
+              borderColor: `${accentColor}cc`,
+              boxShadow: `0 0 18px ${accentColor}88, inset 0 0 10px rgba(255,255,255,0.45)`,
+              transform: 'rotate(-20deg) scaleY(0.32)',
+            }}
+            className="absolute -inset-6 rounded-full border-[2.5px] pointer-events-none z-20"
+          />
+          <span
+            aria-hidden="true"
+            style={{
+              borderColor: 'rgba(255,255,255,0.45)',
+              transform: 'rotate(-20deg) scaleY(0.32)',
+            }}
+            className="absolute -inset-7.5 rounded-full border pointer-events-none z-20"
+          />
+        </>
       )}
 
       {/* EFFET TROU NOIR : DISQUE D'ACCRÉTION LUMINEUX EN ROTATION */}

@@ -35,6 +35,7 @@ export function useEditor({ triggerToast, panels, page, pro }: EditorParams) {
   const [newLabel, setNewLabel] = useState('');
   const [newTheme, setNewTheme] = useState<PlanetTheme>('amber');
   const [newOrbitChoice, setNewOrbitChoice] = useState<'auto' | OrbitShape>('auto');
+  const [expandedPlanetId, setExpandedPlanetId] = useState<string | null>(() => planets[0]?.id ?? null);
   const [expandedLinksId, setExpandedLinksId] = useState<string | null>(null);
   const [expandedDatesId, setExpandedDatesId] = useState<string | null>(null);
   const [isAvatarListOpen, setIsAvatarListOpen] = useState(false);
@@ -48,6 +49,8 @@ export function useEditor({ triggerToast, panels, page, pro }: EditorParams) {
     }
     const { planets: nextPlanets, label } = addPlanet(planets, newLabel, newTheme, newOrbitChoice);
     setPlanets(nextPlanets);
+    const created = nextPlanets[nextPlanets.length - 1];
+    if (created) setExpandedPlanetId(created.id);
     setNewLabel('');
     triggerToast(`Planète "${label}" mise en orbite !`);
   };
@@ -56,6 +59,9 @@ export function useEditor({ triggerToast, panels, page, pro }: EditorParams) {
     setPlanets((prev) => harmonizeOrbits(prev.filter((item) => item.id !== planetId)));
     if (selectedPlanetId === planetId) {
       setSelectedPlanetId(null);
+    }
+    if (expandedPlanetId === planetId) {
+      setExpandedPlanetId(null);
     }
     if (expandedLinksId === planetId) {
       setExpandedLinksId(null);
@@ -100,6 +106,8 @@ export function useEditor({ triggerToast, panels, page, pro }: EditorParams) {
     setNewTheme,
     newOrbitChoice,
     setNewOrbitChoice,
+    expandedPlanetId,
+    setExpandedPlanetId,
     expandedLinksId,
     setExpandedLinksId,
     expandedDatesId,

@@ -152,13 +152,19 @@ export function buildExplorerEntries({
   return [...bySlug.values()];
 }
 
+const normalizeSearch = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
 /** Entrées correspondant aux filtres, satellites en tête. */
 export function filterExplorerEntries(
   entries: ExplorerEntry[],
   filters: { domain: ExplorerDomain; subdomain: string | null; query: string; followedSlugs: string[] }
 ): ExplorerEntry[] {
   const { domain, subdomain, followedSlugs } = filters;
-  const query = filters.query.trim().toLowerCase();
+  const query = normalizeSearch(filters.query.trim());
 
   const inDomain = (entry: ExplorerEntry) => {
     if (domain === 'all') return true;
@@ -167,11 +173,22 @@ export function filterExplorerEntries(
     const pattern = SUBDOMAINS_BY_DOMAIN[domain].find((s) => s.id === subdomain)?.pattern;
     return entry.domains.includes(domain) && (!pattern || pattern.test(entry.searchCorpus));
   };
+
+  const matchScore = (entry: ExplorerEntry): number => {
+    if (!query) return 1;
+    const name = normalizeSearch(entry.name);
+    const handle = normalizeSearch(entry.handle);
+    const slug = normalizeSearch(entry.slug);
+    if (name.startsWith(query) || handle.startsWith(query) || slug.startsWith(query)) return 4;
+    if (name.includes(query) || handle.includes(query) || slug.includes(query)) return 3;
+    if (normalizeSearch(entry.bio).includes(query)) return 2;
+    if (normalizeSearch(entry.searchCorpus).includes(query)) return 1;
+    return 0;
+  };
+
   return entries
-    .filter(
-      (entry) =>
-        inDomain(entry) &&
-        [entry.name, entry.handle, entry.bio, entry.slug].some((text) => text.toLowerCase().includes(query))
-    )
-    .sort((a, b) => Number(b.isSatellite) - Number(a.isSatellite));
+    .map((entry) => ({ entry, score: inDomain(entry) ? matchScore(entry) : 0 }))
+    .filter((item) => item.score > 0)
+    .sort((a, b) => Number(b.entry.isSatellite) - Number(a.entry.isSatellite) || b.score - a.score)
+    .map((item) => item.entry);
 }

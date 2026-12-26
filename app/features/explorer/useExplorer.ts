@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { listPublicOrbPages } from '../../lib/data/pages';
 import { type ExplorerDomain, buildExplorerEntries, filterExplorerEntries } from '../../lib/explorer';
@@ -30,7 +30,9 @@ export function useExplorer({ pageSlug, triggerToast, page, follows }: ExplorerP
   const [remoteCreators, setRemoteCreators] = useState<
     Array<{ slug: string; creator: CreatorProfile; planets: Planet[] }>
   >([]);
+  const [isLoadingCreators, setIsLoadingCreators] = useState(false);
   const remoteCreatorsLoadedRef = useRef(false);
+  const deferredQuery = useDeferredValue(constellationQuery);
 
   // Raccourci clavier Ctrl+K / Cmd+K pour ouvrir la recherche de constellations
   useEffect(() => {
@@ -50,9 +52,18 @@ export function useExplorer({ pageSlug, triggerToast, page, follows }: ExplorerP
   useEffect(() => {
     if (!showConstellationModal || remoteCreatorsLoadedRef.current) return;
     remoteCreatorsLoadedRef.current = true;
-    listPublicOrbPages().then((rows) => {
-      if (rows.length > 0) setRemoteCreators(rows);
-    });
+    let active = true;
+    setIsLoadingCreators(true);
+    listPublicOrbPages()
+      .then((rows) => {
+        if (active && rows.length > 0) setRemoteCreators(rows);
+      })
+      .finally(() => {
+        if (active) setIsLoadingCreators(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [showConstellationModal]);
 
   const allExplorerEntries = useMemo(
@@ -64,11 +75,17 @@ export function useExplorer({ pageSlug, triggerToast, page, follows }: ExplorerP
       filterExplorerEntries(allExplorerEntries, {
         domain: constellationDomain,
         subdomain: constellationSubdomain,
-        query: constellationQuery,
+        query: deferredQuery,
         followedSlugs,
       }),
-    [allExplorerEntries, constellationDomain, constellationSubdomain, constellationQuery, followedSlugs]
+    [allExplorerEntries, constellationDomain, constellationSubdomain, deferredQuery, followedSlugs]
   );
+
+  const resetExplorerFilters = () => {
+    setConstellationQuery('');
+    setConstellationDomain('all');
+    setConstellationSubdomain(null);
+  };
 
   const handleRandomCreator = () => {
     const candidates = constellationEntries.filter((e) => !e.isCurrent);
@@ -97,6 +114,8 @@ export function useExplorer({ pageSlug, triggerToast, page, follows }: ExplorerP
     galaxyDragRef,
     constellationSubdomain,
     setConstellationSubdomain,
+    isLoadingCreators,
+    resetExplorerFilters,
     allExplorerEntries,
     constellationEntries,
     handleRandomCreator,
