@@ -4,22 +4,19 @@ import type { PageLook } from '../page/pageLook';
 import type { PageDataState } from '../page/usePageData';
 import type { PanelsState } from '../shell/usePanels';
 import { StarShapeEffects } from './StarShapeEffects';
-import type { OrbitAnimationState } from './useOrbitAnimation';
 
 interface CentralStarProps {
   panels: PanelsState;
   page: PageDataState;
   avatar: AvatarState;
-  orbit: OrbitAnimationState;
   look: PageLook;
 }
 
-export function CentralStar({ panels, page, avatar, orbit, look }: CentralStarProps) {
+export function CentralStar({ panels, page, avatar, look }: CentralStarProps) {
   const ui = useUi();
   const { setShowCreatorModal } = panels;
   const { creator } = page;
   const { hasValidAvatar, normalizedAvatarUrl, setAvatarError } = avatar;
-  const {} = orbit;
   const { accentColor, spaceStyle, bpmSeconds } = look;
 
   return (

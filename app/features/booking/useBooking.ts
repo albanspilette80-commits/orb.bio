@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { openInNewTab } from '../../lib/browser';
+import { copyToClipboard, openInNewTab } from '../../lib/browser';
 import { deleteRemoteBooking, loadRemoteBookings, setRemoteBookingStatus } from '../../lib/data/bookings';
 import { trackEvent } from '../../lib/data/events';
 import { useUi } from '../../lib/i18n/useUi';
@@ -38,7 +38,7 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
   const { isFromAbout } = modes;
   const { creator } = page;
   const { authUser } = auth;
-  const { isPageOwner } = access;
+  const { isPageOwner, isSuperAdmin } = access;
 
   const [bookingSender, setBookingSender] = useState('');
   const [bookingContact, setBookingContact] = useState('');
@@ -123,20 +123,13 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
           .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
           .replace(/\/.*$/, '')
           .trim();
-        if (typeof navigator !== 'undefined' && navigator.clipboard) {
-          navigator.clipboard.writeText(formattedBody);
-        }
+        copyToClipboard(formattedBody);
         if (igHandle) {
-          if (typeof navigator !== 'undefined' && navigator.clipboard) {
-            navigator.clipboard.writeText(formattedBody).catch(() => {});
-          }
           openInNewTab(`https://ig.me/m/${encodeURIComponent(igHandle)}`);
           triggerToast(ui.copiedForInstagram(igHandle));
         }
       } else {
-        if (typeof navigator !== 'undefined' && navigator.clipboard) {
-          navigator.clipboard.writeText(formattedBody).catch(() => {});
-        }
+        copyToClipboard(formattedBody);
         openInNewTab(/^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`);
         triggerToast(ui.copiedForOther);
       }
@@ -145,15 +138,17 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
     }
   };
 
-  // Chargement des demandes Booking depuis Supabase pour le propriétaire
+  // Chargement des demandes Booking depuis Supabase pour le propriétaire ou super-admin
   useEffect(() => {
-    if (!authUser || !isPageOwner) return;
+    if (!authUser || (!isPageOwner && !isSuperAdmin)) return;
+    let active = true;
     loadRemoteBookings(pageSlug).then((remoteBks) => {
-      if (remoteBks.length > 0) {
-        setBookings(remoteBks);
-      }
+      if (active) setBookings(remoteBks);
     });
-  }, [authUser, isPageOwner, pageSlug]);
+    return () => {
+      active = false;
+    };
+  }, [authUser, isPageOwner, isSuperAdmin, pageSlug]);
 
   const handleDeleteBooking = (bookingId: string) => {
     deleteRemoteBooking(bookingId).catch(() => {});

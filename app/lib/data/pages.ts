@@ -21,11 +21,11 @@ export interface OrbPageRow {
 }
 
 /** Renvoie `null` si la page n'existe pas ; lève une erreur si elle n'a pas pu être lue. */
-export async function loadOrbPage(slug: string): Promise<OrbPageRow | null> {
+export async function loadOrbPage(slug: string, fresh = false): Promise<OrbPageRow | null> {
   if (!supabase) return null;
   const key = slug.toLowerCase();
   const isBrowser = typeof window !== 'undefined';
-  if (isBrowser) {
+  if (isBrowser && !fresh) {
     const cached = orbPageCache.get(key);
     if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
       return cached.data;

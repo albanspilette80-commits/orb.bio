@@ -33,37 +33,43 @@ export function useAnalytics({ pageSlug, triggerToast, modes, panels, page, auth
   const { drawerMode } = panels;
   const { planets, setPageViews, setEnergyCount, creator, pageViews, energyCount } = page;
   const { authUser } = auth;
-  const { isPageOwner, canViewStats } = access;
+  const { isPageOwner, isSuperAdmin, canViewStats } = access;
   const { setBookings, bookings } = booking;
   const { setFollowerCount, setFollowersList, followerCount } = follows;
   const { setMissionSubscribers } = crew;
 
   const [statsDays, setStatsDays] = useState(7);
-  const [loadedStats, setStats] = useState<PageStats | null>(null);
-  const [statsFailed, setStatsFailed] = useState(false);
+  const [loadedState, setLoadedState] = useState<{ slug: string; data: PageStats | null; failed: boolean }>({
+    slug: pageSlug,
+    data: null,
+    failed: false,
+  });
   const isOpen = drawerMode === 'analytics' && canViewStats;
+  // Les visiteurs qui testent les stats sur la démo d'accueil voient un aperçu réaliste au lieu d'une erreur 403
+  const isDemoStatsMode = isFromAbout || (pageSlug === 'home' && !isSuperAdmin);
   const demoStats = useMemo(
-    () => (isOpen && isFromAbout ? buildDemoStats(pageSlug, planets, statsDays).stats : null),
-    [isOpen, isFromAbout, pageSlug, planets, statsDays]
+    () => (isOpen && isDemoStatsMode ? buildDemoStats(pageSlug, planets, statsDays).stats : null),
+    [isOpen, isDemoStatsMode, pageSlug, planets, statsDays]
   );
+  const loadedStats = loadedState.slug === pageSlug ? loadedState.data : null;
+  const statsFailed = !isDemoStatsMode && loadedState.slug === pageSlug && loadedState.failed;
   const stats = demoStats ?? loadedStats;
 
   useEffect(() => {
-    if (!isOpen || isFromAbout) return;
+    if (!isOpen || isDemoStatsMode) return;
     let active = true;
     loadPageStats(pageSlug, statsDays).then((loaded) => {
       if (!active) return;
-      setStats(loaded);
-      setStatsFailed(!loaded);
+      setLoadedState({ slug: pageSlug, data: loaded, failed: !loaded });
     });
     return () => {
       active = false;
     };
-  }, [isOpen, isFromAbout, pageSlug, statsDays]);
+  }, [isOpen, isDemoStatsMode, pageSlug, statsDays]);
 
   useEffect(() => {
     if (!isOpen) return;
-    if (isFromAbout) {
+    if (isDemoStatsMode) {
       const demo = buildDemoStats(pageSlug, planets, 7);
       setPageViews(demo.pageViews);
       setEnergyCount(demo.energyCount);
@@ -80,18 +86,24 @@ export function useAnalytics({ pageSlug, triggerToast, modes, panels, page, auth
         setFollowerCount(rows.length);
       }
     });
-    if (authUser && isPageOwner) loadMissionSubscribers(pageSlug).then(setMissionSubscribers);
+    if (authUser && (isPageOwner || isSuperAdmin)) {
+      loadMissionSubscribers(pageSlug).then((subs) => {
+        if (active) setMissionSubscribers(subs);
+      });
+    }
     return () => {
       active = false;
     };
-  }, [isOpen, isFromAbout, pageSlug, authUser, isPageOwner]);
+  }, [isOpen, isDemoStatsMode, pageSlug, authUser, isPageOwner, isSuperAdmin]);
 
   const handleToggleWeeklyReport = async (on: boolean) => {
-    if (isFromAbout || !(await setWeeklyReport(pageSlug, on))) {
+    if (isDemoStatsMode || !(await setWeeklyReport(pageSlug, on))) {
       triggerToast('Réglage non enregistré');
       return;
     }
-    setStats((prev) => prev && { ...prev, weeklyReport: on });
+    setLoadedState((prev) =>
+      prev.slug === pageSlug && prev.data ? { ...prev, data: { ...prev.data, weeklyReport: on } } : prev
+    );
   };
 
   const handleExportStatsCsv = () => {

@@ -136,7 +136,7 @@ export function SolarSystem({
                 ))}
 
                 {/* ÉTOILE CENTRALE (RENDU 3D + 12 FORMES & EFFETS STELLAIRES + PILULE NOM HORIZONTALE) */}
-                <CentralStar panels={panels} page={page} avatar={avatar} orbit={orbit} look={look} />
+                <CentralStar panels={panels} page={page} avatar={avatar} look={look} />
               </div>
             </div>
 

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { useUi } from '../../lib/i18n/useUi';
 import type { AuthState } from '../auth/useAuth';
 import type { ToursState } from '../onboarding/useTours';
@@ -19,9 +20,17 @@ export function WelcomeNote({ pageSlug, tours, auth, notes, look }: WelcomeNoteP
   const { activeNote, notesList, notePhase } = notes;
   const { accentColor } = look;
 
+  const showHomeBanner =
+    pageSlug === 'home' &&
+    authChecked &&
+    !authUser &&
+    !dismissedHomeWelcome &&
+    onboardingStep === null &&
+    !showAuthModal;
+
   return (
     <div className="relative z-20 pointer-events-none flex flex-col items-center justify-center gap-1.5 px-3">
-      {activeNote ? (
+      {activeNote && !showHomeBanner ? (
         <div
           style={{
             borderColor: `${accentColor}45`,
@@ -37,43 +46,61 @@ export function WelcomeNote({ pageSlug, tours, auth, notes, look }: WelcomeNoteP
           }}
           className={`${
             notesList.length === 1 ? 'capsule-breath' : ''
-          } ${pageSlug === 'home' ? 'hidden sm:flex' : 'flex'} pointer-events-auto max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 border text-xs text-cyan-100/90 shadow-sm items-center gap-1.5`}
+          } flex pointer-events-auto max-w-xs sm:max-w-sm px-3 py-0.5 rounded-full bg-slate-950/80 border text-xs text-cyan-100/90 shadow-sm items-center gap-1.5`}
         >
           <span className="shrink-0">💭</span>
           <span className="truncate">{activeNote}</span>
         </div>
       ) : null}
 
-      {pageSlug === 'home' &&
-        authChecked &&
-        !authUser &&
-        !dismissedHomeWelcome &&
-        onboardingStep === null &&
-        !showAuthModal && (
-          <div className="pointer-events-auto flex items-center gap-2 max-w-xs sm:max-w-lg rounded-2xl bg-slate-950/88 border border-cyan-400/45 px-3 py-1.5 shadow-[0_0_24px_rgba(34,211,238,0.2)]">
-            <div className="min-w-0 flex-1">
-              <span className="text-xs font-extrabold text-white">{ui.welcome}</span>
-              <span className="text-xs text-cyan-200/85 ml-1.5 hidden sm:inline">
+      {showHomeBanner && (
+        <div className="pointer-events-auto w-full max-w-md sm:max-w-xl rounded-2xl bg-slate-950/90 backdrop-blur-md border border-cyan-400/50 px-3.5 py-2 shadow-[0_0_30px_rgba(34,211,238,0.22)] flex flex-col sm:flex-row sm:items-center gap-2">
+          <div className="min-w-0 flex-1 flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-xs font-extrabold text-white">{ui.welcome}</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-bold text-cyan-200">
+                  {ui.demoBadge}
+                </span>
+              </div>
+              <p className="text-[11px] sm:text-xs text-cyan-100/85 leading-snug mt-0.5">
                 {ui.welcomeHint}
-              </span>
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={openSignup}
-              className="px-2.5 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-xs whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0"
-            >
-              {ui.createMyOrb}
-            </button>
             <button
               type="button"
               onClick={() => setDismissedHomeWelcome(true)}
               aria-label={ui.closeWelcome}
-              className="text-slate-400 hover:text-white text-xs px-2 py-1.5 cursor-pointer shrink-0"
+              className="sm:hidden text-slate-400 hover:text-white text-xs px-1.5 py-1 cursor-pointer shrink-0"
             >
               ✕
             </button>
           </div>
-        )}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={openSignup}
+              className="flex-1 sm:flex-none px-3 py-1.5 rounded-xl bg-linear-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-xs whitespace-nowrap cursor-pointer hover:brightness-110 active:scale-95 transition shadow-[0_4px_14px_rgba(34,211,238,0.35)]"
+            >
+              {ui.createMyOrb}
+            </button>
+            <Link
+              href="/about"
+              className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-cyan-400/35 text-cyan-200 font-bold text-xs whitespace-nowrap transition"
+            >
+              {ui.discoverOrb}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setDismissedHomeWelcome(true)}
+              aria-label={ui.closeWelcome}
+              className="hidden sm:inline-flex text-slate-400 hover:text-white text-xs px-1.5 py-1.5 cursor-pointer shrink-0"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

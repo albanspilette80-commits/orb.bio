@@ -60,9 +60,9 @@ async function CreatorOrbitContent({
 }) {
   const { slug } = await params;
   const normalizedSlug = slug.toLowerCase();
-  // Page absente du cache : relue en direct, pour qu'une page tout juste créée ne reste pas introuvable
+  // Lecture directe pour refléter immédiatement les dernières modifications sans flash d'ancienne version
   const remote =
-    (await getCachedRemoteOrbPage(normalizedSlug)) ?? (await loadOrbPage(normalizedSlug).catch(() => null));
+    (await loadOrbPage(normalizedSlug).catch(() => null)) ?? (await getCachedRemoteOrbPage(normalizedSlug));
   if (!remote) {
     notFound();
   }
@@ -72,6 +72,7 @@ async function CreatorOrbitContent({
       pageSlug={normalizedSlug}
       initialCreator={remote.creator}
       initialPlanets={remote.planets}
+      initialPage={remote}
     />
   );
 }

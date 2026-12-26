@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadPlanetClicks } from '../../lib/data/clicks';
 import { startVisit } from '../../lib/data/events';
-import { loadOrbPage, recordPageView } from '../../lib/data/pages';
+import { loadOrbPage, type OrbPageRow, recordPageView } from '../../lib/data/pages';
 import { sessionStore, storageKeys } from '../../lib/storage';
 import type { CreatorProfile, OrbPlan, Planet } from '../../lib/types';
 import { isAboutPreview } from '../shell/usePageModes';
@@ -11,6 +11,7 @@ interface PageDataParams {
   pageSlug: string;
   initialCreator: CreatorProfile;
   initialPlanets: Planet[];
+  initialPage?: OrbPageRow;
   triggerToast: ShowToast;
 }
 
@@ -18,31 +19,33 @@ interface PageDataParams {
 export const pageContent = (creator: CreatorProfile, planets: Planet[]) =>
   JSON.stringify([creator, planets.map((p) => ({ ...p, clicks: 0 }))]);
 
-export function usePageData({ pageSlug, initialCreator, initialPlanets, triggerToast }: PageDataParams) {
-  const [creator, setCreator] = useState<CreatorProfile>(initialCreator);
-  const [planets, setPlanets] = useState<Planet[]>(initialPlanets);
+export function usePageData({ pageSlug, initialCreator, initialPlanets, initialPage, triggerToast }: PageDataParams) {
+  const [creator, setCreator] = useState<CreatorProfile>(initialPage?.creator ?? initialCreator);
+  const [planets, setPlanets] = useState<Planet[]>(initialPage?.planets ?? initialPlanets);
   const patchPlanet = (idx: number, patch: Partial<Planet> | ((item: Planet) => Partial<Planet>)): void =>
     setPlanets((prev) => prev.map((item, i) => (i === idx ? { ...item, ...(typeof patch === 'function' ? patch(item) : patch) } : item)));
-  const [pageOwnerId, setPageOwnerId] = useState<string | null>(null);
+  const [pageOwnerId, setPageOwnerId] = useState<string | null>(initialPage?.owner_id ?? null);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const cloudLoadedRef = useRef<boolean>(false);
   /** Dernière version chargée ou envoyée : seul ce qui en diffère est à enregistrer. */
-  const savedContentRef = useRef<string | null>(null);
+  const savedContentRef = useRef<string | null>(
+    initialPage ? pageContent(initialPage.creator, initialPage.planets) : null
+  );
   const [isPageReady, setIsPageReady] = useState(true);
-  const [pagePlan, setPagePlan] = useState<OrbPlan>('free');
-  const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
-  const [pageViews, setPageViews] = useState<number>(0);
-  const [energyCount, setEnergyCount] = useState<number>(0);
+  const [pagePlan, setPagePlan] = useState<OrbPlan>(initialPage?.plan ?? 'free');
+  const [trialEndsAt, setTrialEndsAt] = useState<string | null>(initialPage?.trial_ends_at ?? null);
+  const [pageViews, setPageViews] = useState<number>(initialPage?.page_views ?? 0);
+  const [energyCount, setEnergyCount] = useState<number>(initialPage?.energy_count ?? 0);
 
   // Charger la config sauvegardée + les vrais compteurs de clics depuis Supabase
   useEffect(() => {
     let cancelled = false;
     cloudLoadedRef.current = false;
-    savedContentRef.current = null;
+    savedContentRef.current = initialPage ? pageContent(initialPage.creator, initialPage.planets) : null;
     (async () => {
       let loadFailed = false;
       const [remotePage, remoteClicks] = await Promise.all([
-        loadOrbPage(pageSlug).catch(() => {
+        loadOrbPage(pageSlug, true).catch(() => {
           loadFailed = true;
           return null;
         }),

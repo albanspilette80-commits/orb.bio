@@ -1,15 +1,18 @@
-import { SITE_URL } from './site';
+import { SITE_HOST, SITE_URL } from './site';
 
 export function ensureSafeUrl(rawUrl: string): string {
   const trimmed = (rawUrl || '').trim();
   if (!trimmed) return SITE_URL;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
   if (/^(https?:|mailto:|tel:)/i.test(trimmed)) return trimmed;
   return `https://${trimmed}`;
 }
 
 export function getDomainFromUrl(rawUrl: string): string | null {
   try {
-    const parsed = new URL(ensureSafeUrl(rawUrl));
+    const safe = ensureSafeUrl(rawUrl);
+    if (safe.startsWith('/')) return SITE_HOST;
+    const parsed = new URL(safe);
     return parsed.hostname.replace(/^www\./, '');
   } catch {
     return null;

@@ -64,19 +64,21 @@ export const PlanetOrbAvatar = React.memo(function PlanetOrbAvatar({
         }
         className={`relative ${dims.core} rounded-full flex items-center justify-center`}
       >
-        {/* Reflet Fresnel 3D + éclat spéculaire */}
+        {/* Texture procédurale de surface + reflet Fresnel 3D & éclat spéculaire */}
         {!isLocked && (
           <>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/35"
+              style={{ background: style.textureBg }}
+              className="pointer-events-none absolute inset-0 rounded-full overflow-hidden opacity-95"
             />
             <span
               aria-hidden="true"
               style={{
-                background: 'radial-gradient(circle at 28% 24%, rgba(255,255,255,0.34) 0%, transparent 56%)',
+                background:
+                  'radial-gradient(circle at 26% 20%, rgba(255,255,255,0.42) 0%, transparent 45%), radial-gradient(circle at 78% 82%, rgba(2,6,23,0.48) 0%, transparent 56%)',
               }}
-              className="pointer-events-none absolute inset-0 rounded-full"
+              className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/38"
             />
           </>
         )}

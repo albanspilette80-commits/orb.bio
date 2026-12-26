@@ -62,12 +62,23 @@ export function PlanetButton({ planet, pIdx, clock, planetView, orbit }: PlanetB
         }
         className="relative w-full h-full rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-115 group-active:scale-95"
       >
-        {/* Contour atmosphérique Fresnel 3D épuré */}
+        {/* Texture procédurale de surface + contour atmosphérique Fresnel 3D */}
         {!isLocked && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/25"
-          />
+          <>
+            <span
+              aria-hidden="true"
+              style={{ background: style.textureBg }}
+              className="pointer-events-none absolute inset-0 rounded-full overflow-hidden opacity-95"
+            />
+            <span
+              aria-hidden="true"
+              style={{
+                background:
+                  'radial-gradient(circle at 26% 20%, rgba(255,255,255,0.42) 0%, transparent 45%), radial-gradient(circle at 78% 82%, rgba(2,6,23,0.48) 0%, transparent 56%)',
+              }}
+              className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/35"
+            />
+          </>
         )}
         {/* Double anneau Saturne bleuté sur les planètes avec signal pulsar */}
         {!isLocked && planet.isFeatured ? (

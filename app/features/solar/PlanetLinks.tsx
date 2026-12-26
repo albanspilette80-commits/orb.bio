@@ -34,7 +34,7 @@ export function PlanetLinks({ planet, warp }: PlanetLinksProps) {
               className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-cyan-200/70 to-transparent"
             />
             <div className="flex items-center gap-3 min-w-0">
-              <LinkBrandIcon domain={domain} />
+              <LinkBrandIcon domain={domain} url={lnk.url} />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span className="truncate leading-tight tracking-tight text-white">

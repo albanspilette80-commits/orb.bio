@@ -97,6 +97,7 @@ export function useExplorer({ pageSlug, triggerToast, page, follows }: ExplorerP
     galaxyDragRef,
     constellationSubdomain,
     setConstellationSubdomain,
+    allExplorerEntries,
     constellationEntries,
     handleRandomCreator,
   };

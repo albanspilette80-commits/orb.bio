@@ -4,10 +4,10 @@ import type { CreatorProfile, Planet } from './types';
 export const CREATOR: CreatorProfile = {
   shortName: 'ORB',
   handle: 'ORB',
-  bio: 'Ton univers créatif en orbite — musique, visuels & boutique',
+  bio: 'Tous tes liens réunis dans un système solaire interactif — clique sur une planète pour explorer',
   audioTitle: '',
   audioPreviewUrl: '',
-  dailyNote: '',
+  dailyNote: '✦ Clique sur une planète ou l’étoile centrale pour découvrir ORB',
 };
 
 export const INITIAL_PLANETS: Planet[] = [
@@ -76,19 +76,22 @@ export const INITIAL_PLANETS: Planet[] = [
     id: 'merch',
     label: 'Boutique',
     category: 'Boutique',
-    subtitle: 'Vinyles pressés, éditions limitées & merch',
+    subtitle: 'Découvre ORB, ses fonctionnalités & offres PRO',
     orbitPercent: 96,
     orbitShape: 'circle',
     orbitTilt: 0,
     angle: 5.2,
     speed: 0.0016,
     theme: 'amber',
-    url: SITE_URL,
-    ctaText: 'Accéder à la boutique',
+    url: `${SITE_URL}/about`,
+    ctaText: 'Découvrir ORB & Tarifs',
+    links: [
+      { id: 'merch-about', label: 'Découvrir ORB & Tarifs', url: `${SITE_URL}/about` },
+    ],
     clicks: 0,
     active: true,
-    previewTitle: 'Collection Capsule & Vinyles',
-    previewStats: 'Stock limité • Livraison Europe',
+    previewTitle: 'ORB & Offres PRO',
+    previewStats: 'Gratuit · Essai PRO 30 jours',
     badgeColor: '#fbbf24',
   },
 ];

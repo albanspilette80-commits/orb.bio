@@ -83,54 +83,78 @@ export const SPACE_THEMES: Record<
 
 export const THEME_STYLES: Record<
   PlanetTheme,
-  { sphereBg: string; glow: string; borderClass: string; badgeColor: string }
+  { sphereBg: string; textureBg: string; glow: string; borderClass: string; badgeColor: string }
 > = {
   cyber: {
-    sphereBg: 'radial-gradient(circle at 30% 25%, #f0f9ff 0%, #38bdf8 34%, #0284c7 68%, #0c1938 100%)',
-    glow: '0 0 22px rgba(56, 189, 248, 0.85), inset -4px -5px 9px rgba(2, 6, 23, 0.55), inset 2px 2px 6px rgba(240, 249, 255, 0.7)',
-    borderClass: 'border-cyan-400/65',
+    sphereBg:
+      'radial-gradient(circle at 28% 22%, #f0f9ff 0%, #67e8f9 22%, #0ea5e9 52%, #0369a1 76%, #08122b 100%)',
+    textureBg:
+      'repeating-linear-gradient(-22deg, rgba(224,242,254,0.28) 0px, rgba(224,242,254,0.28) 2px, transparent 3px, rgba(3,105,161,0.34) 6px, transparent 9px), radial-gradient(circle at 68% 64%, rgba(2,6,23,0.45) 0%, transparent 48%), radial-gradient(circle at 26% 24%, rgba(255,255,255,0.45) 0%, transparent 38%)',
+    glow: '0 0 24px rgba(56, 189, 248, 0.92), 0 0 8px rgba(186, 230, 253, 0.55), inset -5px -6px 11px rgba(2, 6, 23, 0.65), inset 2px 2px 6px rgba(240, 249, 255, 0.85)',
+    borderClass: 'border-cyan-400/75',
     badgeColor: '#38bdf8',
   },
   emerald: {
-    sphereBg: 'radial-gradient(circle at 30% 25%, #ecfdf5 0%, #34d399 36%, #059669 70%, #022c22 100%)',
-    glow: '0 0 22px rgba(16, 185, 129, 0.85), inset -4px -5px 9px rgba(2, 24, 18, 0.55), inset 2px 2px 6px rgba(236, 253, 245, 0.65)',
-    borderClass: 'border-emerald-400/65',
+    sphereBg:
+      'radial-gradient(circle at 28% 22%, #ecfdf5 0%, #6ee7b7 24%, #10b981 54%, #047857 78%, #022119 100%)',
+    textureBg:
+      'linear-gradient(-28deg, transparent 15%, rgba(167,243,208,0.42) 32%, transparent 46%, rgba(45,212,191,0.35) 62%, transparent 78%), radial-gradient(circle at 72% 35%, rgba(6,78,59,0.48) 0%, transparent 42%), radial-gradient(circle at 24% 24%, rgba(255,255,255,0.42) 0%, transparent 36%)',
+    glow: '0 0 24px rgba(16, 185, 129, 0.92), 0 0 8px rgba(110, 231, 183, 0.5), inset -5px -6px 11px rgba(2, 24, 18, 0.65), inset 2px 2px 6px rgba(236, 253, 245, 0.8)',
+    borderClass: 'border-emerald-400/75',
     badgeColor: '#34d399',
   },
   eclipse: {
-    sphereBg: 'radial-gradient(circle at 50% 50%, #000000 0%, #000000 76%, #ea580c 88%, #fef08a 95%, #ffffff 100%)',
-    glow: '0 0 0 1.5px rgba(255, 255, 255, 0.96), 0 0 8px rgba(254, 240, 138, 0.95), 0 0 18px rgba(249, 115, 22, 0.98), inset 0 0 6px #000000',
+    sphereBg:
+      'radial-gradient(circle at 50% 50%, #050508 0%, #020204 68%, #9a3412 82%, #f97316 90%, #fef08a 96%, #ffffff 100%)',
+    textureBg:
+      'radial-gradient(circle at 34% 38%, rgba(255,255,255,0.09) 0%, transparent 24%), radial-gradient(circle at 64% 62%, rgba(255,255,255,0.06) 0%, transparent 28%), radial-gradient(circle at 50% 50%, transparent 62%, rgba(251,146,60,0.45) 88%, rgba(255,255,255,0.85) 100%)',
+    glow: '0 0 0 1.5px rgba(255, 255, 255, 0.98), 0 0 10px rgba(254, 240, 138, 0.96), 0 0 22px rgba(249, 115, 22, 0.98), inset 0 0 7px #000000',
     borderClass: 'border-white',
     badgeColor: '#fb923c',
   },
   amber: {
-    sphereBg: 'radial-gradient(circle at 30% 25%, #fefce8 0%, #fbbf24 38%, #d97706 72%, #451a03 100%)',
-    glow: '0 0 20px rgba(251, 191, 36, 0.82), inset -4px -5px 9px rgba(45, 18, 3, 0.5), inset 2px 2px 6px rgba(254, 252, 232, 0.65)',
-    borderClass: 'border-amber-400/60',
+    sphereBg:
+      'radial-gradient(circle at 28% 22%, #fefce8 0%, #fde047 22%, #f59e0b 54%, #b45309 78%, #3b1304 100%)',
+    textureBg:
+      'repeating-linear-gradient(-16deg, rgba(254,249,195,0.36) 0px, rgba(254,249,195,0.36) 2.5px, rgba(180,83,9,0.38) 5px, rgba(251,146,60,0.28) 7.5px, transparent 10px), radial-gradient(circle at 70% 62%, rgba(69,26,3,0.5) 0%, transparent 44%), radial-gradient(circle at 26% 22%, rgba(255,255,255,0.48) 0%, transparent 36%)',
+    glow: '0 0 24px rgba(251, 191, 36, 0.9), 0 0 9px rgba(254, 240, 138, 0.55), inset -5px -6px 11px rgba(45, 18, 3, 0.62), inset 2px 2px 6px rgba(254, 252, 232, 0.85)',
+    borderClass: 'border-amber-400/75',
     badgeColor: '#fbbf24',
   },
   royal: {
-    sphereBg: 'radial-gradient(circle at 28% 24%, #fae8ff 0%, #c084fc 32%, #7c3aed 66%, #1e1b4b 100%)',
-    glow: '0 0 24px rgba(192, 132, 252, 0.88), inset -4px -5px 9px rgba(24, 10, 58, 0.58), inset 2px 2px 6px rgba(250, 232, 255, 0.72)',
-    borderClass: 'border-fuchsia-400/65',
+    sphereBg:
+      'radial-gradient(circle at 26% 22%, #fdf4ff 0%, #e879f9 24%, #9333ea 56%, #581c87 80%, #170a36 100%)',
+    textureBg:
+      'conic-gradient(from 40deg at 42% 42%, transparent 0deg, rgba(244,114,182,0.38) 55deg, transparent 120deg, rgba(196,181,253,0.4) 195deg, transparent 275deg, rgba(232,121,249,0.32) 330deg, transparent 360deg), radial-gradient(circle at 25% 22%, rgba(255,255,255,0.48) 0%, transparent 36%)',
+    glow: '0 0 26px rgba(192, 132, 252, 0.94), 0 0 9px rgba(240, 171, 252, 0.55), inset -5px -6px 11px rgba(24, 10, 58, 0.65), inset 2px 2px 6px rgba(250, 232, 255, 0.85)',
+    borderClass: 'border-fuchsia-400/75',
     badgeColor: '#c084fc',
   },
   crimson: {
-    sphereBg: 'radial-gradient(circle at 28% 24%, #ffe4e6 0%, #fb7185 28%, #e11d48 64%, #4c0519 100%)',
-    glow: '0 0 22px rgba(244, 63, 94, 0.88), inset -4px -5px 9px rgba(56, 4, 18, 0.58), inset 2px 2px 6px rgba(255, 228, 230, 0.65)',
-    borderClass: 'border-rose-400/70',
+    sphereBg:
+      'radial-gradient(circle at 28% 22%, #fff1f2 0%, #fb7185 24%, #e11d48 54%, #881337 78%, #2a0410 100%)',
+    textureBg:
+      'repeating-linear-gradient(28deg, rgba(253,164,175,0.32) 0px, transparent 2.5px, rgba(76,5,25,0.45) 5.5px, rgba(251,146,60,0.35) 7px, transparent 10px), radial-gradient(circle at 66% 66%, rgba(42,4,16,0.52) 0%, transparent 45%), radial-gradient(circle at 26% 22%, rgba(255,255,255,0.44) 0%, transparent 35%)',
+    glow: '0 0 24px rgba(244, 63, 94, 0.94), 0 0 9px rgba(251, 113, 133, 0.55), inset -5px -6px 11px rgba(56, 4, 18, 0.65), inset 2px 2px 6px rgba(255, 228, 230, 0.8)',
+    borderClass: 'border-rose-400/75',
     badgeColor: '#fb7185',
   },
   vinyl: {
-    sphereBg: 'radial-gradient(circle at 50% 50%, #fbbf24 0% 16%, #18181b 18% 26%, #27272a 28% 36%, #09090b 38% 100%)',
-    glow: '0 0 20px rgba(251, 191, 36, 0.72), inset 0 0 8px rgba(0, 0, 0, 0.88), inset 2px 2px 5px rgba(255, 255, 255, 0.22)',
-    borderClass: 'border-amber-400/60',
+    sphereBg:
+      'radial-gradient(circle at 50% 50%, #fbbf24 0% 18%, #18181b 20% 28%, #09090b 30% 100%)',
+    textureBg:
+      'repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.14) 0px, rgba(255,255,255,0.14) 0.8px, transparent 1.2px, transparent 2.8px), conic-gradient(from 25deg at 50% 50%, transparent 0deg, rgba(255,255,255,0.28) 32deg, transparent 70deg, transparent 175deg, rgba(251,191,36,0.24) 215deg, transparent 255deg, transparent 360deg)',
+    glow: '0 0 22px rgba(251, 191, 36, 0.82), 0 0 8px rgba(249, 115, 22, 0.45), inset 0 0 8px rgba(0, 0, 0, 0.92), inset 2px 2px 5px rgba(255, 255, 255, 0.3)',
+    borderClass: 'border-amber-400/70',
     badgeColor: '#f59e0b',
   },
   prism: {
-    sphereBg: 'radial-gradient(circle at 28% 24%, #ffffff 0%, #e0f2fe 24%, #c4b5fd 52%, #f472b6 76%, #312e81 100%)',
-    glow: '0 0 24px rgba(196, 181, 253, 0.92), 0 0 10px rgba(224, 242, 254, 0.7), inset -4px -5px 9px rgba(49, 46, 129, 0.55), inset 2px 2px 7px rgba(255, 255, 255, 0.9)',
-    borderClass: 'border-sky-200/75',
+    sphereBg:
+      'radial-gradient(circle at 26% 22%, #ffffff 0%, #e0f2fe 22%, #c4b5fd 50%, #f472b6 76%, #312e81 100%)',
+    textureBg:
+      'conic-gradient(from 0deg at 45% 45%, rgba(56,189,248,0.42) 0deg, rgba(255,255,255,0.5) 50deg, rgba(244,114,182,0.42) 120deg, rgba(167,139,250,0.45) 200deg, rgba(103,232,249,0.45) 280deg, rgba(56,189,248,0.42) 360deg), radial-gradient(circle at 26% 22%, rgba(255,255,255,0.75) 0%, transparent 38%)',
+    glow: '0 0 26px rgba(196, 181, 253, 0.96), 0 0 12px rgba(224, 242, 254, 0.8), inset -4px -5px 10px rgba(49, 46, 129, 0.58), inset 2px 2px 7px rgba(255, 255, 255, 0.95)',
+    borderClass: 'border-sky-200/85',
     badgeColor: '#c4b5fd',
   },
 };

@@ -59,6 +59,9 @@ export function useFollows({ pageSlug, triggerToast, page, auth }: FollowsParams
   const handleToggleFollowSlugTarget = (targetSlug: string) => {
     const slug = targetSlug.toLowerCase();
     const willFollow = !followedSlugs.includes(slug);
+    if (slug === pageSlug.toLowerCase()) {
+      setFollowerCount((c) => Math.max(0, c + (willFollow ? 1 : -1)));
+    }
     setFollowedSlugs((prev) => {
       const next = willFollow
         ? Array.from(new Set([...prev, slug]))

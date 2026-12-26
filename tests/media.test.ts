@@ -26,6 +26,8 @@ describe('resolveMediaEmbed', () => {
 it('never yields a javascript: link', () => {
   expect(ensureSafeUrl('javascript:alert(1)')).toBe('https://javascript:alert(1)');
   expect(ensureSafeUrl('orb.bio')).toBe('https://orb.bio');
+  expect(ensureSafeUrl('/about')).toBe('/about');
+  expect(ensureSafeUrl('//evil.test')).toBe('https:////evil.test');
 });
 
 it('keeps planets clear of the star', () => {

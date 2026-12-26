@@ -1,6 +1,7 @@
 'use client';
 
 import { CREATOR, INITIAL_PLANETS } from '../lib/defaults';
+import type { OrbPageRow } from '../lib/data/pages';
 import { useUi } from '../lib/i18n/useUi';
 import { pageAddress } from '../lib/site';
 import type { CreatorProfile, Planet } from '../lib/types';
@@ -59,6 +60,7 @@ interface OrbPageProps {
   pageSlug?: string;
   initialCreator?: CreatorProfile;
   initialPlanets?: Planet[];
+  initialPage?: OrbPageRow;
 }
 
 /** Le système solaire d'un créateur : assemble les fonctionnalités, chacune dans son dossier. */
@@ -66,6 +68,7 @@ export function OrbPage({
   pageSlug = 'home',
   initialCreator = CREATOR,
   initialPlanets = INITIAL_PLANETS,
+  initialPage,
 }: OrbPageProps) {
   const ui = useUi();
   const { toast, triggerToast } = useToast();
@@ -75,7 +78,7 @@ export function OrbPage({
   const { canvasRef, handleCanvasPointerDown, handleCanvasPointerMove, handleCanvasPointerUp } =
     useStarCanvas({ warp });
   const tours = useTours();
-  const page = usePageData({ pageSlug, initialCreator, initialPlanets, triggerToast });
+  const page = usePageData({ pageSlug, initialCreator, initialPlanets, initialPage, triggerToast });
   const auth = useAuth({ pageSlug, triggerToast, panels, warp, page });
   const access = usePageAccess({ pageSlug, modes, page, auth });
   useAutoSave({ pageSlug, triggerToast, modes, page, auth, access });

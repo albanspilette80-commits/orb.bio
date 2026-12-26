@@ -21,15 +21,21 @@ export function ExplorerModal({ page, follows, explorer }: ExplorerModalProps) {
     constellationTab,
     constellationQuery,
     setConstellationQuery,
+    allExplorerEntries,
     constellationEntries,
     handleRandomCreator,
   } = explorer;
+
+  const isGalaxy = constellationTab === 'galaxy';
+  const displayedCount = isGalaxy ? allExplorerEntries.length : constellationEntries.length;
 
   return (
     <Dialog
       label={ui.constellations}
       onClose={() => setShowConstellationModal(false)}
-      className="max-w-md rounded-3xl bg-slate-950/95 border border-cyan-400/40 p-5 space-y-3.5 shadow-2xl"
+      className={`${
+        isGalaxy ? 'max-w-2xl' : 'max-w-md'
+      } rounded-3xl bg-slate-950/95 border border-cyan-400/40 p-4 sm:p-5 space-y-3.5 shadow-2xl transition-[max-width] duration-200`}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -122,7 +128,7 @@ export function ExplorerModal({ page, follows, explorer }: ExplorerModalProps) {
       {/* PIED DE MODALE : COMPTEUR + SAUT HYPERESPACE */}
       <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
         <span className="text-slate-400">
-          {constellationEntries.length} {constellationEntries.length > 1 ? 'créateurs' : 'créateur'}
+          {displayedCount} {displayedCount > 1 ? 'créateurs' : 'créateur'}
         </span>
         <button
           type="button"

@@ -39,8 +39,20 @@ export function useChat({ pageSlug, triggerToast, modes, page, access }: ChatPar
 
   useEffect(() => {
     const saved = localStore.getJson<ChatMessage[]>(storageKeys.chat(creator.handle));
-    if (Array.isArray(saved) && saved.length > 0) setChatMessages(saved);
-  }, [creator.handle]);
+    if (Array.isArray(saved) && saved.length > 0) {
+      setChatMessages(saved);
+    } else {
+      setChatMessages([
+        {
+          id: 'welcome-1',
+          author: creator.handle,
+          text: creator.chatWelcome || 'Bienvenue dans mon univers ! Laisse un message ici ✨',
+          time: 'En direct',
+          isCreator: true,
+        },
+      ]);
+    }
+  }, [pageSlug, creator.handle, creator.chatWelcome]);
 
   useEffect(() => {
     if (isChatOpen) {

@@ -35,16 +35,17 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
   const solarSizeRef = useRef<{ w: number; h: number }>({ w: 320, h: 320 });
   const [orbitsReady, setOrbitsReady] = useState(false);
   const speedMultiplierRef = useRef<number>(speedMultiplier);
-
-  speedMultiplierRef.current = speedMultiplier;
   const gravityVisibleRef = useRef<boolean>(false);
   const planetRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const anglesRef = useRef<Record<string, number>>({});
   const planetsRef = useRef<Planet[]>(planets);
 
-  planetsRef.current = planets;
+  useEffect(() => {
+    speedMultiplierRef.current = speedMultiplier;
+  }, [speedMultiplier]);
 
   useEffect(() => {
+    planetsRef.current = planets;
     for (const p of planets) {
       if (anglesRef.current[p.id] === undefined) {
         anglesRef.current[p.id] = p.angle;
@@ -75,8 +76,6 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
         if (rawT >= 1) introStartRef.current = null;
       }
 
-      const svgCoords: Array<{ id: string; x: number; y: number; color: string }> = [];
-
       for (const p of planetsRef.current) {
         if (!p.active) continue;
         let angle = anglesRef.current[p.id] ?? p.angle;
@@ -95,11 +94,9 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
           el.style.opacity = introOpacity < 1 ? introOpacity.toFixed(3) : '';
           el.style.zIndex = behindStar ? '5' : String(zIndex);
 
-          const svgX = 200 + (dx / cw) * 400;
-          const svgY = 200 + (dy / ch) * 400;
-          svgCoords.push({ id: p.id, x: svgX, y: svgY, color: p.badgeColor });
-
           if (hoveredPlanetIdRef.current === p.id && gravityLineRef.current) {
+            const svgX = 200 + (dx / cw) * 400;
+            const svgY = 200 + (dy / ch) * 400;
             gravityLineRef.current.setAttribute('x2', svgX.toFixed(1));
             gravityLineRef.current.setAttribute('y2', svgY.toFixed(1));
             gravityLineRef.current.setAttribute('stroke', p.badgeColor);
