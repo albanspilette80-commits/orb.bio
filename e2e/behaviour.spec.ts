@@ -139,9 +139,12 @@ test('booking request is sent to the creator', async ({ page }) => {
   await page.getByPlaceholder('Ton nom').fill('Lina');
   await page.getByPlaceholder('Ton email, @Instagram ou téléphone').fill('@lina');
   await page.getByPlaceholder('Décris ta date').fill('Concert en juillet');
-  const post = page.waitForRequest((req) => req.url().startsWith(supabaseUrl('orb_bookings')) && req.method() === 'POST');
+  await page.getByLabel('Date souhaitée').fill('2026-07-18');
+  await page.getByPlaceholder('Lieu').fill('Liège');
+  const post = page.waitForRequest('**/api/booking');
   await page.getByRole('button', { name: 'Envoyer la demande' }).click();
-  expect((await post).postDataJSON()).toMatchObject({ slug: 'demo', sender: 'Lina · @lina', message: 'Concert en juillet' });
+  expect((await post).postDataJSON()).toMatchObject({ slug: 'demo', name: 'Lina', contact: '@lina', message: 'Concert en juillet', eventDate: '2026-07-18', city: 'Liège' });
+  await expect(page.getByText('✓ Demande envoyée à @demo !')).toBeVisible();
 });
 
 test('a signed-in visitor leaves and rejoins an orbit', async ({ page }) => {
@@ -178,7 +181,7 @@ test('the QR card opens the page of an account created by sign-up', async ({ pag
   await page.getByTitle('Ouvrir la fiche de l’étoile').click();
   await page.getByRole('button', { name: 'Code QR' }).click();
   const qrCode = new URL((await page.getByAltText(/^Carte QR/).getAttribute('src'))!);
-  expect(qrCode.searchParams.get('data')).toBe('https://orb-bio.vercel.app/libre');
+  expect(qrCode.searchParams.get('data')).toBe('https://orb-bio.vercel.app/libre?s=qr');
 });
 
 test('a planet link opens a new tab and leaves the page open', async ({ page }) => {
@@ -256,4 +259,46 @@ test('a paying creator manages the subscription at Stripe', async ({ page }) => 
   await page.getByTitle('Ouvrir la fiche de l’étoile').click();
   await page.getByRole('button', { name: 'Gérer ou résilier mon abonnement' }).click();
   await page.waitForURL('**/about?portal=1');
+});
+
+test('a visit is measured from its source to the contact', async ({ page }) => {
+  const events: Array<Record<string, string>> = [];
+  page.on('request', (req) => {
+    if (req.url().startsWith(supabaseUrl('rpc/track_orb_event')) && req.method() === 'POST') events.push(req.postDataJSON());
+  });
+  await open(page, '/demo?s=instagram');
+  await openPlanet(page, 'Streaming');
+  await page.getByRole('link', { name: 'Spotify' }).click();
+  await expect.poll(() => events.map((e) => e.p_kind)).toEqual(['view', 'planet', 'link']);
+  expect(events[0]).toMatchObject({ p_slug: 'demo', p_source: 'instagram' });
+  expect(events[2]).toMatchObject({ p_planet: 'streaming', p_link: 'l1' });
+  expect(new Set(events.map((e) => e.p_visit)).size).toBe(1);
+});
+
+test('a creator applies advice and closes a request from the stats', async ({ page }) => {
+  await signIn(page, 'owner');
+  await open(page, '/demo');
+  await page.getByRole('button', { name: 'Stats' }).click();
+  await expect(page.getByText('1 à traiter')).toBeVisible();
+  await page.getByRole('button', { name: '✓ Traitée' }).click();
+  await expect(page.getByText('1 à traiter')).toBeHidden();
+  const save = waitForSave(page);
+  await page.getByRole('button', { name: 'Appliquer' }).first().click();
+  await page.clock.runFor(1000);
+  const { planets } = (await save).postDataJSON();
+  expect(planets.filter((p: { isFeatured?: boolean }) => p.isFeatured).map((p: { id: string }) => p.id)).toEqual(['streaming']);
+});
+
+test('a scheduled planet stays hidden and a released one offers the listen link', async ({ page }) => {
+  await patchDemoPage(page, (row) => {
+    Object.assign(row.planets.find((p) => p.id === 'clips')!, { visibleFrom: '2026-06-20T10:00' });
+    Object.assign(row.planets.find((p) => p.id === 'streaming')!, {
+      releaseDate: '2026-06-14T10:00',
+      preSaveUrl: 'https://example.test/presave',
+      releaseUrl: 'https://example.test/listen',
+    });
+  });
+  await open(page, '/demo?planet=streaming');
+  await expect(page.getByRole('link', { name: 'Écouter maintenant' })).toHaveAttribute('href', 'https://example.test/listen');
+  await expect(page.getByRole('button', { name: 'Clips', exact: true })).toHaveCount(0);
 });

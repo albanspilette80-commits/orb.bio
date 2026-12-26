@@ -49,6 +49,9 @@ export function PlanetModal({
   const { setPlanets, creator } = page;
   const { canEdit } = access;
   const { isPlanetLocked, getPlanetName } = planetView;
+  // Le jour de la sortie, l'écoute prend la place du pré-enregistrement
+  const isReleased = Boolean(planet.releaseUrl && planet.releaseDate && Date.parse(planet.releaseDate) <= clock.nowMs);
+  const releaseLink = isReleased ? planet.releaseUrl : planet.preSaveUrl;
 
   return (
     <>
@@ -148,13 +151,13 @@ export function PlanetModal({
                 <BookingForm planet={planet} page={page} booking={booking} />
               ))}
 
-            {planet.preSaveUrl && (
+            {releaseLink && (
               <a
-                href={ensureSafeUrl(planet.preSaveUrl)}
-                onClick={(e) => handleWarpToUrl(e, planet.preSaveUrl!)}
+                href={ensureSafeUrl(releaseLink)}
+                onClick={(e) => handleWarpToUrl(e, releaseLink, planet.id, isReleased ? 'release' : 'presave')}
                 className="flex items-center justify-between gap-2 w-full py-2.5 px-4 rounded-2xl bg-linear-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-xs shadow-[0_0_20px_rgba(52,211,153,0.4)] hover:brightness-110 transition"
               >
-                <span>{ui.preSaveRelease}</span>
+                <span>{isReleased ? ui.listenNow : ui.preSaveRelease}</span>
                 <span>↗</span>
               </a>
             )}

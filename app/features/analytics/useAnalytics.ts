@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { downloadFile } from '../../lib/browser';
-import { type DetailedClickAnalytics, loadDetailedClickAnalytics } from '../../lib/data/clicks';
 import { loadFollowersOfSlug } from '../../lib/data/follows';
 import { loadMissionSubscribers } from '../../lib/data/mission';
+import { loadPageStats, type PageStats, setWeeklyReport } from '../../lib/data/stats';
 import { buildDemoStats } from '../../lib/demoStats';
 import { buildStatsCsv } from '../../lib/reports';
 import type { AuthState } from '../auth/useAuth';
@@ -31,36 +31,46 @@ interface AnalyticsParams {
 export function useAnalytics({ pageSlug, triggerToast, modes, panels, page, auth, access, booking, follows, crew }: AnalyticsParams) {
   const { isFromAbout } = modes;
   const { drawerMode } = panels;
-  const { planets, setPageViews, setEnergyCount, setPlanets, creator, pageViews, energyCount } = page;
+  const { planets, setPageViews, setEnergyCount, creator, pageViews, energyCount } = page;
   const { authUser } = auth;
   const { isPageOwner, canViewStats } = access;
   const { setBookings, bookings } = booking;
   const { setFollowerCount, setFollowersList, followerCount } = follows;
   const { setMissionSubscribers } = crew;
 
-  const [detailedAnalytics, setDetailedAnalytics] = useState<DetailedClickAnalytics | null>(null);
-  const clickHistory7d = useMemo(() => detailedAnalytics?.days7 || [], [detailedAnalytics]);
+  const [statsDays, setStatsDays] = useState(7);
+  const [loadedStats, setStats] = useState<PageStats | null>(null);
+  const [statsFailed, setStatsFailed] = useState(false);
+  const isOpen = drawerMode === 'analytics' && canViewStats;
+  const demoStats = useMemo(
+    () => (isOpen && isFromAbout ? buildDemoStats(pageSlug, planets, statsDays).stats : null),
+    [isOpen, isFromAbout, pageSlug, planets, statsDays]
+  );
+  const stats = demoStats ?? loadedStats;
 
   useEffect(() => {
-    if (drawerMode !== 'analytics') return;
-    loadDetailedClickAnalytics(pageSlug).then((res) => setDetailedAnalytics(res));
-    if (authUser && isPageOwner) {
-      loadMissionSubscribers(pageSlug).then((subs) => setMissionSubscribers(subs));
-    }
-  }, [drawerMode, pageSlug, authUser, isPageOwner, setMissionSubscribers]);
+    if (!isOpen || isFromAbout) return;
+    let active = true;
+    loadPageStats(pageSlug, statsDays).then((loaded) => {
+      if (!active) return;
+      setStats(loaded);
+      setStatsFailed(!loaded);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, isFromAbout, pageSlug, statsDays]);
 
   useEffect(() => {
-    if (drawerMode !== 'analytics' || !canViewStats) return;
+    if (!isOpen) return;
     if (isFromAbout) {
-      const demo = buildDemoStats(pageSlug, planets.length);
+      const demo = buildDemoStats(pageSlug, planets, 7);
       setPageViews(demo.pageViews);
       setEnergyCount(demo.energyCount);
       setFollowerCount(demo.followerCount);
       setFollowersList(demo.followers);
       setMissionSubscribers(demo.subscribers);
       setBookings(demo.bookings);
-      setPlanets((prev) => prev.map((p, idx) => ({ ...p, clicks: demo.planetClicks[idx] })));
-      setDetailedAnalytics(demo.analytics);
       return;
     }
     let active = true;
@@ -70,10 +80,19 @@ export function useAnalytics({ pageSlug, triggerToast, modes, panels, page, auth
         setFollowerCount(rows.length);
       }
     });
+    if (authUser && isPageOwner) loadMissionSubscribers(pageSlug).then(setMissionSubscribers);
     return () => {
       active = false;
     };
-  }, [drawerMode, canViewStats, isFromAbout, pageSlug]);
+  }, [isOpen, isFromAbout, pageSlug, authUser, isPageOwner]);
+
+  const handleToggleWeeklyReport = async (on: boolean) => {
+    if (isFromAbout || !(await setWeeklyReport(pageSlug, on))) {
+      triggerToast('Réglage non enregistré');
+      return;
+    }
+    setStats((prev) => prev && { ...prev, weeklyReport: on });
+  };
 
   const handleExportStatsCsv = () => {
     const now = new Date();
@@ -85,30 +104,14 @@ export function useAnalytics({ pageSlug, triggerToast, modes, panels, page, auth
       followerCount,
       energyCount,
       bookingCount: bookings.length,
-      days: clickHistory7d,
+      stats,
       now,
     });
     downloadFile(csv, `ORB-Rapport-${pageSlug}-${now.toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
     triggerToast('Rapport CSV Excel exporté ✓');
   };
-  const totalClicks = useMemo(() => planets.reduce((sum, p) => sum + p.clicks, 0), [planets]);
-  const sortedAnalyticsPlanets = useMemo(
-    () => [...planets].sort((a, b) => b.clicks - a.clicks),
-    [planets]
-  );
-  const clicksLast7dTotal = useMemo(
-    () => clickHistory7d.reduce((s, d) => s + d.count, 0),
-    [clickHistory7d]
-  );
 
-  return {
-    detailedAnalytics,
-    clickHistory7d,
-    handleExportStatsCsv,
-    totalClicks,
-    sortedAnalyticsPlanets,
-    clicksLast7dTotal,
-  };
+  return { stats, statsFailed, statsDays, setStatsDays, handleToggleWeeklyReport, handleExportStatsCsv };
 }
 
 export type AnalyticsState = ReturnType<typeof useAnalytics>;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadPlanetClicks } from '../../lib/data/clicks';
+import { startVisit } from '../../lib/data/events';
 import { loadOrbPage, recordPageView } from '../../lib/data/pages';
 import { sessionStore, storageKeys } from '../../lib/storage';
 import type { CreatorProfile, OrbPlan, Planet } from '../../lib/types';
@@ -94,6 +95,7 @@ export function usePageData({ pageSlug, initialCreator, initialPlanets, triggerT
     const viewKey = storageKeys.pageViewed(pageSlug);
     if (!isAboutPreview() && !sessionStore.get(viewKey)) {
       sessionStore.set(viewKey, '1');
+      startVisit(pageSlug);
       recordPageView(pageSlug).then((v) => {
         if (typeof v === 'number' && v > 0) setPageViews(v);
       });

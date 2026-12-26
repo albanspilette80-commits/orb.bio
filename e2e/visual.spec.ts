@@ -87,6 +87,11 @@ test.describe('owner', () => {
     await page.getByRole('button', { name: 'Stats' }).click();
     await page.waitForLoadState('networkidle');
     await shot(page, 'owner-stats');
+    const scroller = page.locator('.orb-editor-drawer > .overflow-y-auto');
+    for (const part of [1, 2, 3]) {
+      await scroller.evaluate((el, ratio) => el.scrollTo(0, (el.scrollHeight * ratio) / 4), part);
+      await shot(page, `owner-stats-${part}`);
+    }
   });
 
   test('explorer', async ({ page }) => {

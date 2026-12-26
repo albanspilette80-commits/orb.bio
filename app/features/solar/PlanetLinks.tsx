@@ -26,7 +26,7 @@ export function PlanetLinks({ planet, warp }: PlanetLinksProps) {
             href={lnk.url}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={(e) => handleWarpToUrl(e, lnk.url)}
+            onClick={(e) => handleWarpToUrl(e, lnk.url, planet.id, lnk.id)}
             className="group relative overflow-hidden w-full p-2.5 pr-3 rounded-2xl bg-linear-to-r from-cyan-500/35 via-sky-500/30 to-blue-600/40 hover:from-cyan-400/45 hover:via-sky-400/40 hover:to-blue-500/50 backdrop-blur-md border border-cyan-400/70 hover:border-cyan-200 text-white font-bold text-xs sm:text-sm flex items-center justify-between gap-3 transition-all shadow-[0_6px_24px_rgba(34,211,238,0.28)]"
           >
             <span

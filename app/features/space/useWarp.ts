@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { openInNewTab } from '../../lib/browser';
+import { trackEvent } from '../../lib/data/events';
 import { ensureSafeUrl } from '../../lib/media';
 
 export function useWarp(pageSlug: string) {
@@ -15,8 +16,9 @@ export function useWarp(pageSlug: string) {
     return () => window.clearTimeout(timer);
   }, [pageSlug]);
 
-  const handleWarpToUrl = (e: React.MouseEvent<HTMLAnchorElement>, rawUrl: string) => {
+  const handleWarpToUrl = (e: React.MouseEvent<HTMLAnchorElement>, rawUrl: string, planetId: string, linkId: string) => {
     e.preventDefault();
+    trackEvent(pageSlug, 'link', { planetId, linkId });
     const safeUrl = ensureSafeUrl(rawUrl);
     warpRef.current = 1;
     setIsWarping(true);

@@ -42,6 +42,7 @@ export function CrewSignup({ page, crew }: CrewSignupProps) {
           </button>
         </form>
       )}
+      {!missionJoined && <p className="text-xs text-slate-400">{ui.crewConsent(creator.handle)}</p>}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { copyToClipboard, downloadFile } from '../../lib/browser';
 import { buildVCard } from '../../lib/contact';
+import { trackEvent } from '../../lib/data/events';
 import { useUi } from '../../lib/i18n/useUi';
 import { pageAddress } from '../../lib/site';
 import { drawStoryCard } from '../../lib/storyCard';
@@ -28,6 +29,7 @@ export function useShare({ pageSlug, accentColor, triggerToast, page, planetView
   const handleDownloadVCard = () => {
     const { fileName, fullName, content } = buildVCard(creator, pageSlug);
     downloadFile(content, fileName, 'text/vcard;charset=utf-8');
+    trackEvent(pageSlug, 'contact', { linkId: 'vcard' });
     triggerToast(ui.contactSaved(fullName));
   };
 

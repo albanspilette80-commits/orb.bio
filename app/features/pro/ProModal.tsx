@@ -66,15 +66,15 @@ export function ProModal({ pro }: ProModalProps) {
         <div className="rounded-2xl bg-slate-900/85 border border-amber-400/30 p-3 space-y-1">
           <div className="text-xs font-extrabold text-amber-200">Monétisation &amp; Outils Pro</div>
           <p className="text-xs text-slate-200 leading-relaxed">
-            Boutique XXL, formulaire Booking relié (Email/IG/WhatsApp), EPK éditable, Contact .vcf, Carte
-            QR, Dates &amp; Compte à rebours.
+            Demandes de booking avec date, lieu et budget, campagnes e-mail à ton équipage, mode lancement,
+            lien de soutien à 0 % de commission, Boutique XXL et EPK.
           </p>
         </div>
         <div className="rounded-2xl bg-slate-900/85 border border-cyan-400/30 p-3 space-y-1">
           <div className="text-xs font-extrabold text-cyan-200">Stats &amp; Croissance</div>
           <p className="text-xs text-slate-200 leading-relaxed">
-            Graphique d’activité 7 jours, taux de clic (CTR), classement par planète, export CSV et Signal
-            Pulsar.
+            90 jours d’historique, sources de tes visiteurs, résultats par planète, conseils à appliquer en un
+            clic, export CSV et Signal Pulsar.
           </p>
         </div>
         <div className="rounded-2xl bg-slate-900/85 border border-purple-400/30 p-3 space-y-1">

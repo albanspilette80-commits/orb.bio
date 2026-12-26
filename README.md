@@ -41,7 +41,13 @@ After an intended design change, refresh the reference screenshots with
 | `NEXT_PUBLIC_SITE_HOST` | Public domain shown to creators, `orb-bio.vercel.app` by default. Set it once a custom domain answers over HTTPS. |
 | `NEXT_PUBLIC_GOOGLE_LOGIN` | `1` shows « Continuer avec Google », once the provider is enabled in Supabase. |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` | Checkout, customer portal and cancellation. |
+| `RESEND_API_KEY`, `MAIL_FROM` | Booking alerts, crew campaigns and the Monday report, sent from a domain verified in Resend. |
+| `CRON_SECRET` | Protects the Monday report (`vercel.json`) and signs unsubscribe links. |
 | `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` | Plan updates sent by Stripe: `checkout.session.completed`, `customer.subscription.updated` and `customer.subscription.deleted`. |
+
+## Database
+
+SQL to run in Supabase before deploying the code that needs it is in `supabase/migrations`.
 
 ## Structure
 

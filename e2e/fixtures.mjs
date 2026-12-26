@@ -92,12 +92,24 @@ export const TABLES = {
     })),
   ],
   orb_bookings: [
-    { id: 1, slug: 'demo', planet_label: 'Collab', sender: 'Festival · contact@example.test', type: 'Concert / Live', message: 'Dispo en juillet ?', created_at: '2026-06-14T09:00:00.000Z' },
+    { id: 1, slug: 'demo', planet_label: 'Collab', sender: 'Festival · contact@example.test', type: 'Concert / Live', message: 'Dispo en juillet ?', event_date: '2026-07-18', city: 'Liège', budget: '900 €', status: 'new', created_at: '2026-06-14T09:00:00.000Z' },
   ],
   orb_follows: [{ follower_id: FAN_ID, target_slug: 'demo', created_at: '2026-06-10T09:00:00.000Z' }],
   orb_mission_subscribers: [{ slug: 'demo', email: 'fan@example.test', created_at: '2026-06-11T09:00:00.000Z' }],
-  orb_click_events: [
-    ...Array.from({ length: 9 }, (_, i) => ({ slug: 'demo', created_at: `2026-06-${10 + (i % 5)}T${10 + i}:30:00.000Z` })),
-    ...Array.from({ length: 4 }, (_, i) => ({ slug: 'demo', created_at: `2026-06-0${3 + i}T15:00:00.000Z` })),
+};
+
+export const STATS = {
+  days: 7,
+  current: { visits: 128, planetVisits: 90, linkVisits: 46, contacts: 5, clicks: 61 },
+  previous: { visits: 97, planetVisits: 70, linkVisits: 40, contacts: 6, clicks: 48 },
+  since: '2026-05-01T00:00:00.000Z',
+  weeklyReport: true,
+  sources: [
+    { source: 'instagram', visits: 64, contacts: 3 },
+    { source: 'qr', visits: 38, contacts: 2 },
+    { source: 'direct', visits: 26, contacts: 0 },
   ],
+  planets: { streaming: { opens: 52, clicks: 40 }, clips: { opens: 31, clicks: 15 }, booking: { opens: 12, clicks: 6 }, merch: { opens: 9, clicks: 0 } },
+  daily: [12, 15, 11, 22, 19, 21, 28].map((visits, i) => ({ day: `2026-06-${9 + i}`.replace('-9', '-09'), visits, clicks: Math.round(visits / 2) })),
+  hours: Array.from({ length: 24 }, (_, hour) => (hour < 8 ? 0 : hour === 19 ? 20 : hour % 7)),
 };

@@ -31,7 +31,7 @@ export function VipQrModal({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`https://api.qrserver.com/v1/create-qr-code/?size=260x260&color=020617&bgcolor=ffffff&margin=4&data=${encodeURIComponent(
-            `https://${address}`
+            `https://${address}?s=qr`
           )}`}
           alt={`${ui.qrCard} ${address}`}
           width={240}
