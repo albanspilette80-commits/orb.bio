@@ -1,4 +1,5 @@
 import { INITIAL_PLANETS } from '../../lib/defaults';
+import { harmonizeOrbits } from '../../lib/orbits';
 import { SITE_URL } from '../../lib/site';
 import { THEME_STYLES } from '../../lib/themes';
 import type { Planet, PlanetTheme, SpaceTheme } from '../../lib/types';
@@ -28,7 +29,7 @@ export const PAGE_TEMPLATES: {
     theme: 'nebula',
     bpm: 118,
     note: 'Nouveau single disponible partout ✨',
-    planets: [
+    planets: harmonizeOrbits([
       template(0, {
         id: 'preset-sp',
         label: 'Spotify',
@@ -82,7 +83,7 @@ export const PAGE_TEMPLATES: {
         angle: 5.2,
         speed: 0.0012,
       }),
-    ],
+    ]),
   },
   {
     id: 'artist',
@@ -90,7 +91,7 @@ export const PAGE_TEMPLATES: {
     theme: 'emerald',
     bpm: 84,
     note: 'Commandes & prints signés ouverts',
-    planets: [
+    planets: harmonizeOrbits([
       template(2, {
         id: 'preset-ig',
         label: 'Instagram',
@@ -128,7 +129,7 @@ export const PAGE_TEMPLATES: {
         angle: 4.2,
         speed: 0.0013,
       }),
-    ],
+    ]),
   },
   {
     id: 'video',
@@ -136,7 +137,7 @@ export const PAGE_TEMPLATES: {
     theme: 'cyber',
     bpm: 110,
     note: 'En live cette semaine — rejoins le chat',
-    planets: [
+    planets: harmonizeOrbits([
       template(1, {
         id: 'preset-yt',
         label: 'YouTube',
@@ -178,7 +179,7 @@ export const PAGE_TEMPLATES: {
         angle: 4.5,
         speed: 0.0014,
       }),
-    ],
+    ]),
   },
   {
     id: 'shop',
@@ -186,7 +187,7 @@ export const PAGE_TEMPLATES: {
     theme: 'supernova',
     bpm: 92,
     note: 'Nouvelle collection en édition limitée',
-    planets: [
+    planets: harmonizeOrbits([
       template(3, {
         id: 'preset-shop',
         label: 'Boutique',
@@ -224,6 +225,6 @@ export const PAGE_TEMPLATES: {
         angle: 4.7,
         speed: 0.0013,
       }),
-    ],
+    ]),
   },
 ];

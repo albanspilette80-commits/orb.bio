@@ -48,6 +48,7 @@ export function ChatPanel({ modes, page, chat }: ChatPanelProps) {
 
   const selectedThread = privateThreads.find((t) => t.id === selectedThreadId) || null;
   const isVisitorLocked = privateClosedGlobally || visitorThreadClosed;
+  const canModeratePublic = isAdmin || canManagePrivate;
 
   return (
     <div className="fixed bottom-3 left-3 z-50 w-[calc(100vw-1.5rem)] max-w-xs sm:max-w-sm rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-cyan-400/40 shadow-2xl flex flex-col overflow-hidden">
@@ -64,7 +65,7 @@ export function ChatPanel({ modes, page, chat }: ChatPanelProps) {
           </span>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          {chatMode === 'public' && isAdmin && chatMessages.length > 1 && (
+          {chatMode === 'public' && canModeratePublic && chatMessages.length > 1 && (
             <button
               type="button"
               onClick={handleClearChat}
@@ -151,7 +152,7 @@ export function ChatPanel({ modes, page, chat }: ChatPanelProps) {
                     <span className="text-xs text-slate-400">
                       {msg.id === 'welcome-1' ? ui.liveNow : msg.time}
                     </span>
-                    {isAdmin && msg.id !== 'welcome-1' && (
+                    {canModeratePublic && msg.id !== 'welcome-1' && (
                       <button
                         type="button"
                         onClick={() => handleDeleteChatMessage(msg.id)}
@@ -197,7 +198,7 @@ export function ChatPanel({ modes, page, chat }: ChatPanelProps) {
                 value={chatAuthor}
                 onChange={(e) => setChatAuthor(e.target.value)}
                 maxLength={20}
-                placeholder={isAdmin ? `Pseudo (${creator.handle})` : ui.nicknameOptional}
+                placeholder={canModeratePublic ? `Pseudo (${creator.handle})` : ui.nicknameOptional}
                 aria-label={ui.nickname}
                 className="w-full px-2.5 py-1 rounded-lg bg-slate-950 border border-cyan-500/20 text-xs text-cyan-100 focus:outline-none focus:border-cyan-400"
               />

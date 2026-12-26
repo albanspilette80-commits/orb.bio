@@ -26,3 +26,43 @@ it('filters by domain, sub-domain, follow and search', () => {
   expect(filter({ domain: 'following', followedSlugs: ['lou'] })).toEqual(['lou']);
   expect(filter({ query: ' MURAL ' })).toEqual(['lou']);
 });
+
+it('matches accents insensitively and ranks handle prefix matches first', () => {
+  const accented = buildExplorerEntries({
+    pageSlug: 'home',
+    planets: [],
+    satellites: [],
+    pages: [
+      {
+        slug: 'studio-zen',
+        creator: { ...CREATOR, handle: '@StudioZen', bio: 'Atelier sérigraphie et céramique' },
+        planets: [{ ...INITIAL_PLANETS[0], label: 'Éditions limitées' }],
+      },
+      {
+        slug: 'elodie',
+        creator: { ...CREATOR, handle: '@Élodie', bio: 'Chanteuse pop' },
+        planets: [],
+      },
+      {
+        slug: 'celeste',
+        creator: { ...CREATOR, handle: '@Céleste', bio: 'En duo avec Élodie' },
+        planets: [],
+      },
+    ],
+  });
+  expect(
+    filterExplorerEntries(accented, { domain: 'all', subdomain: null, query: 'serigraphie', followedSlugs: [] }).map(
+      (e) => e.slug
+    )
+  ).toEqual(['studio-zen']);
+  expect(
+    filterExplorerEntries(accented, { domain: 'all', subdomain: null, query: 'editions limitees', followedSlugs: [] }).map(
+      (e) => e.slug
+    )
+  ).toEqual(['studio-zen']);
+  expect(
+    filterExplorerEntries(accented, { domain: 'all', subdomain: null, query: 'elodie', followedSlugs: [] }).map(
+      (e) => e.slug
+    )
+  ).toEqual(['elodie', 'celeste']);
+});

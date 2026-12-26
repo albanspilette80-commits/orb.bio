@@ -24,7 +24,8 @@ export function useCrew({ pageSlug, triggerToast, modes, page, access }: CrewPar
   const { isPageOwner } = access;
 
   const [missionEmail, setMissionEmail] = useState('');
-  const [missionJoined, setMissionJoined] = useState(false);
+  const [joinedSlug, setJoinedSlug] = useState<string | null>(null);
+  const missionJoined = joinedSlug === pageSlug;
   const [missionLoading, setMissionLoading] = useState(false);
   const [missionSubscribers, setMissionSubscribers] = useState<
     Array<{ email: string; created_at: string }>
@@ -43,7 +44,7 @@ export function useCrew({ pageSlug, triggerToast, modes, page, access }: CrewPar
       const res = await joinCreatorMission(pageSlug, clean);
       if (res.ok) {
         trackEvent(pageSlug, 'contact', { linkId: 'crew' });
-        setMissionJoined(true);
+        setJoinedSlug(pageSlug);
         setMissionEmail('');
         triggerToast(ui.crewWelcome(creator.handle));
       } else {

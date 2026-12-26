@@ -302,3 +302,60 @@ test('a scheduled planet stays hidden and a released one offers the listen link'
   await expect(page.getByRole('link', { name: 'Écouter maintenant' })).toHaveAttribute('href', 'https://example.test/listen');
   await expect(page.getByRole('button', { name: 'Clips', exact: true })).toHaveCount(0);
 });
+
+test('private chat lets visitors message privately and owners manage threads', async ({ page }) => {
+  // 1. Visitor sends a private message
+  await open(page, '/demo');
+  await page.getByRole('button', { name: /^Chat/ }).click();
+  await page.getByRole('button', { name: /Privé/ }).click();
+  const sendReq = page.waitForRequest(supabaseUrl('rpc/send_visitor_private_message'));
+  await page.getByPlaceholder('Message privé à @demo...').fill('Salut en privé !');
+  await page.keyboard.press('Enter');
+  expect((await sendReq).postDataJSON()).toMatchObject({ p_slug: 'demo', p_text: 'Salut en privé !' });
+  await expect(page.getByText('Salut en privé !')).toBeVisible();
+
+  // 2. Owner opens private inbox, replies, closes, and deletes a thread
+  await signIn(page, 'owner');
+  await page.route(supabaseUrl('rpc/list_creator_private_threads'), (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: 42,
+          visitor_name: 'Lina',
+          is_closed: false,
+          updated_at: '2026-06-15T11:30:00.000Z',
+          last_message: 'Salut en privé !',
+          message_count: 1,
+        },
+      ],
+    })
+  );
+  await page.route(supabaseUrl('rpc/load_creator_private_messages'), (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: 1,
+          author: 'Lina',
+          text: 'Salut en privé !',
+          is_creator: false,
+          created_at: '2026-06-15T11:30:00.000Z',
+        },
+      ],
+    })
+  );
+  await open(page, '/demo');
+  await page.getByRole('button', { name: /^Chat/ }).click();
+  await page.getByRole('button', { name: /Privé/ }).click();
+  await page.getByRole('button', { name: /Lina/ }).click();
+  await expect(page.getByText('Salut en privé !')).toBeVisible();
+  const replyReq = page.waitForRequest(supabaseUrl('rpc/reply_creator_private_message'));
+  await page.getByPlaceholder('Répondre à Lina...').fill('Merci Lina !');
+  await page.keyboard.press('Enter');
+  expect((await replyReq).postDataJSON()).toMatchObject({ p_thread_id: 42, p_text: 'Merci Lina !' });
+  await expect(page.getByText('Merci Lina !')).toBeVisible();
+  await page.getByRole('button', { name: '🔒 Fermer' }).click();
+  await expect(page.getByRole('button', { name: '🔓 Rouvrir' })).toBeVisible();
+  page.once('dialog', (d) => d.accept());
+  await page.getByTitle('Supprimer cette discussion').click();
+  await expect(page.getByText('Aucune discussion privée')).toBeVisible();
+});

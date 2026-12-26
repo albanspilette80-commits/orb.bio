@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { copyToClipboard, openInNewTab } from '../../lib/browser';
 import { deleteRemoteBooking, loadRemoteBookings, setRemoteBookingStatus } from '../../lib/data/bookings';
 import { trackEvent } from '../../lib/data/events';
@@ -44,12 +44,27 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
   const [bookingContact, setBookingContact] = useState('');
   const [bookingType, setBookingType] = useState('Concert / Live');
   const [bookingMessage, setBookingMessage] = useState('');
-  const [bookingSent, setBookingSent] = useState(false);
+  const [bookingSentSlug, setBookingSentSlug] = useState<string | null>(null);
+  const bookingSent = bookingSentSlug === pageSlug;
+  const setBookingSent = useCallback(
+    (sent: boolean) => setBookingSentSlug(sent ? pageSlug : null),
+    [pageSlug]
+  );
+  const bookingSentTimerRef = useRef<number | null>(null);
   const [bookingDate, setBookingDate] = useState('');
   const [bookingCity, setBookingCity] = useState('');
   const [bookingBudget, setBookingBudget] = useState('');
   const [isSendingBooking, setIsSendingBooking] = useState(false);
   const [bookings, setBookings] = useState<BookingRequest[]>([]);
+
+  useEffect(
+    () => () => {
+      if (bookingSentTimerRef.current !== null) {
+        window.clearTimeout(bookingSentTimerRef.current);
+      }
+    },
+    []
+  );
 
   const handleSubmitBooking = async (e: React.FormEvent, planet: Planet) => {
     e.preventDefault();
@@ -89,8 +104,14 @@ export function useBooking({ pageSlug, triggerToast, modes, page, auth, access }
     setBookingDate('');
     setBookingCity('');
     setBookingBudget('');
-    setBookingSent(true);
-    window.setTimeout(() => setBookingSent(false), 4500);
+    setBookingSentSlug(pageSlug);
+    if (bookingSentTimerRef.current !== null) {
+      window.clearTimeout(bookingSentTimerRef.current);
+    }
+    bookingSentTimerRef.current = window.setTimeout(() => {
+      setBookingSentSlug(null);
+      bookingSentTimerRef.current = null;
+    }, 4500);
 
     // Envoi automatique vers le canal configuré par l'administrateur (Email, Instagram DM, WhatsApp, ou lien)
     const channel: BookingChannel = creator.bookingChannel || 'email';

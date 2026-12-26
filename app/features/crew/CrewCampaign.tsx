@@ -29,13 +29,22 @@ export function CrewCampaign({ modes, pro, crew, triggerToast }: CrewCampaignPro
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanSubject = subject.trim();
+    const cleanBody = body.trim();
+    if (!cleanSubject || !cleanBody) {
+      triggerToast('Remplis l’objet et le message avant d’envoyer.');
+      return;
+    }
     if (isFromAbout) {
       triggerToast('Aperçu seulement : aucun e-mail n’est envoyé');
       return;
     }
-    if (!window.confirm(`Envoyer « ${subject} » à ${recipients} ?`)) return;
+    if (!window.confirm(`Envoyer « ${cleanSubject} » à ${recipients} ?`)) return;
     setIsSending(true);
-    const { sent, error } = await postAsCreator<{ sent?: number }>('/api/campaign', { subject, body });
+    const { sent, error } = await postAsCreator<{ sent?: number }>('/api/campaign', {
+      subject: cleanSubject,
+      body: cleanBody,
+    });
     setIsSending(false);
     if (error) {
       triggerToast(error);
@@ -83,9 +92,19 @@ export function CrewCampaign({ modes, pro, crew, triggerToast }: CrewCampaignPro
         aria-label="Message"
         className={`${fieldClass} resize-none`}
       />
-      <button type="submit" disabled={isSending} className={buttonClass}>
-        {isSending ? 'Envoi…' : `Envoyer à ${recipients}`}
-      </button>
+      <div className="flex gap-1.5">
+        <button
+          type="button"
+          disabled={isSending}
+          onClick={() => setIsWriting(false)}
+          className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 text-xs font-semibold cursor-pointer transition disabled:opacity-50 shrink-0"
+        >
+          Annuler
+        </button>
+        <button type="submit" disabled={isSending} className={buttonClass}>
+          {isSending ? 'Envoi…' : `Envoyer à ${recipients}`}
+        </button>
+      </div>
       <p className="text-[11px] text-slate-400">Un message par jour. Chaque fan peut se désinscrire en un clic.</p>
     </form>
   );

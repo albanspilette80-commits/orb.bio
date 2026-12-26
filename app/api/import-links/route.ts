@@ -46,7 +46,7 @@ function classifyLink(url: string, rawLabel: string) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as { url?: string };
+    const body = (await req.json().catch(() => ({}))) as { url?: string };
     let rawUrl = String(body?.url || '').trim();
     if (!rawUrl) {
       return NextResponse.json({ error: 'Colle une URL Linktree, Beacons ou bio.' }, { status: 400 });

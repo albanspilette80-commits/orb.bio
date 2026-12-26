@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { INITIAL_PLANETS } from '../app/lib/defaults';
-import { ensureSafeUrl, resolveMediaEmbed } from '../app/lib/media';
+import { ensureSafeUrl, getDomainFromUrl, parseAudioTracks, parseAvatarUrls, resolveMediaEmbed } from '../app/lib/media';
+import { SITE_HOST } from '../app/lib/site';
 import { computeOrbitOffset, harmonizeOrbits } from '../app/lib/orbits';
 import { formatCountdown, getPlanetLinks, isBoutiquePlanet } from '../app/lib/planets';
 
@@ -53,4 +54,17 @@ it('formats countdowns', () => {
   const now = Date.parse('2026-01-01T00:00:00Z');
   expect(formatCountdown('2026-01-03T01:02:03Z', now)?.label).toBe('J-2 01:02:03');
   expect(formatCountdown('2025-12-31T00:00:00Z', now)).toEqual({ label: 'LIVE', isLive: true });
+});
+
+it('resolves internal paths to the site host and normalizes cloud media URLs', () => {
+  expect(getDomainFromUrl('/about')).toBe(SITE_HOST);
+  expect(getDomainFromUrl('https://www.spotify.com/artist/1')).toBe('spotify.com');
+  expect(parseAvatarUrls('https://www.dropbox.com/s/1/a.png?dl=0\n\nhttps://drive.google.com/file/d/ABC123/view')).toEqual([
+    'https://dl.dropboxusercontent.com/s/1/a.png?raw=1',
+    'https://drive.google.com/thumbnail?id=ABC123&sz=w400',
+  ]);
+  expect(parseAudioTracks('Intro | https://cdn.test/a.mp3\nhttps://cdn.test/b.mp3', 'Demo')).toEqual([
+    { title: 'Intro', url: 'https://cdn.test/a.mp3' },
+    { title: 'Demo #2', url: 'https://cdn.test/b.mp3' },
+  ]);
 });

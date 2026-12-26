@@ -78,6 +78,18 @@ export function useChat({ pageSlug, triggerToast, modes, page, access }: ChatPar
   const [privateThreads, setPrivateThreads] = useState<PrivateThreadSummary[]>([]);
   const [selectedThreadId, setSelectedThreadId] = useState<number | null>(null);
   const [threadMessages, setThreadMessages] = useState<ChatMessage[]>([]);
+  const privateReqSeqRef = useRef(0);
+
+  // Réinitialiser l'état privé au changement de page pour éviter toute fuite entre systèmes
+  useEffect(() => {
+    privateReqSeqRef.current += 1;
+    setSelectedThreadId(null);
+    setPrivateThreads([]);
+    setThreadMessages([]);
+    setVisitorPrivateMessages([]);
+    setVisitorThreadClosed(false);
+    setPrivateInput('');
+  }, [pageSlug]);
 
   useEffect(() => {
     const saved = localStore.getJson<ChatMessage[]>(storageKeys.chat(creator.handle));
@@ -120,14 +132,17 @@ export function useChat({ pageSlug, triggerToast, modes, page, access }: ChatPar
   // Rafraîchissement des fils privés (créateur) ou du fil privé (visiteur)
   const refreshPrivateChat = useCallback(async () => {
     if (isFromAbout) return;
+    const reqSeq = ++privateReqSeqRef.current;
     setPrivateLoading(true);
     try {
       if (canManagePrivate) {
         const threads = await listCreatorPrivateThreads(pageSlug);
+        if (reqSeq !== privateReqSeqRef.current) return;
         setPrivateThreads(threads);
         if (selectedThreadId !== null) {
           if (threads.some((t) => t.id === selectedThreadId)) {
             const msgs = await loadCreatorPrivateMessages(selectedThreadId);
+            if (reqSeq !== privateReqSeqRef.current) return;
             setThreadMessages(msgs);
           } else {
             setSelectedThreadId(null);
@@ -137,11 +152,14 @@ export function useChat({ pageSlug, triggerToast, modes, page, access }: ChatPar
       } else {
         const token = getOrCreateVisitorToken(pageSlug);
         const res = await loadVisitorPrivateChat(pageSlug, token);
+        if (reqSeq !== privateReqSeqRef.current) return;
         setVisitorPrivateMessages(res.messages);
         setVisitorThreadClosed(res.isClosed);
       }
     } finally {
-      setPrivateLoading(false);
+      if (reqSeq === privateReqSeqRef.current) {
+        setPrivateLoading(false);
+      }
     }
   }, [canManagePrivate, isFromAbout, pageSlug, selectedThreadId]);
 
@@ -164,6 +182,7 @@ export function useChat({ pageSlug, triggerToast, modes, page, access }: ChatPar
 
   // Charger les messages quand le créateur ouvre un fil précis
   const handleSelectThread = async (threadId: number | null) => {
+    const reqSeq = ++privateReqSeqRef.current;
     setSelectedThreadId(threadId);
     if (threadId === null) {
       setThreadMessages([]);
@@ -172,9 +191,13 @@ export function useChat({ pageSlug, triggerToast, modes, page, access }: ChatPar
     setPrivateLoading(true);
     try {
       const msgs = await loadCreatorPrivateMessages(threadId);
-      setThreadMessages(msgs);
+      if (reqSeq === privateReqSeqRef.current) {
+        setThreadMessages(msgs);
+      }
     } finally {
-      setPrivateLoading(false);
+      if (reqSeq === privateReqSeqRef.current) {
+        setPrivateLoading(false);
+      }
     }
   };
 

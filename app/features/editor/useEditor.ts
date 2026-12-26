@@ -66,6 +66,9 @@ export function useEditor({ triggerToast, panels, page, pro }: EditorParams) {
     if (expandedLinksId === planetId) {
       setExpandedLinksId(null);
     }
+    if (expandedDatesId === planetId) {
+      setExpandedDatesId(null);
+    }
     triggerToast(`Planète "${planetLabel}" supprimée`);
   };
 

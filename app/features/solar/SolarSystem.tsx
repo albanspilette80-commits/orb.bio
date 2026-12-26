@@ -1,4 +1,3 @@
-import dynamic from 'next/dynamic';
 import type { AuthState } from '../auth/useAuth';
 import type { AvatarState } from '../avatar/useAvatar';
 import type { ToursState } from '../onboarding/useTours';
@@ -11,12 +10,11 @@ import type { PanelsState } from '../shell/usePanels';
 import { CentralStar } from './CentralStar';
 import { OrbitRings } from './OrbitRings';
 import { PlanetButton } from './PlanetButton';
+import { PlanetList } from './PlanetList';
 import { PlanetOrbAvatar } from './PlanetOrbAvatar';
 import { WelcomeNote } from './WelcomeNote';
 import type { OrbitAnimationState } from './useOrbitAnimation';
 import type { PlanetViewState } from './usePlanetView';
-
-const PlanetList = dynamic(() => import('./PlanetList').then((m) => m.PlanetList), { ssr: false });
 
 interface SolarSystemProps {
   pageSlug: string;

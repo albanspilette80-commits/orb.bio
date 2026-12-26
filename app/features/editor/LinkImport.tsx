@@ -55,16 +55,18 @@ export function LinkImport({ triggerToast, page, pro, editor }: LinkImportProps)
                 .trim()
                 .replace(/^https?:\/\//i, '')
                 .slice(0, 28);
-              const links = data.links;
-              setPlanets((prev) => {
-                const { planets, added } = mergeImportedLinks(prev, links, source, hasProAccess);
-                triggerToast(
-                  added > 0
-                    ? `${added} lien(s) rangé(s) dans tes planètes !`
-                    : 'Tous ces liens étaient déjà dans tes planètes.'
-                );
-                return planets;
-              });
+              const { planets: mergedPlanets, added } = mergeImportedLinks(
+                page.planets,
+                data.links,
+                source,
+                hasProAccess
+              );
+              setPlanets(mergedPlanets);
+              triggerToast(
+                added > 0
+                  ? `${added} lien(s) rangé(s) dans tes planètes !`
+                  : 'Tous ces liens étaient déjà dans tes planètes.'
+              );
               setImportBioUrl('');
             } catch {
               triggerToast('Erreur réseau lors de l’import.');

@@ -4,6 +4,7 @@
  */
 import { spawn } from 'node:child_process';
 import http from 'node:http';
+import path from 'node:path';
 import { APP_PORT, PAGES, PLANET_CLICKS, STATS, SUPABASE_PORT, TABLES, USERS } from './fixtures.mjs';
 
 const CORS = {
@@ -24,6 +25,13 @@ const RPC = {
   set_orb_booking_status: () => null,
   join_creator_mission: () => ({ ok: true }),
   dismiss_pro_banner: () => null,
+  list_creator_private_threads: () => [],
+  load_creator_private_messages: () => [],
+  load_visitor_private_chat: () => ({ thread_id: null, is_closed: false, messages: [] }),
+  send_visitor_private_message: () => ({ ok: true, thread_id: 1, message_id: 1 }),
+  reply_creator_private_message: () => ({ ok: true, message_id: 2 }),
+  set_private_thread_closed: () => true,
+  delete_private_thread: () => true,
 };
 
 function selectRows(table, params) {
@@ -51,6 +59,8 @@ function selectRows(table, params) {
 }
 
 const server = http.createServer((req, res) => {
+  req.resume();
+  const handle = () => {
   const url = new URL(req.url, `http://localhost:${SUPABASE_PORT}`);
   const send = (status, body, headers = {}) => {
     res.writeHead(status, { ...CORS, 'Content-Type': 'application/json', ...headers });
@@ -79,6 +89,9 @@ const server = http.createServer((req, res) => {
     return send(200, rows, range);
   }
   return send(404, { message: 'not found' });
+  };
+  if (req.complete) handle();
+  else req.once('end', handle);
 });
 
 function authUser({ id, email }) {
@@ -91,11 +104,15 @@ server.listen(SUPABASE_PORT, () => {
     NEXT_TELEMETRY_DISABLED: '1',
     NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${SUPABASE_PORT}`,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: 'test-anon-key',
+    SUPABASE_SERVICE_ROLE_KEY: '',
+    RESEND_API_KEY: '',
+    MAIL_FROM: '',
   };
-  const build = spawn('npx', ['next', 'build'], { env, stdio: 'inherit' });
+  const nextBin = path.resolve('node_modules/next/dist/bin/next');
+  const build = spawn(process.execPath, [nextBin, 'build'], { env, stdio: 'inherit' });
   build.on('exit', (code) => {
     if (code !== 0) process.exit(code ?? 1);
-    const app = spawn('npx', ['next', 'start', '-p', String(APP_PORT)], { env, stdio: 'inherit' });
+    const app = spawn(process.execPath, [nextBin, 'start', '-p', String(APP_PORT)], { env, stdio: 'inherit' });
     const stop = () => {
       app.kill('SIGTERM');
       process.exit(0);

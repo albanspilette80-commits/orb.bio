@@ -64,7 +64,12 @@ export function useAuth({ pageSlug, triggerToast, panels, warp, page }: AuthPara
         setAuthUser(data.session.user);
         setAuthChecked(true);
         supabase!.auth.getUser().then(({ data: verified }) => {
-          if (active) setAuthUser(verified.user ?? null);
+          if (!active) return;
+          setAuthUser((prev) =>
+            verified.user && prev?.id === verified.user.id && prev?.email === verified.user.email
+              ? prev
+              : (verified.user ?? null)
+          );
         });
       } else {
         setAuthUser(null);

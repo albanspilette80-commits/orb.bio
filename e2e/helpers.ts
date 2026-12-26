@@ -16,7 +16,7 @@ export const test = base.extend({
         return seed / 2147483647;
       };
     });
-    await page.clock.install({ time: new Date(NOW) });
+    await page.clock.install({ time: new Date(Date.parse(NOW) - 10_000) });
     await page.clock.pauseAt(new Date(NOW));
     await runTest(page);
   },

@@ -8,7 +8,7 @@ const MIN_TRIAL_MS = 48 * 3_600_000;
 
 export async function POST(request: Request) {
   try {
-    const { slug, billing = 'monthly', email } = (await request.json()) as {
+    const { slug, billing = 'monthly', email } = (await request.json().catch(() => ({}))) as {
       slug?: string;
       billing?: 'monthly' | 'yearly';
       email?: string;

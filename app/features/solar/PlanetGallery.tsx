@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Dialog } from '../../components/ui/Dialog';
 import { useUi } from '../../lib/i18n/useUi';
 import { ensureSafeUrl } from '../../lib/media';
@@ -10,9 +10,26 @@ interface PlanetGalleryProps {
 
 export function PlanetGallery({ planet }: PlanetGalleryProps) {
   const ui = useUi();
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [lightbox, setLightbox] = useState<{ planetId: string; idx: number } | null>(null);
 
   const validImgs = (planet.galleryImages || []).filter(Boolean);
+  const lightboxIdx = lightbox && lightbox.planetId === planet.id ? lightbox.idx : null;
+
+  useEffect(() => {
+    if (lightboxIdx === null || validImgs.length <= 1) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setLightbox({ planetId: planet.id, idx: (lightboxIdx - 1 + validImgs.length) % validImgs.length });
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setLightbox({ planetId: planet.id, idx: (lightboxIdx + 1) % validImgs.length });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIdx, planet.id, validImgs.length]);
+
   if (validImgs.length === 0) return null;
   const scrollGallery = (dir: -1 | 1) => {
     const track = document.getElementById(`planet-gallery-track-${planet.id}`);
@@ -55,7 +72,7 @@ export function PlanetGallery({ planet }: PlanetGalleryProps) {
             <button
               key={`gal-img-${gIdx}`}
               type="button"
-              onClick={() => setLightboxIdx(gIdx)}
+              onClick={() => setLightbox({ planetId: planet.id, idx: gIdx })}
               title={ui.enlargeImage}
               className="snap-center shrink-0 w-36 h-28 sm:w-40 sm:h-32 rounded-2xl overflow-hidden border border-white/15 bg-slate-950 block cursor-pointer"
             >
@@ -74,13 +91,13 @@ export function PlanetGallery({ planet }: PlanetGalleryProps) {
       {lightboxIdx !== null && validImgs[lightboxIdx] && (
         <Dialog
           label={`${ui.gallery} ${planet.label}`}
-          onClose={() => setLightboxIdx(null)}
+          onClose={() => setLightbox(null)}
           overlayClassName="z-[90] bg-slate-950/92"
           className="max-w-3xl flex flex-col items-center gap-2"
         >
           <button
             type="button"
-            onClick={() => setLightboxIdx(null)}
+            onClick={() => setLightbox(null)}
             aria-label={ui.close}
             className="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold cursor-pointer z-10"
           >
@@ -90,7 +107,9 @@ export function PlanetGallery({ planet }: PlanetGalleryProps) {
             <>
               <button
                 type="button"
-                onClick={() => setLightboxIdx((lightboxIdx - 1 + validImgs.length) % validImgs.length)}
+                onClick={() =>
+                  setLightbox({ planetId: planet.id, idx: (lightboxIdx - 1 + validImgs.length) % validImgs.length })
+                }
                 aria-label={ui.previousImage}
                 className="absolute left-3 sm:left-6 px-3 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold cursor-pointer z-10"
               >
@@ -98,7 +117,7 @@ export function PlanetGallery({ planet }: PlanetGalleryProps) {
               </button>
               <button
                 type="button"
-                onClick={() => setLightboxIdx((lightboxIdx + 1) % validImgs.length)}
+                onClick={() => setLightbox({ planetId: planet.id, idx: (lightboxIdx + 1) % validImgs.length })}
                 aria-label={ui.nextImage}
                 className="absolute right-3 sm:right-6 px-3 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold cursor-pointer z-10"
               >

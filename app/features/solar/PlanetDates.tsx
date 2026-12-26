@@ -1,4 +1,5 @@
 import { useUi } from '../../lib/i18n/useUi';
+import { ensureSafeUrl } from '../../lib/media';
 import type { Planet } from '../../lib/types';
 
 interface PlanetDatesProps {
@@ -36,7 +37,7 @@ export function PlanetDates({ planet }: PlanetDatesProps) {
               </span>
             ) : (
               <a
-                href={td.ticketUrl || planet.url}
+                href={ensureSafeUrl(td.ticketUrl || planet.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-2.5 py-1 rounded-lg bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-300/50 text-cyan-200 text-xs font-bold shrink-0 transition"

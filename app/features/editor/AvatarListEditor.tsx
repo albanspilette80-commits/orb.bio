@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { uploadOrbMedia } from '../../lib/data/uploads';
 import type { AuthState } from '../auth/useAuth';
 import type { AvatarState } from '../avatar/useAvatar';
@@ -18,18 +19,35 @@ export function AvatarListEditor({ triggerToast, page, auth, avatar, editor }: A
   const { authUser } = auth;
   const { setAvatarError, setAvatarIdx } = avatar;
   const { setIsAvatarListOpen, isAvatarListOpen } = editor;
+  const demoBlobUrlsRef = useRef<string[]>([]);
 
-  const rawAvatars =
-    creator.avatarUrl?.startsWith('data:') || creator.avatarUrl?.startsWith('blob:')
-      ? []
-      : (creator.avatarUrl || '')
-          .split(/\r?\n/)
-          .map((s) => s.trim())
-          .filter(Boolean);
+  useEffect(
+    () => () => {
+      for (const u of demoBlobUrlsRef.current) URL.revokeObjectURL(u);
+      demoBlobUrlsRef.current = [];
+    },
+    []
+  );
+
+  const splitAvatarList = (raw?: string) =>
+    (raw || '')
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter((s) => Boolean(s) && !s.startsWith('data:'));
+
+  const rawAvatars = splitAvatarList(creator.avatarUrl);
   const updateAvatars = (nextList: string[]) => {
     setAvatarError(false);
     setAvatarIdx(0);
     setCreator((prev) => ({ ...prev, avatarUrl: nextList.join('\n') }));
+  };
+  const appendAvatar = (url: string) => {
+    setAvatarError(false);
+    setAvatarIdx(0);
+    setCreator((prev) => ({
+      ...prev,
+      avatarUrl: [...splitAvatarList(prev.avatarUrl), url].join('\n'),
+    }));
   };
   return (
     <div className="rounded-xl bg-slate-950/75 border border-cyan-500/20 overflow-hidden">
@@ -51,17 +69,23 @@ export function AvatarListEditor({ triggerToast, page, auth, avatar, editor }: A
           {rawAvatars.map((u, idx) => (
             <div key={`av-row-${idx}`} className="flex items-center gap-1">
               <span className="text-[10px] font-mono text-cyan-400/70 px-1 shrink-0">#{idx + 1}</span>
-              <input
-                type="url"
-                value={u}
-                onChange={(e) => {
-                  const next = [...rawAvatars];
-                  next[idx] = e.target.value;
-                  updateAvatars(next);
-                }}
-                placeholder="https://..."
-                className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-100 focus:outline-none focus:border-cyan-400"
-              />
+              {u.startsWith('blob:') ? (
+                <span className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-200/80 truncate">
+                  Image locale (aperçu)
+                </span>
+              ) : (
+                <input
+                  type="url"
+                  value={u}
+                  onChange={(e) => {
+                    const next = [...rawAvatars];
+                    next[idx] = e.target.value;
+                    updateAvatars(next);
+                  }}
+                  placeholder="https://..."
+                  className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-900 border border-cyan-500/20 text-[11px] text-cyan-100 focus:outline-none focus:border-cyan-400"
+                />
+              )}
               <button
                 type="button"
                 onClick={() => updateAvatars(rawAvatars.filter((_, j) => j !== idx))}
@@ -82,11 +106,20 @@ export function AvatarListEditor({ triggerToast, page, auth, avatar, editor }: A
                   const file = e.target.files?.[0];
                   e.target.value = '';
                   if (!file) return;
+                  if (!file.type.startsWith('image/')) {
+                    triggerToast('Format non supporté (PNG, JPG, WebP ou GIF uniquement)');
+                    return;
+                  }
+                  const MAX_AVATAR_BYTES = 8 * 1024 * 1024;
+                  if (file.size > MAX_AVATAR_BYTES) {
+                    triggerToast('Image/GIF trop lourd (max 8 Mo)');
+                    return;
+                  }
                   if (authUser) {
                     triggerToast('Envoi de l’image en cours…');
                     uploadOrbMedia(authUser.id, file, 'avatars').then((res) => {
                       if (res.url) {
-                        updateAvatars([...rawAvatars, res.url]);
+                        appendAvatar(res.url);
                         triggerToast('Image / GIF ajouté ✓');
                       } else {
                         triggerToast(res.error || 'Échec de l’envoi');
@@ -94,7 +127,8 @@ export function AvatarListEditor({ triggerToast, page, auth, avatar, editor }: A
                     });
                   } else {
                     const objUrl = URL.createObjectURL(file);
-                    updateAvatars([...rawAvatars, objUrl]);
+                    demoBlobUrlsRef.current.push(objUrl);
+                    appendAvatar(objUrl);
                     triggerToast('Image ajoutée (mode démo)');
                   }
                 }}

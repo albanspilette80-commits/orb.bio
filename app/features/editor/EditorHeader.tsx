@@ -1,3 +1,4 @@
+import { copyToClipboard } from '../../lib/browser';
 import { useUi } from '../../lib/i18n/useUi';
 import type { AuthState } from '../auth/useAuth';
 import type { PageDataState } from '../page/usePageData';
@@ -59,15 +60,11 @@ export function EditorHeader({ pageSlug, triggerToast, modes, panels, page, auth
       <div className="flex items-center gap-1.5">
         <button
           type="button"
-          onClick={async () => {
+          onClick={() => {
             if (typeof window === 'undefined') return;
             const myUrl = `${window.location.origin}${pageSlug === 'home' ? '/' : `/${pageSlug}`}`;
-            try {
-              await navigator.clipboard.writeText(myUrl);
-              triggerToast('Lien ORB copié ! Colle-le dans ta bio.');
-            } catch {
-              triggerToast(myUrl);
-            }
+            copyToClipboard(myUrl);
+            triggerToast('Lien ORB copié ! Colle-le dans ta bio.');
           }}
           className="flex-1 py-1 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-100 text-[11px] font-bold cursor-pointer truncate"
         >

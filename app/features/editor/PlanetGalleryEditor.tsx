@@ -1,5 +1,6 @@
 import { uploadOrbMedia } from '../../lib/data/uploads';
 import { useUi } from '../../lib/i18n/useUi';
+import { ensureSafeUrl } from '../../lib/media';
 import { moveItem } from '../../lib/planetEditing';
 import type { Planet } from '../../lib/types';
 import type { AuthState } from '../auth/useAuth';
@@ -39,26 +40,42 @@ export function PlanetGalleryEditor({ planet, idx, triggerToast, page, auth }: P
                     const files = Array.from(e.target.files || []);
                     e.target.value = '';
                     if (files.length === 0 || !authUser) return;
+                    const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+                    const validFiles = files.filter(
+                      (f) => f.type.startsWith('image/') && f.size <= MAX_IMAGE_BYTES
+                    );
+                    if (validFiles.length === 0) {
+                      triggerToast('Format image requis (max 8 Mo par photo).');
+                      return;
+                    }
                     const remaining = Math.max(0, 10 - (planet.galleryImages || []).length);
-                    const batch = files.slice(0, remaining);
+                    const batch = validFiles.slice(0, remaining);
                     triggerToast(
                       batch.length > 1
                         ? `Upload de ${batch.length} photos vers la galerie...`
                         : 'Upload photo vers la galerie...'
                     );
-                    const uploaded: string[] = [];
-                    for (const f of batch) {
-                      const res = await uploadOrbMedia(authUser.id, f, 'avatars');
-                      if (res.url) uploaded.push(res.url);
-                    }
+                    const results = await Promise.all(
+                      batch.map((f) => uploadOrbMedia(authUser.id, f, 'avatars'))
+                    );
+                    const uploaded = results
+                      .map((r) => r.url)
+                      .filter((u): u is string => Boolean(u));
                     if (uploaded.length > 0) {
                       patchPlanet(idx, (item) => ({
                         galleryImages: [...(item.galleryImages || []), ...uploaded].slice(0, 10),
                       }));
+                      const failedCount = batch.length - uploaded.length;
                       triggerToast(
-                        uploaded.length > 1
-                          ? `${uploaded.length} photos ajoutées à la galerie !`
-                          : 'Photo ajoutée à la galerie !'
+                        failedCount > 0
+                          ? `${uploaded.length} photo(s) ajoutée(s), ${failedCount} échec(s).`
+                          : uploaded.length > 1
+                            ? `${uploaded.length} photos ajoutées à la galerie !`
+                            : 'Photo ajoutée à la galerie !'
+                      );
+                    } else {
+                      triggerToast(
+                        results.find((r) => r.error)?.error || 'Échec de l’envoi vers la galerie.'
                       );
                     }
                   }}
@@ -87,7 +104,7 @@ export function PlanetGalleryEditor({ planet, idx, triggerToast, page, auth }: P
           {gUrl ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
-              src={gUrl}
+              src={ensureSafeUrl(gUrl)}
               alt=""
               className="w-8 h-8 rounded-lg object-cover border border-white/15 shrink-0 bg-slate-900"
             />

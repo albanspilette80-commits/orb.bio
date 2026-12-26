@@ -133,11 +133,11 @@ export default function AboutPage() {
               </li>
               <li>
                 <span className="text-cyan-300 mr-1.5">✦</span>
-                <strong className="text-white">Médias immersifs</strong> : avatar photo ou GIF, lecteur MP3 intégré et son spatial.
+                <strong className="text-white">Médias immersifs</strong> : avatar photo ou GIF, lecteur MP3 intégré et effets visuels sur mesure.
               </li>
               <li>
                 <span className="text-cyan-300 mr-1.5">✦</span>
-                <strong className="text-white">Planètes sur mesure</strong> : jusqu’à 6 liens, orbites rondes/ovales/électron et mode 3D.
+                <strong className="text-white">Planètes sur mesure</strong> : jusqu’à 6 liens, orbites rondes, ovales, électrons ou comètes.
               </li>
               <li>
                 <span className="text-cyan-300 mr-1.5">✦</span>
@@ -164,7 +164,7 @@ export default function AboutPage() {
               </li>
               <li>
                 <span className="text-amber-300 mr-1.5">✦</span>
-                <strong className="text-white">Contact .vcf &amp; Carte QR</strong> : carte de visite 1-clic et mode événement NFC (`?focus=1`).
+                <strong className="text-white">Contact .vcf &amp; Carte QR</strong> : carte de visite 1-clic et mode événement NFC (<code className="font-mono text-amber-200">?focus=1</code>).
               </li>
               <li>
                 <span className="text-amber-300 mr-1.5">✦</span>
@@ -187,7 +187,7 @@ export default function AboutPage() {
               </li>
               <li>
                 <span className="text-purple-300 mr-1.5">✦</span>
-                <strong className="text-white">Tendances 7 jours</strong> : évolution hebdomadaire (`+X%`), moyenne/jour et meilleur jour.
+                <strong className="text-white">Tendances 7 jours</strong> : évolution hebdomadaire (+X %), moyenne/jour et meilleur jour.
               </li>
               <li>
                 <span className="text-purple-300 mr-1.5">✦</span>

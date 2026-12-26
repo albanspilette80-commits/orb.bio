@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { copyToClipboard, downloadFile } from '../../lib/browser';
 import { buildVCard } from '../../lib/contact';
 import { trackEvent } from '../../lib/data/events';
@@ -24,7 +24,31 @@ export function useShare({ pageSlug, accentColor, triggerToast, page, planetView
 
   const [storyCardBusy, setStoryCardBusy] = useState(false);
   const [storyCardMsg, setStoryCardMsg] = useState<string | null>(null);
+  const storyMsgTimerRef = useRef<number | null>(null);
   const pageUrl = `https://${pageAddress(pageSlug)}`;
+
+  const showStoryCardMsg = (msg: string | null, clearAfterMs?: number) => {
+    if (storyMsgTimerRef.current !== null) {
+      window.clearTimeout(storyMsgTimerRef.current);
+      storyMsgTimerRef.current = null;
+    }
+    setStoryCardMsg(msg);
+    if (msg && clearAfterMs) {
+      storyMsgTimerRef.current = window.setTimeout(() => {
+        setStoryCardMsg(null);
+        storyMsgTimerRef.current = null;
+      }, clearAfterMs);
+    }
+  };
+
+  useEffect(
+    () => () => {
+      if (storyMsgTimerRef.current !== null) {
+        window.clearTimeout(storyMsgTimerRef.current);
+      }
+    },
+    []
+  );
 
   const handleDownloadVCard = () => {
     const { fileName, fullName, content } = buildVCard(creator, pageSlug);
@@ -57,7 +81,7 @@ export function useShare({ pageSlug, accentColor, triggerToast, page, planetView
   const handleExportStoryCard = async () => {
     if (storyCardBusy) return;
     setStoryCardBusy(true);
-    setStoryCardMsg(null);
+    showStoryCardMsg(null);
     try {
       const urlText = pageAddress(pageSlug);
       const canvas = drawStoryCard({ creator, planets: activePlanets, accentColor, urlText });
@@ -66,8 +90,10 @@ export function useShare({ pageSlug, accentColor, triggerToast, page, planetView
       if (!blob) throw new Error('Canvas indisponible');
 
       const file = new File([blob], fileName, { type: 'image/png' });
+      const isMobileDevice =
+        typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       const canNativeShare =
-        typeof navigator !== 'undefined' &&
+        isMobileDevice &&
         typeof navigator.share === 'function' &&
         typeof navigator.canShare === 'function' &&
         navigator.canShare({ files: [file] });
@@ -79,25 +105,23 @@ export function useShare({ pageSlug, accentColor, triggerToast, page, planetView
             text: `Explore mon système solaire sur ${urlText}`,
             files: [file],
           });
-          setStoryCardMsg('Carte Story partagée ✓');
+          showStoryCardMsg('Carte Story partagée ✓', 3500);
         } catch (shareErr) {
           const errName = shareErr instanceof Error ? shareErr.name : '';
           // Si l'utilisateur ferme ou annule la feuille de partage, on ne force pas un téléchargement
           if (errName === 'AbortError' || errName === 'NotAllowedError') {
-            setStoryCardMsg(null);
+            showStoryCardMsg(null);
           } else {
             downloadFile(blob, fileName, 'image/png');
-            setStoryCardMsg('Carte Story prête ✓');
+            showStoryCardMsg('Carte Story prête ✓', 3500);
           }
         }
       } else {
         downloadFile(blob, fileName, 'image/png');
-        setStoryCardMsg('Carte Story téléchargée ✓');
+        showStoryCardMsg('Carte Story téléchargée ✓', 3500);
       }
-      setTimeout(() => setStoryCardMsg(null), 3500);
     } catch {
-      setStoryCardMsg('Réessaie dans un instant');
-      setTimeout(() => setStoryCardMsg(null), 2500);
+      showStoryCardMsg('Réessaie dans un instant', 2500);
     } finally {
       setStoryCardBusy(false);
     }

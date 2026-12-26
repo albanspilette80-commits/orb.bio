@@ -15,7 +15,7 @@ const refuse = (error: string, status: number) => NextResponse.json({ error }, {
 export async function POST(request: Request) {
   const slug = await getRequestSlug(request);
   if (!slug) return refuse('Connecte-toi pour écrire à ton équipage.', 401);
-  const input = (await request.json()) as { subject?: string; body?: string };
+  const input = (await request.json().catch(() => ({}))) as { subject?: string; body?: string };
   const subject = String(input.subject ?? '').trim().slice(0, 120);
   const body = String(input.body ?? '').trim().slice(0, 3000);
   if (!subject || !body) return refuse('Écris un objet et un message.', 400);
@@ -28,12 +28,13 @@ export async function POST(request: Request) {
   if (!page || !hasPro(slug, page.plan, page.trial_ends_at, Date.now())) {
     return refuse('Les campagnes font partie d’ORB PRO.', 403);
   }
-  const { count } = await admin
+  const { count, error: rateErr } = await admin
     .from('orb_campaigns')
     .select('id', { count: 'exact', head: true })
     .eq('slug', slug)
     .gte('created_at', new Date(Date.now() - 86_400_000).toISOString());
-  if (count !== 0) return refuse('Une campagne par jour au maximum : réessaie demain.', 429);
+  if (rateErr) return refuse('Impossible de vérifier la limite d’envoi, réessaie.', 502);
+  if ((count ?? 0) > 0) return refuse('Une campagne par jour au maximum : réessaie demain.', 429);
 
   const emails: string[] = [];
   for (let from = 0; from % PAGE_SIZE === 0; from = emails.length) {

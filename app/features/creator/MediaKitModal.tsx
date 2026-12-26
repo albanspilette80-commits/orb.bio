@@ -1,5 +1,7 @@
 import { Dialog } from '../../components/ui/Dialog';
+import { copyToClipboard } from '../../lib/browser';
 import { useUi } from '../../lib/i18n/useUi';
+import { ensureSafeUrl } from '../../lib/media';
 import type { PageAccessState } from '../auth/usePageAccess';
 import type { FollowsState } from '../follows/useFollows';
 import type { PageDataState } from '../page/usePageData';
@@ -81,9 +83,7 @@ export function MediaKitModal({ triggerToast, modes, panels, page, access, follo
                 type="button"
                 onClick={() => {
                   const bioText = creator.epk?.pressBio || creator.bio;
-                  if (typeof navigator !== 'undefined' && navigator.clipboard) {
-                    navigator.clipboard.writeText(bioText).catch(() => {});
-                  }
+                  copyToClipboard(bioText);
                   triggerToast(ui.bioCopied);
                 }}
                 className="px-2 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 text-xs font-semibold cursor-pointer"
@@ -124,7 +124,7 @@ export function MediaKitModal({ triggerToast, modes, panels, page, access, follo
           <div className="flex gap-2">
             {creator.epk?.pressPhotosUrl && (
               <a
-                href={creator.epk.pressPhotosUrl}
+                href={ensureSafeUrl(creator.epk.pressPhotosUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 py-2.5 px-3 rounded-xl bg-linear-to-r from-blue-600 to-cyan-400 text-slate-950 font-bold text-xs text-center hover:brightness-110 transition"
