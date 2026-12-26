@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { uploadOrbMedia } from '../../lib/data/uploads';
 import { parseAvatarUrls } from '../../lib/media';
 import type { AuthState } from '../auth/useAuth';
 import type { PageDataState } from '../page/usePageData';
 import type { ShowToast } from '../shell/useToast';
+
+const auraColorCache = new Map<string, string>();
 
 interface AvatarParams {
   triggerToast: ShowToast;
@@ -20,15 +22,38 @@ export function useAvatar({ triggerToast, page, auth }: AvatarParams) {
   const avatarBlobUrlRef = useRef<string | null>(null);
   const [avatarAuraColor, setAvatarAuraColor] = useState<string | null>(null);
 
-  // AURA CAMÉLÉON : EXTRAIT LA COULEUR DOMINANTE DE L'AVATAR SUR UN MINI-CANVAS 16x16
+  const avatarUrlList = useMemo(() => parseAvatarUrls(creator.avatarUrl), [creator.avatarUrl]);
+
   useEffect(() => {
-    if (!creator.avatarUrl || avatarError) {
+    if (avatarUrlList.length <= 1) {
+      setAvatarIdx(0);
+      return;
+    }
+    const id = window.setInterval(() => {
+      if (!document.hidden) setAvatarIdx((prev) => (prev + 1) % avatarUrlList.length);
+    }, 6000);
+    return () => window.clearInterval(id);
+  }, [avatarUrlList.length]);
+
+  const normalizedAvatarUrl =
+    avatarUrlList.length > 0 ? avatarUrlList[avatarIdx % avatarUrlList.length] : '';
+
+  // AURA CAMÉLÉON : EXTRAIT LA COULEUR DOMINANTE DE L'AVATAR ACTIF AVEC CACHE MÉMOIRE (0 DOUBLE REQUÊTE)
+  useEffect(() => {
+    if (!normalizedAvatarUrl || avatarError) {
       setAvatarAuraColor(null);
       return;
     }
+    const cached = auraColorCache.get(normalizedAvatarUrl);
+    if (cached) {
+      setAvatarAuraColor(cached);
+      return;
+    }
+    let cancelled = false;
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
+      if (cancelled) return;
       try {
         const c = document.createElement('canvas');
         c.width = 16;
@@ -49,15 +74,22 @@ export function useAvatar({ triggerToast, page, auth }: AvatarParams) {
           count += 1;
         }
         if (count > 0) {
-          setAvatarAuraColor(`rgba(${Math.round(r / count)}, ${Math.round(g / count)}, ${Math.round(b / count)}, 0.42)`);
+          const color = `rgba(${Math.round(r / count)}, ${Math.round(g / count)}, ${Math.round(b / count)}, 0.42)`;
+          auraColorCache.set(normalizedAvatarUrl, color);
+          setAvatarAuraColor(color);
         }
       } catch {
         setAvatarAuraColor(null);
       }
     };
-    img.onerror = () => setAvatarAuraColor(null);
-    img.src = creator.avatarUrl;
-  }, [creator.avatarUrl, avatarError]);
+    img.onerror = () => {
+      if (!cancelled) setAvatarAuraColor(null);
+    };
+    img.src = normalizedAvatarUrl;
+    return () => {
+      cancelled = true;
+    };
+  }, [normalizedAvatarUrl, avatarError]);
 
   const avatarUploadSeqRef = useRef(0);
   const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -98,22 +130,6 @@ export function useAvatar({ triggerToast, page, auth }: AvatarParams) {
     setCreator((prev) => ({ ...prev, avatarUrl: objUrl }));
     triggerToast(file.type === 'image/gif' ? 'GIF animé chargé sur l’étoile !' : 'Avatar de l’étoile mis à jour !');
   };
-
-  const avatarUrlList = parseAvatarUrls(creator.avatarUrl);
-
-  useEffect(() => {
-    if (avatarUrlList.length <= 1) {
-      setAvatarIdx(0);
-      return;
-    }
-    const id = window.setInterval(() => {
-      setAvatarIdx((prev) => (prev + 1) % avatarUrlList.length);
-    }, 6000);
-    return () => window.clearInterval(id);
-  }, [avatarUrlList.length]);
-
-  const normalizedAvatarUrl =
-    avatarUrlList.length > 0 ? avatarUrlList[avatarIdx % avatarUrlList.length] : '';
 
   useEffect(() => {
     setAvatarError(false);

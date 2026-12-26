@@ -25,6 +25,7 @@ export function useRotatingNotes({ page }: RotatingNotesParams) {
     }
     let swapTimer = 0;
     const id = window.setInterval(() => {
+      if (document.hidden) return;
       setNotePhase('leaving');
       swapTimer = window.setTimeout(() => {
         setNoteIndex((prev) => (prev + 1) % notesList.length);

@@ -1,3 +1,4 @@
+import React, { useMemo } from 'react';
 import { useUi } from '../../lib/i18n/useUi';
 import { formatCountdown, getPlanetOrbitEmojis, isBoutiquePlanet } from '../../lib/planets';
 import { THEME_STYLES } from '../../lib/themes';
@@ -16,14 +17,21 @@ interface PlanetButtonProps {
   orbit: OrbitAnimationState;
 }
 
-export function PlanetButton({ planet, pIdx, clock, planetView, orbit }: PlanetButtonProps) {
+export const PlanetButton = React.memo(function PlanetButton({
+  planet,
+  pIdx,
+  clock,
+  planetView,
+  orbit,
+}: PlanetButtonProps) {
   const { nowMs } = clock;
   const { isPlanetLocked, getPlanetName, handleOpenPlanet } = planetView;
   const { setPlanetElement, hoverPlanet, orbitsReady } = orbit;
 
   const style = THEME_STYLES[planet.theme];
   const isLocked = isPlanetLocked(planet);
-  const emojis = getPlanetOrbitEmojis(planet);
+  const emojis = useMemo(() => getPlanetOrbitEmojis(planet), [planet]);
+  const isBoutique = useMemo(() => isBoutiquePlanet(planet), [planet]);
   const ui = useUi();
   const countdown = planet.releaseDate ? formatCountdown(planet.releaseDate, nowMs, ui.dayPrefix) : null;
   const highlight = () => hoverPlanet(planet.id, `ORB-0${pIdx + 1} • ${planet.orbitPercent} UA`);
@@ -102,7 +110,7 @@ export function PlanetButton({ planet, pIdx, clock, planetView, orbit }: PlanetB
               className="pointer-events-none absolute -inset-5 rounded-full border-[1.5px]"
             />
           </>
-        ) : !isLocked && (isBoutiquePlanet(planet) || planet.theme === 'amber') ? (
+        ) : !isLocked && (isBoutique || planet.theme === 'amber') ? (
           <span
             aria-hidden="true"
             style={{
@@ -203,4 +211,4 @@ export function PlanetButton({ planet, pIdx, clock, planetView, orbit }: PlanetB
       )}
     </button>
   );
-}
+});

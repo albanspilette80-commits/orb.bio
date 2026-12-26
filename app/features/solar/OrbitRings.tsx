@@ -1,3 +1,4 @@
+import React from 'react';
 import { getSafeOrbitGeometry } from '../../lib/orbits';
 import type { OrbitAnimationState } from './useOrbitAnimation';
 import type { PlanetViewState } from './usePlanetView';
@@ -7,7 +8,7 @@ interface OrbitRingsProps {
   orbit: OrbitAnimationState;
 }
 
-export function OrbitRings({ planetView, orbit }: OrbitRingsProps) {
+export const OrbitRings = React.memo(function OrbitRings({ planetView, orbit }: OrbitRingsProps) {
   const { activePlanets } = planetView;
   const { gravityLineRef, hoveredPlanetId } = orbit;
 
@@ -104,4 +105,4 @@ export function OrbitRings({ planetView, orbit }: OrbitRingsProps) {
       })}
     </svg>
   );
-}
+});

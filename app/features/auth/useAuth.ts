@@ -54,18 +54,22 @@ export function useAuth({ pageSlug, triggerToast, panels, warp, page }: AuthPara
     router.prefetch(userOwnedSlug === 'home' ? '/' : `/${userOwnedSlug}`);
   }, [userOwnedSlug, router]);
 
-  // Suivre la session Supabase Auth (connexion créateur)
+  // Suivre la session Supabase Auth (évite une requête réseau inutile si aucune session locale)
   useEffect(() => {
     if (!supabase) return;
+    let active = true;
     supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
       if (data.session?.user) {
         setAuthUser(data.session.user);
+        setAuthChecked(true);
+        supabase!.auth.getUser().then(({ data: verified }) => {
+          if (active) setAuthUser(verified.user ?? null);
+        });
+      } else {
+        setAuthUser(null);
+        setAuthChecked(true);
       }
-      setAuthChecked(true);
-    });
-    supabase.auth.getUser().then(({ data }) => {
-      setAuthUser(data.user ?? null);
-      setAuthChecked(true);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       setAuthUser(session?.user ?? null);
@@ -75,7 +79,10 @@ export function useAuth({ pageSlug, triggerToast, panels, warp, page }: AuthPara
         setShowAuthModal(true);
       }
     });
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   /** Reste vrai une fois la page créée : Supabase annonce plusieurs fois la même connexion. */

@@ -21,7 +21,10 @@ export function useAudio({ triggerToast, page, auth }: AudioParams) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioBlobUrlRef = useRef<string | null>(null);
 
-  const audioTrackList = parseAudioTracks(creator.audioPreviewUrl, creator.audioTitle);
+  const audioTrackList = useMemo(
+    () => parseAudioTracks(creator.audioPreviewUrl, creator.audioTitle),
+    [creator.audioPreviewUrl, creator.audioTitle]
+  );
 
   const activeTrack =
     audioTrackList.length > 0 ? audioTrackList[trackIdx % audioTrackList.length] : null;

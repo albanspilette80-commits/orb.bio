@@ -40,6 +40,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="fr"
       className={`${chakraPetch.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="preconnect" href="https://rpcnswtlatlrequxnmih.supabase.co" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://t2.gstatic.com" />
+      </head>
       <body className={`${chakraPetch.className} min-h-full flex flex-col`}>
         <HtmlLang />
         <ExpandedText />

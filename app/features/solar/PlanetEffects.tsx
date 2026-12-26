@@ -1,3 +1,4 @@
+import React from 'react';
 import type { Planet } from '../../lib/types';
 
 interface PlanetEffectsProps {
@@ -6,7 +7,7 @@ interface PlanetEffectsProps {
   style: { sphereBg: string; glow: string; borderClass: string; badgeColor: string };
 }
 
-export function PlanetEffects({ isLocked, planet, style }: PlanetEffectsProps) {
+export const PlanetEffects = React.memo(function PlanetEffects({ isLocked, planet, style }: PlanetEffectsProps) {
   return (
     <>
       {/* Effet personnalisé choisi pour la planète (mêmes effets que l'Étoile) */}
@@ -284,4 +285,4 @@ export function PlanetEffects({ isLocked, planet, style }: PlanetEffectsProps) {
       )}
     </>
   );
-}
+});

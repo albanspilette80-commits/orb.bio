@@ -1,12 +1,45 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { prefersReducedMotion } from '../../lib/browser';
-import { computeOrbitOffset } from '../../lib/orbits';
+import { getSafeOrbitGeometry } from '../../lib/orbits';
 import type { Planet } from '../../lib/types';
 import type { PageDataState } from '../page/usePageData';
 import type { PanelsState } from '../shell/usePanels';
 import type { WarpState } from '../space/useWarp';
 
 const noSubscription = () => () => {};
+
+interface OrbitCacheEntry {
+  planet: Planet;
+  rx: number;
+  ry: number;
+  cometShift: number;
+  cosTilt: number;
+  sinTilt: number;
+  isCircle: boolean;
+  isComet: boolean;
+  absSpeed: number;
+}
+
+function buildOrbitCache(planets: Planet[]): OrbitCacheEntry[] {
+  const list: OrbitCacheEntry[] = [];
+  for (const p of planets) {
+    if (!p.active) continue;
+    const { rx, ry, cometShift } = getSafeOrbitGeometry(p);
+    const tiltRad = (p.orbitTilt * Math.PI) / 180;
+    list.push({
+      planet: p,
+      rx,
+      ry,
+      cometShift,
+      cosTilt: Math.cos(tiltRad),
+      sinTilt: Math.sin(tiltRad),
+      isCircle: p.orbitShape === 'circle',
+      isComet: p.orbitShape === 'comet',
+      absSpeed: Math.abs(p.speed),
+    });
+  }
+  return list;
+}
 
 interface OrbitAnimationParams {
   panels: PanelsState;
@@ -38,19 +71,22 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
   const gravityVisibleRef = useRef<boolean>(false);
   const planetRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const anglesRef = useRef<Record<string, number>>({});
-  const planetsRef = useRef<Planet[]>(planets);
+  const orbitCacheRef = useRef<OrbitCacheEntry[]>(buildOrbitCache(planets));
+  const applyPositionsRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     speedMultiplierRef.current = speedMultiplier;
   }, [speedMultiplier]);
 
+  // Pré-calcul de la géométrie & trigonométrie hors de la boucle 60fps (0 recalcul cos/sin par image)
   useEffect(() => {
-    planetsRef.current = planets;
+    orbitCacheRef.current = buildOrbitCache(planets);
     for (const p of planets) {
       if (anglesRef.current[p.id] === undefined) {
         anglesRef.current[p.id] = p.angle;
       }
     }
+    applyPositionsRef.current?.();
   }, [planets]);
 
   useEffect(() => {
@@ -63,7 +99,6 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
       const ch = solarSizeRef.current.h;
       const mult = speedMultiplierRef.current;
 
-      // Déploiement ultra-fluide des planètes depuis derrière l'étoile lors d'un Warp
       const nowForWarp = nowTs ?? performance.now();
       let introEase = 1;
       let introOpacity = 1;
@@ -76,45 +111,61 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
         if (rawT >= 1) introStartRef.current = null;
       }
 
-      for (const p of planetsRef.current) {
-        if (!p.active) continue;
+      const scaleX = cw / 400;
+      const scaleY = ch / 400;
+      const cache = orbitCacheRef.current;
+      const hoveredId = hoveredPlanetIdRef.current;
+
+      for (let i = 0; i < cache.length; i++) {
+        const item = cache[i];
+        const p = item.planet;
         let angle = anglesRef.current[p.id] ?? p.angle;
-        if (advance) {
-          const keplerFactor = p.orbitShape === 'comet' ? 1 - 0.45 * Math.cos(angle) : 1;
-          angle = (angle + Math.abs(p.speed) * mult * dtFactor * keplerFactor) % (Math.PI * 2);
+        if (advance && item.absSpeed > 0) {
+          const keplerFactor = item.isComet ? 1 - 0.45 * Math.cos(angle) : 1;
+          angle = (angle + item.absSpeed * mult * dtFactor * keplerFactor) % (Math.PI * 2);
           anglesRef.current[p.id] = angle;
         }
         const el = planetRefs.current[p.id];
-        if (el) {
-          const { x, y, scale, zIndex } = computeOrbitOffset(p, angle, cw, ch);
-          const dx = x * introEase;
-          const dy = y * introEase;
-          const launchScale = introEase < 1 ? scale * (0.22 + 0.78 * introEase) : scale;
-          el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) translate(-50%, -50%) scale(${launchScale.toFixed(3)})`;
-          el.style.opacity = introOpacity < 1 ? introOpacity.toFixed(3) : '';
-          el.style.zIndex = behindStar ? '5' : String(zIndex);
+        if (!el) continue;
 
-          if (hoveredPlanetIdRef.current === p.id && gravityLineRef.current) {
-            const svgX = 200 + (dx / cw) * 400;
-            const svgY = 200 + (dy / ch) * 400;
-            gravityLineRef.current.setAttribute('x2', svgX.toFixed(1));
-            gravityLineRef.current.setAttribute('y2', svgY.toFixed(1));
-            gravityLineRef.current.setAttribute('stroke', p.badgeColor);
-            if (!gravityVisibleRef.current) {
-              gravityLineRef.current.style.opacity = '0.75';
-              gravityVisibleRef.current = true;
-            }
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        const localX = cosA * item.rx + item.cometShift;
+        const localY = sinA * item.ry;
+        const rotX = localX * item.cosTilt - localY * item.sinTilt;
+        const rotY = localX * item.sinTilt + localY * item.cosTilt;
+        const dx = rotX * scaleX * introEase;
+        const dy = rotY * scaleY * introEase;
+        const depthFactor = item.isCircle ? 0 : sinA;
+        const scale = 1 + depthFactor * 0.14;
+        const launchScale = introEase < 1 ? scale * (0.22 + 0.78 * introEase) : scale;
+        const zIndex = behindStar ? '5' : depthFactor >= 0 ? '25' : '15';
+
+        el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) translate(-50%, -50%) scale(${launchScale.toFixed(3)})`;
+        el.style.opacity = introOpacity < 1 ? introOpacity.toFixed(3) : '';
+        el.style.zIndex = zIndex;
+
+        if (hoveredId === p.id && gravityLineRef.current) {
+          const svgX = 200 + rotX * introEase;
+          const svgY = 200 + rotY * introEase;
+          gravityLineRef.current.setAttribute('x2', svgX.toFixed(1));
+          gravityLineRef.current.setAttribute('y2', svgY.toFixed(1));
+          gravityLineRef.current.setAttribute('stroke', p.badgeColor);
+          if (!gravityVisibleRef.current) {
+            gravityLineRef.current.style.opacity = '0.75';
+            gravityVisibleRef.current = true;
           }
         }
       }
 
-      if (!hoveredPlanetIdRef.current && gravityVisibleRef.current && gravityLineRef.current) {
+      if (!hoveredId && gravityVisibleRef.current && gravityLineRef.current) {
         gravityLineRef.current.style.opacity = '0';
         gravityVisibleRef.current = false;
       }
     };
 
-    // Measure container once & update only on ResizeObserver (zero per-frame layout thrashing)
+    applyPositionsRef.current = () => applyPositions(0, false);
+
     const container = solarSystemRef.current;
     const syncSize = () => {
       if (!container) return;
@@ -124,7 +175,6 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
       };
       applyPositions(0, false);
       setOrbitsReady(true);
-      applyPositions(0, false);
     };
     if (isPaused) introStartRef.current = null;
     syncSize();
@@ -138,8 +188,9 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
     }
 
     if (isPaused || selectedPlanetId || showCreatorModal) {
-      window.addEventListener('resize', syncSize);
+      window.addEventListener('resize', syncSize, { passive: true });
       return () => {
+        applyPositionsRef.current = null;
         resizeObs?.disconnect();
         window.removeEventListener('resize', syncSize);
       };
@@ -160,26 +211,30 @@ export function useOrbitAnimation({ panels, warp, page }: OrbitAnimationParams) 
 
     frameId = requestAnimationFrame(tick);
     return () => {
+      applyPositionsRef.current = null;
       resizeObs?.disconnect();
       cancelAnimationFrame(frameId);
     };
-  }, [isPaused, isListView, selectedPlanetId, showCreatorModal, planets, isPageReady, introStartRef]);
+  }, [isPaused, isListView, selectedPlanetId, showCreatorModal, isPageReady, introStartRef]);
 
-  const setPlanetElement = (planetId: string, element: HTMLButtonElement | null) => {
+  const setPlanetElement = useCallback((planetId: string, element: HTMLButtonElement | null) => {
     planetRefs.current[planetId] = element;
-  };
+  }, []);
 
   /** Survol d'une planète (ralenti, orbite et HUD), ou `null` pour l'arrêter. */
-  const hoverPlanet = (planetId: string | null, hudText: string | null = null) => {
+  const hoverPlanet = useCallback((planetId: string | null, hudText: string | null = null) => {
+    if (hoveredPlanetIdRef.current === planetId) return;
     slowMoActiveRef.current = planetId !== null;
     hoveredPlanetIdRef.current = planetId;
     setHoveredPlanetId(planetId);
     setHoveredHud(hudText);
-  };
+  }, []);
+
+  const togglePause = useCallback(() => setPauseChoice((prev) => !(prev ?? reducedMotion)), [reducedMotion]);
 
   return {
     isPaused,
-    togglePause: () => setPauseChoice(!isPaused),
+    togglePause,
     isListView,
     setIsListView,
     speedMultiplier,
